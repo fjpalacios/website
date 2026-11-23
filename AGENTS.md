@@ -29,8 +29,8 @@ bun run test:e2e:ui                   # Playwright UI
 bun run test:visual                   # visual regression only
 bun run test:visual:update            # update visual snapshots
 
-# Pre-commit (ALL must pass)
-bun run format && bun run lint && bun run typecheck && bun run test && bun run test:e2e
+# Local pre-commit (ALL must pass)
+bun run format && bun run lint && bun run typecheck && bun run test
 ```
 
 ---
@@ -125,7 +125,8 @@ Order (enforced by ESLint `import/order`): **builtin → external → `@/` alias
 - Main branch: `master`. Feature branches: `feat/…`, `fix/…`, `refactor/…`
 - Conventional commits in **English** (`feat:`, `fix:`, `refactor:`, `chore:`)
 - **NEVER commit or push without explicit user approval**
-- Run the full pre-commit chain above before every commit — fix any failure immediately
+- Run the full local pre-commit chain above before every commit — fix any failure immediately
+- Full E2E remains required in CI via `.github/workflows/ci.yml`; it is not a local pre-commit prerequisite. Run E2E locally when the environment supports it
 
 ---
 
