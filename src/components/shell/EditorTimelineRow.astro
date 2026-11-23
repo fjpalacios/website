@@ -1,0 +1,17 @@
+---
+interface Props {
+  number: number;
+  current?: boolean;
+}
+
+const { number, current = false } = Astro.props;
+---
+
+<li class:list={["cv__job", current && "cv__job--current"]}>
+  <span class="cv__line-number" aria-hidden="true">
+    {String(number).padStart(2, "0")}
+  </span>
+  <div class="cv__job-content">
+    <slot />
+  </div>
+</li>

@@ -1,0 +1,586 @@
+@use "../design/tokens" as editor;
+@use "../mixins" as mixins;
+@use "../variables" as vars;
+
+// Site editor shell (odd/tasks/site-editor-shell.md, T3/T15).
+//
+// Same structure as the CV — editor bar, explorer, buffer, statusline — built
+// from the shared editor tokens instead of a new visual language. Below 992px
+// the shell is one scroll area with a native explorer disclosure; from 992px
+// the rail and buffer become independently scrolling panes and the document
+// itself never scrolls.
+//
+// The editor entry (`src/styles/pages/editor.scss`) declares the font for the
+// whole document; this partial only styles the chrome.
+
+// The shell owns scrolling, so the document neither scrolls nor reserves a
+// scrollbar gutter: the shell spans the full viewport at every width. It also
+// brings the reset the old chrome got from normalize.css, which no longer
+// reaches these pages.
+.shell-doc {
+  overflow-y: hidden;
+  scrollbar-gutter: auto;
+
+  body {
+    margin: 0;
+  }
+}
+
+// The local Astro toolbar is not part of the editor chrome.
+.shell-doc astro-dev-toolbar {
+  display: none;
+}
+
+.shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--editor-canvas);
+  color: var(--editor-foreground);
+  font-family: editor.$font;
+  font-size: 12px;
+  line-height: editor.$body-leading;
+
+  &__skip {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    padding: 10px 14px;
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-120%);
+
+    &:focus {
+      transform: translateY(0);
+    }
+  }
+
+  --cv-bg: var(--editor-canvas);
+  --cv-cool: var(--editor-muted);
+  --cv-rule: var(--editor-rule);
+  --cv-syntax: var(--editor-accent);
+  --cv-selection: var(--editor-selection);
+  --shell-rail-row-block-size: 44px;
+  --shell-rail-border-block-size: 1px;
+
+  .cv__editor-bar,
+  .cv__statusline {
+    flex: none;
+  }
+
+  .cv__pane-label,
+  .cv__root {
+    display: none;
+  }
+
+  .cv__tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .cv__tab {
+    flex: none;
+    color: inherit;
+  }
+
+  .cv__tab[aria-current],
+  .cv__file[aria-current] {
+    background: var(--cv-selection);
+    color: var(--cv-syntax);
+  }
+
+  .cv__tab[aria-current] {
+    box-shadow: inset 0 2px var(--editor-accent);
+  }
+
+  &:has(#home-experience-buffer) {
+    .home-experience-detail,
+    .cv__status-file--detail {
+      display: none;
+    }
+
+    &:has(#home-experience-buffer:target) {
+      .home-summary-buffer {
+        display: none;
+      }
+
+      .home-experience-detail {
+        display: block;
+      }
+
+      #home-experience-buffer.cv__buffer-detail {
+        display: block;
+      }
+
+      .shell__home-tab {
+        color: inherit;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .shell__experience-tab {
+        color: var(--cv-syntax);
+        background: var(--cv-bg);
+        box-shadow: inset 0 2px var(--editor-accent);
+      }
+
+      .cv__status-file--summary {
+        display: none;
+      }
+
+      .cv__status-file--detail {
+        display: flex;
+      }
+    }
+  }
+
+  .cv__actions {
+    flex-wrap: nowrap;
+  }
+
+  .cv__action:focus-visible,
+  .cv__tab:focus-visible,
+  .cv__shortcuts:focus-visible,
+  .cv__shortcut-help:focus-visible,
+  .language-switcher:focus-visible {
+    outline: 2px solid var(--editor-focus);
+    outline-offset: -2px;
+  }
+
+  .cv__statusline {
+    min-block-size: 44px;
+    white-space: nowrap;
+  }
+
+  &__language {
+    display: flex;
+    margin-inline-start: auto;
+    border-inline-start: 1px solid var(--cv-rule);
+    --lang-switcher-text: var(--editor-accent);
+
+    .language-switcher {
+      min-inline-size: 44px;
+      padding-inline: 8px;
+      color: var(--lang-switcher-text);
+      text-decoration: none;
+
+      &:hover:not(:disabled) {
+        transform: none;
+        background: var(--cv-selection);
+      }
+    }
+
+    .language-switcher__text {
+      font: inherit;
+      font-weight: 700;
+      letter-spacing: normal;
+    }
+  }
+
+  &__workspace {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  &__workspace,
+  &__rail,
+  &__buffer {
+    scrollbar-width: none;
+  }
+
+  // Chromium and WebKit paint a classic scrollbar that Firefox already overlays
+  // and hides. Dropping it in both engines matches the editor; wheel, trackpad,
+  // keyboard and anchors still scroll.
+  @supports selector(::-webkit-scrollbar) {
+    &__workspace::-webkit-scrollbar,
+    &__rail::-webkit-scrollbar,
+    &__buffer::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  // Below the two-pane breakpoint, the rail carries the compact contact links.
+  &__rail {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+    overflow-x: auto;
+    padding-inline: 4px;
+    border-block-end: var(--shell-rail-border-block-size) solid var(--editor-rule);
+    background: var(--editor-surface);
+    font-size: 11px;
+    white-space: nowrap;
+
+    &:focus-visible,
+    &:focus-within {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  .cv__explorer,
+  .cv__files,
+  &__rail-section,
+  &__contacts {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // The bar already shows the root path and the contact links carry aria-labels,
+  // so their visible headings are only needed in the vertical rail.
+  &__rail-title {
+    display: none;
+    color: var(--editor-accent);
+    font-weight: 700;
+  }
+
+  &__rail-section {
+    border-inline-start: 1px solid var(--editor-rule);
+  }
+
+  &__contact--mail,
+  &__contact--phone,
+  &__contact--globe {
+    display: none;
+  }
+
+  .cv__file,
+  &__contacts a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: var(--shell-rail-row-block-size);
+    padding-inline: 8px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--editor-tint);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  .cv__file--named {
+    &::after {
+      content: attr(data-visual-filename);
+    }
+
+    .cv__file-description {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  &__section svg {
+    flex: none;
+    inline-size: 12px;
+    block-size: 14px;
+  }
+
+  // The buffer is part of the shell, not of the site chrome: it sits on the
+  // editor's ink surface with the editor's text colour, so it keeps its contrast
+  // without a single rule from the old chrome (T6 repaints both themes).
+  &__buffer {
+    --shell-buffer-block-start: 16px;
+
+    padding: var(--shell-buffer-block-start) 20px 32px;
+    background: var(--editor-canvas);
+    color: var(--editor-foreground);
+
+    .home-summary-buffer,
+    .home-experience-detail [id="home-experience-buffer"] {
+      scroll-margin-block-start: calc(
+        var(--shell-buffer-block-start) + var(--shell-rail-row-block-size) + var(--shell-rail-border-block-size)
+      );
+    }
+
+    &:focus-visible,
+    &:focus-within {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  // Section headings inside the buffer mirror the CV's Markdown titles: same
+  // 18px size and the same 0.68em gold marker, and nothing the CV does not draw
+  // (no padding, no rule under the line).
+  & main h2:not(.editor-section-heading) {
+    margin: 0 0 7px;
+    font-size: 18px;
+    line-height: 1.1;
+
+    span[aria-hidden="true"] {
+      color: var(--editor-accent);
+      font-size: 0.68em;
+      vertical-align: 0.15em;
+    }
+  }
+}
+
+// Only one theme icon is painted at a time; the pre-paint script sets the
+// attribute before the first paint, so neither icon flashes.
+:is(.shell, .cv) .theme-switcher__icon {
+  display: none;
+}
+
+html[data-theme="dark"] :is(.shell, .cv) .theme-switcher__icon--sun,
+html[data-theme="light"] :is(.shell, .cv) .theme-switcher__icon--moon {
+  display: block;
+}
+
+// Tablet and up: the CV's compact density for body text and a full statusline.
+@include mixins.small-and-up {
+  .shell {
+    font-size: 13px;
+
+    .cv__editor-bar {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .cv__statusline .cv__encoding {
+      display: flex;
+    }
+
+    &__language {
+      margin-inline-start: 0;
+    }
+
+    &__buffer {
+      --shell-buffer-block-start: 24px;
+
+      padding: var(--shell-buffer-block-start) 28px 40px;
+    }
+  }
+}
+
+// Two panes from 992px: the rail and the buffer scroll on their own and the
+// document keeps still.
+@include mixins.medium-and-up {
+  .shell {
+    font-size: editor.$body-size;
+    line-height: 1.5;
+
+    --cv-rail-width: clamp(208px, 20vw, 248px);
+
+    .cv__editor-bar {
+      grid-template-columns: var(--cv-rail-width) minmax(0, 1fr) auto;
+    }
+
+    .cv__pane-label {
+      display: flex;
+    }
+
+    &:has(.shell__rail:focus-within) .cv__pane-label {
+      background: var(--cv-bg);
+      color: var(--cv-syntax);
+      box-shadow: inset 0 2px var(--editor-accent);
+    }
+
+    &__workspace {
+      display: grid;
+      // Same clamp as the CV rail, so the two shells cannot drift apart.
+      grid-template-columns: var(--cv-rail-width) minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    &__rail {
+      display: block;
+      font-size: editor.$body-size;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 16px;
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--editor-rule);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .cv__explorer,
+    .cv__files,
+    &__rail-section,
+    &__contacts {
+      display: block;
+    }
+
+    .cv__root,
+    &__rail-title {
+      display: block;
+    }
+
+    .cv__root {
+      margin: 0 0 4px;
+    }
+
+    &__rail-title {
+      margin-block-end: 6px;
+      font-size: 12px;
+    }
+
+    .cv__files {
+      margin-inline-start: 4px;
+      border-inline-start: 1px solid var(--editor-rule);
+    }
+
+    &__rail-section {
+      border-block-start: 1px solid var(--editor-rule);
+      border-inline-start: 0;
+      margin-block-start: 12px;
+      padding-block-start: 8px;
+    }
+
+    .cv__file {
+      // The CV's explorer rows are 24px on desktop: parity is measured, not judged.
+      min-block-size: 24px;
+      padding: 3px 4px 3px 7px;
+    }
+
+    &__contacts {
+      display: grid;
+      gap: 4px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    &__contacts a {
+      display: inline;
+      min-block-size: 0;
+      padding: 0;
+    }
+
+    &__buffer {
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: var(--shell-buffer-block-start) 32px;
+
+      .home-summary-buffer,
+      .home-experience-detail [id="home-experience-buffer"] {
+        scroll-margin-block-start: var(--shell-buffer-block-start);
+      }
+    }
+  }
+}
+
+// The compact statusline hides the decorative branch, so its filename takes
+// the first position after NORMAL without inheriting a branch separator.
+@include mixins.screen {
+  @media (max-width: vars.$breakpoint-mobile-max) {
+    .cv__statusline .cv__status-file {
+      border-inline-start: 0;
+    }
+  }
+}
+
+// Print keeps the document flow and drops the chrome: the statusline and the
+// explorer have no paper equivalent.
+@include mixins.print {
+  .shell-doc {
+    overflow: visible;
+  }
+
+  .cv__shortcut-dialog {
+    display: none;
+  }
+
+  .shell {
+    position: static;
+    display: block;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
+
+    &__skip,
+    .cv__statusline,
+    .cv__actions {
+      display: none;
+    }
+
+    &__rail {
+      display: block;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      white-space: normal;
+      outline: 0;
+    }
+
+    .cv__explorer {
+      display: none;
+    }
+
+    &__rail-section {
+      display: block;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    &__rail-title {
+      display: block;
+      margin: 0 0 6px;
+      color: inherit;
+    }
+
+    &__contacts {
+      display: block;
+    }
+
+    &__contact--mail,
+    &__contact--phone,
+    &__contact--globe {
+      display: block;
+    }
+
+    &__contact--x {
+      display: none;
+    }
+
+    &__contacts a {
+      display: inline;
+      min-block-size: 0;
+      padding: 0;
+      color: inherit;
+    }
+
+    .cv__editor-bar {
+      background: transparent;
+      border-block-end: 1px solid;
+    }
+
+    &__workspace {
+      display: block;
+      overflow: visible;
+    }
+
+    &__buffer {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+  }
+}

@@ -1,851 +1,987 @@
-// CV Page Styles
-// ==============
-// Print-first design for /es/cv and /en/cv.
-// Two-column layout: sidebar (left, 28%) + main (right, 72%).
-// Color palette is self-contained — no dependency on site theme variables.
-// Designed to print cleanly to A4/Letter PDF at standard browser zoom.
+@use "../design/tokens" as editor;
+@use "../design/editor-dialog";
+@use "../mixins" as mixins;
+@use "../variables" as vars;
 
-// ─── Design tokens (self-contained, no theme vars) ─────────────────────────
+// Búfer activo: palette and paper dimensions from design/system.md and its chosen artboard.
+// The editor font is declared once, in `src/styles/pages/editor.scss`, together
+// with every other partial of the single entry these pages load.
 
-$cv-accent: #efbb35; // golden yellow — brand accent
-$cv-dark: #11151c; // near-black for sidebar bg
-$cv-text: #1a1a2e; // deep navy for body text
-$cv-text-light: #4a5568; // muted gray for secondary text
-$cv-border: #e2e8f0; // light gray for dividers
-$cv-white: #ffffff;
-$cv-sidebar-text: rgba(255, 255, 255, 0.92);
-$cv-sidebar-muted: rgba(255, 255, 255, 0.6);
-$cv-sidebar-section: rgba(255, 255, 255, 0.12);
-$cv-tag-bg: rgba(239, 187, 53, 0.15);
-$cv-tag-text: #8b6914;
-$cv-tag-border: rgba(239, 187, 53, 0.4);
-$cv-timeline-dot: $cv-accent;
-$cv-timeline-line: #e2e8f0;
+@page {
+  size: A4;
+  margin: 0;
+}
 
-// ─── Reset & base ──────────────────────────────────────────────────────────
-
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
+}
+
+html {
+  color-scheme: var(--editor-color-scheme);
+  background: var(--editor-page);
+}
+
+.cv-page {
   margin: 0;
-  padding: 0;
+  font: #{editor.$body-size}/#{editor.$body-leading} editor.$font;
+  color: var(--editor-foreground);
 }
-
-html,
-body {
-  height: 100%;
-}
-
-body.cv-page {
-  font-family:
-    "Segoe UI",
-    system-ui,
-    -apple-system,
-    sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-  color: $cv-text;
-  background: #f0f2f5;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-// ─── Screen-only wrapper (card effect on screen) ───────────────────────────
 
 .cv {
-  max-width: 900px;
-  margin: 0 auto;
+  --cv-fg: var(--editor-foreground);
+  --cv-bg: var(--editor-canvas);
+  --cv-rail: var(--editor-surface);
+  --cv-cool: var(--editor-muted);
+  --cv-rule: var(--editor-rule);
+  --cv-syntax: var(--editor-accent);
+  --cv-selection: var(--editor-selection);
+  --cv-rail-width: #{editor.$rail-width};
 
-  @media screen {
-    padding: 2rem 1rem;
+  inline-size: 100%;
+
+  :where(h1, h2:not(.editor-section-heading), h3, p, dl, dd, ol, ul) {
+    margin: 0;
   }
 
-  // ─── Screen-only nav bar ─────────────────────────────────────────────────
-  &__nav {
+  :where(ul, ol) {
+    list-style: none;
+    padding: 0;
+  }
+
+  :where(a) {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  :target {
+    scroll-margin-block-start: 8px;
+
+    &.cv__buffer-detail {
+      scroll-margin-block-start: var(--cv-buffer-padding-block);
+    }
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    background: var(--cv-bg);
+    color: var(--cv-fg);
+  }
+
+  &__editor-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    background: var(--editor-surface);
+    color: var(--editor-chrome-foreground);
+    border-bottom: 1px solid var(--cv-rule);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__pane-label {
+    display: none;
+    align-items: center;
+    padding-inline: 12px;
+    border-inline-end: 1px solid var(--cv-rule);
+  }
+
+  &__tabs,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  &__tab,
+  &__file,
+  &__action {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1.25rem;
+    gap: 6px;
+    text-decoration: none;
 
-    @media print {
+    &:hover {
+      background: var(--editor-tint);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    svg {
+      flex: none;
+      inline-size: 12px;
+      block-size: 14px;
+    }
+  }
+
+  &__tab {
+    padding: 8px 12px;
+    min-block-size: 44px;
+    border-inline-end: 1px solid var(--cv-rule);
+  }
+
+  &__tab--buffer,
+  &:has(.cv__buffer-detail:target) &__tab--detail {
+    color: var(--cv-syntax);
+    background: var(--cv-bg);
+    box-shadow: inset 0 2px var(--editor-accent);
+  }
+
+  &__buffer-detail,
+  &__print-only,
+  &__statusline &__status-file--detail {
+    display: none;
+  }
+
+  @media screen {
+    &:has(.cv__buffer-detail:target) {
+      .cv__buffer-summary,
+      .cv__statusline .cv__status-file--summary {
+        display: none;
+      }
+
+      .cv__buffer-detail {
+        display: block;
+      }
+
+      .cv__statusline .cv__status-file--detail {
+        display: flex;
+      }
+
+      .cv__tab--buffer,
+      .cv__file--buffer {
+        color: inherit;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .cv__file--buffer {
+        font-weight: inherit;
+      }
+    }
+  }
+
+  &__action {
+    justify-content: center;
+    inline-size: 44px;
+    min-block-size: 44px;
+    border: 0;
+    border-inline-start: 1px solid var(--cv-rule);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  &__workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__sidebar,
+  &__buffer {
+    flex: none;
+    min-inline-size: 0;
+    padding-inline: 20px;
+  }
+
+  &__workspace,
+  &__sidebar,
+  &__buffer {
+    scrollbar-width: none;
+  }
+
+  // Chromium and WebKit paint a classic scrollbar that Firefox already overlays and
+  // hides. Dropping it in both engines matches the editor; wheel, trackpad, keyboard
+  // and anchors still scroll.
+  @supports selector(::-webkit-scrollbar) {
+    &__workspace::-webkit-scrollbar,
+    &__sidebar::-webkit-scrollbar,
+    &__buffer::-webkit-scrollbar {
       display: none;
     }
   }
 
-  &__nav-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: $cv-text-light;
-    transition: color 0.15s;
-
-    &:hover {
-      color: $cv-text;
-    }
-
-    svg {
-      width: 14px;
-      height: 14px;
-    }
-  }
-
-  &__nav-print {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    background: $cv-accent;
-    color: $cv-dark;
-    font-size: 0.8rem;
-    font-weight: 700;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-    letter-spacing: 0.03em;
-    transition: opacity 0.15s;
-
-    &:hover {
-      opacity: 0.88;
-    }
-
-    svg {
-      width: 14px;
-      height: 14px;
-    }
-  }
-
-  // ─── Card shell ──────────────────────────────────────────────────────────
-
-  &__card {
-    position: relative;
-    display: grid;
-    grid-template-columns: 28% 72%;
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      "header  header"
-      "sidebar main";
-    // A4 height on screen so both columns visually fill the page
-    min-height: calc(297mm - 4rem); // subtract nav bar height
-    background: $cv-white;
-    overflow: hidden;
-
-    @media screen {
-      border-radius: 12px;
-      box-shadow:
-        0 4px 6px rgba(0, 0, 0, 0.05),
-        0 20px 60px rgba(0, 0, 0, 0.12);
-    }
-
-    @media print {
-      box-shadow: none;
-      border-radius: 0;
-      overflow: visible;
-    }
-  }
-
-  // ─── Header (full width, dark) ────────────────────────────────────────────
-
-  &__header {
-    grid-area: header;
-    position: relative;
-    z-index: 1; // render above .cv__card::before stripe
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 2rem 2.5rem;
-    background: $cv-dark;
-    color: $cv-sidebar-text;
-
-    @media print {
-      padding: 1.4rem 2rem;
-    }
-  }
-
-  &__header-name {
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    color: $cv-white;
-
-    @media print {
-      font-size: 1.7rem;
-    }
-  }
-
-  &__header-title {
-    margin-top: 0.3rem;
-    font-size: 1rem;
-    font-weight: 400;
-    color: $cv-accent;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-
-    @media print {
-      font-size: 0.85rem;
-    }
-  }
-
-  // Contact grid in header (right column)
-  &__header-contact {
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    gap: 0.35rem 1.5rem;
-    justify-content: end;
-
-    @media print {
-      gap: 0.25rem 1rem;
-    }
-  }
-
-  &__contact-item {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.78rem;
-    color: $cv-sidebar-muted;
-    white-space: nowrap;
-
-    &--print-only {
-      // Hidden on screen, shown at print (phone + website)
-      @media screen {
-        display: none;
-      }
-    }
-
-    svg {
-      width: 12px;
-      height: 12px;
-      flex-shrink: 0;
-      opacity: 0.75;
-    }
-
-    a {
-      color: inherit;
-
-      &:hover {
-        color: $cv-accent;
-      }
-    }
-  }
-
-  // ─── Sidebar (dark column, left) ─────────────────────────────────────────
-  //
-  // position:relative + z-index:1 ensure the sidebar content renders above
-  // the .cv__card::before pseudo-element that paints the dark stripe bg.
-
   &__sidebar {
-    grid-area: sidebar;
-    position: relative;
-    z-index: 1;
-    background: $cv-dark;
-    color: $cv-sidebar-text;
-    padding: 1.75rem 1.5rem;
-    // align-self:stretch fills the grid row height on screen
-    align-self: stretch;
+    padding-block: 16px;
+    border-block-start: 1px solid var(--cv-rule);
+    background: var(--cv-rail);
+  }
 
-    @media print {
-      padding: 1.25rem 1.2rem;
-    }
+  &__explorer {
+    display: none;
+    margin-block-end: 16px;
+    font-size: 11px;
+  }
+
+  &__root,
+  &__sidebar-title,
+  &__header-title {
+    color: var(--cv-syntax);
+    font-weight: 700;
+  }
+
+  &__root {
+    margin-block-end: 4px;
+  }
+
+  &__files {
+    margin-inline-start: 4px;
+    border-inline-start: 1px solid var(--cv-rule);
+  }
+
+  &__file {
+    min-block-size: 24px;
+    padding: 3px 4px 3px 7px;
+  }
+
+  &__file--buffer,
+  &:has(.cv__buffer-detail:target) &__file--detail {
+    background: var(--cv-selection);
+    color: var(--cv-syntax);
+    font-weight: 700;
   }
 
   &__sidebar-section {
-    margin-bottom: 1.75rem;
-
-    @media print {
-      margin-bottom: 1.1rem;
-    }
-
-    &:last-child {
-      margin-bottom: 0;
-    }
+    border-block-start: 1px solid var(--cv-rule);
+    margin-block-start: 12px;
+    padding-block-start: 8px;
   }
 
   &__sidebar-title {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid $cv-sidebar-section;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: $cv-accent;
-
-    @media print {
-      margin-bottom: 0.6rem;
-      padding-bottom: 0.35rem;
-    }
+    font-size: 14px;
+    margin-block-end: 6px;
   }
-
-  // ─── Sidebar: skills/tech tags ─────────────────────────────────────────
 
   &__skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
-  &__skill-tag {
-    padding: 0.2rem 0.55rem;
-    background: rgba(239, 187, 53, 0.18);
-    border: 1px solid rgba(239, 187, 53, 0.3);
-    border-radius: 4px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: $cv-accent;
-    letter-spacing: 0.02em;
-
-    @media print {
-      font-size: 0.62rem;
-      padding: 0.15rem 0.45rem;
-    }
-  }
-
-  // ─── Sidebar: education ────────────────────────────────────────────────
-
-  &__edu-item {
-    margin-bottom: 0.85rem;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  &__edu-degree {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: $cv-sidebar-text;
-    line-height: 1.3;
-
-    @media print {
-      font-size: 0.7rem;
-    }
-  }
-
-  &__edu-school {
-    margin-top: 0.15rem;
-    font-size: 0.72rem;
-    color: $cv-sidebar-muted;
-
-    @media print {
-      font-size: 0.65rem;
-    }
-  }
-
-  &__edu-dates {
-    margin-top: 0.1rem;
-    font-size: 0.68rem;
-    color: rgba(255, 255, 255, 0.4);
-    letter-spacing: 0.03em;
-
-    @media print {
-      font-size: 0.62rem;
-    }
-  }
-
-  // ─── Sidebar: project & freelance items ───────────────────────────────
-
-  &__side-item {
-    margin-bottom: 0.75rem;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  &__side-item-name {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: $cv-sidebar-text;
-
-    a {
-      &:hover {
-        color: $cv-accent;
-      }
-    }
-
-    @media print {
-      font-size: 0.68rem;
-    }
-  }
-
-  &__side-item-desc {
-    margin-top: 0.1rem;
-    font-size: 0.68rem;
-    color: $cv-sidebar-muted;
-    line-height: 1.35;
-
-    @media print {
-      font-size: 0.62rem;
-    }
-  }
-
-  &__side-item-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem;
-    margin-top: 0.3rem;
-  }
-
-  &__side-item-tag {
-    padding: 0.1rem 0.35rem;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 3px;
-    font-size: 0.6rem;
-    color: rgba(255, 255, 255, 0.5);
-    letter-spacing: 0.02em;
-    font-family: "Courier New", monospace;
-  }
-
-  // ─── Sidebar: volunteering & talks ────────────────────────────────────
-
-  &__vol-item {
-    margin-bottom: 0.75rem;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  &__vol-name {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: $cv-sidebar-text;
-
-    @media print {
-      font-size: 0.68rem;
-    }
-  }
-
-  &__vol-desc {
-    margin-top: 0.1rem;
-    font-size: 0.68rem;
-    color: $cv-sidebar-muted;
-    line-height: 1.35;
-
-    @media print {
-      font-size: 0.62rem;
-    }
-  }
-
-  &__vol-dates {
-    margin-top: 0.1rem;
-    font-size: 0.64rem;
-    color: rgba(255, 255, 255, 0.35);
-    letter-spacing: 0.03em;
-
-    @media print {
-      font-size: 0.58rem;
-    }
-  }
-
-  // ─── Main content (right column, white) ──────────────────────────────────
-
-  &__main {
-    grid-area: main;
-    position: relative;
-    z-index: 1; // render above .cv__card::before stripe
-    padding: 1.75rem 2rem;
-    background: $cv-white; // explicit white bg so main column covers the stripe
-
-    @media print {
-      padding: 1.25rem 1.5rem;
-    }
-  }
-
-  &__section {
-    margin-bottom: 1.75rem;
-
-    // Extra top breathing room before each section title (not the first one)
-    & + & {
-      margin-top: 0.5rem;
-    }
-
-    @media print {
-      margin-bottom: 1.1rem;
-
-      & + & {
-        margin-top: 0.35rem;
-      }
-    }
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  &__section-title {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid $cv-accent;
-    font-size: 0.7rem;
+  &__skills dt {
+    color: var(--cv-cool);
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: $cv-dark;
-
-    @media print {
-      margin-bottom: 0.6rem;
-      padding-bottom: 0.35rem;
-      border-bottom-width: 1.5px;
-    }
   }
 
-  // ─── About / summary text ─────────────────────────────────────────────
+  &__skills dd,
+  &__school,
+  &__contact,
+  &__job-content,
+  &__work-name {
+    overflow-wrap: anywhere;
+  }
 
-  &__about {
-    font-size: 0.83rem;
-    color: $cv-text-light;
-    line-height: 1.65;
+  &__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+    font-style: normal;
+  }
 
-    p {
-      margin-bottom: 0.6rem;
+  &__contact-item a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
 
-      &:last-child {
-        margin-bottom: 0;
+  &__contact-short {
+    display: none;
+  }
+
+  @media screen {
+    &__contact-item a {
+      text-decoration: none;
+
+      &:hover {
+        background: var(--editor-tint);
+        text-decoration: underline;
       }
     }
-
-    strong {
-      color: $cv-text;
-      font-weight: 600;
-    }
-
-    em {
-      font-style: italic;
-    }
-
-    @media print {
-      font-size: 0.73rem;
-      line-height: 1.5;
-    }
   }
 
-  // ─── Experience timeline ──────────────────────────────────────────────
+  &__buffer {
+    --cv-buffer-padding-block: 16px;
+
+    order: -1;
+    padding-block: var(--cv-buffer-padding-block);
+  }
+
+  &__header {
+    border-block-end: 1px solid var(--cv-rule);
+    padding-block-end: 10px;
+    margin-block-end: 8px;
+  }
+
+  &__header-title,
+  &__stack,
+  &__job-dates,
+  &__line-number,
+  &__previous {
+    font-size: 11px;
+  }
+
+  &__header-name {
+    margin-block: 4px 6px;
+    font-size: clamp(1.5rem, 6vw, 1.875rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
 
   &__timeline {
-    position: relative;
-
-    // Vertical line: runs from the first dot to the last dot
-    &::before {
-      content: "";
-      position: absolute;
-      left: 5px;
-      top: 14px; // start below the first dot centre
-      bottom: 14px; // stop above the last dot centre
-      width: 2px;
-      background: $cv-timeline-line;
-
-      @media print {
-        left: 4px;
-        top: 11px;
-        bottom: 11px;
-        width: 1.5px;
-      }
-    }
+    border-inline-start: 1px solid var(--cv-rule);
   }
 
   &__job {
-    position: relative;
-    padding-left: 1.75rem;
-    margin-bottom: 1.25rem;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    border-block-start: 1px solid var(--cv-rule);
+    padding: 7px 10px 7px 5px;
+    break-inside: avoid;
+  }
 
-    @media print {
-      padding-left: 1.4rem;
-      margin-bottom: 0.85rem;
-    }
+  &__job--current {
+    box-shadow: inset 1px 0 var(--editor-accent);
+    background: var(--editor-tint);
 
-    &:last-child {
-      margin-bottom: 0;
-    }
-
-    // Timeline dot
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 3px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: $cv-accent;
-      border: 2px solid $cv-white;
-      box-shadow: 0 0 0 2px $cv-accent;
-
-      @media print {
-        width: 10px;
-        height: 10px;
-        top: 6px;
-        left: 0;
-      }
+    .cv__line-number,
+    .cv__job-dates {
+      color: var(--cv-syntax);
     }
   }
 
   &__job-header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: start;
-    gap: 0.5rem;
-    margin-bottom: 0.2rem;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
   }
 
   &__job-company {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: $cv-dark;
-    line-height: 1.2;
+    font-size: 14px;
+  }
 
-    a {
-      &:hover {
-        color: $cv-accent;
+  &__job-company a,
+  &__work-name a,
+  &__school a {
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  &__job-role,
+  &__job-dates,
+  &__line-number,
+  &__stack,
+  &__previous {
+    color: var(--cv-cool);
+  }
+
+  &__job-desc,
+  &__stack {
+    margin-block-start: 2px;
+  }
+
+  &__stack {
+    line-height: 1.25;
+  }
+
+  &__previous {
+    border-block-start: 1px solid var(--cv-rule);
+    padding: 10px 10px 5px 0;
+  }
+
+  &__work {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    border-block-start: 1px solid var(--cv-rule);
+    margin-block-start: 10px;
+    padding-block-start: 10px;
+  }
+
+  &__work-name {
+    font-size: 12px;
+  }
+
+  &__work-list {
+    display: grid;
+    gap: 6px;
+
+    li {
+      break-inside: avoid;
+    }
+  }
+
+  &__vim-eof {
+    display: none;
+    margin-block-start: 12px;
+    color: var(--cv-cool);
+    opacity: 0.45;
+  }
+
+  &__statusline {
+    display: flex;
+    min-block-size: 44px;
+    border-block-start: 1px solid var(--cv-rule);
+    align-items: stretch;
+    background: var(--editor-surface);
+    color: var(--editor-chrome-foreground);
+    font-size: 10px;
+    font-weight: 700;
+
+    > span,
+    > a {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+    }
+  }
+
+  &__statusline &__mode {
+    padding-inline-end: 16px;
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%);
+  }
+
+  &__branch,
+  &__folio {
+    color: var(--editor-accent);
+  }
+
+  &__branch svg {
+    inline-size: 13px;
+    block-size: 13px;
+  }
+
+  &__folio,
+  &__status-file {
+    border-inline-start: 1px solid var(--cv-rule);
+  }
+
+  &__folio--switch {
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--cv-selection);
+      color: var(--cv-syntax);
+    }
+  }
+
+  &__encoding,
+  &__folio {
+    margin-inline-start: auto;
+  }
+
+  &__statusline &__encoding,
+  &__statusline &__print-only {
+    display: none;
+  }
+
+  &__shortcuts,
+  &__shortcut-help {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 4px 8px;
+    border: 0;
+    border-inline-start: 1px solid var(--cv-rule);
+    background: transparent;
+    color: var(--cv-syntax);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      visibility: hidden;
+    }
+  }
+
+  &__shortcut-help {
+    font-family: "Courier New", monospace;
+    font-size: 9px;
+
+    @media (scripting: enabled) {
+      &:disabled {
+        visibility: visible;
+      }
+    }
+  }
+
+  &__shortcut-heading {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-end: 12px;
+
+    h2 {
+      flex: 0 1 auto;
+      inline-size: max-content;
+      max-inline-size: 100%;
+      min-inline-size: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-size: 16px;
+    }
+
+    .cv__shortcuts {
+      flex: none;
+      inline-size: 72px;
+      margin-inline-start: auto;
+      padding-inline: 8px;
+      border: 1px solid var(--cv-rule);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  }
+
+  &__shortcuts[aria-pressed="false"] {
+    border-color: var(--editor-accent);
+    background: var(--editor-tint);
+    color: var(--cv-cool);
+  }
+
+  &__shortcut-dialog {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    inline-size: min(28rem, calc(100vw - 32px));
+    max-block-size: calc(100dvh - 32px);
+    overflow: auto;
+    margin: 0;
+    @include editor-dialog.chrome;
+
+    white-space: normal;
+    font-weight: 400;
+    color-scheme: var(--editor-color-scheme);
+    transform: translate(-50%, -50%);
+
+    &::backdrop {
+      @include editor-dialog.backdrop;
+    }
+
+    .cv__shortcut-heading h2 {
+      margin: 0;
+    }
+
+    ul {
+      display: grid;
+      min-inline-size: 0;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: grid;
+      min-inline-size: 0;
+      grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+      align-items: start;
+      gap: 8px;
+
+      kbd {
+        min-inline-size: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      span {
+        min-inline-size: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
     }
 
-    @media print {
-      font-size: 0.78rem;
+    button {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--cv-rule);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: 2px;
     }
   }
 
-  &__job-dates {
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: $cv-text-light;
-    white-space: nowrap;
-    text-align: right;
-
-    @media print {
-      font-size: 0.63rem;
-    }
+  &__about-section {
+    grid-column: 1 / -1;
+    border-block-start: 1px solid var(--cv-rule);
+    padding-block-start: 10px;
   }
 
-  &__job-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.4rem;
-    flex-wrap: wrap;
-  }
+  &__about {
+    line-height: 1.6;
 
-  &__job-role {
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: $cv-accent;
-    letter-spacing: 0.02em;
-
-    @media print {
-      font-size: 0.68rem;
-    }
-  }
-
-  &__job-location {
-    font-size: 0.72rem;
-    color: $cv-text-light;
-
-    &::before {
-      content: "·";
-      margin-right: 0.5rem;
-    }
-
-    @media print {
-      font-size: 0.64rem;
-    }
-  }
-
-  &__job-desc {
-    font-size: 0.78rem;
-    color: $cv-text-light;
-    line-height: 1.55;
-
-    @media print {
-      font-size: 0.66rem;
-      line-height: 1.38;
-    }
-  }
-
-  // ─── Freelance list (in main column) ─────────────────────────────────
-  //
-  // Dot-row layout: each item is a single row with an accent dot on the left,
-  // the URL (bold, accent colour) and the description separated by an em dash.
-  // Consistent with the experience timeline visual language. No cards, no grid.
-
-  &__freelance-list {
-    // Use native browser bullets (disc) — no custom accent dots
-    list-style: disc;
-    padding-left: 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-
-    @media print {
-      gap: 0.3rem;
-      padding-left: 1rem;
-    }
-  }
-
-  &__freelance-item {
-    // Inherit disc bullet from list-style on the parent ul
-    line-height: 1.4;
-
-    @media print {
-      line-height: 1.35;
-    }
-  }
-
-  &__freelance-name {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: $cv-text;
-
-    @media print {
-      font-size: 0.69rem;
-    }
-  }
-
-  &__freelance-desc {
-    display: block;
-    font-size: 0.72rem;
-    color: $cv-text-light;
-    line-height: 1.4;
-
-    @media print {
-      font-size: 0.63rem;
-    }
-  }
-
-  // ─── Divider between sections ─────────────────────────────────────────
-
-  &__divider {
-    height: 1px;
-    background: $cv-border;
-    margin: 1.5rem 0;
-
-    @media print {
-      margin: 0.9rem 0;
-    }
-  }
-
-  // ─── Print visibility modifiers ──────────────────────────────────────────
-  //
-  // Sections hidden on print (visible on screen only):
-  //   - cv__sidebar-section--print-hidden  → volunteering, talks
-  //   - cv__side-item--print-hidden        → sargantanacode.es project
-  //   - cv__section--print-hidden          → freelance (main column)
-
-  &__sidebar-section--print-hidden,
-  &__side-item--print-hidden,
-  &__section--print-hidden {
-    @media print {
-      display: none !important;
-    }
-  }
-
-  // ─── Contact item screen-only filter ─────────────────────────────────────
-  // Items marked --screen-hidden are only shown on print
-  &__contact-item--screen-hidden {
-    @media screen {
-      display: none;
-    }
-  }
-
-  // Items marked --print-hidden are only shown on screen
-  &__contact-item--print-hidden {
-    @media print {
-      display: none !important;
+    p + p {
+      margin-block-start: 8px;
     }
   }
 }
 
-// ─── Print-specific global overrides ───────────────────────────────────────
-
-@media print {
-  @page {
-    size: A4;
-    margin: 18mm 0;
+// Tablet and A4 share the compact two-column geometry, not the scrolling behavior.
+@mixin cv-two-column-layout {
+  &__editor-bar {
+    grid-template-columns: var(--cv-rail-width) minmax(0, 1fr) auto;
   }
 
-  html,
-  body {
-    background: $cv-white;
+  &__pane-label,
+  &__statusline &__encoding {
+    display: flex;
   }
 
-  body.cv-page {
-    background: $cv-white;
-    font-size: 15px;
+  &__explorer {
+    display: block;
   }
 
-  // Avoid breaking individual timeline entries mid-entry
-  .cv__job {
-    break-inside: avoid;
+  &__tab {
+    min-block-size: 34px;
   }
 
-  // Avoid breaking individual sidebar items (projects, edu, vol) mid-entry
-  .cv__side-item,
-  .cv__edu-item,
-  .cv__vol-item {
-    break-inside: avoid;
+  &__workspace {
+    display: grid;
+    grid-template-columns: var(--cv-rail-width) minmax(0, 1fr);
   }
 
-  // Keep entire sidebar sections together when they fit on one page
-  .cv__sidebar-section {
-    break-inside: avoid;
+  &__sidebar {
+    padding: 12px;
+    border-block-start: 0;
+    border-inline-end: 1px solid var(--cv-rule);
   }
 
-  // Keep section titles glued to their first child
-  .cv__section-title,
-  .cv__sidebar-title {
-    break-after: avoid;
+  &__buffer {
+    order: 0;
+    padding-inline: 28px 20px;
   }
 
-  // Force "Sobre mí / About me" section to always start on a new page.
-  .cv__section--page-break {
-    break-before: page;
-    padding-top: 1.25rem;
+  &__header-name {
+    font-size: 30px;
   }
 
-  // ── JS-injected print helpers ───────────────────────────────────────────
+  &__job-header {
+    flex-direction: row;
+  }
 
-  // Dark stripe injected by JS before printing.
-  // position:fixed in print = painted on EVERY page, full page height,
-  // regardless of content length. This is the reliable way to get a
-  // persistent sidebar background across all print pages.
-  .cv__print-stripe {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 28%; // must match grid-template-columns in .cv__card
-    height: 100%;
-    background: $cv-dark;
-    -webkit-print-color-adjust: exact;
+  &__skills {
+    grid-template-columns: none;
+  }
+
+  &__work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  }
+
+  &__contact {
+    display: grid;
+    gap: 4px;
+  }
+
+  &__contact-item a {
+    display: inline;
+  }
+
+  &__folio {
+    margin-inline-start: 0;
+  }
+}
+
+@include mixins.screen {
+  .cv-page {
+    color-scheme: var(--editor-color-scheme);
+
+    // The local Astro toolbar is not part of the editor chrome.
+    astro-dev-toolbar {
+      display: none;
+    }
+  }
+
+  .cv {
+    &__card {
+      block-size: 100dvh;
+      min-block-size: 0;
+    }
+
+    &__editor-bar,
+    &__statusline {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: vars.$breakpoint-mobile-max) {
+      &__explorer + &__sidebar-section {
+        border-block-start: 0;
+      }
+
+      &__tabs {
+        min-inline-size: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+      }
+
+      &__tab {
+        flex: none;
+        padding-inline: 8px;
+        white-space: nowrap;
+      }
+
+      &__statusline {
+        flex-wrap: nowrap;
+        min-inline-size: 0;
+
+        .cv__branch {
+          display: none;
+        }
+
+        .cv__status-file {
+          flex: 0 1 auto;
+          min-inline-size: 0;
+        }
+
+        .cv__status-file--summary,
+        .cv__status-file--detail {
+          flex: 1 1 0;
+        }
+
+        .cv__shortcut-help,
+        .cv__folio--switch {
+          flex: none;
+          min-inline-size: 44px;
+          margin-inline-start: 0;
+        }
+      }
+
+      &__contact {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+
+        .cv__contact-label:has(+ .cv__contact-short) {
+          display: none;
+        }
+
+        .cv__contact-short {
+          display: inline;
+        }
+
+        a {
+          inline-size: 100%;
+          min-inline-size: 0;
+          min-block-size: 44px;
+          overflow-wrap: anywhere;
+        }
+      }
+
+      &__actions {
+        flex-wrap: nowrap;
+      }
+    }
+
+    &__workspace {
+      min-block-size: 0;
+      overflow: auto;
+    }
+
+    &__sidebar:focus-visible,
+    &__buffer:focus-visible,
+    &__buffer:focus-within {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: -2px;
+    }
+
+    // The experience buffer is a scroll target, not a tab stop, so the pane ring
+    // above marks it instead of a box around the whole section.
+    &__buffer-detail:focus-visible {
+      outline: none;
+    }
+
+    &:has(.cv__sidebar:focus-within) {
+      .cv__pane-label {
+        color: var(--cv-syntax);
+        background: var(--cv-bg);
+        box-shadow: inset 0 2px var(--editor-accent);
+      }
+    }
+
+    &__header-profile {
+      display: none;
+    }
+  }
+}
+
+@include mixins.screen {
+  @media (max-width: vars.$breakpoint-mobile-max) {
+    .cv__statusline .cv__status-file > span {
+      display: block;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+@include mixins.small-and-up {
+  .cv-page {
+    font-size: 12px;
+  }
+
+  .cv {
+    @include cv-two-column-layout;
+
+    &__action {
+      inline-size: 36px;
+      min-block-size: auto;
+    }
+
+    &__vim-eof {
+      display: grid;
+    }
+
+    &__workspace {
+      overflow: visible;
+    }
+
+    &__sidebar,
+    &__buffer {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+  }
+}
+
+@include mixins.medium-and-up {
+  .cv-page {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .cv {
+    --cv-rail-width: clamp(208px, 20vw, 248px);
+
+    &__sidebar {
+      padding: 16px;
+    }
+
+    &__buffer {
+      --cv-buffer-padding-block: 24px;
+
+      padding-inline: 32px;
+    }
+
+    &__job-desc {
+      max-inline-size: 80ch;
+    }
+
+    &__work {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+  }
+}
+
+@include mixins.print {
+  html {
+    background: editor.$paper;
     print-color-adjust: exact;
-    z-index: 0; // behind sidebar content (z-index: 1) and main (z-index: 1)
   }
 
-  // Dark padding rectangle injected by JS before printing.
-  // Covers the top of the sidebar on page 2 (from top:0 to top:header_height).
-  // Since the header only exists on page 1, this rectangle fills the empty
-  // space at the top of the sidebar on page 2, creating the visual illusion
-  // of padding — equivalent to what @page margin gives on the main column.
-  // height is set inline by JS in mm units.
+  .cv-page {
+    font-size: 12px;
+  }
+
+  .cv {
+    @include cv-two-column-layout;
+
+    --cv-fg: #{editor.$ink};
+    --cv-bg: #{editor.$paper};
+    --cv-rail: #{editor.$rail-paper};
+    --cv-cool: #{editor.$muted};
+    --cv-rule: #{editor.$line};
+    --cv-syntax: #{editor.$accent-ink};
+    --cv-selection: #{editor.$tint};
+
+    inline-size: editor.$a4-width;
+    margin: 0;
+
+    :focus {
+      outline: none;
+    }
+
+    &__card {
+      min-block-size: editor.$print-frame;
+    }
+
+    &__editor-bar,
+    &__statusline {
+      break-inside: avoid;
+    }
+
+    &__file--buffer,
+    &__tab--buffer {
+      color: editor.$ink;
+    }
+
+    &__actions,
+    &__screen-only,
+    &__statusline &__screen-only,
+    &__shortcut-dialog {
+      display: none;
+    }
+
+    &__statusline {
+      min-block-size: 28px;
+    }
+
+    &__files &__print-only {
+      display: list-item;
+    }
+
+    &__contact-item.cv__print-only {
+      display: inline;
+    }
+
+    &__statusline &__print-only {
+      display: flex;
+    }
+
+    &__section-title,
+    &__sidebar-title {
+      break-after: avoid;
+    }
+  }
 }

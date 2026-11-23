@@ -1,0 +1,23 @@
+---
+import Icon from "@components/Icon.astro";
+import { t } from "@locales";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+}
+
+const { lang } = Astro.props;
+---
+
+<button
+  class="cv__action theme-switcher cv__screen-only"
+  id="theme-toggle"
+  type="button"
+  aria-label={t(lang, "menu.switchTheme")}
+  title={t(lang, "menu.switchTheme")}
+>
+  <Icon name="sun" size="md" class="theme-switcher__icon theme-switcher__icon--sun" />
+  <Icon name="moon" size="md" class="theme-switcher__icon theme-switcher__icon--moon" />
+</button>

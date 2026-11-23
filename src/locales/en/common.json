@@ -13,6 +13,28 @@
     "switchTheme": "Switch Theme",
     "search": "Search"
   },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "explorer": "Explorer",
+    "explorerLabel": "EXPLORER",
+    "status": "Status",
+    "buffers": "Buffers",
+    "shortcuts": "Shortcuts",
+    "toggleShortcuts": "Enable or disable keyboard shortcuts",
+    "shortcutHelp": "?: Help",
+    "shortcutDialogTitle": "Keyboard shortcuts",
+    "closeShortcutHelp": "Close",
+    "help": {
+      "panes": "Focus explorer / buffer",
+      "exploreOrScroll": "Traverse explorer links or scroll the pane",
+      "endStart": "Go to end / start",
+      "cycleTabs": "Next / previous tab",
+      "selectTab": "Select tab by position",
+      "pageScroll": "Scroll one page",
+      "openHelp": "Open this help",
+      "closeHelp": "Close help"
+    }
+  },
   "resume": {
     "me": "About me",
     "experience": "Experience",
@@ -330,6 +352,28 @@
     "reviewsOtherLanguages": "Reviews in Other Languages"
   },
   "cv": {
+    "editor": {
+      "explorer": "CV file explorer",
+      "label": "EXPLORER",
+      "buffers": "CV buffers",
+      "shortcuts": "Enable or disable keyboard shortcuts",
+      "contact": "Contact",
+      "previous": "Earlier",
+      "expFile": "experience.md",
+      "skillsFile": "skills.md",
+      "projectsFile": "projects.md",
+      "freelanceFile": "freelance.md",
+      "eduFile": "education.md",
+      "contactFile": "contact.md",
+      "volunteeringFile": "volunteering.md",
+      "talksFile": "talks.md",
+      "aboutFile": "about.md",
+      "languages": "Languages",
+      "backend": "Backend and web",
+      "infra": "Infrastructure",
+      "testing": "Testing",
+      "pageKeys": "Space/Shift+Space"
+    },
     "title": "Curriculum Vitae",
     "description": "Curriculum Vitae of Francisco Javier Palacios Pérez, Software Developer",
     "sections": {

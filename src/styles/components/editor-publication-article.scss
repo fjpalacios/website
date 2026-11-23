@@ -1,0 +1,135 @@
+@use "../variables" as vars;
+@use "../design/editor-reading" as editor-reading;
+@use "./editor-publications-frame" as frame;
+
+.editor-publication-article {
+  @include frame.frame;
+  color: var(--editor-foreground);
+
+  &__categories {
+    margin-block-start: 24px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--editor-rule);
+    font-size: 12px;
+
+    h2,
+    ul {
+      margin: 0;
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      color: var(--editor-accent);
+    }
+  }
+
+  .share {
+    margin-block-start: 24px;
+  }
+
+  @include editor-reading.textual-links;
+}
+
+// Legacy global link transitions otherwise interpolate editor text during a theme swap.
+.shell[data-editor-route="posts"] {
+  :is(.cv__tab, .cv__file, .shell__contacts a) {
+    transition: none;
+  }
+}
+
+.editor-publication-masthead {
+  min-inline-size: 0;
+  margin-block-end: 20px;
+
+  &__breadcrumbs {
+    @include frame.breadcrumbs;
+
+    span:last-child {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(18px, 2vw, 22px);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  time {
+    display: block;
+    color: var(--editor-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__banner {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    margin-block-start: 20px;
+    border: 1px solid var(--editor-rule);
+    object-fit: contain;
+  }
+}
+
+.editor-publication-article__body {
+  min-inline-size: 0;
+  max-inline-size: 68ch;
+  margin: 0;
+  padding-inline: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-block-start: 0;
+  }
+
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-block: 24px 8px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    scroll-margin-block-start: 16px;
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote {
+    margin-block: 0 16px;
+  }
+
+  img,
+  video,
+  iframe {
+    max-inline-size: 100%;
+  }
+
+  pre {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  :where(a) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: vars.$breakpoint-mobile-max) {
+  .editor-publication-article__body {
+    font-size: 13px;
+  }
+}

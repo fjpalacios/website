@@ -13,6 +13,28 @@
     "switchTheme": "Cambia tema",
     "search": "Buscar"
   },
+  "shell": {
+    "skipToContent": "Saltar al contenido",
+    "explorer": "Explorador",
+    "explorerLabel": "EXPLORADOR",
+    "status": "Estado",
+    "buffers": "Búferes",
+    "shortcuts": "Atajos",
+    "toggleShortcuts": "Activar o desactivar atajos de teclado",
+    "shortcutHelp": "?: Ayuda",
+    "shortcutDialogTitle": "Atajos de teclado",
+    "closeShortcutHelp": "Cerrar",
+    "help": {
+      "panes": "Enfocar explorador / búfer",
+      "exploreOrScroll": "Recorrer enlaces del explorador o desplazar el panel",
+      "endStart": "Ir al final / inicio",
+      "cycleTabs": "Pestaña siguiente / anterior",
+      "selectTab": "Ir a pestaña por posición",
+      "pageScroll": "Desplazar una página",
+      "openHelp": "Abrir esta ayuda",
+      "closeHelp": "Cerrar la ayuda"
+    }
+  },
   "resume": {
     "me": "Sobre mí",
     "experience": "Experiencia",
@@ -330,6 +352,28 @@
     "reviewsOtherLanguages": "Reseñas en otros idiomas"
   },
   "cv": {
+    "editor": {
+      "explorer": "Explorador del CV",
+      "label": "EXPLORADOR",
+      "buffers": "Búferes del CV",
+      "shortcuts": "Activar o desactivar atajos de teclado",
+      "contact": "Contacto",
+      "previous": "Anteriores",
+      "expFile": "experiencia.md",
+      "skillsFile": "tecnologias.md",
+      "projectsFile": "proyectos.md",
+      "freelanceFile": "freelance.md",
+      "eduFile": "formacion.md",
+      "contactFile": "contacto.md",
+      "volunteeringFile": "voluntariado.md",
+      "talksFile": "charlas.md",
+      "aboutFile": "sobre-mi.md",
+      "languages": "Lenguajes",
+      "backend": "Backend y web",
+      "infra": "Infraestructura",
+      "testing": "Pruebas",
+      "pageKeys": "Espacio/Mayús+Espacio"
+    },
     "title": "Currículum Vitae",
     "description": "Currículum Vitae de Francisco Javier Palacios Pérez, Desarrollador de Software",
     "sections": {

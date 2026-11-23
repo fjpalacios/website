@@ -1,0 +1,39 @@
+---
+import Icon from "@components/Icon.astro";
+
+interface Props {
+  label: string;
+  files: {
+    href: string;
+    label: string;
+    current?: "page";
+    className?: string;
+    itemClass?: string;
+    visualFilename?: string;
+  }[];
+}
+
+const { label, files } = Astro.props;
+---
+
+<nav class="cv__explorer" aria-label={label} data-editor-explorer>
+  <p class="cv__root">
+    <span aria-hidden="true">&#9662;</span> {"~/fjp.es"}
+  </p>
+  <ul class="cv__files">
+    {files.map((file) => (
+      <li class={file.itemClass}>
+        <a
+          class:list={["cv__file", file.className, file.visualFilename && "cv__file--named"]}
+          href={file.href}
+          aria-current={file.current}
+          aria-label={file.visualFilename ? `${file.visualFilename} ${file.label}` : undefined}
+          data-visual-filename={file.visualFilename}
+        >
+          <Icon name="file-text" size="xs" />
+          <span class={file.visualFilename ? "cv__file-description" : undefined}>{file.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
