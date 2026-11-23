@@ -9,6 +9,7 @@
     "build": "astro build && bun run pagefind --site dist",
     "build:clean": "bun run clean:dist && astro build && bun run pagefind --site dist",
     "build:preview": "bun run build && astro preview",
+    "cv:pdf": "node scripts/cv-pdf.js",
     "postbuild": "bun run scripts/copy-pagefind-dev.ts",
     "preview": "astro preview",
     "preview:host": "astro preview --host",
