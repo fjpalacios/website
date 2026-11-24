@@ -8,9 +8,10 @@ interface Props {
   lang: LanguageKey;
   translationSlug?: string; // Slug of the translated version (from i18n field)
   disabled?: boolean; // True if translation doesn't exist
+  editorShell?: boolean;
 }
 
-const { lang, translationSlug, disabled = false } = Astro.props;
+const { lang, translationSlug, disabled = false, editorShell = false } = Astro.props;
 
 // Determine target language using centralized helper
 const targetLang = getAlternateLang(lang);
@@ -43,49 +44,59 @@ const translatedUrl = disabled ? "#" : getTranslatedUrl();
 // Language label and code
 const langCode = targetLang.toUpperCase();
 const flagLabel = t(lang, targetLang === getDefaultLanguageCode() ? "menu.toSpanish" : "menu.toEnglish");
+const accessibleLabel = `${langCode} \u2014 ${flagLabel}`;
 ---
 
-<button
-  type="button"
-  class="language-switcher"
-  data-lang-url={translatedUrl}
-  disabled={disabled}
-  aria-label={`${langCode} — ${flagLabel}`}
-  title={flagLabel}
->
-  <span class="language-switcher__text">{langCode}</span>
-</button>
+{editorShell && !disabled ? (
+  <a
+    class="language-switcher"
+    href={translatedUrl}
+    data-lang-url={translatedUrl}
+    aria-label={accessibleLabel}
+    title={flagLabel}
+  >
+    <span class="language-switcher__text">{langCode}</span>
+  </a>
+) : (
+  <button
+    type="button"
+    class="language-switcher"
+    data-lang-url={translatedUrl}
+    disabled={disabled}
+    aria-label={accessibleLabel}
+    title={flagLabel}
+  >
+    <span class="language-switcher__text">{langCode}</span>
+  </button>
+)}
 
 <script>
   // Preserve hash and query params when switching languages
   // This runs on the client side to capture hash fragments (which aren't sent to server)
   function setupLanguageSwitcher() {
-    const button = document.querySelector(".language-switcher");
+    const switcher = document.querySelector<HTMLAnchorElement | HTMLButtonElement>(".language-switcher[data-lang-url]");
 
-    if (!button || button.disabled) return;
+    if (!switcher || (switcher instanceof HTMLButtonElement && switcher.disabled)) return;
 
     // Remove any existing listener to avoid duplicates
-    const existingHandler = button.__langSwitchHandler;
-    if (existingHandler) {
-      button.removeEventListener("click", existingHandler);
-    }
+    const existingHandler = switcher.__langSwitchHandler;
+    if (existingHandler) switcher.removeEventListener("click", existingHandler);
 
-    // Create new handler
-    const handler = () => {
-      const baseUrl = button.getAttribute("data-lang-url");
-      const currentSearch = window.location.search;
-      const currentHash = window.location.hash;
-      const targetUrl = baseUrl + currentSearch + currentHash;
-
-      window.location.href = targetUrl;
+    const handler = (event: MouseEvent) => {
+      if (
+        switcher instanceof HTMLAnchorElement &&
+        (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      const baseUrl = switcher.getAttribute("data-lang-url");
+      window.location.href = baseUrl + window.location.search + window.location.hash;
     };
 
-    // Store handler reference and add listener
-    button.__langSwitchHandler = handler;
-    button.addEventListener("click", handler);
-
-    // Mark as ready for E2E tests
-    button.setAttribute("data-lang-switcher-ready", "true");
+    switcher.__langSwitchHandler = handler;
+    switcher.addEventListener("click", handler);
+    switcher.setAttribute("data-lang-switcher-ready", "true");
   }
 
   // Run on initial load and after each View Transition

@@ -1,0 +1,23 @@
+---
+import type { ContactItem } from "@types/content";
+
+interface Props {
+  items: ContactItem[];
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<section class="shell__rail-section" aria-label={label}>
+  <p class="shell__rail-title">{label}</p>
+  <ul class="shell__contacts">
+    {items.map((item) => (
+      <li class={`shell__contact--${item.icon}`}>
+        <a href={item.link} aria-label={`${item.name}: ${item.text}`}>
+          {["github", "linkedin", "x"].includes(item.icon) ? `${item.name}: ${item.text}` : item.text}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
