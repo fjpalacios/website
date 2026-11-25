@@ -29,6 +29,220 @@ async function _pageExists(page: Page, url: string): Promise<boolean> {
 }
 
 test.describe("Search Functionality", () => {
+  test.describe("Editor search styling", () => {
+    for (const lang of ["es", "en"] as const) {
+      for (const theme of ["dark", "light"] as const) {
+        test(`${lang} ${theme} keeps search controls usable at 320px`, async ({ page }) => {
+          await page.addInitScript((selectedTheme) => localStorage.setItem("theme", selectedTheme), theme);
+          await page.setViewportSize({ width: 320, height: 720 });
+          await page.goto(`/${lang}/`);
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+          await page.locator(".cv__shortcut-help").click();
+          const helpChrome = await page.locator(".cv__shortcut-dialog").evaluate((element) => {
+            const style = getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+            const backdrop = getComputedStyle(element, "::backdrop");
+            const title = element.querySelector<HTMLElement>("h2")!;
+            return {
+              background: style.backgroundColor,
+              color: style.color,
+              border: style.borderTopColor,
+              borderWidth: style.borderTopWidth,
+              padding: style.paddingTop,
+              font: style.fontFamily,
+              fontSize: style.fontSize,
+              lineHeight: style.lineHeight,
+              shadow: style.boxShadow,
+              backdrop: backdrop.backgroundColor,
+              backdropFilter: backdrop.backdropFilter,
+              center: [rect.x + rect.width / 2, rect.y + rect.height / 2],
+              title: { visible: title.getBoundingClientRect().height > 0, fontSize: getComputedStyle(title).fontSize },
+            };
+          });
+          await page.keyboard.press("Escape");
+          await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+          const modal = page.locator("#searchModal");
+          await expect(modal).toHaveAttribute("aria-hidden", "false");
+          const dialog = page.locator(".search-modal__content");
+          await page.waitForTimeout(250);
+          const searchChrome = await dialog.evaluate((element) => {
+            const style = getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+            const backdrop = getComputedStyle(document.querySelector(".search-modal__backdrop")!);
+            const title = document.querySelector<HTMLElement>("#search-title")!;
+            return {
+              background: style.backgroundColor,
+              color: style.color,
+              border: style.borderTopColor,
+              borderWidth: style.borderTopWidth,
+              padding: style.paddingTop,
+              font: style.fontFamily,
+              fontSize: style.fontSize,
+              lineHeight: style.lineHeight,
+              shadow: style.boxShadow,
+              backdrop: backdrop.backgroundColor,
+              backdropFilter: backdrop.backdropFilter,
+              center: [rect.x + rect.width / 2, rect.y + rect.height / 2],
+              title: { visible: title.getBoundingClientRect().height > 0, fontSize: getComputedStyle(title).fontSize },
+            };
+          });
+          expect(searchChrome.border).toBe(helpChrome.border);
+          expect(searchChrome.borderWidth).toBe(helpChrome.borderWidth);
+          expect(searchChrome.padding).toBe(helpChrome.padding);
+          expect(searchChrome.font).toBe(helpChrome.font);
+          expect(searchChrome.fontSize).toBe(helpChrome.fontSize);
+          expect(searchChrome.lineHeight).toBe(helpChrome.lineHeight);
+          expect(searchChrome.shadow).toBe(helpChrome.shadow);
+          expect(searchChrome.backdrop).toBe("rgba(0, 0, 0, 0.72)");
+          expect(searchChrome.backdropFilter).toBe("none");
+          expect(searchChrome.title).toEqual({ visible: true, fontSize: "16px" });
+          expect(searchChrome.background).toBe(helpChrome.background);
+          expect(searchChrome.color).toBe(helpChrome.color);
+          expect(searchChrome.backdrop).toBe(helpChrome.backdrop);
+          expect(searchChrome.backdropFilter).toBe(helpChrome.backdropFilter);
+          expect(searchChrome.center[0]).toBeCloseTo(helpChrome.center[0], 0);
+          expect(searchChrome.center[1]).toBeCloseTo(helpChrome.center[1], 0);
+          const close = page.locator(".search-modal__close");
+          const input = page.locator(".pagefind-ui__search-input");
+          await expect(input).toBeVisible();
+          await input.focus();
+          await expect(input).toBeFocused();
+          await expect(input).toHaveCSS("outline-style", "solid");
+          await expect(input).toHaveCSS("outline-width", "2px");
+          await expect(input).toHaveCSS("outline-offset", "-2px");
+          await expect(input).toHaveCSS("border-color", "rgba(0, 0, 0, 0)");
+          await expect(input).toHaveCSS("box-shadow", "none");
+          const metrics = await page.evaluate(() => {
+            const dialog = document.querySelector<HTMLElement>(".search-modal__content")!;
+            const close = document.querySelector<HTMLElement>(".search-modal__close")!;
+            const input = document.querySelector<HTMLInputElement>(".pagefind-ui__search-input")!;
+            const style = getComputedStyle(dialog);
+            const rect = dialog.getBoundingClientRect();
+            return {
+              background: style.backgroundColor,
+              radius: style.borderRadius,
+              font: getComputedStyle(input).fontFamily,
+              fontSize: getComputedStyle(input).fontSize,
+              close: [close.getBoundingClientRect().width, close.getBoundingClientRect().height],
+              dialog: [rect.left, rect.right],
+              input: input.getBoundingClientRect().toJSON(),
+              container: document
+                .querySelector<HTMLElement>(".search-modal__container")!
+                .getBoundingClientRect()
+                .toJSON(),
+              clear: document
+                .querySelector<HTMLElement>(".pagefind-ui__search-clear")
+                ?.getBoundingClientRect()
+                .toJSON(),
+              scrollable: getComputedStyle(document.querySelector<HTMLElement>(".search-modal__container")!).overflowY,
+            };
+          });
+          expect(metrics.background).toBe(theme === "dark" ? "rgb(17, 21, 28)" : "rgb(240, 242, 245)");
+          expect(metrics.radius).toBe("0px");
+          expect(metrics.font).toContain("Noto Sans Mono");
+          expect(Number.parseFloat(metrics.fontSize)).toBeGreaterThanOrEqual(16);
+          expect(metrics.close[0]).toBeGreaterThanOrEqual(44);
+          expect(metrics.close[1]).toBeGreaterThanOrEqual(44);
+          expect(metrics.dialog[0]).toBeGreaterThanOrEqual(0);
+          expect(metrics.dialog[1]).toBeLessThanOrEqual(320);
+          expect(metrics.input.x).toBeGreaterThanOrEqual(metrics.dialog[0]);
+          expect(metrics.input.x + metrics.input.width).toBeLessThanOrEqual(metrics.dialog[1]);
+          expect(metrics.scrollable).toBe("auto");
+          await input.fill(lang === "es" ? "Stephen King" : "Git LFS");
+          const result = page.locator(".pagefind-ui__result").first();
+          await expect(result).toBeVisible({ timeout: 10000 });
+          await expect(result.locator("mark").first()).toBeVisible();
+          const resultGeometry = await page.evaluate(() => {
+            const container = document.querySelector<HTMLElement>(".search-modal__container")!;
+            const inner = document.querySelector<HTMLElement>(".pagefind-ui__result-inner")!;
+            const title = document.querySelector<HTMLElement>(".pagefind-ui__result-title")!;
+            const excerpt = document.querySelector<HTMLElement>(".pagefind-ui__result-excerpt")!;
+            const box = (element: HTMLElement) => {
+              const rect = element.getBoundingClientRect();
+              return { left: rect.left, right: rect.right, width: rect.width };
+            };
+            return {
+              clientWidth: container.clientWidth,
+              scrollWidth: container.scrollWidth,
+              viewport: box(container),
+              inner: box(inner),
+              title: box(title),
+              excerpt: box(excerpt),
+            };
+          });
+          expect(resultGeometry.scrollWidth).toBeLessThanOrEqual(resultGeometry.clientWidth);
+          for (const item of [resultGeometry.inner, resultGeometry.title, resultGeometry.excerpt]) {
+            expect(item.left).toBeGreaterThanOrEqual(resultGeometry.viewport.left);
+            expect(item.right).toBeLessThanOrEqual(resultGeometry.viewport.right);
+          }
+          const clear = page.locator(".pagefind-ui__search-clear");
+          const clearBox = await clear.boundingBox();
+          expect(clearBox?.width).toBeGreaterThanOrEqual(44);
+          expect(clearBox?.height).toBeGreaterThanOrEqual(44);
+          const interactionMetrics = await page.evaluate(() => {
+            const input = document.querySelector<HTMLInputElement>(".pagefind-ui__search-input")!;
+            const icon = document.querySelector<HTMLElement>(".pagefind-ui__search-icon");
+            const clear = document.querySelector<HTMLElement>(".pagefind-ui__search-clear")!;
+            const container = document.querySelector<HTMLElement>(".search-modal__container")!;
+            const inputStyle = getComputedStyle(input);
+            const inputRect = input.getBoundingClientRect();
+            const iconRect = icon?.getBoundingClientRect();
+            const clearRect = clear.getBoundingClientRect();
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d")!;
+            context.font = inputStyle.font;
+            return {
+              textWidth: context.measureText(input.value).width,
+              textRoom:
+                inputRect.width -
+                Number.parseFloat(inputStyle.borderLeftWidth) -
+                Number.parseFloat(inputStyle.borderRightWidth) -
+                Number.parseFloat(inputStyle.paddingLeft) -
+                Number.parseFloat(inputStyle.paddingRight),
+              clearText: (() => {
+                const range = document.createRange();
+                range.selectNodeContents(clear);
+                const rect = range.getBoundingClientRect();
+                return { left: rect.left, right: rect.right, buttonLeft: clearRect.left, buttonRight: clearRect.right };
+              })(),
+              iconRight: iconRect?.right,
+              textStart: inputRect.left + Number.parseFloat(inputStyle.paddingLeft),
+              clearLeft: clearRect.left,
+              clearRoomStart: inputRect.right - Number.parseFloat(inputStyle.paddingRight),
+              scrollHeight: container.scrollHeight,
+              clientHeight: container.clientHeight,
+            };
+          });
+          expect(interactionMetrics.textWidth).toBeLessThan(interactionMetrics.textRoom);
+          if (interactionMetrics.iconRight !== undefined) {
+            expect(interactionMetrics.iconRight).toBeLessThan(interactionMetrics.textStart);
+          }
+          expect(interactionMetrics.clearLeft + 1).toBeGreaterThanOrEqual(interactionMetrics.clearRoomStart);
+          expect(interactionMetrics.clearText.left).toBeGreaterThanOrEqual(interactionMetrics.clearText.buttonLeft);
+          expect(interactionMetrics.clearText.right).toBeLessThanOrEqual(interactionMetrics.clearText.buttonRight);
+          if (lang === "es") {
+            expect(interactionMetrics.scrollHeight).toBeGreaterThan(interactionMetrics.clientHeight);
+          }
+          await close.focus();
+          await expect(close).toBeFocused();
+          await expect(close).toHaveCSS("outline-style", "solid");
+          await page.setViewportSize({ width: 1440, height: 900 });
+          const desktopDialog = await dialog.boundingBox();
+          expect(desktopDialog?.width).toBeLessThanOrEqual(672);
+          expect(desktopDialog?.x).toBeGreaterThanOrEqual(0);
+          expect((desktopDialog?.x ?? 0) + (desktopDialog?.width ?? 0)).toBeLessThanOrEqual(1440);
+        });
+      }
+    }
+
+    test("legacy About keeps its existing search surface", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 720 });
+      await page.goto("/es/acerca-de/");
+      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await expect(page.locator(".search-modal__content")).toHaveCSS("border-radius", "12px");
+      await expect(page.locator(".search-modal__content")).toHaveCSS("background-color", "rgb(25, 39, 52)");
+    });
+  });
   test.describe("Search Modal", () => {
     test("should open search modal with keyboard shortcut (Cmd+K)", async ({ page }) => {
       await page.goto("/es/libros");
