@@ -311,6 +311,16 @@
     "title": "Colabora"
   },
   "bookDetail": {
+    "authorMale": "El autor",
+    "authorFemale": "La autora",
+    "publisher": "Editorial",
+    "category": "Categoría",
+    "genre": "Género",
+    "review": "Reseña",
+    "metadata": "Metadatos",
+    "serie": "Serie",
+    "editions": "Ediciones",
+    "reviewPublishedOn": "Reseña publicada el {{date}}",
     "pages": "Páginas",
     "buy": "Comprar",
     "details": "Detalles del libro",

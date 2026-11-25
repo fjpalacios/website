@@ -1,27 +1,22 @@
 ---
 /**
- * Books Detail Page Template
- * Reusable template for book detail pages
- * Used by unified routing system
+ * Book detail in the shared editor shell. The book index and pagination keep
+ * their existing templates and layouts.
  */
-
 import AuthorInfo from "@components/AuthorInfo.astro";
-import Breadcrumbs from "@components/Breadcrumbs.astro";
-import Icon from "@components/Icon.astro";
-import JsonLd from "@components/JsonLd.astro";
-import OptimizedImage from "@components/OptimizedImage.astro";
-import PostTitle from "@components/PostTitle.astro";
-import Rating from "@components/Rating.astro";
-import SectionTitle from "@components/SectionTitle.astro";
 import Share from "@components/Share.astro";
-import Layout from "@layouts/Layout.astro";
+import EditorBookMasthead from "@components/shell/EditorBookMasthead.astro";
+import EditorBookMetadata from "@components/shell/EditorBookMetadata.astro";
+import EditorBookRating from "@components/shell/EditorBookRating.astro";
+import { getAlternateLang, type LanguageKey } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { ContactItem } from "@types/content";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
-import { getBookCoverImage } from "@utils/imageImports";
-import { IMAGE_DIMENSIONS } from "@utils/images";
+import { getAuthorPictureImage, getBookCoverImage } from "@utils/imageImports";
 import { buildAuthorUrl, buildCategoryUrl, buildGenreUrl, buildPublisherUrl } from "@utils/routes";
 import { CommonSchemas, validateProps } from "@utils/validation";
+import type { JSX } from "astro/jsx-runtime";
 import { getImage } from "astro:assets";
 import { render, type CollectionEntry } from "astro:content";
 import { z } from "zod";
@@ -35,18 +30,17 @@ import {
 } from "@/utils/blog";
 import { getAllFromCollection, getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
 import { isBookCollectionEntry } from "@/utils/content/guards";
-import { buildBooksIndexUrl, buildSeriesUrl } from "@/utils/routes";
+import { buildLocalizedPath, buildSeriesUrl } from "@/utils/routes";
 import { safeHttpUrlSchema } from "@/utils/safeUrl";
 import { processSynopsis } from "@/utils/synopsis";
 
 interface Props {
   bookEntry: CollectionEntry<"books">;
-  lang: string;
+  lang: LanguageKey;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
 
-// Validate Props at runtime
 const PropsSchema = z.object({
   bookEntry: z.custom<CollectionEntry<"books">>(isBookCollectionEntry, "Invalid books collection entry"),
   lang: CommonSchemas.language,
@@ -61,79 +55,75 @@ const PropsSchema = z.object({
   hasTargetContent: z.boolean(),
 });
 
-const validatedProps = validateProps(PropsSchema, Astro.props, "BooksDetailPage");
-
-const { bookEntry, lang, contact, hasTargetContent } = validatedProps;
+const { bookEntry, lang, contact, hasTargetContent } = validateProps(PropsSchema, Astro.props, "BooksDetailPage");
 const book = bookEntry.data;
 const { Content } = await render(bookEntry);
-
-const allAuthors = await getAllFromCollection("authors");
-const allPublishers = await getCollectionByLanguage("publishers", lang);
-const allGenres = await getCollectionByLanguage("genres", lang);
-const allCategories = await getCollectionByLanguage("categories", lang);
-const allSeries = await getCollectionByLanguage("series", lang);
-
+const mdxModules = import.meta.glob<{ Synopsis?: () => JSX.Element }>("/src/content/books/*.mdx");
+const synopsisHtml = processSynopsis(book.synopsis || "");
+const contentPath = bookEntry.filePath.includes("/src/content/")
+  ? bookEntry.filePath.slice(bookEntry.filePath.indexOf("/src/content/"))
+  : "/" + bookEntry.filePath.replace(/^\/+/, "");
+const synopsisModule = synopsisHtml ? undefined : await mdxModules[contentPath]?.();
+const Synopsis = synopsisModule?.Synopsis;
+const [allAuthors, allPublishers, allGenres, allCategories, allSeries] = await Promise.all([
+  getAllFromCollection("authors"),
+  getCollectionByLanguage("publishers", lang),
+  getCollectionByLanguage("genres", lang),
+  getCollectionByLanguage("categories", lang),
+  getCollectionByLanguage("series", lang),
+]);
 const author = findAuthorBySlug(allAuthors, book.author, lang);
 const publisher = book.publisher ? findPublisherBySlug(allPublishers, book.publisher) : null;
 const genres = findGenresBySlug(allGenres, book.genres);
 const categories = findCategoriesBySlug(allCategories, book.categories);
 const series = book.series ? findSeriesBySlug(allSeries, book.series) : null;
+const cover = getBookCoverImage(book.book_cover || book.cover, lang);
+const optimizedCover = await getImage({ src: cover, format: "webp", width: 200 });
 
-// Get optimized book cover image
-const bookCoverImage = getBookCoverImage(book.book_cover || book.cover, lang);
-
-// Generate optimized WebP URL for meta tags and preload hint.
-// bookCoverImage.src points to the original JPG from the import —
-// getImage() processes it at build time and returns the final WebP URL.
-const optimizedCoverImage = await getImage({ src: bookCoverImage, format: "webp", width: 200 });
-
-// Runtime validation schemas
-const BuyLinkSchema = z.object({
-  type: z.enum(["paper", "ebook", "audiobook"]),
-  link: safeHttpUrlSchema,
+const buyLinks = z
+  .array(z.object({ type: z.enum(["paper", "ebook", "audiobook"]), link: safeHttpUrlSchema }))
+  .parse(book.buy || []);
+const authorLabel = t(lang, author?.data.gender === "male" ? "bookDetail.authorMale" : "bookDetail.authorFemale");
+const publisherLabel = t(lang, "pages.publisher");
+const categoryLabel = t(lang, "pages.category");
+const genreLabel = t(lang, "pages.genre");
+const pagesLabel = t(lang, "bookDetail.pages");
+const detailsLabel = t(lang, "bookDetail.details");
+const synopsisLabel = t(lang, "bookDetail.synopsis");
+const reviewLabel = t(lang, "bookDetail.review");
+const metadataLabel = t(lang, "bookDetail.metadata");
+const breadcrumbLabel = t(lang, "breadcrumbs.ariaLabel");
+const seriesLabel = t(lang, "bookDetail.serie");
+const idLabel = book.isbn ? "ISBN" : "ASIN";
+const displayDate = book.date.toLocaleDateString(lang === "es" ? "es-ES" : "en-US", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
 });
-
-const BuyLinksArraySchema = z.array(BuyLinkSchema);
-
-// Validate buy links with runtime checking
-const typedBuyLinks = validateProps(BuyLinksArraySchema, book.buy || [], "BooksDetailPage.buyLinks");
-
-// Categories and genres are already properly typed from findBySlug functions
-// No need for type assertions - they return the correct CollectionEntry types
-const typedCategories = categories;
-const typedGenres = genres;
-
-const authorWithGender =
-  author?.data.gender === "male"
-    ? lang === "en"
-      ? "The author"
-      : "El autor"
-    : lang === "en"
-      ? "The author"
-      : "La autora";
-
-// Build breadcrumbs
-const breadcrumbs: BreadcrumbItem[] = [
-  { label: t(lang, "pages.home"), url: `/${lang}` },
-  { label: t(lang, "pages.books"), url: buildBooksIndexUrl(lang) },
-  { label: book.title },
-];
-
-// Share component data
-const baseUrl = t(lang, "metaData.url");
-const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, baseUrl);
-const currentUrl = new URL(Astro.url.pathname, baseUrl).href;
-const twitterUsername = t(lang, "metaData.twitterUsername");
-
-// Build JSON-LD schema for book
+const publishedLabel = t(lang, "bookDetail.reviewPublishedOn", { date: displayDate });
+const editionLabel = t(lang, "bookDetail.editions");
+const booksIndexUrl = buildLocalizedPath(lang, "books");
+const currentUrl = new URL(Astro.url.pathname, t(lang, "metaData.url")).href;
+const siteUrl = t(lang, "metaData.url");
+const canonical = currentUrl;
+const title = book.title + " - " + t(lang, "book.review") + " - " + t(lang, "title");
+const description = t(lang, "metaData.description");
+const alternateLang = getAlternateLang(lang);
+const alternates = hasTargetContent
+  ? [
+      { hreflang: lang, href: canonical },
+      {
+        hreflang: alternateLang,
+        href: new URL(buildLocalizedPath(alternateLang, "books", book.i18n || book.post_slug) + "/", siteUrl).href,
+      },
+    ]
+  : [];
+const authorHasBio = Boolean(author?.body?.trim());
 const bookSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "Book",
   name: book.title,
-  author: {
-    "@type": "Person",
-    name: author?.data.name || book.author,
-  },
+  author: { "@type": "Person", name: author?.data.name || book.author },
   inLanguage: lang,
   review: {
     "@type": "Review",
@@ -142,194 +132,202 @@ const bookSchema: Record<string, unknown> = {
       ratingValue: book.score === "fav" ? 5 : book.score,
       bestRating: 5,
     },
-    author: {
-      "@type": "Person",
-      name: t(lang, "title"),
-    },
+    author: { "@type": "Person", name: t(lang, "title") },
     datePublished: book.date.toISOString(),
   },
 };
-
-// Process synopsis markdown to HTML
-const synopsisHtml = processSynopsis(book.synopsis || "");
-
 if (book.isbn) bookSchema.isbn = book.isbn;
 if (book.pages) bookSchema.numberOfPages = book.pages;
-if (publisher) {
-  bookSchema.publisher = {
-    "@type": "Organization",
-    name: publisher.data.name,
-  };
-}
+if (publisher) bookSchema.publisher = { "@type": "Organization", name: publisher.data.name };
 
-// Translations
-const pagesLabel = t(lang, "bookDetail.pages");
-const buyLabel = t(lang, "bookDetail.buy");
-const publisherLabel = lang === "en" ? "Publisher" : "Editorial";
-const bookDetailsLabel = t(lang, "bookDetail.details");
-const synopsisLabel = t(lang, "bookDetail.synopsis");
-const reviewLabel = lang === "en" ? "Review" : "Reseña";
-const paperbackLabel = t(lang, "bookDetail.paperback");
-const ebookLabel = t(lang, "bookDetail.ebook");
-const audiobookLabel = t(lang, "bookDetail.audiobook");
-const categoryLabel = lang === "en" ? "Category" : "Categoría";
-const genreLabel = lang === "en" ? "Genre" : "Género";
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t(lang, "pages.home"), url: "/" + lang },
+  { label: t(lang, "pages.books"), url: booksIndexUrl },
+  { label: book.title },
+];
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
+const twitterUsername = t(lang, "metaData.twitterUsername");
+const authorImage = author?.data.picture ? getAuthorPictureImage(author.data.picture) : undefined;
+const serializedHead = {
+  title,
+  description,
+  canonical,
+  alternates,
+  type: "book",
+  image: new URL(optimizedCover.src, siteUrl).href,
+  jsonLd: bookSchema,
+};
+const activeFile = book.post_slug + ".md";
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={`${book.title} - ${t(lang, "book.review")}`}
   contact={contact}
-  translationSlug={book.i18n}
-  image={optimizedCoverImage.src}
-  type="book"
-  schema={bookSchema}
+  head={serializedHead}
+  preloadImage={optimizedCover.src}
+  activeRoute="books"
+  activeFile={activeFile}
   hasTargetContent={hasTargetContent}
-  preloadImage={optimizedCoverImage.src}
+  extraJsonLd={breadcrumbSchema}
 >
-  <JsonLd slot="schema" schema={breadcrumbSchema} />
-  <Breadcrumbs items={breadcrumbs} lang={lang} />
-  <main class="book">
-    <section class="book__content">
-      <div class="book__content__cover">
-        <OptimizedImage
-          src={bookCoverImage}
-          alt={book.title}
-          width={IMAGE_DIMENSIONS.BOOK_COVER_SMALL.width}
-          height={IMAGE_DIMENSIONS.BOOK_COVER_SMALL.height}
-          loading="eager"
-          fetchpriority="high"
-          widths={[100, 200]}
-          sizes="100px"
-        />
-        <Rating score={book.score} lang={lang} size="sm" />
-      </div>
-      <div class="book__content__content">
-        <h1 class="sr-only">{book.title}</h1>
-        <!-- Pagefind title meta -->
-        <span data-pagefind-meta="title" class="pagefind-meta">
-          {book.title}
+  <article class="editor-book">
+    <span data-pagefind-meta="title" class="sr-only">
+      {book.title}
+    </span>
+    <nav class="editor-book__breadcrumbs" aria-label={breadcrumbLabel}>
+      <a href={"/" + lang + "/"}>{t(lang, "pages.home")}</a>
+      <span aria-hidden="true">/</span>
+      <a href={booksIndexUrl}>{t(lang, "pages.books")}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{book.title}</span>
+    </nav>
+
+    <EditorBookMasthead
+      title={book.title}
+      cover={cover}
+      date={book.date.toISOString().slice(0, 10)}
+      displayDate={publishedLabel}
+    >
+      <EditorBookRating slot="rating" score={book.score} lang={lang} />
+      {book.pages && (
+        <span>
+          <strong>{book.pages}</strong> {pagesLabel.toLowerCase()}
         </span>
-        <PostTitle title={book.title} date={book.date} lang={lang} headingLevel="h2" />
-        <div class="book__content__content__data">
-          <div class="book__content__content__data_pages">
-            <strong>{pagesLabel}</strong>: {book.pages}
-          </div>
-          <div class="book__content__content__data__isbn">
-            {book.isbn ? (
-              <>
-                <strong>ISBN</strong>: {book.isbn}
-              </>
-            ) : book.asin ? (
-              <>
-                <strong>ASIN</strong>: {book.asin}
-              </>
-            ) : null}
-          </div>
-          {typedBuyLinks.length > 0 && (
-            <div class="book__content__content__data__buy">
-              <strong>{buyLabel}</strong>:
-              <ul>
-                {typedBuyLinks.map((buyLink) => (
-                  <li>
-                    <a href={buyLink.link} target="_blank" rel="nofollow">
-                      {buyLink.type === "paper"
-                        ? paperbackLabel
-                        : buyLink.type === "ebook"
-                          ? ebookLabel
-                          : audiobookLabel}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+      )}
+      {book.publishedYear && <span>{book.publishedYear}</span>}
+      {(book.isbn || book.asin) && (
+        <span>
+          <strong>{idLabel}:</strong> {book.isbn || book.asin}
+        </span>
+      )}
+      {(publisher || book.book_card) && (
+        <span>
           {publisher && (
-            <div class="book__content__content__data__publisher">
-              <strong>{publisherLabel}</strong>:
-              <ul>
-                <li>
-                  <a href={buildPublisherUrl(lang, publisher.data.publisher_slug)}>{publisher.data.name}</a>
-                </li>
-                {book.book_card && (
-                  <li>
-                    <a href={book.book_card} target="_blank" rel="nofollow">
-                      {bookDetailsLabel}
-                    </a>
-                  </li>
-                )}
-              </ul>
-            </div>
+            <>
+              <strong>{publisherLabel}:</strong>{" "}
+              <a href={buildPublisherUrl(lang, publisher.data.publisher_slug)}>{publisher.data.name}</a>
+            </>
           )}
-        </div>
-        <SectionTitle title={synopsisLabel} />
-        <div class="text-area" set:html={synopsisHtml} />
-        <div data-pagefind-ignore>
-          {author && <SectionTitle title={authorWithGender} />}
-          {author && <AuthorInfo author={author} border={false} />}
-        </div>
-        <SectionTitle title={reviewLabel} />
-        <div class="text-area">
+          {publisher && book.book_card && " · "}
+          {book.book_card && (
+            <a href={book.book_card} target="_blank" rel="nofollow">
+              {detailsLabel}
+            </a>
+          )}
+        </span>
+      )}
+      {buyLinks.length > 0 && (
+        <span>
+          <strong>{editionLabel}:</strong>{" "}
+          {buyLinks.map((buyLink, index) => (
+            <>
+              {index > 0 && " · "}
+              <a href={buyLink.link} target="_blank" rel="nofollow">
+                {buyLink.type === "paper"
+                  ? t(lang, "bookDetail.paperback")
+                  : buyLink.type === "ebook"
+                    ? t(lang, "bookDetail.ebook")
+                    : t(lang, "bookDetail.audiobook")}
+              </a>
+            </>
+          ))}
+        </span>
+      )}
+    </EditorBookMasthead>
+
+    <div class="editor-book__content">
+      <section class="editor-book__section editor-book__synopsis">
+        <h2>{synopsisLabel}</h2>
+        {Synopsis ? (
+          <div class="editor-book__prose">
+            <Synopsis />
+          </div>
+        ) : (
+          <div class="editor-book__prose" set:html={synopsisHtml} />
+        )}
+      </section>
+      {author && authorHasBio && (
+        <section
+          class:list={["editor-book__section", "editor-book__author", !authorImage && "editor-book__author--no-photo"]}
+          data-pagefind-ignore
+        >
+          <div class="editor-book__author-copy">
+            <h2>{authorLabel}</h2>
+            <AuthorInfo author={author} border={false} withinMain />
+          </div>
+        </section>
+      )}
+      <section class="editor-book__section editor-book__review">
+        <h2>{reviewLabel}</h2>
+        <div class="editor-book__prose">
           <Content />
         </div>
-      </div>
-    </section>
-    <section class="book__info" data-pagefind-ignore>
-      <Icon name="book" size="md" class="book__info__icon" />
-      <ul class="book__info__text">
-        {author && (
-          <li>
-            <a href={buildAuthorUrl(lang, author.data.author_slug)} title={authorWithGender}>
-              {author.data.name}
-            </a>
-          </li>
-        )}
-        {publisher && (
-          <li>
-            <a href={buildPublisherUrl(lang, publisher.data.publisher_slug)} title={publisherLabel}>
-              {publisher.data.name}
-            </a>
-          </li>
-        )}
-        {series && book.series_order && (
-          <li>
+      </section>
+    </div>
+
+    <EditorBookMetadata title={metadataLabel}>
+      {(author || book.author) && (
+        <div class="editor-book__metadata-row">
+          <dt>{authorLabel}</dt>
+          <dd>
+            {author ? <a href={buildAuthorUrl(lang, author.data.author_slug)}>{author.data.name}</a> : book.author}
+          </dd>
+        </div>
+      )}
+      {publisher && (
+        <div class="editor-book__metadata-row">
+          <dt>{publisherLabel}</dt>
+          <dd>
+            <a href={buildPublisherUrl(lang, publisher.data.publisher_slug)}>{publisher.data.name}</a>
+          </dd>
+        </div>
+      )}
+      {series && book.series_order && (
+        <div class="editor-book__metadata-row">
+          <dt>{seriesLabel}</dt>
+          <dd>
             <a href={buildSeriesUrl(lang, series.data.series_slug)}>
               {series.data.name} ({book.series_order})
             </a>
-          </li>
-        )}
-      </ul>
-    </section>
-    <section class="book__info" data-pagefind-ignore>
-      <Icon name="folder" size="md" class="book__info__icon" />
-      <ul class="book__info__text">
-        {typedCategories.map((category) => (
-          <li>
-            <a
-              href={buildCategoryUrl(lang, category.data.category_slug)}
-              class="book__info__text__item"
-              title={categoryLabel}
-            >
-              {category.data.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-    {typedGenres.length > 0 && (
-      <section class="book__info" data-pagefind-ignore>
-        <Icon name="bookmark" size="md" class="book__info__icon" />
-        <ul class="book__info__text">
-          {typedGenres.map((genre) => (
-            <li>
-              <a href={buildGenreUrl(lang, genre.data.genre_slug)} title={genreLabel}>
-                {genre.data.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-  </main>
-  <Share title={book.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
-</Layout>
+          </dd>
+        </div>
+      )}
+      {categories.length > 0 && (
+        <div class="editor-book__metadata-row">
+          <dt>{categoryLabel}</dt>
+          <dd>
+            {categories.map((category, index) => (
+              <>
+                {index > 0 && (
+                  <span data-metadata-separator aria-hidden="true">
+                    /
+                  </span>
+                )}
+                <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
+              </>
+            ))}
+          </dd>
+        </div>
+      )}
+      {genres.length > 0 && (
+        <div class="editor-book__metadata-row">
+          <dt>{genreLabel}</dt>
+          <dd>
+            {genres.map((genre, index) => (
+              <>
+                {index > 0 && (
+                  <span data-metadata-separator aria-hidden="true">
+                    /
+                  </span>
+                )}
+                <a href={buildGenreUrl(lang, genre.data.genre_slug)}>{genre.data.name}</a>
+              </>
+            ))}
+          </dd>
+        </div>
+      )}
+    </EditorBookMetadata>
+
+    <Share title={book.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} editor />
+  </article>
+</EditorShell>

@@ -311,6 +311,16 @@
     "title": "Get Involved"
   },
   "bookDetail": {
+    "authorMale": "The author",
+    "authorFemale": "The author",
+    "publisher": "Publisher",
+    "category": "Category",
+    "genre": "Genre",
+    "review": "Review",
+    "metadata": "Metadata",
+    "serie": "Series",
+    "editions": "Editions",
+    "reviewPublishedOn": "Review published on {{date}}",
     "pages": "Pages",
     "buy": "Buy",
     "details": "Book details",
