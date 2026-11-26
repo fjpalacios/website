@@ -172,6 +172,9 @@
     "fiction": "Ficción",
     "nonFiction": "No ficción"
   },
+  "editorBooks": {
+    "auxAria": "Más secciones de libros"
+  },
   "bookStats": {
     "title": "Estadísticas de libros",
     "description": "Análisis y estadísticas de todos los libros leídos",

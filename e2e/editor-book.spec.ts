@@ -765,6 +765,24 @@ test.describe("Editor book detail", () => {
     await expect(rating.locator(".rating__icon--filled").first()).toHaveCSS("color", "rgb(239, 68, 68)");
   });
 
+  test("capitalizes the Libros category label without changing its route or book metadata", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/es/categorias/libros/");
+    await expect(page).toHaveURL(/\/es\/categorias\/libros\/$/);
+    await expect(page.locator("h1").first()).toHaveText("Categoría: Libros");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/es\/categorias\/libros\/$/);
+    await page
+      .locator("h1")
+      .first()
+      .screenshot({ path: testInfo.outputPath("libros-category-label.png") });
+
+    await page.goto(bookPath);
+    await expect(page.locator(".editor-book__metadata-row").filter({ hasText: "Categoría" })).toContainText("Libros");
+    await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", /el-amante-japones-de-isabel-allende/);
+    await expect(page.locator("h1")).toContainText("El amante japonés");
+  });
+
   test("uses the BookLink fallback for the Baztán trilogy without linking its text", async ({ page }) => {
     await page.goto("/es/libros/todo-esto-te-dare-de-dolores-redondo/");
 
