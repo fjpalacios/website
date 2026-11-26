@@ -175,6 +175,20 @@
   "editorBooks": {
     "auxAria": "More book sections"
   },
+  "editorPublications": {
+    "kind": {
+      "post": "Article",
+      "tutorial": "Tutorial",
+      "book": "Review"
+    },
+    "courseContext": "{{course}} · {{order}}",
+    "tutorialCourseContext": "Lesson {{order}} · {{course}}",
+    "tutorialCourseOnly": "{{course}}",
+    "tutorialOrderOnly": "Lesson {{order}}",
+    "seriesContext": "{{series}} · {{order}}",
+    "orderContext": "#{{order}}",
+    "breadcrumbLabel": "Breadcrumb"
+  },
   "bookStats": {
     "title": "Book Statistics",
     "description": "Analysis and statistics of all books read",

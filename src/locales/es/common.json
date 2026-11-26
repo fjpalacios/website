@@ -175,6 +175,20 @@
   "editorBooks": {
     "auxAria": "Más secciones de libros"
   },
+  "editorPublications": {
+    "kind": {
+      "post": "Artículo",
+      "tutorial": "Tutorial",
+      "book": "Reseña"
+    },
+    "courseContext": "{{course}} · {{order}}",
+    "tutorialCourseContext": "Lección {{order}} · {{course}}",
+    "tutorialCourseOnly": "{{course}}",
+    "tutorialOrderOnly": "Lección {{order}}",
+    "seriesContext": "{{series}} · {{order}}",
+    "orderContext": "n.º {{order}}",
+    "breadcrumbLabel": "Migas de pan"
+  },
   "bookStats": {
     "title": "Estadísticas de libros",
     "description": "Análisis y estadísticas de todos los libros leídos",
