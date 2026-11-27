@@ -1,0 +1,11 @@
+---
+interface Props {
+  variant?: "tutorial";
+}
+
+const { variant } = Astro.props;
+---
+
+<article class:list={["editor-publication-article__body", "text-area", variant && "editor-tutorial-reading__body"]}>
+  <slot />
+</article>
