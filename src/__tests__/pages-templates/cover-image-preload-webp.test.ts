@@ -24,6 +24,7 @@ const TEMPLATES: {
     path: path.resolve(__dirname, "../../pages-templates/tutorials/TutorialsDetailPage.astro"),
     coverVar: "coverImage",
     optimizedVar: "optimizedCoverImage",
+    headBuilder: "buildTutorialArticleHead",
   },
   {
     name: "PostsDetailPage",

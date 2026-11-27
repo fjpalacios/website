@@ -23,6 +23,7 @@ const TEMPLATES: {
     optimizedVar: "optimizedCoverImage",
     rawCoverVar: "coverImage",
     rawPathVar: "coverImagePath",
+    headBuilder: "buildTutorialArticleHead",
   },
   {
     name: "PostsDetailPage",

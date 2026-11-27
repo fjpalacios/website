@@ -175,6 +175,10 @@
   "editorBooks": {
     "auxAria": "More book sections"
   },
+  "editorTutorials": {
+    "outline": "In this lesson",
+    "backToIndex": "Back to Tutorials"
+  },
   "editorPublications": {
     "kind": {
       "post": "Article",
