@@ -78,8 +78,11 @@ test.describe("View Transitions", () => {
     await page.goto("/es/");
 
     // Navigate to about
-    await page.locator(".navigation__link a[href='/es/acerca-de']").click();
-    await page.waitForURL("/es/acerca-de");
+    await page
+      .getByRole("navigation", { name: /explor/i })
+      .getByRole("link", { name: /sobre-mi\.md/i })
+      .click();
+    await page.waitForURL((url) => /^\/es\/acerca-de\/?$/.test(url.pathname));
 
     // Check we're on the new page
     await expect(page).toHaveTitle("Sobre mí - Francisco Javier Palacios Pérez");
@@ -93,8 +96,8 @@ test.describe("View Transitions", () => {
     await expect(page.locator("body")).toHaveClass(/light/);
 
     // Navigate to about with view transition
-    await page.locator(".navigation__link a[href='/es/acerca-de']").click();
-    await page.waitForURL("/es/acerca-de");
+    await page.locator(".shell__rail a[href='/es/acerca-de']").click();
+    await page.waitForURL((url) => /^\/es\/acerca-de\/?$/.test(url.pathname));
 
     // Theme should be preserved during transition
     await expect(page.locator("body")).toHaveClass(/light/);
@@ -104,8 +107,8 @@ test.describe("View Transitions", () => {
     await page.goto("/es/");
 
     // Navigate to about
-    await page.locator(".navigation__link a[href='/es/acerca-de']").click();
-    await page.waitForURL("/es/acerca-de");
+    await page.locator(".shell__rail a[href='/es/acerca-de']").click();
+    await page.waitForURL((url) => /^\/es\/acerca-de\/?$/.test(url.pathname));
 
     // Theme toggle should still work
     const bodyBefore = page.locator("body");
@@ -177,7 +180,8 @@ test.describe("Performance & Loading", () => {
     expect(themeToggle).toBeGreaterThan(0);
 
     // Check that navigation exists
-    const navigation = await page.locator(".navigation").count();
-    expect(navigation).toBeGreaterThan(0);
+    const navigation = page.getByRole("navigation", { name: /explor/i });
+    await expect(navigation).toHaveCount(1);
+    await expect(navigation).toBeVisible();
   });
 });
