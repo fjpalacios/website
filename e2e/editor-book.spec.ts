@@ -701,6 +701,8 @@ test.describe("Editor book detail", () => {
   test("uses the measured 84ch prose width and styles real review subheadings", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/es/libros/harry-potter-y-la-orden-del-fenix-de-j-k-rowling/");
+    // The 84ch max-width resolves against the loaded font, so wait for it before measuring.
+    await page.evaluate(() => document.fonts.ready);
 
     const prose = page.locator(".editor-book__review .editor-book__prose");
     const heading = prose.locator("h3").first();

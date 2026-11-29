@@ -125,10 +125,10 @@ test("tutorial index pagination and content links retain native history and rest
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es/tutoriales/");
   const buffer = page.locator(".shell__buffer");
-  await expect(page.locator(".paginator__button--next")).toHaveAttribute("href", "/es/tutoriales/pagina/2");
+  await expect(page.locator(".paginator__button--next")).toHaveAttribute("href", "/es/tutoriales/pagina/2/");
   await page.locator(".paginator__button--next").click();
   await expect(page).toHaveURL(/\/es\/tutoriales\/pagina\/2\/?$/);
-  await expect(page.locator(".paginator__button--prev")).toHaveAttribute("href", "/es/tutoriales");
+  await expect(page.locator(".paginator__button--prev")).toHaveAttribute("href", "/es/tutoriales/");
   await page.locator(".paginator__button--last").click();
   await expect(page).toHaveURL(/\/es\/tutoriales\/pagina\/10\/?$/);
   await expect(page.locator(".paginator__button--next")).toHaveCount(0);

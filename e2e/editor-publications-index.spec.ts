@@ -342,7 +342,7 @@ test("Spanish page 11 is mixed, chronological and paginates with native links", 
   await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
   if (captures) await page.screenshot({ path: `${captures}/es-page-11-320-light.png`, fullPage: true });
   const next = page.locator(".paginator__button--next");
-  await expect(next).toHaveAttribute("href", "/es/publicaciones/pagina/12");
+  await expect(next).toHaveAttribute("href", "/es/publicaciones/pagina/12/");
   await next.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/es\/publicaciones\/pagina\/12\/?$/);
@@ -373,7 +373,7 @@ test("English page 11 uses the English pager and retains real card content", asy
       ),
     )
     .toBe(true);
-  await expect(page.locator(".paginator__button--prev")).toHaveAttribute("href", "/en/posts/page/10");
+  await expect(page.locator(".paginator__button--prev")).toHaveAttribute("href", "/en/posts/page/10/");
   await expect(page.locator(".paginator__button--next")).toHaveCount(0);
   expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
   if (captures) await page.screenshot({ path: `${captures}/en-page-11-320-dark.png`, fullPage: true });
@@ -432,6 +432,6 @@ for (const [route, pager] of [
 ]) {
   test(`${route} page links use its localized route segment`, async ({ page }) => {
     await page.goto(`/${route}/`);
-    await expect(page.locator(".paginator__button--next")).toHaveAttribute("href", `/${route}/${pager}`);
+    await expect(page.locator(".paginator__button--next")).toHaveAttribute("href", `/${route}/${pager}/`);
   });
 }

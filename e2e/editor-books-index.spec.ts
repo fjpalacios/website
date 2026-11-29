@@ -323,7 +323,7 @@ test.describe("editor books index buffer", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(indexPath);
     const next = page.locator(".paginator__button--next");
-    await expect(next).toHaveAttribute("href", "/es/libros/pagina/2");
+    await expect(next).toHaveAttribute("href", "/es/libros/pagina/2/");
     await next.hover();
     await expect(next).toHaveCSS("background-color", "rgba(239, 187, 53, 0.15)");
     await next.focus();
@@ -342,7 +342,7 @@ test.describe("editor books index buffer", () => {
       const size = await link.boundingBox();
       expect(size?.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(page.locator(".paginator__button--next")).toHaveAttribute("href", "/es/libros/pagina/2");
+    await expect(page.locator(".paginator__button--next")).toHaveAttribute("href", "/es/libros/pagina/2/");
   });
 
   test("restores index scroll on Back from visible review links at desktop and mobile widths", async ({ page }) => {
