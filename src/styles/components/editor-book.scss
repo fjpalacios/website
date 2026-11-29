@@ -2,6 +2,19 @@
 @use "../design/editor-reading" as editor-reading;
 @use "./editor-books-frame" as books-frame;
 
+// One absolute basis for every `##`/`###`/`####` decoration in the reading buffer: the
+// shell's 18px `##` title, never the heading that carries the marker. That keeps the
+// decoration at 12.24px and its line box at the title's inherited 19.8px (`1.1`) at
+// every level, instead of shrinking it under a smaller heading.
+@mixin book-heading-marker {
+  color: var(--editor-accent);
+  font-family: inherit;
+  font-size: calc(18px * 0.68);
+  font-weight: 700;
+  line-height: calc(18px * 1.1);
+  vertical-align: baseline;
+}
+
 .editor-book {
   display: grid;
   gap: 0;
@@ -150,8 +163,7 @@
 
       &::before {
         content: "## ";
-        color: var(--editor-accent);
-        font-size: 0.68em;
+        @include book-heading-marker;
       }
     }
   }
@@ -181,7 +193,7 @@
       font-weight: inherit;
 
       &::before {
-        @include editor-reading.heading-marker;
+        @include book-heading-marker;
       }
     }
 

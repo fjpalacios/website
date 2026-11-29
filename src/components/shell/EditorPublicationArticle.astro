@@ -6,6 +6,70 @@ interface Props {
 const { variant } = Astro.props;
 ---
 
-<article class:list={["editor-publication-article__body", "text-area", variant && "editor-tutorial-reading__body"]}>
+<article
+  class:list={["editor-publication-article__body", "text-area", variant && "editor-tutorial-reading__body"]}
+  data-editor-publication-body
+  data-editor-publication-pathname={Astro.url.pathname}
+>
   <slot />
 </article>
+
+<script>
+  interface ArticleScrollState {
+    pathname: string;
+    top: number;
+  }
+
+  interface ArticleHistoryState {
+    [key: string]: unknown;
+    editorPublicationArticleScroll?: ArticleScrollState;
+  }
+
+  const getScrollTarget = (): HTMLElement | null => {
+    const buffer = document.querySelector<HTMLElement>(".shell__buffer");
+    const workspace = document.querySelector<HTMLElement>(".shell__workspace");
+    if (buffer && workspace && getComputedStyle(buffer).overflowY === "auto") return buffer;
+    return workspace;
+  };
+
+  const getArticleHistoryState = (): ArticleHistoryState => {
+    const state: unknown = history.state;
+    return state && typeof state === "object" ? (state as ArticleHistoryState) : {};
+  };
+
+  const getMountedArticle = (): HTMLElement | null => {
+    const article = document.querySelector<HTMLElement>("[data-editor-publication-body]");
+    return article?.dataset.editorPublicationPathname === location.pathname ? article : null;
+  };
+
+  const saveArticleScroll = (): void => {
+    const article = getMountedArticle();
+    const target = getScrollTarget();
+    if (!article || !target) return;
+    history.replaceState(
+      {
+        ...getArticleHistoryState(),
+        editorPublicationArticleScroll: { pathname: location.pathname, top: target.scrollTop },
+      },
+      "",
+    );
+  };
+
+  window.addEventListener("pagehide", saveArticleScroll);
+
+  const restoreArticleScroll = (): void => {
+    const article = getMountedArticle();
+    const saved = getArticleHistoryState().editorPublicationArticleScroll;
+    const target = getScrollTarget();
+    if (!article || !target || saved?.pathname !== location.pathname || typeof saved.top !== "number") return;
+    requestAnimationFrame(() => {
+      if (getMountedArticle() === article) target.scrollTop = saved.top;
+    });
+  };
+
+  window.addEventListener("pageshow", (event) => {
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (!event.persisted && navigation?.type !== "back_forward") return;
+    restoreArticleScroll();
+  });
+</script>
