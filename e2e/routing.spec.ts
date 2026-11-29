@@ -465,12 +465,17 @@ test.describe("h1.sr-only presence", () => {
     });
   }
 
-  // Pagination pages: h1.sr-only with page number
-  test("books pagination page 2 should have h1.sr-only with page number", async ({ page }) => {
+  // Pagination pages: one visible h1, page number carried in the document title
+  test("books pagination page 2 should have exactly one h1 and the page number in the title", async ({ page }) => {
     await page.goto("/es/libros/pagina/2/");
-    const h1 = page.locator("h1.sr-only");
+    await expect(page).toHaveURL(/\/es\/libros\/pagina\/2\/?$/);
+
+    const h1 = page.locator("h1");
     await expect(h1).toHaveCount(1);
-    await expect(h1).toContainText(/Página 2/i);
+    await expect(h1).toBeVisible();
+    await expect(h1).toHaveText("Libros");
+
+    await expect(page).toHaveTitle(/Página 2/);
   });
 });
 

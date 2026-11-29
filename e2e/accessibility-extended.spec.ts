@@ -144,54 +144,106 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
   test("should navigate through homepage with keyboard only", async ({ page }) => {
     await page.goto("/es/");
 
+    const toolbar = page.locator("[data-editor-toolbar]");
+    const rail = page.locator("aside.shell__rail");
+    const explorer = page.locator(".shell__rail [data-editor-explorer]");
+    const buffer = page.locator("main.shell__buffer");
+
+    await expect(toolbar).toHaveCount(1);
+    await expect(rail).toHaveCount(1);
+    await expect(explorer).toHaveCount(1);
+    await expect(buffer).toHaveCount(1);
+
+    // The shell deliberately makes both editing panes focusable, and each pane
+    // is announced: the rail names itself and the buffer is the main landmark
+    // reachable from the skip link.
+    await expect(rail).toHaveAttribute("tabindex", "0");
+    await expect(rail).toHaveAttribute("aria-label", /\S+/);
+    await expect(buffer).toHaveAttribute("tabindex", "0");
+    await expect(buffer).toHaveAttribute("id", "shell-buffer");
+    await expect(page.getByRole("main")).toHaveCount(1);
+    await expect(page.getByRole("complementary")).toHaveCount(1);
+    await expect(page.locator(".shell__skip")).toHaveAttribute("href", "#shell-buffer");
+
     // Start from body
     await page.locator("body").focus();
 
-    // Tab through elements
-    await page.keyboard.press("Tab");
-
+    const controls = ["A", "BUTTON", "INPUT", "TEXTAREA", "SELECT"];
+    const maxTabs = 60;
+    const visited = { toolbar: 0, explorer: 0, rail: 0, buffer: 0 };
     let tabCount = 0;
-    const maxTabs = 20;
 
-    while (tabCount < maxTabs) {
-      const focusedElement = await page.locator(":focus").evaluate((el) => ({
-        tag: el.tagName,
-        role: el.getAttribute("role"),
-        href: el.getAttribute("href"),
-      }));
-
-      // Should focus on interactive elements
-      expect(["A", "BUTTON", "INPUT", "TEXTAREA", "SELECT"]).toContain(focusedElement.tag);
-
+    // Tab until the buffer pane is reached, keeping every stop under the same
+    // contract: a real control or one of the two declared focusable panes,
+    // with a keyboard-visible focus indication.
+    while (tabCount < maxTabs && visited.buffer === 0) {
       await page.keyboard.press("Tab");
       tabCount++;
+
+      const focused = await page.locator(":focus").evaluate((el) => {
+        const style = window.getComputedStyle(el);
+        return {
+          tag: el.tagName,
+          focusVisible: el.matches(":focus-visible"),
+          rendered: el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0,
+          outlineDrawn: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0,
+          inToolbar: Boolean(el.closest("[data-editor-toolbar]")),
+          inExplorer: Boolean(el.closest(".shell__rail [data-editor-explorer]")),
+          isRail: el.matches("aside.shell__rail"),
+          isBuffer: el.matches("main.shell__buffer"),
+        };
+      });
+
+      const isDeclaredPane = focused.isRail || focused.isBuffer;
+      expect(controls.includes(focused.tag) || isDeclaredPane).toBe(true);
+      expect(focused.rendered).toBe(true);
+      expect(focused.focusVisible).toBe(true);
+
+      // The shell chrome must paint the focus ring it declares.
+      if (focused.inToolbar || focused.inExplorer || isDeclaredPane) {
+        expect(focused.outlineDrawn).toBe(true);
+      }
+
+      if (focused.inToolbar) visited.toolbar++;
+      if (focused.inExplorer) visited.explorer++;
+      if (focused.isRail) visited.rail++;
+      if (focused.isBuffer) visited.buffer++;
     }
 
-    // Should have navigated through multiple elements
-    expect(tabCount).toBe(maxTabs);
+    // Keyboard reached the toolbar, the explorer and both focusable panes.
+    expect(tabCount).toBeGreaterThan(0);
+    expect(visited.toolbar).toBeGreaterThan(0);
+    expect(visited.explorer).toBeGreaterThan(0);
+    expect(visited.rail).toBe(1);
+    expect(visited.buffer).toBe(1);
   });
 
   test("should navigate to book detail and back with keyboard", async ({ page }) => {
     await page.goto("/es/libros/");
     await page.waitForLoadState("networkidle");
 
-    // Find first book link
-    const firstBook = page.locator("article a").first();
-    const count = await firstBook.count();
+    // The row link, not the surrounding article, is the focusable destination.
+    const rowLinks = page.locator("[data-book-row] a");
+    expect(await rowLinks.count()).toBeGreaterThan(0);
 
-    if (count > 0) {
-      await firstBook.focus();
+    const firstBook = rowLinks.first();
+    await expect(firstBook).toBeVisible();
+    const href = await firstBook.getAttribute("href");
+    expect(href).toMatch(/^\/es\/libros\/.+/);
 
-      // Activate with Enter
-      await page.keyboard.press("Enter");
+    await firstBook.focus();
+    await expect(firstBook).toBeFocused();
 
-      // Wait for navigation
-      await page.waitForURL(/\/es\/libros\/.+/);
-      await page.waitForLoadState("networkidle");
+    // Activate with Enter
+    await page.keyboard.press("Enter");
 
-      // Should be on detail page
-      expect(page.url()).toMatch(/\/es\/libros\/.+/);
-    }
+    // Wait for navigation
+    await page.waitForURL(/\/es\/libros\/.+/);
+    await page.waitForLoadState("networkidle");
+
+    // Should be on the detail page the row link pointed at
+    expect(page.url()).toMatch(/\/es\/libros\/.+/);
+    expect(new URL(page.url()).pathname.replace(/\/$/, "")).toBe(href);
   });
 
   test("should activate buttons with Space key", async ({ page }) => {

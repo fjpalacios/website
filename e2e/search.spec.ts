@@ -516,25 +516,19 @@ test.describe("Search Functionality", () => {
     test("should load Pagefind CSS", async ({ page }) => {
       await page.goto("/es/libros");
 
-      // Check if Pagefind CSS is loaded
-      const stylesheets = await page
-        .locator('link[rel="stylesheet"]')
-        .evaluateAll((links) => links.map((link) => (link as HTMLLinkElement).href));
-
-      const pagefindCSS = stylesheets.find((href) => href.includes("/pagefind/pagefind-ui.css"));
-      expect(pagefindCSS).toBeTruthy();
+      // Pagefind injects its stylesheet client-side, so wait for the tag.
+      const pagefindCSS = page.locator('link[rel="stylesheet"][href*="/pagefind/pagefind-ui.css"]');
+      await expect(pagefindCSS).toHaveCount(1);
+      await expect(pagefindCSS).toHaveAttribute("href", /\/pagefind\/pagefind-ui\.css$/);
     });
 
     test("should load Pagefind JS", async ({ page }) => {
       await page.goto("/es/libros");
 
-      // Check if Pagefind JS is loaded
-      const scripts = await page
-        .locator("script[src]")
-        .evaluateAll((scripts) => scripts.map((script) => (script as HTMLScriptElement).src));
-
-      const pagefindJS = scripts.find((src) => src.includes("/pagefind/pagefind-ui.js"));
-      expect(pagefindJS).toBeTruthy();
+      // Pagefind injects its script client-side, so wait for the tag.
+      const pagefindJS = page.locator('script[src*="/pagefind/pagefind-ui.js"]');
+      await expect(pagefindJS).toHaveCount(1);
+      await expect(pagefindJS).toHaveAttribute("src", /\/pagefind\/pagefind-ui\.js$/);
     });
 
     test("should have PagefindUI available in window", async ({ page }) => {
