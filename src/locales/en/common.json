@@ -291,13 +291,13 @@
   "search": {
     "modalTitle": "Search the site",
     "closeButton": "Close search",
-    "placeholder": "Search authors...",
+    "placeholder": "Search anything...",
     "clearButton": "Clear",
     "loadMore": "Load more results",
     "label": "Search this site",
     "filters": "Filters",
     "noResults": "No authors found",
-    "authors": "Search authors",
+    "authors": "Search anything...",
     "manyResults": "{{count}} results",
     "oneResult": "{{count}} result",
     "searching": "Searching..."

@@ -291,13 +291,13 @@
   "search": {
     "modalTitle": "Buscar en el sitio",
     "closeButton": "Cerrar búsqueda",
-    "placeholder": "Buscar autores...",
+    "placeholder": "Busca cualquier cosa...",
     "clearButton": "Limpiar",
     "loadMore": "Cargar más resultados",
     "label": "Buscar en este sitio",
     "filters": "Filtros",
     "noResults": "No se encontraron autores",
-    "authors": "Buscar autores",
+    "authors": "Busca cualquier cosa...",
     "manyResults": "{{count}} resultados",
     "oneResult": "{{count}} resultado",
     "searching": "Buscando..."
