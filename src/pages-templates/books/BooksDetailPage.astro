@@ -8,6 +8,7 @@ import Share from "@components/Share.astro";
 import EditorBookMasthead from "@components/shell/EditorBookMasthead.astro";
 import EditorBookMetadata from "@components/shell/EditorBookMetadata.astro";
 import EditorBookRating from "@components/shell/EditorBookRating.astro";
+import { buildArticleAlternates } from "@components/shell/editorHead";
 import { getAlternateLang, type LanguageKey } from "@config/languages";
 import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
@@ -109,15 +110,13 @@ const canonical = currentUrl;
 const title = book.title + " - " + t(lang, "book.review") + " - " + t(lang, "title");
 const description = t(lang, "metaData.description");
 const alternateLang = getAlternateLang(lang);
-const alternates = hasTargetContent
-  ? [
-      { hreflang: lang, href: canonical },
-      {
-        hreflang: alternateLang,
-        href: new URL(buildLocalizedPath(alternateLang, "books", book.i18n || book.post_slug) + "/", siteUrl).href,
-      },
-    ]
-  : [];
+const alternates = buildArticleAlternates(
+  lang,
+  canonical,
+  hasTargetContent
+    ? new URL(buildLocalizedPath(alternateLang, "books", book.i18n || book.post_slug) + "/", siteUrl).href
+    : undefined,
+);
 const authorHasBio = Boolean(author?.body?.trim());
 const bookSchema: Record<string, unknown> = {
   "@context": "https://schema.org",

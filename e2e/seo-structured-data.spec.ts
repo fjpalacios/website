@@ -182,13 +182,17 @@ test.describe("SEO Structured Data - Content Pages", () => {
       await expect(hreflangEn).toHaveAttribute("href", "https://fjp.es/en/tutorials/what-is-git/");
     });
 
-    test("should not have hreflang tags on ES-only book pages with no EN translation", async ({ page }) => {
+    test("should only self-reference hreflang on ES-only book pages with no EN translation", async ({ page }) => {
       // This book has language: "es" and no i18n field — no EN version exists.
       // Emitting a hreflang="en" tag here would point to a 404 (confirmed in GSC).
       await page.goto("/es/libros/apocalipsis-de-stephen-king/");
 
       const hreflangTags = page.locator('link[rel="alternate"][hreflang]');
-      await expect(hreflangTags).toHaveCount(0);
+      await expect(hreflangTags).toHaveCount(1);
+      await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
+        "href",
+        "https://fjp.es/es/libros/apocalipsis-de-stephen-king/",
+      );
     });
   });
 

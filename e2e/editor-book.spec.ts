@@ -132,7 +132,11 @@ test.describe("Editor book detail", () => {
     await expect(page.locator(".shell__experience-tab")).toHaveAttribute("href", "/es/#home-experience-buffer");
     await expect(page.locator(".cv__status-file--summary")).toContainText("el-amante-japones-de-isabel-allende.md");
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", /el-amante-japones-de-isabel-allende/);
-    await expect(page.locator("link[hreflang]")).toHaveCount(0);
+    await expect(page.locator("link[hreflang]")).toHaveCount(1);
+    await expect(page.locator("link[rel='alternate'][hreflang='es']")).toHaveAttribute(
+      "href",
+      "https://fjp.es/es/libros/el-amante-japones-de-isabel-allende/",
+    );
     const languageSwitcher = page.locator(".language-switcher");
     await expect(languageSwitcher).toHaveRole("button");
     await expect(languageSwitcher).toBeDisabled();

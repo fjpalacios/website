@@ -36,6 +36,21 @@ export interface EditorHead {
 
 const socialImage = (siteUrl: string): string => `${siteUrl}/images/defaults/post-default.jpg`;
 
+/**
+ * Alternates of a reading page: the self reference is always published, and the
+ * counterpart only when a translation exists, so an entry without one never
+ * advertises a URL that would 404.
+ */
+export function buildArticleAlternates(
+  lang: LanguageKey,
+  canonical: string,
+  alternateHref?: string,
+): EditorAlternate[] {
+  const alternates: EditorAlternate[] = [{ hreflang: lang, href: canonical }];
+  if (alternateHref) alternates.push({ hreflang: getAlternateLang(lang), href: alternateHref });
+  return alternates;
+}
+
 export function buildPostsIndexHead(
   lang: LanguageKey,
   pathname: string,
@@ -103,16 +118,16 @@ export function buildPostsArticleHead(
   const segments = pathname.split("/").filter(Boolean);
   const canonicalSegment = getCanonicalSegment(segments[1] ?? "", lang);
   const targetRoute = canonicalSegment ? getLocalizedRoute(canonicalSegment, alternateLang) : segments[1];
-  const translatedPath = `/${alternateLang}/${targetRoute}/${translationSlug ?? segments.slice(2).join("/")}/`;
 
   return {
     title: `${title} - ${t(lang, "title")}`,
     description,
     canonical,
-    alternates: [
-      { hreflang: lang, href: canonical },
-      { hreflang: alternateLang, href: `${siteUrl}${translatedPath}` },
-    ],
+    alternates: buildArticleAlternates(
+      lang,
+      canonical,
+      translationSlug ? `${siteUrl}/${alternateLang}/${targetRoute}/${translationSlug}/` : undefined,
+    ),
     type: "article",
     image: image.startsWith("http") ? image : `${siteUrl}${image}`,
   };
@@ -137,16 +152,13 @@ export function buildTutorialArticleHead(
     title: `${title} - ${t(lang, "title")}`,
     description,
     canonical,
-    alternates:
+    alternates: buildArticleAlternates(
+      lang,
+      canonical,
       hasTargetContent && translationSlug
-        ? [
-            { hreflang: lang, href: canonical },
-            {
-              hreflang: alternateLang,
-              href: `${siteUrl}/${alternateLang}/${getLocalizedRoute("tutorials", alternateLang)}/${translationSlug}/`,
-            },
-          ]
-        : [],
+        ? `${siteUrl}/${alternateLang}/${getLocalizedRoute("tutorials", alternateLang)}/${translationSlug}/`
+        : undefined,
+    ),
     type: "article",
     image: imageUrl,
     jsonLd,
