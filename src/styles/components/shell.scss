@@ -48,6 +48,11 @@
     inset-block-start: 0;
     inset-inline-start: 0;
     z-index: 2;
+    display: flex;
+    align-items: center;
+    // Same mobile touch target as every other toolbar control (WCAG 2.5.5).
+    min-inline-size: 44px;
+    min-block-size: 44px;
     padding: 10px 14px;
     background: var(--editor-accent);
     color: var(--editor-accent-contrast);

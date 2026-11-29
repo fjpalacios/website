@@ -33,11 +33,11 @@ const statsLabel = t(lang, "bookStats.viewStats");
   <header class="editor-books-index__header">
     <h1>{title}</h1>
     <nav class="editor-books-index__aux" aria-label={t(lang, "editorBooks.auxAria")} data-editor-books-aux>
-      <a href={shelfUrl} aria-label={t(lang, "bookStats.viewShelfAria")}>
+      <a href={shelfUrl}>
         <Icon name="book-open" size="sm" aria-hidden="true" />
         <span>{shelfLabel}</span>
       </a>
-      <a href={statsUrl} aria-label={t(lang, "bookStats.viewStatsAria")}>
+      <a href={statsUrl}>
         <Icon name="target" size="sm" aria-hidden="true" />
         <span>{statsLabel}</span>
       </a>

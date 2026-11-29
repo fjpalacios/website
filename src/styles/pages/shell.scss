@@ -298,5 +298,11 @@
   margin: 0;
   min-block-size: 100%;
   color: var(--editor-foreground);
-  font: #{editor.$body-size}/#{editor.$body-leading} editor.$font;
+  // Phones get the 16px base body size small screens need to stay readable
+  // (WCAG 1.4.4). The chrome sets its own size, so it keeps its density.
+  font: 16px/#{editor.$body-leading} editor.$font;
+
+  @include mixins.small-and-up {
+    font-size: editor.$body-size;
+  }
 }
