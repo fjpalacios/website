@@ -1,0 +1,287 @@
+---
+title: "Proyecto final: una API de verdad, ensamblada"
+post_slug: "proyecto-final-api-express"
+date: "2026-11-30"
+excerpt: "Once lecciones de piezas sueltas y aquí se juntan: capas, validación, errores centralizados, logs con identificador y un CRUD que responde como debe."
+language: "es"
+categories: ["nodejs"]
+course: "nodejs-para-desarrolladores-backend"
+order: 12
+cover: "/images/tutorials/cabecera-nodejs-curso.jpg"
+i18n: "final-project-a-real-express-api"
+---
+
+import { CourseLink } from "@components/blog";
+
+Once lecciones de piezas sueltas: el event loop, las promesas, los ficheros, HTTP a pelo, Express desmontado, los errores y el apagado. Aquí se juntan en una sola cosa que arranca, responde y se apaga sin perder peticiones.
+
+La API es pequeña a propósito: un recurso, `libros`, con su CRUD, datos en memoria y ninguna base de datos. Cinco endpoints y seis ficheros. Lo que se aprende no es el tamaño, es la forma: cada pieza está donde está por una razón, y al final sabrás decir cuál.
+
+## Diseñar antes de escribir
+
+Antes del primer `import`, la tabla. Qué recurso hay, qué rutas, qué devuelve cada una y con qué código. Eso es el «OpenAPI-lite» que pide el plan: no un documento de cien líneas, sino el contrato en una tabla.
+
+| Método | Ruta              | Cuerpo                       | Respuesta                 |
+| ------ | ----------------- | ---------------------------- | ------------------------- |
+| GET    | `/api/libros`     | —                            | `200` lista               |
+| GET    | `/api/libros/:id` | —                            | `200` uno · `404`         |
+| POST   | `/api/libros`     | `titulo`, `autor`, `paginas` | `201` creado · `400`      |
+| PATCH  | `/api/libros/:id` | los campos que cambian       | `200` actualizado · `404` |
+| DELETE | `/api/libros/:id` | —                            | `204` · `404`             |
+
+Y el modelo de datos, que es el contrato del recurso: `id` (cadena, asignado por el servidor), `titulo` y `autor` (texto no vacío) y `paginas` (entero positivo). `paginas` llega como cadena desde HTTP, así que se coacciona. Nada más: cada campo que no esté aquí es un campo que alguien tendrá que adivinar.
+
+Ese ejercicio de cinco minutos ahorra una tarde. Los `404` de arriba, por ejemplo, son los que se olvidan: la tabla obliga a decidir qué pasa cuando el id no existe, en vez de descubrirlo en la primera prueba.
+
+## La estructura
+
+Seis ficheros de código y un directorio por concepto:
+
+```
+src/
+├── app.js              construye la app, sin escuchar
+├── server.js           arranca y atiende señales
+├── config.js           valida la configuración al inicio
+├── errors.js           AppError, NotFoundError, ValidationError
+├── middleware/
+│   ├── requestId.js    identificador y log por petición
+│   └── errors.js       404 de cierre y manejador central
+└── libros/
+    ├── rutas.js        qué URL llama a qué
+    ├── controlador.js  HTTP ↔ servicio, y validación
+    ├── servicio.js     reglas, sin saber que existe HTTP
+    └── repositorio.js  almacenamiento, hoy un Map en memoria
+```
+
+Y tres ficheros que no son código pero deciden si el repositorio sirve para algo:
+
+```
+.env.example      las claves que hacen falta, con valores falsos
+.gitignore        node_modules/ y .env
+README.md         cómo arrancarlo y qué endpoints tiene
+```
+
+El `.gitignore` no es opcional. Sin él, el primer commit sube `node_modules` entero y, si te despistas, el `.env` con los secretos. Y el `.env.example` es el contrato que viste en la lección de ficheros: quien clone el repositorio sabe qué tiene que crear sin preguntarte.
+
+Si Git te suena de oídas y hasta ahora has copiado los tres comandos de siempre, o si lo usas a diario y nunca has entendido qué hace un rebase por debajo, <CourseLink slug="domina-git-desde-cero" linked="el curso de Git desde cero" plain="las lecciones de Git" /> empieza en qué es un repositorio y llega hasta reescribir historia sin romperla, pasando por ramas, remotos y flujos de trabajo en equipo.
+
+La regla que ordena todo: **cada capa solo conoce la de dentro**. Las rutas llaman al controlador, el controlador al servicio, el servicio al repositorio. El repositorio no sabe que existe Express, así que mañana puede ser Postgres sin tocar nada más.
+
+Y `app.js` separado de `server.js` no es manía: `app.js` devuelve la aplicación sin abrir un puerto, así que un test puede importarla y lanzarle peticiones. `server.js` es lo único que escucha y lo único que sabe de señales.
+
+## Configuración y arranque
+
+```js
+// src/config.js
+const puerto = Number(process.env.PORT ?? 3000);
+if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
+  console.error("PORT inválido:", process.env.PORT);
+  process.exit(1);
+}
+export const config = { puerto };
+```
+
+Validar al arrancar, como en la lección de ficheros: si la configuración está mal, el proceso muere antes de tener nada que romper. Y `server.js` con las dos señales:
+
+```js
+// src/server.js
+const servidor = app.listen(config.puerto, () => logger.info(`escuchando en ${config.puerto}`));
+
+for (const senal of ["SIGTERM", "SIGINT"]) {
+  process.on(senal, () => {
+    logger.info({ senal }, "cerrando");
+    servidor.close(() => process.exit(0));
+  });
+}
+```
+
+Y los scripts, que son la interfaz del proyecto con quien lo ejecute:
+
+```json
+{
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  }
+}
+```
+
+`--watch` viene con el runtime: no hay `nodemon` que instalar.
+
+## Los errores, en un sitio
+
+`errors.js` define el vocabulario, y cada error de dominio lleva su código HTTP y su código de negocio:
+
+```js
+// src/errors.js
+export class NotFoundError extends AppError {
+  constructor(recurso) {
+    super(`No existe ${recurso}`, 404, "no_encontrado");
+  }
+}
+```
+
+El controlador valida y, si algo no cuadra, lanza `ValidationError` con la lista de problemas. El `service` lanza `NotFoundError` cuando el id no existe. Nadie elige códigos HTTP fuera del manejador central, y eso es lo que hace que veinte rutas se comporten igual.
+
+## El recurso, capa a capa
+
+El repositorio es hoy un `Map` y mañana será otra cosa; su contrato son cinco funciones:
+
+```js
+// src/libros/repositorio.js
+export function crearRepositorio() {
+  const libros = new Map();
+  let siguienteId = 1;
+
+  return {
+    listar: () => [...libros.values()],
+    buscar: (id) => libros.get(id),
+    crear: (datos) => {
+      const libro = { id: String(siguienteId++), ...datos };
+      libros.set(libro.id, libro);
+      return libro;
+    },
+    actualizar: (id, datos) => {
+      const libro = { ...libros.get(id), ...datos, id };
+      libros.set(id, libro);
+      return libro;
+    },
+    borrar: (id) => libros.delete(id),
+  };
+}
+```
+
+El servicio añade la única regla que hay: si no existe, error.
+
+```js
+// src/libros/servicio.js
+obtener: (id) => {
+  const libro = repositorio.buscar(id);
+  if (!libro) throw new NotFoundError(`el libro ${id}`);
+  return libro;
+},
+```
+
+El controlador traduce y valida. Y aquí se ve para qué servía Zod:
+
+```js
+// src/libros/controlador.js
+const EsquemaLibro = z.object({
+  titulo: z.string().min(1),
+  autor: z.string().min(1),
+  paginas: z.coerce.number().int().positive(),
+});
+const EsquemaParcial = EsquemaLibro.partial();
+```
+
+Dos esquemas, no uno: el de crear exige los tres campos, el de `PATCH` acepta cualquiera de ellos porque `partial()` los hace opcionales. Es la diferencia entre «no me mandes un libro vacío» y «cámbiame solo las páginas».
+
+Y es `PATCH`, no `PUT`, por ese mismo motivo: `PUT` significa «reemplaza el recurso entero con esto», así que un cuerpo parcial te dejaría libros a medias. `PATCH` dice «cambia lo que te mando», que es lo que hace el controlador.
+
+Y las rutas, siete líneas:
+
+```js
+// src/libros/rutas.js
+const rutas = Router();
+rutas.get("/", controlador.listar);
+rutas.get("/:id", controlador.obtener);
+rutas.post("/", controlador.crear);
+rutas.patch("/:id", controlador.actualizar);
+rutas.delete("/:id", controlador.borrar);
+```
+
+## Probarlo de punta a punta
+
+Con el servidor en marcha, la batería completa. Primero el latido, que es lo que consulta el orquestador para saber si el proceso está vivo:
+
+```bash
+curl -s http://localhost:3000/salud
+```
+
+```
+{"ok":true}
+```
+
+Y después el recurso vacío y la creación:
+
+```bash
+curl -s http://localhost:3000/api/libros
+curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Content-Type: application/json" -d '{"titulo":"Emma","autor":"Austen","paginas":"474"}' http://localhost:3000/api/libros
+curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Dracula","autor":"Stoker","paginas":418}' http://localhost:3000/api/libros
+```
+
+```
+{"datos":[]}
+201
+{"datos":{"id":"2","titulo":"Dracula","autor":"Stoker","paginas":418}}
+```
+
+Fíjate en `"paginas":"474"`: llegó como cadena y salió como número. Eso es `z.coerce`, y es exactamente lo que hace HTTP con todo.
+
+Ahora el caso que rompe APIs ajenas: datos inválidos.
+
+```bash
+curl -s -w "\n%{http_code}\n" -X POST -H "Content-Type: application/json" -d '{"titulo":"","paginas":-3}' http://localhost:3000/api/libros
+```
+
+```
+{"error":"datos_invalidos","mensaje":"Datos inválidos","detalles":[{"campo":"titulo","mensaje":"Too small: expected string to have >=1 characters"},{"campo":"autor","mensaje":"Invalid input: expected string, received undefined"},{"campo":"paginas","mensaje":"Too small: expected number to be >0"}]}
+400
+```
+
+Tres problemas, cada uno con su campo, en una sola respuesta. Quien consuma esa API puede pintar el error al lado del campo correcto sin adivinar.
+
+Y el resto del ciclo:
+
+```bash
+curl -s http://localhost:3000/api/libros
+curl -s -X PATCH -H "Content-Type: application/json" -d '{"paginas":480}' http://localhost:3000/api/libros/1
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE http://localhost:3000/api/libros/2
+curl -s -w " %{http_code}\n" http://localhost:3000/api/libros/2
+curl -s -w " %{http_code}\n" http://localhost:3000/api/nada
+```
+
+```
+{"datos":[{"id":"1","titulo":"Emma","autor":"Austen","paginas":474},{"id":"2","titulo":"Dracula","autor":"Stoker","paginas":418}]}
+{"datos":{"id":"1","titulo":"Emma","autor":"Austen","paginas":480}}
+204
+{"error":"no_encontrado","mensaje":"No existe el libro 2"} 404
+{"error":"no_encontrado","ruta":"/api/nada"} 404
+```
+
+Cinco respuestas, cinco decisiones que se tomaron antes de escribir código: `204` sin cuerpo al borrar, `404` con mensaje cuando el recurso no existe, y un `404` distinto —con `path` en vez de `message`— cuando lo que no existe es la ruta. Detrás, cada petición deja su línea de log con el mismo identificador que devuelve la cabecera `x-request-id`.
+
+## Lo que a esta API le falta
+
+Es una API honesta y es una API incompleta, y saber qué le falta es parte del trabajo:
+
+- **Una base de datos de verdad.** El `Map` se vacía al reiniciar. Cambiar el repositorio por Postgres no toca ni el controlador ni las rutas: eso es lo que compró la separación por capas.
+- **Autenticación.** Ahora cualquiera puede borrar cualquier cosa. Claves de API, JWT y permisos son su propio capítulo.
+- **Tests.** No hay un solo test, y con `node:test` no hace falta instalar nada. La fábrica `createApp` está pensada justo para eso.
+- **Tipos.** Este proyecto está en JavaScript puro. Los tipos no cambian lo que hace, cambian lo que el editor te avisa antes de ejecutarlo.
+- **Despliegue.** Contenedores, variables de entorno reales, un proxy delante.
+
+Todo eso tiene curso propio. Esta API es el material de partida para dos caminos:
+
+- Base de datos, autenticación, tests y producción sobre una API como esta: <CourseLink slug="backend-apis" linked="el curso de Backend APIs" plain="el curso de Backend APIs, cuando se publique" />.
+- Tipos encima de lo que acabas de construir, sin cambiar su comportamiento: <CourseLink slug="typescript-desde-cero" linked="el curso de TypeScript" plain="el curso de TypeScript, cuando se publique" />.
+
+## Qué te llevas de esta lección
+
+- Una API se diseña en una tabla antes de escribirse: rutas, cuerpos, códigos.
+- Cada capa conoce solo la de dentro; el repositorio no sabe que existe HTTP.
+- `app.js` construye sin escuchar, `server.js` escucha y atiende señales: eso hace testeable el proyecto.
+- La configuración se valida al arrancar, igual que los datos en la frontera.
+- Los errores de dominio llevan su código; el manejador central es el único que decide HTTP.
+- Dos esquemas Zod por recurso: uno completo y uno parcial para `PATCH`.
+- `z.coerce` convierte `"474"` en `474`, que es lo que llega por HTTP.
+- `204` al borrar, `201` al crear, `400` con detalles por campo.
+- Cada petición deja un log con el mismo identificador que la cabecera `x-request-id`.
+- Un proyecto que se sube a GitHub necesita `.gitignore`, `.env.example` y README; sin el primero, el primer commit sube secretos.
+- Git no se explica aquí: el curso de Git cubre desde qué es un repositorio hasta reescribir historia.
+- `/salud` para que el orquestador sepa si el proceso sigue vivo.
+- Sabes qué le falta: base de datos, autenticación, tests, tipos y despliegue.
+
+Quedan dos lecciones, y ninguna toca ya la API: una va de todo lo que el runtime te da y sigues instalando sin saberlo —el test runner, el modo watch, las variables de entorno, los argumentos de línea de comandos y los hilos—, y la otra de la mitad del trabajo que aún no has hecho: llamar a otros servicios. Porque un backend que solo habla con su propia base de datos no es un backend.
+
+¡Nunca dejes de programar!
