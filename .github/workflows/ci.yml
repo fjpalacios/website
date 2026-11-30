@@ -74,9 +74,16 @@ jobs:
       - name: Run tests with coverage
         run: bun run test:coverage
 
+      # Astro-rendered component and taxonomy pipeline integration tests are excluded from
+      # the unit runner (vitest.config.ts) and gated here instead. The auditDiff parser
+      # behavior is covered by deterministic fixtures in the unit runner
+      # (src/__tests__/utils/auditDiff.test.ts); no gate runs live registry audits.
+      - name: Run integration tests
+        run: bun run test:integration
+
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
-        if: github.event_name == 'push'
+        if: ${{ always() && github.event_name == 'push' }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/lcov.info

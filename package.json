@@ -19,7 +19,7 @@
     "lint:check": "eslint . --ext .astro,.js,.ts,.jsx,.tsx",
     "test": "bun run test:unit && bun run test:integration",
     "test:unit": "vitest run src/__tests__",
-    "test:integration": "vitest run --config vitest.astro.config.ts src/__tests__/components/JsonLd.integration.test.ts",
+    "test:integration": "vitest run --config vitest.astro.config.ts src/__tests__/components src/__tests__/utils/taxonomyPages.integration.test.ts",
     "test:watch": "vitest src/__tests__",
     "test:ui": "vitest --ui src/__tests__",
     "test:coverage": "vitest run --coverage src/__tests__",
