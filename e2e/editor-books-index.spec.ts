@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 const indexPath = "/es/libros/";
 const secondPagePath = "/es/libros/pagina/2/";
 const lastPagePath = "/es/libros/pagina/12/";
 
-const rowNames = (page: import("@playwright/test").Page) => page.locator("[data-editor-books-index] [data-book-row]");
+const rowNames = (page: Page) => page.locator("[data-editor-books-index] [data-book-row]");
 
 test.describe("editor books index buffer", () => {
   test("aligns index frame and breadcrumb text with book details across pagination and breakpoints", async ({

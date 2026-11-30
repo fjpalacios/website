@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Route } from "@playwright/test";
+import { expect, test, type Locator, type Route } from "./fixtures";
 
 const CASES = [
   { lang: "es", label: "?: Ayuda", path: "" },

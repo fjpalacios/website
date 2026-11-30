@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const A4_WIDTH_PX = Math.round((210 * 96) / 25.4);
 const A4_HEIGHT_PX = (297 * 96) / 25.4;

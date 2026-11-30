@@ -13,8 +13,7 @@
  * @group taxonomy
  */
 
-import { test, expect, type Page } from "@playwright/test";
-
+import { test, expect, type Page } from "./fixtures";
 import { waitForLanguageSwitcherReady, pageExists, checkLanguageSwitchTarget } from "./helpers";
 
 // Helper to skip tests if English content doesn't exist

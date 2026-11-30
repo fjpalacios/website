@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Response } from "@playwright/test";
+import { test, expect, type Page, type Response } from "./fixtures";
 
 /**
  * E2E tests for ItemList Schema.org structured data

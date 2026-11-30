@@ -1,5 +1,4 @@
-import type { Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /**
  * Book detail publishes its trail in `nav.editor-book__breadcrumbs` and the

@@ -33,7 +33,7 @@
  * @group performance
  */
 
-import { test, expect, type Page } from "@playwright/test";
+import { blockThirdParty, test, expect, type Page } from "./fixtures";
 
 /**
  * Performance thresholds for load testing
@@ -221,6 +221,7 @@ test.describe("Load Testing - Concurrent Users", () => {
     const results = await Promise.allSettled(
       Array.from({ length: concurrentUsers }, async (_, userIndex) => {
         const context = await browser.newContext();
+        await blockThirdParty(context);
         const page = await context.newPage();
 
         try {

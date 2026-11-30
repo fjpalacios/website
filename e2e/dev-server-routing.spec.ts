@@ -20,7 +20,7 @@
  * https://github.com/withastro/astro/issues/16949
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 // ============================================================================
 // REGRESSION GUARDS — astro 6.4.x dev server empty props bug

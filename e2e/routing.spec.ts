@@ -9,7 +9,7 @@
  * - 404 error handling
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 // ============================================================================
 // TEST SUITE: Content Type Routes

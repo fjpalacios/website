@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const TABS = {
   es: ["inicio.md", "experiencia.md", "publicaciones.md", "tutoriales.md", "libros.md"],

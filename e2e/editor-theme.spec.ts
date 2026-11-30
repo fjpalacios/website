@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /**
  * Shared screen-theme contract (odd/tasks/site-editor-shell.md, T6/S37).

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /**
  * Shell contract (odd/tasks/site-editor-shell.md, S4/S6/S7).

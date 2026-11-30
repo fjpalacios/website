@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 async function findSchema(page: ReturnType<typeof test.info>, type: string) {
   const scripts = await page.locator('script[type="application/ld+json"]').all();

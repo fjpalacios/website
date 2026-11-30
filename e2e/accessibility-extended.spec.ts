@@ -15,7 +15,8 @@
  */
 
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect } from "@playwright/test";
+
+import { test, expect } from "./fixtures";
 
 test.describe("Accessibility Extended - Automated Scans", () => {
   test("should have no a11y violations on homepage", async ({ page }) => {

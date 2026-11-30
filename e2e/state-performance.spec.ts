@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("LocalStorage & State Persistence", () => {
   test("should persist theme preference in localStorage", async ({ page }) => {

@@ -29,7 +29,7 @@
  * @group web-vitals
  */
 
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 /**
  * Web Vitals metrics interface

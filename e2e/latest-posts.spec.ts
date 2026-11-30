@@ -14,7 +14,8 @@
  */
 
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect } from "@playwright/test";
+
+import { test, expect } from "./fixtures";
 
 const SPANISH_HOME = "/es/";
 const ENGLISH_HOME = "/en/";

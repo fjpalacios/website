@@ -1,4 +1,4 @@
-import { type Page, type Response, expect, test } from "@playwright/test";
+import { type Page, type Response, expect, test } from "./fixtures";
 
 /**
  * Extend Window interface to include PagefindUI
@@ -213,7 +213,8 @@ test.describe("Search Functionality", () => {
               clientHeight: container.clientHeight,
             };
           });
-          expect(interactionMetrics.textWidth).toBeLessThan(interactionMetrics.textRoom);
+          // A query that exactly fills the input still fits; only real overflow would clip it.
+          expect(interactionMetrics.textWidth).toBeLessThanOrEqual(interactionMetrics.textRoom);
           if (interactionMetrics.iconRight !== undefined) {
             expect(interactionMetrics.iconRight).toBeLessThan(interactionMetrics.textStart);
           }
@@ -330,7 +331,8 @@ test.describe("Search Functionality", () => {
 
       // Click backdrop
       const backdrop = page.locator(".search-modal__backdrop");
-      await backdrop.click();
+      // The centred panel covers the backdrop's centre, so click an explicit off-panel point.
+      await backdrop.click({ position: { x: 8, y: 8 } });
 
       // Modal should be hidden
       await expect(modal).toHaveAttribute("aria-hidden", "true");
@@ -464,7 +466,7 @@ test.describe("Search Functionality", () => {
       // Check placeholder text
       const searchInput = page.locator(".pagefind-ui__search-input");
       const placeholder = await searchInput.getAttribute("placeholder");
-      expect(placeholder).toContain("Buscar");
+      expect(placeholder).toBe("Busca cualquier cosa...");
     });
 
     test("should show English translations on English pages", async ({ page }) => {
@@ -479,7 +481,7 @@ test.describe("Search Functionality", () => {
       // Check placeholder text
       const searchInput = page.locator(".pagefind-ui__search-input");
       const placeholder = await searchInput.getAttribute("placeholder");
-      expect(placeholder).toContain("Search");
+      expect(placeholder).toBe("Search anything...");
     });
   });
 
