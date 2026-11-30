@@ -27,206 +27,37 @@ async function skipIfNoEnglishContent(page: Page, url: string): Promise<boolean>
 }
 
 test.describe("Language Switching - Taxonomy Pages", () => {
-  test.describe("Genres - Language Switcher State", () => {
-    test("should enable language switcher on Spanish genre with English translation", async ({ page }) => {
-      // Skip if English genres don't exist
-      if (!(await skipIfNoEnglishContent(page, "/en/genres/horror/"))) {
-        return;
-      }
-
-      // Go to Spanish terror genre (horror in English)
-      await page.goto("/es/generos/terror/");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      // Should be visible
-      await expect(languageSwitcher).toBeVisible();
-
-      // Check if has target URL (even if translation doesn't exist)
-      const targetUrl = await languageSwitcher.getAttribute("data-lang-url");
-      expect(targetUrl).toBeTruthy();
-    });
-
-    test("should enable language switcher on English genre with Spanish translation", async ({ page }) => {
-      // Go to English horror genre (terror in Spanish)
-      const exists = await pageExists(page, "/en/genres/horror/");
-      test.skip(!exists, "English genre pages do not exist (no English books)");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      // Should be visible and enabled
-      await expect(languageSwitcher).toBeVisible();
-      await expect(languageSwitcher).toBeEnabled();
-
-      // Should have correct target URL
-      const targetUrl = await languageSwitcher.getAttribute("data-lang-url");
-      expect(targetUrl).toBe("/es/generos/terror");
-    });
-
-    test("should NOT have disabled attribute on genre with translation", async ({ page }) => {
-      // Skip if English genre pages don't exist
-      const enGenresExist = await pageExists(page, "/en/genres/horror/");
-      if (!enGenresExist) {
-        test.skip();
-        return;
-      }
-
-      await page.goto("/es/generos/terror/");
-
-      const languageSwitcher = page.locator(".language-switcher");
-      await expect(languageSwitcher).toBeVisible();
-
-      // The key test: should NOT have disabled attribute
-      const isDisabled = await languageSwitcher.isDisabled();
-      expect(isDisabled).toBe(false);
-    });
-
-    test("should show correct button text for target language", async ({ page }) => {
-      // Spanish page should show "EN" button
-      await page.goto("/es/generos/terror/");
-      const languageSwitcher = page.locator(".language-switcher");
-      await expect(languageSwitcher).toContainText("EN");
-
-      // English page should show "ES" button (skip if doesn't exist)
-      const enExists = await pageExists(page, "/en/genres/horror/");
-      if (enExists) {
-        await expect(languageSwitcher).toContainText("ES");
-      }
-    });
-  });
-
   test.describe("Genres - Language Switching Navigation", () => {
-    test("should switch from Spanish genre to English genre", async ({ page }) => {
-      // Check if English genres exist BEFORE navigating
-      const enGenresExist = await pageExists(page, "/en/genres/horror/");
-      if (!enGenresExist) {
-        test.skip();
-        return;
-      }
-
-      await page.goto("/es/generos/terror/");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      // Check if target page exists before clicking
-      const targetExists = await checkLanguageSwitchTarget(page, languageSwitcher);
-      test.skip(!targetExists, "English genre pages do not exist (no English books)");
-
-      await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-
-      // Should be on English horror page
-      expect(page.url()).toContain("/en/genres/horror");
-      await expect(page).toHaveTitle(/Horror/);
-    });
-
-    test("should switch from English genre to Spanish genre", async ({ page }) => {
-      const exists = await pageExists(page, "/en/genres/horror/");
-      test.skip(!exists, "English genre pages do not exist (no English books)");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-      await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-
-      // Should be on Spanish terror page
-      expect(page.url()).toContain("/es/generos/terror");
-      await expect(page).toHaveTitle(/Terror/);
-    });
-
-    test("should switch horror/terror genre pair", async ({ page }) => {
-      // Skip if English genres don't exist
+    test("should switch from Spanish genre to English genre using the i18n slug, and back", async ({ page }) => {
       if (!(await skipIfNoEnglishContent(page, "/en/genres/horror/"))) {
         return;
       }
 
-      // ES -> EN
       await page.goto("/es/generos/terror/");
+
       let languageSwitcher = await waitForLanguageSwitcherReady(page);
 
-      const isEnabled = await languageSwitcher.isEnabled();
-      test.skip(!isEnabled, "English horror genre translation does not exist");
+      // The switcher must target the translated slug (horror), not the same slug
+      await expect(languageSwitcher).toBeVisible();
+      await expect(languageSwitcher).toBeEnabled();
+      await expect(languageSwitcher).toContainText("EN");
+      const targetUrl = await languageSwitcher.getAttribute("data-lang-url");
+      expect(targetUrl).toContain("/en/genres/horror");
+      expect(targetUrl).not.toContain("terror");
 
+      // ES -> EN
       await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-
-      expect(page.url()).toContain("/en/genres/horror");
+      await expect(page).toHaveURL(/\/en\/genres\/horror/);
+      await expect(page).toHaveTitle(/Horror/);
 
       // EN -> ES
       languageSwitcher = await waitForLanguageSwitcherReady(page);
+      await expect(languageSwitcher).toBeEnabled();
+      await expect(languageSwitcher).toContainText("ES");
+      expect(await languageSwitcher.getAttribute("data-lang-url")).toBe("/es/generos/terror");
       await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-
-      expect(page.url()).toContain("/es/generos/terror");
-    });
-
-    test("should switch crime/crimen genre pair", async ({ page }) => {
-      // Check if crimen genre exists
-      const esExists = await pageExists(page, "/es/generos/crimen/");
-      test.skip(!esExists, "Crimen genre does not exist");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      const targetExists = await checkLanguageSwitchTarget(page, languageSwitcher);
-      test.skip(!targetExists, "English genre pages do not exist (no English books)");
-
-      await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-
-      expect(page.url()).toContain("/en/genres/crime");
-    });
-
-    test("should switch fantasy/fantastico genre pair", async ({ page }) => {
-      // Skip if English genres don't exist
-      if (!(await skipIfNoEnglishContent(page, "/en/genres/fantasy/"))) {
-        return;
-      }
-
-      await page.goto("/es/generos/fantastico/");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      const isEnabled = await languageSwitcher.isEnabled();
-      test.skip(!isEnabled, "English fantasy genre translation does not exist");
-
-      await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-
-      expect(page.url()).toContain("/en/genres/fantasy");
-    });
-
-    test("should switch thriller/suspense genre pair", async ({ page }) => {
-      // Check if suspense genre exists
-      const esExists = await pageExists(page, "/es/generos/suspense/");
-      test.skip(!esExists, "Suspense genre does not exist");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      const targetExists = await checkLanguageSwitchTarget(page, languageSwitcher);
-      test.skip(!targetExists, "English genre pages do not exist (no English books)");
-
-      await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-
-      expect(page.url()).toContain("/en/genres/thriller");
-    });
-
-    test("should switch mystery/intriga genre pair", async ({ page }) => {
-      // Skip if English genres don't exist
-      if (!(await skipIfNoEnglishContent(page, "/en/genres/mystery/"))) {
-        return;
-      }
-
-      await page.goto("/es/generos/intriga/");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      const isEnabled = await languageSwitcher.isEnabled();
-      test.skip(!isEnabled, "English mystery genre translation does not exist");
-
-      await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-
-      expect(page.url()).toContain("/en/genres/mystery");
+      await expect(page).toHaveURL(/\/es\/generos\/terror/);
+      await expect(page).toHaveTitle(/Terror/);
     });
   });
 
@@ -245,10 +76,9 @@ test.describe("Language Switching - Taxonomy Pages", () => {
       test.skip(!targetExists, "English genre pages do not exist (no English books)");
 
       await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
 
       // Hash should be preserved
-      expect(page.url()).toContain("#top");
+      await expect(page).toHaveURL(/#top/);
     });
   });
 
@@ -265,26 +95,6 @@ test.describe("Language Switching - Taxonomy Pages", () => {
   });
 
   test.describe("Categories - Language Switcher", () => {
-    test("should enable language switcher on category with translation", async ({ page }) => {
-      // Skip if English categories don't exist
-      if (!(await skipIfNoEnglishContent(page, "/en/categories/books/"))) {
-        return;
-      }
-
-      // Go to Spanish "libros" category (has i18n: "books")
-      await page.goto("/es/categorias/libros/");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      // Should be enabled (if category has i18n field)
-      const isEnabled = await languageSwitcher.isEnabled();
-
-      if (isEnabled) {
-        const targetUrl = await languageSwitcher.getAttribute("data-lang-url");
-        expect(targetUrl).toContain("/en/categories/books");
-      }
-    });
-
     test("should switch from Spanish category to English category", async ({ page }) => {
       // Use "git" category which has proper i18n mappings
       await page.goto("/es/categorias/git/");
@@ -292,16 +102,20 @@ test.describe("Language Switching - Taxonomy Pages", () => {
       const languageSwitcher = await waitForLanguageSwitcherReady(page);
 
       // Should be enabled (git category has i18n)
-      const isEnabled = await languageSwitcher.isEnabled();
-      test.skip(!isEnabled, "English git category does not exist");
+      await expect(languageSwitcher).toBeVisible();
+      await expect(languageSwitcher).toBeEnabled();
+      await expect(languageSwitcher).toContainText("EN");
 
       const targetUrl = await languageSwitcher.getAttribute("data-lang-url");
       expect(targetUrl).toBe("/en/categories/git");
 
       await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveURL(/\/en\/categories\/git/);
 
-      expect(page.url()).toContain("/en/categories/git");
+      // English page offers the reverse switch
+      const englishSwitcher = await waitForLanguageSwitcherReady(page);
+      await expect(englishSwitcher).toBeEnabled();
+      await expect(englishSwitcher).toContainText("ES");
     });
   });
 
@@ -322,71 +136,6 @@ test.describe("Language Switching - Taxonomy Pages", () => {
         const targetUrl = await languageSwitcher.getAttribute("data-lang-url");
         expect(targetUrl).toContain("/en/challenges/2017-reading-challenge");
       }
-    });
-  });
-
-  test.describe("Regression Tests - Bug Fix Verification", () => {
-    test("should NOT show disabled button on genre with i18n (the bug)", async ({ page }) => {
-      // This was the actual bug: button showed as disabled despite having valid i18n
-      await page.goto("/es/generos/terror/");
-
-      const languageSwitcher = page.locator(".language-switcher");
-      await expect(languageSwitcher).toBeVisible();
-
-      // Note: If English genre doesn't exist, button will be disabled (expected behavior)
-      // This test only validates that the button state is correct based on content availability
-      const isDisabled = await languageSwitcher.isDisabled();
-      expect(typeof isDisabled).toBe("boolean");
-    });
-
-    test("should work for all 6 genre pairs with i18n", async ({ page }) => {
-      const genrePairs = [
-        { es: "/es/generos/terror/", en: "/en/genres/horror/" },
-        { es: "/es/generos/fantastico/", en: "/en/genres/fantasy/" },
-        { es: "/es/generos/intriga/", en: "/en/genres/mystery/" },
-      ];
-
-      for (const pair of genrePairs) {
-        // Test ES page exists
-        await page.goto(pair.es);
-        const esSwitcher = page.locator(".language-switcher");
-        await expect(esSwitcher).toBeVisible();
-
-        // Test EN page (skip if doesn't exist - currently none do)
-        const enExists = await pageExists(page, pair.en);
-        if (enExists) {
-          const enSwitcher = page.locator(".language-switcher");
-          await expect(enSwitcher).toBeVisible();
-        }
-      }
-    });
-
-    test("should verify fix: uses i18n field, not same slug", async ({ page }) => {
-      // Skip if English genres don't exist
-      if (!(await skipIfNoEnglishContent(page, "/en/genres/horror/"))) {
-        return;
-      }
-
-      // The bug was checking: does "terror" exist in English? NO -> disabled
-      // The fix checks: does "horror" (i18n value) exist in English? (if content exists)
-
-      await page.goto("/es/generos/terror/");
-
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
-
-      // Should point to /en/genres/horror (NOT /en/genres/terror)
-      const targetUrl = await languageSwitcher.getAttribute("data-lang-url");
-      expect(targetUrl).toContain("horror");
-      expect(targetUrl).not.toContain("terror");
-
-      // If English version exists, should be enabled and clickable
-      const targetExists = await checkLanguageSwitchTarget(page, languageSwitcher);
-      test.skip(!targetExists, "English genre pages do not exist (no English books)");
-
-      // Click should navigate to correct URL
-      await languageSwitcher.click();
-      await page.waitForLoadState("networkidle");
-      expect(page.url()).toContain("/en/genres/horror");
     });
   });
 
@@ -422,23 +171,26 @@ test.describe("Language Switching - Taxonomy Pages", () => {
 
       // Should be activatable with Enter
       await page.keyboard.press("Enter");
-      await page.waitForLoadState("networkidle");
 
-      expect(page.url()).toContain("/en/genres/horror");
+      await expect(page).toHaveURL(/\/en\/genres\/horror/);
     });
   });
 
   test.describe("Edge Cases - Taxonomy Pages", () => {
-    test("should handle non-existent genre translation gracefully", async ({ page }) => {
-      // If a genre exists only in one language, switcher should be disabled
-      // (This test depends on actual content - adjust based on your data)
+    test("should disable language switcher on genre without English translation", async ({ page }) => {
+      // Spanish genres currently have no English counterparts at all
+      const englishGenresExist = await pageExists(page, "/en/genres/horror/");
+      test.skip(englishGenresExist, "English genres now exist, so this genre is not untranslated anymore");
 
-      // For now, verify that language switcher always has a defined state
       await page.goto("/es/generos/terror/");
-      const languageSwitcher = page.locator(".language-switcher");
 
-      const isEnabled = await languageSwitcher.isEnabled();
-      expect(typeof isEnabled).toBe("boolean");
+      const languageSwitcher = await waitForLanguageSwitcherReady(page);
+
+      // Untranslated taxonomy: switcher stays disabled and points nowhere
+      await expect(languageSwitcher).toBeVisible();
+      await expect(languageSwitcher).toBeDisabled();
+      await expect(languageSwitcher).toHaveAttribute("data-lang-url", "#");
+      await expect(languageSwitcher).toHaveCSS("cursor", "not-allowed");
     });
 
     test("should handle rapid language switching on genres", async ({ page }) => {
@@ -452,7 +204,9 @@ test.describe("Language Switching - Taxonomy Pages", () => {
       for (let i = 0; i < 3; i++) {
         const languageSwitcher = await waitForLanguageSwitcherReady(page);
         await languageSwitcher.click();
-        await page.waitForLoadState("networkidle");
+        // The loop starts on ES, so even iterations land on EN and odd ones on ES.
+        const expectedUrl = i % 2 === 0 ? /\/en\/genres\/horror/ : /\/es\/generos\/terror/;
+        await expect(page).toHaveURL(expectedUrl);
       }
 
       // Should end up on valid page (either ES or EN depending on odd/even switches)

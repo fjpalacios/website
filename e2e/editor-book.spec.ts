@@ -712,7 +712,29 @@ test.describe("Editor book detail", () => {
     await expect(heading).toHaveCSS("font-weight", "400");
     await expect(heading).toHaveCSS("color", "rgb(255, 255, 255)");
     await expect(heading).toHaveCSS("margin-top", "20px");
-    expect(await prose.evaluate((element) => getComputedStyle(element).maxWidth)).toBe("655.2px");
+    // Resolve the contract at runtime: the prose max-inline-size must equal 84ch in the
+    // article's own font context, whatever font this environment actually loads.
+    const proseMeasure = await prose.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const probe = document.createElement("span");
+      Object.assign(probe.style, {
+        position: "absolute",
+        visibility: "hidden",
+        inlineSize: "84ch",
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        fontStyle: style.fontStyle,
+        letterSpacing: style.letterSpacing,
+      });
+      document.body.append(probe);
+      const measured84ch = probe.getBoundingClientRect().width;
+      probe.remove();
+      return { maxWidth: parseFloat(style.maxWidth), measured84ch };
+    });
+    // 1px tolerance absorbs sub-pixel ch resolution and box rounding; a wrong measure
+    // (72ch instead of 84ch) is tens of pixels away, far outside it.
+    expect(Math.abs(proseMeasure.maxWidth - proseMeasure.measured84ch)).toBeLessThanOrEqual(1);
     await expect(heading).toHaveAccessibleName("Personajes");
     const reviewMarker = await heading.evaluate((element) => getComputedStyle(element, "::before"));
     const referenceMarker = await page
