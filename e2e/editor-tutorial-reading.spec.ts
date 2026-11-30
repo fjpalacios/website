@@ -86,34 +86,6 @@ for (const lesson of lessons) {
     const courseNavigation = article.locator("[data-tutorial-navigation]");
     const returnLink = article.locator("[data-tutorial-back-to-index]");
     await expect(articleBody).toContainText(lesson.section);
-    const readingLinks = article.locator(".editor-publication-article__body a[href]");
-    const readingLinkStyles = await readingLinks.evaluateAll((links) =>
-      links
-        .filter((link) => link.textContent?.trim())
-        .map((link) => {
-          const style = getComputedStyle(link);
-          return {
-            color: style.color,
-            decoration: style.textDecorationLine,
-            decorationColor: style.textDecorationColor,
-          };
-        }),
-    );
-    expect(readingLinkStyles.length).toBeGreaterThan(0);
-    const expectedAccent = await article.evaluate((element) => {
-      const probe = document.createElement("span");
-      probe.style.color = "var(--editor-accent)";
-      element.append(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    });
-    expect(
-      readingLinkStyles.every(
-        ({ decoration, color, decorationColor }) =>
-          decoration.includes("underline") && decorationColor === color && color === expectedAccent,
-      ),
-    ).toBe(true);
     expect(
       await article.evaluate((root) => {
         const body = root.querySelector(".editor-publication-article__body");
@@ -223,7 +195,7 @@ for (const lesson of lessons) {
 
 test("tutorial masthead, metadata, and course-navigation links share accent ink in both themes", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/es/tutoriales/el-runtime-que-ya-traes/");
+  await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
 
   for (const theme of ["dark", "light"] as const) {
     if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
@@ -275,15 +247,15 @@ test("tutorial masthead, metadata, and course-navigation links share accent ink 
     }
 
     if (captures) {
-      await page.locator("[data-tutorial-metadata]").screenshot({ path: `${captures}/runtime-metadata-${theme}.png` });
+      await page.locator("[data-tutorial-metadata]").screenshot({ path: `${captures}/lesson-metadata-${theme}.png` });
       await page
         .locator("[data-tutorial-navigation]")
-        .screenshot({ path: `${captures}/runtime-navigation-${theme}.png` });
+        .screenshot({ path: `${captures}/lesson-navigation-${theme}.png` });
     }
   }
 });
 
-test("linked inline code keeps the shared link ink without changing unlinked code", async ({ page }) => {
+test("tutorial prose links, including the inline code inside them, share the accent ink", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/es/tutoriales/funciones-python/");
   const linkedCode = page.locator(".editor-publication-article__body a[href] code").first();
@@ -306,6 +278,35 @@ test("linked inline code keeps the shared link ink without changing unlinked cod
     expect(colors.code).toBe(colors.link);
     expect(colors.decoration).toBe(colors.link);
     expect(colors.unlinkedCode).not.toBe(colors.link);
+
+    const expectedAccent = await page.locator("[data-editor-tutorial-reading]").evaluate((element) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--editor-accent)";
+      element.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    const proseInk = await page.locator(".editor-publication-article__body a[href]").evaluateAll((links) =>
+      links
+        .filter((link) => link.textContent?.trim())
+        .map((link) => {
+          const style = getComputedStyle(link);
+          return {
+            color: style.color,
+            decoration: style.textDecorationLine,
+            decorationColor: style.textDecorationColor,
+          };
+        }),
+    );
+    expect(proseInk.length).toBeGreaterThan(0);
+    expect(
+      proseInk.every(
+        ({ color, decoration, decorationColor }) =>
+          decoration.includes("underline") && decorationColor === color && color === expectedAccent,
+      ),
+      `theme=${theme} proseInk=${JSON.stringify(proseInk)} accent=${expectedAccent}`,
+    ).toBe(true);
   }
 });
 
@@ -545,7 +546,7 @@ test("tutorial breadcrumb text and frame align with Books without overflowing in
       const text = range.getBoundingClientRect();
       return { x: rect.x, y: rect.y, width: rect.width, textY: text.y };
     });
-    await page.goto("/es/tutoriales/el-runtime-que-ya-traes/");
+    await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
     const tutorial = await page.locator(".editor-tutorial-masthead__breadcrumbs").evaluate((element) => {
       const rect = element.getBoundingClientRect();
       const link = element.querySelector("a")!;
@@ -575,7 +576,7 @@ test("coarse-pointer tutorial breadcrumbs retain 44px link targets", async ({ br
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 320, height: 844 } });
   const page = await context.newPage();
   try {
-    await page.goto("/es/tutoriales/el-runtime-que-ya-traes/");
+    await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
     const links = await page.locator(".editor-tutorial-masthead__breadcrumbs a").evaluateAll((anchors) =>
       anchors.map((anchor) => {
         const rect = anchor.getBoundingClientRect();
@@ -636,25 +637,27 @@ test("generated lesson outline is absent while heading anchors remain", async ({
 });
 
 test("course navigation respects localized first and last lesson bounds", async ({ page }) => {
+  // The Git course is fully published, so its first and last lessons keep their
+  // bounds while other courses publish lessons after this spec.
   const boundaries = [
     {
-      route: "/es/tutoriales/que-es-javascript-y-por-que-nodejs/",
-      neighbor: "/es/tutoriales/javascript-moderno-variables-funciones-objetos",
+      route: "/es/tutoriales/que-es-git/",
+      neighbor: "/es/tutoriales/como-instalar-git-linux-macos-windows",
       direction: "next",
     },
     {
-      route: "/es/tutoriales/llamar-a-otros-servicios/",
-      neighbor: "/es/tutoriales/el-runtime-que-ya-traes",
+      route: "/es/tutoriales/git-pipelines-ci-cd/",
+      neighbor: "/es/tutoriales/git-switch-restore-comandos-modernos",
       direction: "previous",
     },
     {
-      route: "/en/tutorials/what-is-javascript-and-why-nodejs/",
-      neighbor: "/en/tutorials/modern-javascript-variables-functions-objects",
+      route: "/en/tutorials/what-is-git/",
+      neighbor: "/en/tutorials/how-to-install-git-on-linux-macos-and-windows",
       direction: "next",
     },
     {
-      route: "/en/tutorials/calling-other-services/",
-      neighbor: "/en/tutorials/the-runtime-you-already-have",
+      route: "/en/tutorials/git-ci-cd-pipelines/",
+      neighbor: "/en/tutorials/git-switch-restore-modern-git-commands",
       direction: "previous",
     },
   ] as const;
@@ -723,7 +726,7 @@ test("no-JavaScript lesson links remain native and render the real reading page"
     const lessonLink = page.getByRole("link", { name: "El event loop: el modelo mental que lo cambia todo" }).first();
     await expect(lessonLink).toHaveAttribute("href", "/es/tutoriales/el-event-loop-el-modelo-mental");
     await lessonLink.click();
-    await expect(page).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/$/);
+    await expect(page).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/?$/);
     await expect(page.locator('.shell[data-editor-route="tutorials"]')).toBeVisible();
     await expect(page.locator("[data-editor-tutorial-reading] h1")).toHaveText(
       "El event loop: el modelo mental que lo cambia todo",
@@ -894,7 +897,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
   for (const route of [
     "/es/tutoriales/que-es-javascript-y-por-que-nodejs/",
     "/es/tutoriales/el-event-loop-el-modelo-mental/",
-    "/es/tutoriales/el-runtime-que-ya-traes/",
+    "/es/tutoriales/async-await-en-practica/",
   ]) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(route);
@@ -926,10 +929,10 @@ test("real Markdown tables and plain multiline output remain readable in both th
     expect(colors.tokens.length).toBeGreaterThan(2);
     expect(new Set(colors.tokens.map((token) => token.classes)).size).toBeGreaterThanOrEqual(2);
     expect(Math.min(...colors.tokens.map((token) => token.contrast))).toBeGreaterThanOrEqual(4.5);
-    if (route.includes("el-runtime-que-ya-traes")) {
+    if (route.includes("async-await-en-practica")) {
       const plainOutput = page.locator(".editor-publication-article__body pre:not(:has(.code-toolbar)) code").first();
       await expect(plainOutput).toBeVisible();
-      await expect(plainOutput).toContainText("tests 3");
+      await expect(plainOutput).toContainText("dentro: 10");
       const plainBlock = plainOutput.locator("..");
       await page.locator("#theme-toggle").click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -944,10 +947,10 @@ test("real Markdown tables and plain multiline output remain readable in both th
       if (captures) {
         await page.setViewportSize({ width: 1440, height: 1000 });
         await plainBlock.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${captures}/runtime-output-1440-dark.png` });
+        await page.screenshot({ path: `${captures}/plain-output-1440-dark.png` });
         await page.setViewportSize({ width: 320, height: 844 });
         await plainBlock.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${captures}/runtime-output-320-dark.png` });
+        await page.screenshot({ path: `${captures}/plain-output-320-dark.png` });
       }
 
       await page.locator("#theme-toggle").click();
@@ -985,12 +988,12 @@ test("real Markdown tables and plain multiline output remain readable in both th
       await page.setViewportSize({ width: 1440, height: 1000 });
       if (captures) {
         await plainBlock.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${captures}/runtime-output-1440-light.png` });
+        await page.screenshot({ path: `${captures}/plain-output-1440-light.png` });
       }
       await page.setViewportSize({ width: 320, height: 844 });
       if (captures) {
         await plainBlock.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${captures}/runtime-output-320-light.png` });
+        await page.screenshot({ path: `${captures}/plain-output-320-light.png` });
       }
       await expect(plainBlock).toHaveCSS("overflow-x", "auto");
       await expect(plainBlock.locator("code")).toBeVisible();
@@ -1052,7 +1055,7 @@ test("modified tutorial links keep their native destination", async ({ page }) =
   const popupPromise = page.context().waitForEvent("page");
   await lessonLink.click({ modifiers: ["Control"] });
   const popup = await popupPromise;
-  await expect(popup).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/$/);
+  await expect(popup).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/?$/);
   await expect(popup.locator("[data-editor-tutorial-reading] h1")).toHaveText(
     "El event loop: el modelo mental que lo cambia todo",
   );
@@ -1070,9 +1073,9 @@ test("tutorial reading links use native history between the list and course neig
   const nextLesson = page.locator("[data-tutorial-navigation] a").filter({ hasText: "Callbacks y promesas" });
   await expect(nextLesson).toHaveAttribute("href", "/es/tutoriales/callbacks-y-promesas");
   await nextLesson.click();
-  await expect(page).toHaveURL(/\/es\/tutoriales\/callbacks-y-promesas\/$/);
+  await expect(page).toHaveURL(/\/es\/tutoriales\/callbacks-y-promesas\/?$/);
   await page.goBack();
-  await expect(page).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/$/);
+  await expect(page).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/?$/);
   await expect(page.locator("[data-editor-tutorial-reading] h1")).toHaveText(
     "El event loop: el modelo mental que lo cambia todo",
   );

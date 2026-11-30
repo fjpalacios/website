@@ -97,7 +97,7 @@ test("article scroll state survives traversing through the Publications index", 
   const articleRoute = "/es/publicaciones/historia-de-la-informatica-1/";
   const publicationsTab = page.locator('.cv__tabs .cv__tab[href="/es/publicaciones"]');
   await publicationsTab.click();
-  await expect(page).toHaveURL(/\/es\/publicaciones\/$/);
+  await expect(page).toHaveURL(/\/es\/publicaciones\/?$/);
   await expect(page.locator("[data-editor-publications-index]")).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(articleRoute);

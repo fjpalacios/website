@@ -206,22 +206,25 @@ test("article pane scroll survives Back and Forward through toolbar and full-pag
 
   const publicationsTab = page.locator('.cv__tabs .cv__tab[href="/es/publicaciones"]');
   await expect(publicationsTab).toBeVisible();
+  // The shell links omit the trailing slash while direct visits keep it, and the
+  // site runs with Astro's trailingSlash "ignore", so compare the bare pathname.
+  const pathname = (): string => new URL(page.url()).pathname.replace(/\/$/, "");
   await publicationsTab.click();
-  await expect.poll(() => new URL(page.url()).pathname).toBe("/es/publicaciones/");
+  await expect.poll(pathname).toBe("/es/publicaciones");
   await page.goBack();
-  await expect.poll(() => new URL(page.url()).pathname).toBe("/es/publicaciones/historia-de-la-informatica-1/");
+  await expect.poll(pathname).toBe("/es/publicaciones/historia-de-la-informatica-1");
   await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("Historia de la informática (I)");
   await expect.poll(() => buffer.evaluate((pane) => pane.scrollTop)).toBe(articleScroll);
   await page.goForward();
-  await expect.poll(() => new URL(page.url()).pathname).toBe("/es/publicaciones/");
+  await expect.poll(pathname).toBe("/es/publicaciones");
   await page.goBack();
-  await expect.poll(() => new URL(page.url()).pathname).toBe("/es/publicaciones/historia-de-la-informatica-1/");
+  await expect.poll(pathname).toBe("/es/publicaciones/historia-de-la-informatica-1");
   await expect.poll(() => buffer.evaluate((pane) => pane.scrollTop)).toBe(articleScroll);
 
   await page.goto("/es/cv/");
   await expect(page.locator(".cv-page")).toBeVisible();
   await page.goBack();
-  await expect.poll(() => new URL(page.url()).pathname).toBe("/es/publicaciones/historia-de-la-informatica-1/");
+  await expect.poll(pathname).toBe("/es/publicaciones/historia-de-la-informatica-1");
   await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("Historia de la informática (I)");
   await expect.poll(() => buffer.evaluate((pane) => pane.scrollTop)).toBe(articleScroll);
 });
