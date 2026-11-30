@@ -27,7 +27,7 @@ const roleLocation = (job: ResumeExperience): string => (showLocation && job.loc
   aria-labelledby={titleId}
   tabindex={bufferId ? "-1" : undefined}
 >
-  {bufferId && <CvHeader lang={lang} />}
+  {bufferId && <CvHeader lang={lang} as="div" />}
   <EditorSectionHeading
     title={t(lang, "cv.sections.experience")}
     id={titleId}
