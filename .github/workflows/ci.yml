@@ -85,17 +85,19 @@ jobs:
           fail_ci_if_error: false
 
   # The E2E suite is 771 chromium tests plus 5 dev-server tests. In a
-  # single worker that exceeds the job time budget, so it runs as 3
-  # parallel shards (roughly 254/261/256 chromium tests each). Keep the
-  # shard total in sync with every `--shard` argument below.
+  # single worker that exceeds the job time budget, so it runs as 5
+  # parallel shards (153/158/154/154/152 chromium tests each). Playwright
+  # splits by file, not by duration, so more shards keep the slowest one
+  # away from the 15-minute ceiling. Keep the shard total in sync with
+  # every `--shard` argument below.
   e2e-tests:
-    name: E2E Tests (${{ matrix.shard }}/3)
+    name: E2E Tests (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
 
     steps:
       - name: Checkout code
@@ -130,14 +132,14 @@ jobs:
 
       - name: Run E2E tests
         run: |
-          bun run test:e2e --project=chromium --shard=${{ matrix.shard }}/3
-          bun run test:e2e:dev-server --shard=${{ matrix.shard }}/3
+          bun run test:e2e --project=chromium --shard=${{ matrix.shard }}/5
+          bun run test:e2e:dev-server --shard=${{ matrix.shard }}/5
 
       - name: Upload test results
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.shard }}-of-5
           path: playwright-report/
           retention-days: 30
 
