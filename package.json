@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "dev:host": "astro dev --host",
-    "dev:clean": "bun run clean && astro dev",
+    "dev:clean": "bun run clean && rm -rf node_modules/.vite && astro dev",
     "build": "astro build && bun run pagefind --site dist",
     "build:clean": "bun run clean:dist && astro build && bun run pagefind --site dist",
     "build:preview": "bun run build && astro preview",
