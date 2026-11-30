@@ -141,7 +141,8 @@ for (const lang of ["es", "en"] as const) {
         const measure = () =>
           page.evaluate((scrollerSelector) => {
             const scroller = document.querySelector<HTMLElement>(scrollerSelector)!;
-            const heading = [...document.querySelectorAll<HTMLElement>("main h1")].find(
+            // `.cv__header-name` is the document h1 in the primary buffer and a div in the embedded detail copy.
+            const heading = [...document.querySelectorAll<HTMLElement>("main .cv__header-name")].find(
               (element) => element.getClientRects().length > 0,
             )!;
             const rail = document.querySelector<HTMLElement>(".shell__rail")!;
@@ -508,7 +509,8 @@ for (const lang of ["es", "en"] as const) {
           await page.evaluate(() => document.fonts.ready);
           return page.evaluate(() => {
             const main = document.querySelector("main")!;
-            const h1 = [...main.querySelectorAll<HTMLElement>("h1")].find(
+            // `.cv__header-name` is the document h1 here and a div in the embedded detail copy.
+            const h1 = [...main.querySelectorAll<HTMLElement>(".cv__header-name")].find(
               (heading) => heading.getClientRects().length > 0,
             )!;
             const masthead = h1.closest("header")!;

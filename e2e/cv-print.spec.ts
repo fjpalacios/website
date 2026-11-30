@@ -115,7 +115,8 @@ for (const {
       await expect(page).toHaveURL(/#cv-experience-buffer$/);
       await expect(detail).toBeFocused();
       await expect(detail.getByText(subtitle, { exact: true })).toBeVisible();
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Francisco Javier Palacios Pérez");
+      // `.cv__header-name` is the document h1 in cv.md and a div in the embedded experience copy.
+      await expect(page.locator(".cv__header-name:visible")).toHaveText("Francisco Javier Palacios Pérez");
       await expect(experienceTab).toHaveAttribute("aria-current", "location");
       await expect(filename).toHaveText(experience);
       await expect(detail.getByText(extended, { exact: false })).toBeVisible();
@@ -150,7 +151,7 @@ for (const {
 
     test("keeps the same space above the title when opening either buffer", async ({ page }) => {
       const tabs = page.locator(".cv__tabs");
-      const title = page.getByRole("heading", { level: 1 });
+      const title = page.locator(".cv__header-name:visible");
       for (const viewport of [DESKTOP_VIEWPORT, TABLET_VIEWPORT, MOBILE_VIEWPORT]) {
         await page.setViewportSize(viewport);
         await tabs.getByRole("link", { name: "cv.md", exact: true }).press("Enter");
