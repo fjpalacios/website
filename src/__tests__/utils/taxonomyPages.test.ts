@@ -1,329 +1,510 @@
-import type { CollectionEntry } from "astro:content";
-import { describe, expect, it } from "vitest";
-
 /**
- * Tests for taxonomyPages.ts filtering logic and i18n support
+ * Unit tests for src/utils/taxonomyPages.ts
  *
- * Tests the category filtering logic that handles:
- * - All content types now use array fields (categories, genres, etc.)
- * - Singular fields for unique relationships (author, publisher, series)
- * - i18n field usage for taxonomy translations
+ * Every case below imports and invokes the real exported production functions.
+ * Only the `astro:content` virtual module is mocked (via src/__mocks__/astro-content.ts)
+ * so that collection loading can be controlled; TAXONOMY_CONFIGS, the `@/utils/blog`
+ * transforms, `config/languages` and `config/pagination` stay real.
  */
 
-describe("taxonomyPages filtering logic", () => {
-  describe("categories field handling", () => {
-    it("should match content with categories array field", () => {
-      // All content types (books, posts, tutorials) now use categories array
-      const content = {
-        data: {
-          categories: ["libros", "resenas"],
-        },
-      } as Partial<CollectionEntry<"books">>;
+import { getCollection, type CollectionEntry } from "astro:content";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-      const taxonomySlug = "libros";
+import { createMockContact } from "@/__tests__/__helpers__";
+import type { LanguageKey } from "@/types";
+import {
+  countItemsForTaxonomy,
+  generateTaxonomyDetailPaths,
+  getAllContentForTaxonomy,
+  getAllTaxonomyItems,
+  getTaxonomyItemsWithCount,
+  hasTargetContent,
+  ITEMS_PER_PAGE,
+  prepareContentSummary,
+  TAXONOMY_CONFIGS,
+} from "@/utils/taxonomyPages";
 
-      // Test the filtering logic
-      const value = content.data!.categories;
-      const matches = Array.isArray(value) && value.includes(taxonomySlug);
+// ============================================================================
+// Fixture builders (shaped like the real collections, no filtering logic)
+// ============================================================================
 
-      expect(matches).toBe(true);
-    });
+interface PostOverrides {
+  language?: LanguageKey;
+  title?: string;
+  date?: string;
+  categories?: string[];
+}
 
-    it("should not match if category value is different", () => {
-      const content = {
-        data: {
-          categories: ["tutoriales"],
-        },
-      } as Partial<CollectionEntry<"posts">>;
+const post = (slug: string, overrides: PostOverrides = {}): CollectionEntry<"posts"> =>
+  ({
+    id: `${slug}.mdx`,
+    collection: "posts",
+    data: {
+      title: overrides.title ?? `Title ${slug}`,
+      post_slug: slug,
+      excerpt: `Excerpt ${slug}`,
+      language: overrides.language ?? "es",
+      date: new Date(overrides.date ?? "2025-01-01"),
+      categories: overrides.categories ?? [],
+    },
+  }) as CollectionEntry<"posts">;
 
-      const taxonomySlug = "libros";
+interface TutorialOverrides extends PostOverrides {
+  course?: string;
+  order?: number;
+}
 
-      const value = content.data!.categories;
-      const matches = Array.isArray(value) && value.includes(taxonomySlug);
+const tutorial = (slug: string, overrides: TutorialOverrides = {}): CollectionEntry<"tutorials"> =>
+  ({
+    id: `${slug}.mdx`,
+    collection: "tutorials",
+    data: {
+      title: overrides.title ?? `Title ${slug}`,
+      post_slug: slug,
+      excerpt: `Excerpt ${slug}`,
+      language: overrides.language ?? "es",
+      date: new Date(overrides.date ?? "2025-01-01"),
+      categories: overrides.categories ?? [],
+      course: overrides.course,
+      order: overrides.order,
+    },
+  }) as CollectionEntry<"tutorials">;
 
-      expect(matches).toBe(false);
-    });
+interface BookOverrides extends PostOverrides {
+  genres?: string[];
+  challenges?: string[];
+  author?: string;
+  publisher?: string;
+  series?: string;
+  series_order?: number;
+  score?: number;
+}
 
-    it("should not match if content has no categories field", () => {
-      const content = {
-        data: {
-          title: "Some content without category",
-          categories: undefined,
-        },
-      } as unknown as CollectionEntry<"posts">;
+const book = (slug: string, overrides: BookOverrides = {}): CollectionEntry<"books"> =>
+  ({
+    id: `${slug}.mdx`,
+    collection: "books",
+    data: {
+      title: overrides.title ?? `Title ${slug}`,
+      post_slug: slug,
+      excerpt: `Excerpt ${slug}`,
+      language: overrides.language ?? "es",
+      date: new Date(overrides.date ?? "2025-01-01"),
+      categories: overrides.categories ?? [],
+      genres: overrides.genres ?? [],
+      challenges: overrides.challenges ?? [],
+      author: overrides.author,
+      publisher: overrides.publisher,
+      series: overrides.series,
+      series_order: overrides.series_order,
+      score: overrides.score ?? 3,
+    },
+  }) as unknown as CollectionEntry<"books">;
 
-      const taxonomySlug = "libros";
+type TaxonomyCollection = "categories" | "genres" | "publishers" | "authors" | "series" | "challenges" | "courses";
 
-      const value = content.data.categories;
-      const matches = Array.isArray(value) && value.includes(taxonomySlug);
+const taxonomyItem = <C extends TaxonomyCollection>(
+  collection: C,
+  slugField: string,
+  slug: string,
+  language: LanguageKey,
+  i18n?: string,
+): CollectionEntry<C> =>
+  ({
+    id: `${slug}.json`,
+    collection,
+    data: {
+      name: `Name ${slug}`,
+      [slugField]: slug,
+      language,
+      ...(i18n === undefined ? {} : { i18n }),
+    },
+  }) as CollectionEntry<C>;
 
-      expect(matches).toBe(false);
-    });
+/** Replace the mocked collection loader for the current test. */
+function mockCollections(collections: Record<string, unknown[]>): void {
+  vi.mocked(getCollection).mockImplementation((async (collection: string) => collections[collection] ?? []) as never);
+}
 
-    it("should match when slug is in any position of categories array", () => {
-      const content = {
-        data: {
-          categories: ["tutoriales", "programacion", "libros"],
-        },
-      } as unknown as CollectionEntry<"posts">;
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockCollections({});
+});
 
-      const taxonomySlug = "libros";
-      const value = content.data.categories;
-      const matches = Array.isArray(value) && value.includes(taxonomySlug);
+/** `count` posts in the "libros" category, dated one day apart (post-0 is the oldest). */
+const categorisedPosts = (count: number): CollectionEntry<"posts">[] =>
+  Array.from({ length: count }, (_, index) =>
+    post(`post-${index}`, { categories: ["libros"], date: `2025-01-${String(index + 1).padStart(2, "0")}` }),
+  );
 
-      expect(matches).toBe(true);
-    });
+// ============================================================================
+// countItemsForTaxonomy
+// ============================================================================
+
+describe("countItemsForTaxonomy", () => {
+  it("counts only content whose array field contains the slug", () => {
+    const content = [
+      book("book-a", { categories: ["libros", "resenas"] }),
+      book("book-b", { categories: ["resenas"] }),
+      post("post-a", { categories: ["libros"] }),
+    ];
+
+    expect(countItemsForTaxonomy(content, "libros", TAXONOMY_CONFIGS.categories)).toBe(2);
   });
 
-  describe("generic plural field handling", () => {
-    it("should handle genres array field", () => {
-      const content = {
-        data: {
-          genres: ["terror", "ficcion"],
-        },
-      } as Partial<CollectionEntry<"books">>;
+  it("matches singular fields by exact value only", () => {
+    const content = [
+      book("book-a", { author: "stephen-king" }),
+      book("book-b", { author: "camilla-lackberg" }),
+      book("book-c"),
+    ];
 
-      const taxonomySlug = "terror";
-
-      const value = content.data!.genres;
-      const matches = Array.isArray(value) && value.includes(taxonomySlug);
-
-      expect(matches).toBe(true);
-    });
-
-    it("should handle challenges array field", () => {
-      const content = {
-        data: {
-          challenges: ["reading-challenge-2017", "reading-challenge-2018"],
-        },
-      } as Partial<CollectionEntry<"books">>;
-
-      const taxonomySlug = "reading-challenge-2017";
-
-      const value = content.data!.challenges;
-      const matches = Array.isArray(value) && value.includes(taxonomySlug);
-
-      expect(matches).toBe(true);
-    });
+    expect(countItemsForTaxonomy(content, "stephen-king", TAXONOMY_CONFIGS.authors)).toBe(1);
+    expect(countItemsForTaxonomy(content, "stephen", TAXONOMY_CONFIGS.authors)).toBe(0);
   });
 
-  describe("singular field handling", () => {
-    it("should match singular fields like author", () => {
-      const content = {
-        data: {
-          author: "stephen-king",
-        },
-      } as Partial<CollectionEntry<"books">>;
+  it("ignores a non-array value stored in a plural field", () => {
+    const malformed = {
+      id: "malformed.mdx",
+      collection: "books",
+      data: { categories: "libros" },
+    } as unknown as CollectionEntry<"books">;
 
-      const config = {
-        contentField: "author",
-        isSingular: true,
-      };
-
-      const taxonomySlug = "stephen-king";
-
-      const value = content.data!.author;
-      const matches = config.isSingular && value === taxonomySlug;
-
-      expect(matches).toBe(true);
-    });
-
-    it("should match singular fields like publisher", () => {
-      const content = {
-        data: {
-          publisher: "plaza-janes",
-        },
-      } as Partial<CollectionEntry<"books">>;
-
-      const config = {
-        contentField: "publisher",
-        isSingular: true,
-      };
-
-      const taxonomySlug = "plaza-janes";
-
-      const value = content.data!.publisher;
-      const matches = config.isSingular && value === taxonomySlug;
-
-      expect(matches).toBe(true);
-    });
-
-    it("should match singular fields like series", () => {
-      const content = {
-        data: {
-          series: "torre-oscura",
-        },
-      } as Partial<CollectionEntry<"books">>;
-
-      const config = {
-        contentField: "series",
-        isSingular: true,
-      };
-
-      const taxonomySlug = "torre-oscura";
-
-      const value = content.data!.series;
-      const matches = config.isSingular && value === taxonomySlug;
-
-      expect(matches).toBe(true);
-    });
-
-    it("should not match singular fields with different value", () => {
-      const content = {
-        data: {
-          author: "stephen-king",
-        },
-      } as Partial<CollectionEntry<"books">>;
-
-      const config = {
-        contentField: "author",
-        isSingular: true,
-      };
-
-      const taxonomySlug = "camilla-lackberg";
-
-      const value = content.data!.author;
-      const matches = config.isSingular && value === taxonomySlug;
-
-      expect(matches).toBe(false);
-    });
+    expect(countItemsForTaxonomy([malformed], "libros", TAXONOMY_CONFIGS.categories)).toBe(0);
   });
 
-  describe("i18n field handling for translations", () => {
-    it("should check if i18n slug exists in target language", () => {
-      // Simulating the logic from taxonomyPages.ts:177
-      // ES genre: { genre_slug: "ficcion", i18n: "fiction" }
-      const taxonomyItem = {
-        data: {
-          genre_slug: "ficcion",
-          i18n: "fiction",
-          name: "Ficción",
-          language: "es",
-        },
-      };
+  it("returns zero for an empty content list", () => {
+    expect(countItemsForTaxonomy([], "libros", TAXONOMY_CONFIGS.categories)).toBe(0);
+  });
+});
 
-      // EN genres available: ["fiction", "horror", "thriller"]
-      const targetTaxonomySlugs = new Set(["fiction", "horror", "thriller"]);
+// ============================================================================
+// Collection loaders
+// ============================================================================
 
-      // Logic that should be used (FIXED version)
-      const translationSlug = taxonomyItem.data.i18n;
-      const hasTargetContent = translationSlug
-        ? targetTaxonomySlugs.has(translationSlug)
-        : targetTaxonomySlugs.has(taxonomyItem.data.genre_slug);
-
-      expect(hasTargetContent).toBe(true);
+describe("getAllTaxonomyItems", () => {
+  it("returns only taxonomy items of the requested language", async () => {
+    mockCollections({
+      genres: [
+        taxonomyItem("genres", "genre_slug", "ficcion", "es", "fiction"),
+        taxonomyItem("genres", "genre_slug", "fiction", "en", "ficcion"),
+      ],
     });
 
-    it("should return false when i18n slug does not exist in target language", () => {
-      // ES genre: { genre_slug: "biografia", i18n: "biography" }
-      const taxonomyItem = {
-        data: {
-          genre_slug: "biografia",
-          i18n: "biography",
-          name: "Biografía",
-          language: "es",
-        },
-      };
+    const items = await getAllTaxonomyItems(TAXONOMY_CONFIGS.genres, "es");
 
-      // EN genres available: ["fiction", "horror", "thriller"]
-      // NOTE: "biography" is NOT in the list
-      const targetTaxonomySlugs = new Set(["fiction", "horror", "thriller"]);
+    expect(items.map((item) => (item.data as { genre_slug: string }).genre_slug)).toEqual(["ficcion"]);
+  });
 
-      const translationSlug = taxonomyItem.data.i18n;
-      const hasTargetContent = translationSlug
-        ? targetTaxonomySlugs.has(translationSlug)
-        : targetTaxonomySlugs.has(taxonomyItem.data.genre_slug);
+  it("returns an empty list when the collection has no items in that language", async () => {
+    mockCollections({ genres: [taxonomyItem("genres", "genre_slug", "fiction", "en", "ficcion")] });
 
-      expect(hasTargetContent).toBe(false);
+    await expect(getAllTaxonomyItems(TAXONOMY_CONFIGS.genres, "es")).resolves.toEqual([]);
+  });
+});
+
+describe("getAllContentForTaxonomy", () => {
+  it("collects language-matching content from every collection the taxonomy declares", async () => {
+    mockCollections({
+      posts: [post("post-es", { categories: ["libros"], date: "2025-01-02" }), post("post-en", { language: "en" })],
+      tutorials: [tutorial("tutorial-es", { categories: ["libros"] })],
+      books: [book("book-es", { categories: ["libros"] })],
     });
 
-    it("should fallback to slug matching when i18n field is missing", () => {
-      // ES genre: { genre_slug: "poetry" } (no i18n field, same slug in both languages)
-      const taxonomyItem = {
-        data: {
-          genre_slug: "poetry",
-          i18n: undefined as string | undefined,
-          name: "Poesía",
-          language: "es",
-        },
-      };
+    const content = await getAllContentForTaxonomy(TAXONOMY_CONFIGS.categories, "es");
 
-      // EN genres available: ["poetry", "fiction", "horror"]
-      const targetTaxonomySlugs = new Set(["poetry", "fiction", "horror"]);
+    expect(content.map((item) => item.data.post_slug)).toEqual(["post-es", "tutorial-es", "book-es"]);
+  });
 
-      const translationSlug = taxonomyItem.data.i18n;
-      const hasTargetContent = translationSlug
-        ? targetTaxonomySlugs.has(translationSlug)
-        : targetTaxonomySlugs.has(taxonomyItem.data.genre_slug);
+  it("loads only the collections defined for the taxonomy", async () => {
+    mockCollections({ books: [book("book-es", { genres: ["ficcion"] })] });
 
-      expect(hasTargetContent).toBe(true);
+    await getAllContentForTaxonomy(TAXONOMY_CONFIGS.genres, "es");
+
+    expect(vi.mocked(getCollection).mock.calls.map((call: string[]) => call[0])).toEqual(["books"]);
+  });
+});
+
+describe("getTaxonomyItemsWithCount", () => {
+  it("pairs each language item with the number of content items that use it", async () => {
+    mockCollections({
+      genres: [
+        taxonomyItem("genres", "genre_slug", "ficcion", "es", "fiction"),
+        taxonomyItem("genres", "genre_slug", "terror", "es", "horror"),
+      ],
+      books: [
+        book("book-a", { genres: ["ficcion"] }),
+        book("book-b", { genres: ["ficcion", "terror"] }),
+        book("book-en", { language: "en", genres: ["fiction"] }),
+      ],
     });
 
-    it("should demonstrate the BUG that was fixed", () => {
-      // This test shows what the OLD (buggy) code was doing
-      const taxonomyItem = {
-        data: {
-          genre_slug: "ficcion",
-          i18n: "fiction",
-          name: "Ficción",
-          language: "es",
-        },
-      };
+    const result = await getTaxonomyItemsWithCount(TAXONOMY_CONFIGS.genres, "es");
 
-      const targetTaxonomySlugs = new Set(["fiction", "horror", "thriller"]);
+    expect(result.map(({ item, count }) => [(item.data as { genre_slug: string }).genre_slug, count])).toEqual([
+      ["ficcion", 2],
+      ["terror", 1],
+    ]);
+  });
 
-      // ❌ OLD BUGGY CODE: checking same slug instead of i18n
-      const hasBuggyLogic = targetTaxonomySlugs.has(taxonomyItem.data.genre_slug);
-      expect(hasBuggyLogic).toBe(false); // BUG: returns false even though translation exists
-
-      // ✅ FIXED CODE: checking i18n slug
-      const translationSlug = taxonomyItem.data.i18n;
-      const hasFixedLogic = translationSlug
-        ? targetTaxonomySlugs.has(translationSlug)
-        : targetTaxonomySlugs.has(taxonomyItem.data.genre_slug);
-      expect(hasFixedLogic).toBe(true); // CORRECT: returns true
+  it("reports zero for a taxonomy item no content uses", async () => {
+    mockCollections({
+      genres: [
+        taxonomyItem("genres", "genre_slug", "ficcion", "es", "fiction"),
+        taxonomyItem("genres", "genre_slug", "poesia", "es"),
+      ],
+      books: [book("book-a", { genres: ["ficcion"] })],
     });
 
-    it("should work with categories i18n", () => {
-      // ES: { category_slug: "libros", i18n: "books" }
-      const taxonomyItem = {
-        data: {
-          category_slug: "libros",
-          i18n: "books",
-          name: "Libros",
-          language: "es",
-        },
-      };
+    const result = await getTaxonomyItemsWithCount(TAXONOMY_CONFIGS.genres, "es");
 
-      const targetTaxonomySlugs = new Set(["books", "tutorials", "reviews"]);
+    expect(result.map(({ item, count }) => [(item.data as { genre_slug: string }).genre_slug, count])).toEqual([
+      ["ficcion", 1],
+      ["poesia", 0],
+    ]);
+  });
+});
 
-      const translationSlug = taxonomyItem.data.i18n;
-      const hasTargetContent = translationSlug
-        ? targetTaxonomySlugs.has(translationSlug)
-        : targetTaxonomySlugs.has(taxonomyItem.data.category_slug);
+// ============================================================================
+// hasTargetContent
+// ============================================================================
 
-      expect(hasTargetContent).toBe(true);
+describe("hasTargetContent", () => {
+  it("follows the i18n slug when the taxonomy item declares a translation", async () => {
+    mockCollections({
+      genres: [
+        taxonomyItem("genres", "genre_slug", "terror", "es", "horror"),
+        taxonomyItem("genres", "genre_slug", "horror", "en", "terror"),
+      ],
+      books: [book("book-en", { language: "en", genres: ["horror"] })],
     });
 
-    it("should work with challenges i18n", () => {
-      // ES: { challenge_slug: "reto-lectura-2017", i18n: "2017-reading-challenge" }
-      const taxonomyItem = {
-        data: {
-          challenge_slug: "reto-lectura-2017",
-          i18n: "2017-reading-challenge",
-          name: "Reto de Lectura 2017",
-          language: "es",
-        },
-      };
+    await expect(hasTargetContent(TAXONOMY_CONFIGS.genres, "en")).resolves.toBe(true);
+  });
 
-      const targetTaxonomySlugs = new Set(["2017-reading-challenge", "2018-reading-challenge"]);
-
-      const translationSlug = taxonomyItem.data.i18n;
-      const hasTargetContent = translationSlug
-        ? targetTaxonomySlugs.has(translationSlug)
-        : targetTaxonomySlugs.has(taxonomyItem.data.challenge_slug);
-
-      expect(hasTargetContent).toBe(true);
+  it("returns false when the translated slug does not exist in the target language", async () => {
+    mockCollections({
+      genres: [taxonomyItem("genres", "genre_slug", "biografia", "es", "biography")],
+      books: [book("book-es", { genres: ["biografia"] })],
     });
+
+    await expect(hasTargetContent(TAXONOMY_CONFIGS.genres, "en")).resolves.toBe(false);
+  });
+
+  it("falls back to the identical slug when no translation is declared", async () => {
+    mockCollections({
+      genres: [
+        taxonomyItem("genres", "genre_slug", "poetry", "es"),
+        taxonomyItem("genres", "genre_slug", "poetry", "en"),
+      ],
+      books: [book("book-en", { language: "en", genres: ["poetry"] })],
+    });
+
+    await expect(hasTargetContent(TAXONOMY_CONFIGS.genres, "en")).resolves.toBe(true);
+  });
+
+  it("returns false when the target-language item exists but no target-language content uses it", async () => {
+    mockCollections({
+      genres: [
+        taxonomyItem("genres", "genre_slug", "poetry", "es"),
+        taxonomyItem("genres", "genre_slug", "poetry", "en"),
+      ],
+      books: [book("book-es", { genres: ["poetry"] })],
+    });
+
+    await expect(hasTargetContent(TAXONOMY_CONFIGS.genres, "en")).resolves.toBe(false);
+  });
+
+  it("returns false when the target language has no taxonomy items at all", async () => {
+    mockCollections({ genres: [taxonomyItem("genres", "genre_slug", "ficcion", "es", "fiction")] });
+
+    await expect(hasTargetContent(TAXONOMY_CONFIGS.genres, "en")).resolves.toBe(false);
+  });
+});
+
+// ============================================================================
+// prepareContentSummary
+// ============================================================================
+
+describe("prepareContentSummary", () => {
+  it("maps a post entry to a post summary", () => {
+    const summary = prepareContentSummary(post("post-a", { date: "2025-02-03", categories: ["libros"] }));
+
+    expect(summary).toMatchObject({ type: "post", title: "Title post-a", slug: "post-a", language: "es" });
+    expect(summary.date).toEqual(new Date("2025-02-03"));
+  });
+
+  it("maps a tutorial entry to a tutorial summary", () => {
+    const summary = prepareContentSummary(tutorial("tutorial-a", { course: "basics", order: 2 }));
+
+    expect(summary).toMatchObject({ type: "tutorial", slug: "tutorial-a", course: "basics", order: 2 });
+  });
+
+  it("maps a book entry to a book summary", () => {
+    const summary = prepareContentSummary(book("book-a", { score: 5 }));
+
+    expect(summary).toMatchObject({ type: "book", slug: "book-a", score: 5 });
+    expect(summary.date).toEqual(new Date("2025-01-01"));
+  });
+});
+
+// ============================================================================
+// generateTaxonomyDetailPaths
+// ============================================================================
+
+describe("generateTaxonomyDetailPaths", () => {
+  const contact = createMockContact();
+
+  it("returns one page of prepared content, sorted newest first", async () => {
+    mockCollections({
+      categories: [taxonomyItem("categories", "category_slug", "libros", "es", "books")],
+      posts: [
+        post("post-a", { categories: ["libros"], date: "2025-01-05" }),
+        post("post-b", { categories: ["libros"], date: "2025-01-09" }),
+        post("post-c", { categories: ["resenas"], date: "2025-01-10" }),
+      ],
+    });
+
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.categories, "es", contact);
+
+    expect(paths).toHaveLength(1);
+    expect(paths[0].slug).toBe("libros");
+    expect(paths[0].page).toBeUndefined();
+    expect(paths[0].props).toMatchObject({
+      currentPage: 1,
+      totalPages: 1,
+      totalItems: 2,
+      lang: "es",
+      contact,
+      hasTargetContent: false,
+    });
+    expect(paths[0].props.content.map((summary) => summary.slug)).toEqual(["post-b", "post-a"]);
+    expect(paths[0].props.content[0]).toMatchObject({ type: "post", title: "Title post-b" });
+  });
+
+  it("flags the taxonomy in props when the target language publishes the translation", async () => {
+    mockCollections({
+      genres: [
+        taxonomyItem("genres", "genre_slug", "ficcion", "es", "fiction"),
+        taxonomyItem("genres", "genre_slug", "fiction", "en", "ficcion"),
+      ],
+      books: [book("book-es", { genres: ["ficcion"] }), book("book-en", { language: "en", genres: ["fiction"] })],
+    });
+
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.genres, "es", contact);
+
+    expect(paths[0].props.hasTargetContent).toBe(true);
+  });
+
+  it("fits exactly one page when the taxonomy has ITEMS_PER_PAGE items", async () => {
+    mockCollections({
+      categories: [taxonomyItem("categories", "category_slug", "libros", "es", "books")],
+      posts: categorisedPosts(ITEMS_PER_PAGE),
+    });
+
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.categories, "es", contact);
+
+    expect(paths).toHaveLength(1);
+    expect(paths[0].props.totalItems).toBe(ITEMS_PER_PAGE);
+    expect(paths[0].props.totalPages).toBe(1);
+    expect(paths[0].props.content).toHaveLength(ITEMS_PER_PAGE);
+  });
+
+  it("spills into a second page one item past the page size", async () => {
+    mockCollections({
+      categories: [taxonomyItem("categories", "category_slug", "libros", "es", "books")],
+      posts: categorisedPosts(ITEMS_PER_PAGE + 1),
+    });
+
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.categories, "es", contact);
+
+    expect(paths.map((path) => path.page)).toEqual([undefined, "2"]);
+    expect(paths[0].props.content).toHaveLength(ITEMS_PER_PAGE);
+    expect(paths[1].props).toMatchObject({ currentPage: 2, totalPages: 2, totalItems: ITEMS_PER_PAGE + 1 });
+    expect(paths[1].props.content.map((summary) => summary.slug)).toEqual(["post-0"]);
+  });
+
+  it("still emits a single empty page for a taxonomy item no content uses", async () => {
+    mockCollections({
+      categories: [taxonomyItem("categories", "category_slug", "libros", "es", "books")],
+      posts: [],
+      tutorials: [],
+      books: [],
+    });
+
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.categories, "es", contact);
+
+    expect(paths).toHaveLength(1);
+    expect(paths[0].props).toMatchObject({ currentPage: 1, totalPages: 1, totalItems: 0 });
+    expect(paths[0].props.content).toEqual([]);
+  });
+
+  it("returns no paths when the language has no taxonomy items", async () => {
+    mockCollections({ categories: [taxonomyItem("categories", "category_slug", "books", "en", "libros")] });
+
+    await expect(generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.categories, "es", contact)).resolves.toEqual([]);
+  });
+
+  it("groups books by a singular taxonomy field such as the author", async () => {
+    mockCollections({
+      authors: [
+        taxonomyItem("authors", "author_slug", "stephen-king", "es"),
+        taxonomyItem("authors", "author_slug", "camilla-lackberg", "es"),
+      ],
+      books: [
+        book("apocalipsis", { author: "stephen-king", date: "2024-05-01" }),
+        book("it", { author: "stephen-king", date: "2024-06-01" }),
+        book("la-princesa-de-hielo", { author: "camilla-lackberg", date: "2024-07-01" }),
+      ],
+    });
+
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.authors, "es", contact);
+
+    expect(paths.map((path) => [path.slug, path.props.totalItems])).toEqual([
+      ["stephen-king", 2],
+      ["camilla-lackberg", 1],
+    ]);
+    expect(paths[0].props.content.map((summary) => summary.slug)).toEqual(["it", "apocalipsis"]);
+  });
+
+  it("orders course tutorials by their order field instead of by date", async () => {
+    mockCollections({
+      courses: [taxonomyItem("courses", "course_slug", "basics", "es")],
+      tutorials: [
+        tutorial("tutorial-first", { course: "basics", order: 1, date: "2024-01-01" }),
+        tutorial("tutorial-second", { course: "basics", order: 2, date: "2025-06-01" }),
+        tutorial("tutorial-other", { course: "other", date: "2025-07-01" }),
+      ],
+    });
+
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.courses, "es", contact);
+
+    expect(paths[0].props.content.map((summary) => summary.slug)).toEqual(["tutorial-first", "tutorial-second"]);
+  });
+
+  it("orders series books by series_order instead of by date", async () => {
+    mockCollections({
+      series: [taxonomyItem("series", "series_slug", "torre-oscura", "es")],
+      books: [
+        book("book-first", { series: "torre-oscura", series_order: 1, date: "2024-01-01" }),
+        book("book-second", { series: "torre-oscura", series_order: 2, date: "2025-01-01" }),
+      ],
+    });
+
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.series, "es", contact);
+
+    expect(paths[0].props.content.map((summary) => summary.slug)).toEqual(["book-first", "book-second"]);
+  });
+});
+
+// ============================================================================
+// Failure paths
+// ============================================================================
+
+describe("collection loading failures", () => {
+  it("propagates a collection loading error from getTaxonomyItemsWithCount", async () => {
+    vi.mocked(getCollection).mockRejectedValueOnce(new Error("Collection unavailable"));
+
+    await expect(getTaxonomyItemsWithCount(TAXONOMY_CONFIGS.genres, "es")).rejects.toThrow("Collection unavailable");
   });
 });
