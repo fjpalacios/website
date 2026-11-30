@@ -114,7 +114,8 @@ Order (enforced by ESLint `import/order`): **builtin → external → `@/` alias
 - **TDD**: tests first, then implementation. Target **100% coverage**.
 - **Mandatory TDD cycle**: every change follows **RED → GREEN → REFACTOR → REGRESSION**. Demonstrate the focused test failing before the production change, then passing after the minimal fix.
 - Unit tests live in `src/__tests__/`, mirroring `src/` structure.
-- E2E specs in `e2e/`. Playwright projects: `chromium`, `visual-regression`, responsive (iPhone 12, iPhone SE, iPad, large desktop).
+- E2E specs in `e2e/`. Two projects in `playwright.config.ts`: `chromium` runs every spec except the visual-regression, bookshelf and dev-server-routing specs; `visual-regression` runs `visual-regression.spec.ts` and `bookshelf.spec.ts`. `dev-server-routing.spec.ts` only runs against `astro dev`, through `playwright.dev-server.config.ts` (`bun run test:e2e:dev-server`).
+- There is no per-device project matrix — responsive assertions live inside individual specs that set their own viewport (for example `shell.spec.ts` at 320px and 1440px, `accessibility.spec.ts` at 375x667).
 - `astro:content` is mocked via `src/__mocks__/astro-content.ts` — check it before writing content-related tests.
 - Test environment: `happy-dom` (configured in `vitest.config.ts`).
 

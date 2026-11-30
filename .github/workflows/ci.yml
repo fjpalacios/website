@@ -91,12 +91,12 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
-  # The E2E suite is 771 chromium tests plus 5 dev-server tests. In a
+  # The E2E suite is 757 chromium tests plus 5 dev-server tests. In a
   # single worker that exceeds the job time budget, so it runs as 5
-  # parallel shards (153/158/154/154/152 chromium tests each). Playwright
-  # splits by file, not by duration, so more shards keep the slowest one
-  # away from the 15-minute ceiling. Keep the shard total in sync with
-  # every `--shard` argument below.
+  # parallel shards (150/152/155/151/149 chromium tests each). Playwright
+  # may split individual specs across shards, so more shards keep the
+  # slowest one away from the 15-minute ceiling. Keep the shard total in
+  # sync with every `--shard` argument below.
   e2e-tests:
     name: E2E Tests (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
