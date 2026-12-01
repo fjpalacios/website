@@ -139,7 +139,9 @@ jobs:
 
       - name: Run E2E tests
         run: |
-          bun run test:e2e --project=chromium --shard=${{ matrix.shard }}/5
+          # The prior timed-out shard had no HTML report artifact; keep live
+          # progress in the job log.
+          bun run test:e2e --project=chromium --shard=${{ matrix.shard }}/5 --reporter=line,html
           bun run test:e2e:dev-server --shard=${{ matrix.shard }}/5
 
       - name: Upload test results
