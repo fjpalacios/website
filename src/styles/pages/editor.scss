@@ -30,6 +30,16 @@
 @use "./shell" as shell-buffer;
 @use "./editor-book" as editor-book-page;
 
+// Suppress the legacy body's color interpolation and editor-pane transitions for
+// the two paints surrounding a theme mutation; normal interaction transitions
+// remain available as soon as the new palette has been painted.
+html[data-theme-switching],
+html[data-theme-switching] body,
+html[data-theme-switching] :is(.shell, .cv),
+html[data-theme-switching] :is(.shell, .cv) * {
+  transition: none !important;
+}
+
 @font-face {
   font-family: "Noto Sans Mono";
   src: url("/fonts/NotoSansMono-Latin.woff2") format("woff2");

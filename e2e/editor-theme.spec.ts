@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+
 import { expect, test } from "./fixtures";
 
 /**
@@ -7,6 +9,291 @@ import { expect, test } from "./fixtures";
  */
 
 const ROUTES = { es: "/es/", en: "/en/" } as const;
+
+const THEME_FRAME_ROUTES = [
+  {
+    name: "home",
+    path: "/es/",
+    width: 1440,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".shell__home-tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__actions a.cv__action",
+      ".shell__rail",
+      ".cv__file[aria-current]",
+      ".cv__file:not([aria-current])",
+      ".shell__buffer",
+      ".shell__buffer a",
+      "footer[data-editor-statusline]",
+    ],
+  },
+  {
+    name: "English home",
+    path: "/en/",
+    width: 1440,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".shell__home-tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__actions a.cv__action",
+      ".shell__rail",
+      ".cv__file[aria-current]",
+      ".cv__file:not([aria-current])",
+      ".shell__buffer",
+      ".shell__buffer a",
+      "footer[data-editor-statusline]",
+    ],
+  },
+  {
+    name: "article",
+    path: "/es/publicaciones/historia-de-la-informatica-1/",
+    width: 1440,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".cv__tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__actions a.cv__action",
+      ".shell__rail",
+      ".cv__file[aria-current]",
+      ".cv__file:not([aria-current])",
+      ".shell__buffer",
+      ".shell__buffer a",
+      "footer[data-editor-statusline]",
+    ],
+  },
+  {
+    name: "article mobile",
+    path: "/es/publicaciones/historia-de-la-informatica-1/",
+    width: 320,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".cv__tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__actions a.cv__action",
+      ".shell__mobile-explorer",
+      ".shell__buffer",
+      ".shell__buffer a",
+      "footer[data-editor-statusline]",
+    ],
+  },
+  {
+    name: "tutorial",
+    path: "/es/tutoriales/el-event-loop-el-modelo-mental/",
+    width: 1440,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".cv__tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__actions a.cv__action",
+      ".shell__rail",
+      ".cv__file[aria-current]",
+      ".cv__file:not([aria-current])",
+      ".shell__buffer",
+      ".shell__buffer a",
+      "footer[data-editor-statusline]",
+    ],
+  },
+  {
+    name: "book",
+    path: "/es/libros/el-amante-japones-de-isabel-allende/",
+    width: 1440,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".cv__tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__actions a.cv__action",
+      ".shell__rail",
+      ".cv__file[aria-current]",
+      ".cv__file:not([aria-current])",
+      ".shell__buffer",
+      ".shell__buffer a",
+      "footer[data-editor-statusline]",
+    ],
+  },
+  {
+    name: "CV summary",
+    path: "/es/cv/",
+    width: 1440,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".cv__tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__sidebar",
+      ".cv__file--buffer",
+      ".cv__file--detail",
+      ".cv__card",
+      ".cv__buffer",
+      ".cv__buffer a",
+      ".cv__statusline",
+    ],
+  },
+  {
+    name: "CV experience",
+    path: "/es/cv/#cv-experience-buffer",
+    width: 1440,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".cv__tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__sidebar",
+      ".cv__file--buffer",
+      ".cv__file--detail",
+      ".cv__card",
+      ".cv__buffer",
+      ".cv__buffer a",
+      ".cv__statusline",
+    ],
+  },
+  {
+    name: "CV mobile",
+    path: "/es/cv/",
+    width: 320,
+    selectors: [
+      "body",
+      ".cv__editor-bar",
+      ".cv__tab[aria-current]",
+      ".cv__tab:not([aria-current])",
+      ".cv__explorer",
+      ".cv__file--buffer",
+      ".cv__card",
+      ".cv__buffer",
+      ".cv__statusline",
+    ],
+  },
+] as const;
+
+test("theme palette reaches every rendered editor region in the first frame in both directions", async ({
+  page,
+}, testInfo) => {
+  const observations: {
+    route: string;
+    direction: string;
+    source: string[][];
+    frames: string[][][];
+    settled: string[][];
+  }[] = [];
+  await mkdir(testInfo.outputPath(), { recursive: true });
+  for (const route of THEME_FRAME_ROUTES) {
+    await page.setViewportSize({ width: route.width, height: 900 });
+    await page.goto(route.path);
+    await expect(page.locator("#theme-toggle")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const destination of ["light", "dark"] as const) {
+      const source = destination === "light" ? "dark" : "light";
+      await page.evaluate((theme) => {
+        localStorage.setItem("theme", theme);
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        document.documentElement.classList.toggle("light", theme === "light");
+        document.documentElement.dataset.theme = theme;
+        document.body.classList.toggle("dark", theme === "dark");
+        document.body.classList.toggle("light", theme === "light");
+      }, source);
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", source);
+      const sourcePalette = await page.evaluate(
+        (selectors) =>
+          selectors.map((selector) => {
+            const element = document.querySelector<HTMLElement>(selector)!;
+            const style = getComputedStyle(element);
+            return [style.color, style.backgroundColor, style.borderColor];
+          }),
+        route.selectors,
+      );
+
+      const frames = await page.evaluate(
+        async ({ selectors, destination }) => {
+          const root = document.documentElement;
+          const observed: string[][][] = [];
+          const properties = ["color", "backgroundColor", "borderColor"] as const;
+          let resolveFrames!: (value: string[][][]) => void;
+          const collected = new Promise<string[][][]>((resolve) => (resolveFrames = resolve));
+          const observer = new MutationObserver(() => {
+            if (root.dataset.theme !== destination) return;
+            observer.disconnect();
+            const capture = (): void => {
+              observed.push(
+                selectors.map((selector) => {
+                  const element = document.querySelector<HTMLElement>(selector);
+                  if (!element) return ["missing"];
+                  const style = getComputedStyle(element);
+                  return properties.map((property) => style[property]);
+                }),
+              );
+              if (observed.length === 3) resolveFrames(observed);
+              else requestAnimationFrame(capture);
+            };
+            requestAnimationFrame(capture);
+          });
+          observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+          document.querySelector<HTMLButtonElement>("#theme-toggle")!.click();
+          return collected;
+        },
+        { selectors: route.selectors, destination },
+      );
+
+      await expect(page.locator("html")).toHaveAttribute("data-theme", destination);
+      await page.waitForTimeout(650);
+      const settled = await page.evaluate(
+        (selectors) =>
+          selectors.map((selector) => {
+            const element = document.querySelector<HTMLElement>(selector);
+            if (!element) return ["missing"];
+            const style = getComputedStyle(element);
+            return [style.color, style.backgroundColor, style.borderColor];
+          }),
+        route.selectors,
+      );
+      observations.push({
+        route: route.name,
+        direction: `${source}→${destination}`,
+        source: sourcePalette,
+        frames,
+        settled,
+      });
+      expect(
+        frames.flat().every((values) => !values.includes("missing")),
+        `${route.name}: expected public DOM`,
+      ).toBe(true);
+      expect(frames, `${route.name} ${source}→${destination}: every frame should match the settled palette`).toEqual([
+        settled,
+        settled,
+        settled,
+      ]);
+      const surfaceSelector = route.selectors.includes(".shell__buffer") ? ".shell__buffer" : ".cv__card";
+      const surfaceIndex = route.selectors.indexOf(surfaceSelector);
+      expect(settled[surfaceIndex][1], `${route.name}: destination canvas changes from ${source}`).not.toBe(
+        sourcePalette[surfaceIndex][1],
+      );
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme-switching", "");
+      await writeFile(testInfo.outputPath(`${route.name}-${destination}.png`), await page.screenshot());
+
+      if (route.name === "article mobile") {
+        const explorer = page.locator(".shell__mobile-explorer");
+        const summary = explorer.locator("summary");
+        expect(await summary.evaluate((element) => getComputedStyle(element, "::after").transitionDuration)).toBe(
+          "0.12s",
+        );
+        await summary.focus();
+        await page.keyboard.press("Enter");
+        await expect(explorer).toHaveAttribute("open", "");
+        await expect(summary).toHaveCSS("outline-style", "solid");
+        await page.keyboard.press("Enter");
+        await expect(explorer).not.toHaveAttribute("open", "");
+      }
+    }
+  }
+  await writeFile(testInfo.outputPath("theme-first-frame-palette.json"), JSON.stringify(observations, null, 2));
+});
 
 for (const lang of ["es", "en"] as const) {
   test(`${lang} theme repaints the home shell and remains shared with CV`, async ({ page }) => {
