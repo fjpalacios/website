@@ -729,6 +729,10 @@ for (const lang of ["es", "en"] as const) {
             datetime: row.querySelector("time")?.getAttribute("datetime"),
             description: row.querySelector(".buffer-doc__entry-text")?.textContent?.trim(),
           })),
+          more: (() => {
+            const link = document.querySelector(".buffer-doc__more a");
+            return { text: link?.textContent?.trim(), href: link?.getAttribute("href") };
+          })(),
           about: (() => {
             const section = document.querySelector(".home-summary-buffer > .buffer-doc__section:last-child");
             const prose = section?.querySelector(".buffer-doc__text");
@@ -779,6 +783,9 @@ for (const lang of ["es", "en"] as const) {
         expect(timeline.numbers).toEqual(timeline.numbers.map((_, index) => String(index + 1).padStart(2, "0")));
       }
       expect(documentLayout.activityRows.length).toBeGreaterThanOrEqual(3);
+      expect(documentLayout.activityRows.length, "the activity list keeps the newest four entries").toBeLessThanOrEqual(
+        4,
+      );
       expect(
         documentLayout.activityRows.every(
           (row) => row.link && row.title && row.date && row.datetime && row.description,
@@ -788,6 +795,9 @@ for (const lang of ["es", "en"] as const) {
         expect(row.headingTag).toBe("H3");
         expect(row.title).toBe(row.linkText);
         expect(row.link).toMatch(new RegExp(`^/${lang}/`));
+        expect(row.link).toMatch(
+          lang === "es" ? /^\/es\/(publicaciones|libros|tutoriales)\// : /^\/en\/(posts|books|tutorials)\//,
+        );
         const date = new Date(`${row.datetime}T00:00:00Z`);
         const expected = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
           day: "numeric",
@@ -799,6 +809,12 @@ for (const lang of ["es", "en"] as const) {
         expect(row.datetime).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(row.title).not.toContain("###");
       }
+      expect(documentLayout.more.text, "the activity section links to every post").toBe(
+        lang === "es" ? "Ver todas las publicaciones" : "View all posts",
+      );
+      expect(documentLayout.more.href, "the link points at the localized posts index").toMatch(
+        new RegExp(`^/${lang}/${lang === "es" ? "publicaciones" : "posts"}/?$`),
+      );
       expect(documentLayout.about.sectionFound).toBe(true);
       expect(documentLayout.about.proseFound).toBe(true);
       expect(documentLayout.about.tildes).toEqual(["~", "~", "~"]);
