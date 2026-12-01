@@ -78,7 +78,7 @@ for (const lesson of lessons) {
       await article
         .locator(".editor-tutorial-masthead__metadata-item + .editor-tutorial-masthead__metadata-item")
         .evaluateAll((items) => items.map((item) => getComputedStyle(item, "::before").content)),
-    ).toEqual(['"·" / ""', '"·" / ""']);
+    ).toEqual(['"·" / ""', '"·" / ""', '"·" / ""']);
     await expect(article.locator(".editor-tutorial-masthead__metadata")).not.toContainText(/category|categoría/i);
     await expect(article.locator(".editor-tutorial-masthead__eyebrow")).toHaveCount(0);
     await expect(article.locator(".editor-tutorial-masthead time")).toBeVisible();
@@ -701,7 +701,7 @@ test("lessons without course order have no course navigation", async ({ page }) 
   );
   await expect(page.locator("[data-tutorial-course], [data-tutorial-course-name]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-order], [data-tutorial-order-metadata]")).toHaveCount(0);
-  await expect(page.locator(".editor-tutorial-masthead__metadata-item")).toHaveCount(1);
+  await expect(page.locator(".editor-tutorial-masthead__metadata-item")).toHaveCount(2);
   await expect(page.locator("[data-tutorial-navigation]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-back-to-index], [data-tutorial-outline]")).toHaveCount(0);
 });

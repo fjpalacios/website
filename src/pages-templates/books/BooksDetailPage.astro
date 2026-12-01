@@ -31,6 +31,7 @@ import {
 } from "@/utils/blog";
 import { getAllFromCollection, getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
 import { isBookCollectionEntry } from "@/utils/content/guards";
+import { estimateReadingTime } from "@/utils/readingTime";
 import { buildLocalizedPath, buildSeriesUrl } from "@/utils/routes";
 import { safeHttpUrlSchema } from "@/utils/safeUrl";
 import { processSynopsis } from "@/utils/synopsis";
@@ -58,6 +59,7 @@ const PropsSchema = z.object({
 
 const { bookEntry, lang, contact, hasTargetContent } = validateProps(PropsSchema, Astro.props, "BooksDetailPage");
 const book = bookEntry.data;
+const readingTime = estimateReadingTime(bookEntry.body);
 const { Content } = await render(bookEntry);
 const mdxModules = import.meta.glob<{ Synopsis?: () => JSX.Element }>("/src/content/books/*.mdx");
 const synopsisHtml = processSynopsis(book.synopsis || "");
@@ -186,6 +188,8 @@ const activeFile = book.post_slug + ".md";
       cover={cover}
       date={book.date.toISOString().slice(0, 10)}
       displayDate={publishedLabel}
+      readingTime={readingTime}
+      lang={lang}
     >
       <EditorBookRating slot="rating" score={book.score} lang={lang} />
       {book.pages && (

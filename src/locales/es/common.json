@@ -191,7 +191,8 @@
     "tutorialOrderOnly": "Lección {{order}}",
     "seriesContext": "{{series}} · {{order}}",
     "orderContext": "n.º {{order}}",
-    "breadcrumbLabel": "Migas de pan"
+    "breadcrumbLabel": "Migas de pan",
+    "readingTime": "{{minutes}} min de lectura"
   },
   "bookStats": {
     "title": "Estadísticas de libros",

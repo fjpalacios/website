@@ -114,8 +114,27 @@
   }
 
   &__date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 0;
+    min-inline-size: 0;
     margin: 0;
-    color: var(--editor-muted);
+    color: var(--editor-accent);
+  }
+
+  &__reading-time {
+    display: inline-flex;
+    min-inline-size: 0;
+    align-items: baseline;
+    color: var(--editor-accent);
+    overflow-wrap: anywhere;
+
+    &::before {
+      content: "·" / "";
+      padding-inline: 8px;
+      color: var(--editor-muted);
+    }
   }
 
   [data-metadata-separator] {

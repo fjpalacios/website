@@ -8,11 +8,11 @@
  */
 
 import Share from "@components/Share.astro";
+import { buildTutorialArticleHead } from "@components/shell/editorHead";
 import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
 import EditorTutorialMasthead from "@components/shell/EditorTutorialMasthead.astro";
-import EditorTutorialNavigation from "@components/shell/EditorTutorialNavigation.astro";
 import EditorTutorialMetadata from "@components/shell/EditorTutorialMetadata.astro";
-import { buildTutorialArticleHead } from "@components/shell/editorHead";
+import EditorTutorialNavigation from "@components/shell/EditorTutorialNavigation.astro";
 import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
@@ -25,6 +25,7 @@ import type { ContactItem } from "@/types/content";
 import { findCategoriesBySlug } from "@/utils/blog";
 import { getCourseTutorialNavigation } from "@/utils/blog/tutorials";
 import { getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
+import { estimateReadingTime } from "@/utils/readingTime";
 
 interface Props {
   lang: "en" | "es";
@@ -35,6 +36,7 @@ interface Props {
 
 const { lang, tutorialEntry, contact, hasTargetContent } = Astro.props;
 const tutorial = tutorialEntry.data;
+const readingTime = estimateReadingTime(tutorialEntry.body);
 const { Content } = await render(tutorialEntry);
 
 const allCategories = await getCollectionByLanguage("categories", lang);
@@ -132,6 +134,7 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
       indexUrl={indexUrl}
       order={tutorial.order}
       course={courseInfo}
+      readingTime={readingTime}
     />
     <EditorPublicationArticle variant="tutorial">
       <Content />

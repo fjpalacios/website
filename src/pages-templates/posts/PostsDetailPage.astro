@@ -11,9 +11,9 @@
  */
 
 import Share from "@components/Share.astro";
+import { buildPostsArticleHead } from "@components/shell/editorHead";
 import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
 import EditorPublicationMasthead from "@components/shell/EditorPublicationMasthead.astro";
-import { buildPostsArticleHead } from "@components/shell/editorHead";
 import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { getPostCoverImage } from "@utils/imageImports";
@@ -24,6 +24,7 @@ import { render, type CollectionEntry } from "astro:content";
 import type { ContactItem } from "@/types/content";
 import { findCategoriesBySlug } from "@/utils/blog";
 import { getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
+import { estimateReadingTime } from "@/utils/readingTime";
 
 interface Props {
   lang: "en" | "es";
@@ -33,6 +34,7 @@ interface Props {
 
 const { lang, postEntry, contact } = Astro.props;
 const post = postEntry.data;
+const readingTime = estimateReadingTime(postEntry.body);
 const { Content } = await render(postEntry);
 
 // Get categories from taxonomy collection (filtered by language)
@@ -41,22 +43,14 @@ const categories = findCategoriesBySlug(allCategories, post.categories);
 
 // Cover image with fallback (returns ImageMetadata for optimization).
 const coverImage = getPostCoverImage(post.cover);
-const [optimizedCoverImage, bannerVariants] = await Promise.all([
-  getImage({ src: coverImage, format: "webp" }),
-  Promise.all([640, 960, 1280].map((width) => getImage({ src: coverImage, width, format: "webp" }))),
-]);
-const masthead = {
-  src: optimizedCoverImage.src,
-  srcset: bannerVariants.map((image) => `${image.src} ${image.width}w`).join(", "),
-  width: optimizedCoverImage.width,
-  height: optimizedCoverImage.height,
-};
+const optimizedCoverImage = await getImage({ src: coverImage, format: "webp" });
 const baseUrl = t(lang, "metaData.url");
 const currentUrl = new URL(Astro.url.pathname, baseUrl).href;
 const twitterUsername = t(lang, "metaData.twitterUsername");
 
 // Build JSON-LD schema for article
 const categoryLabel = t(lang, "pages.category");
+const metadataLabel = t(lang, "bookDetail.metadata");
 const articleSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
@@ -85,7 +79,6 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
   lang={lang}
   contact={contact}
   head={head}
-  preloadImage={optimizedCoverImage.src}
   activeRoute="posts"
   activeFile={`${routedSlug}.md`}
   publicationArticle
@@ -94,19 +87,31 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
   extraJsonLd={articleSchema}
 >
   <div class="editor-publication-article" data-editor-publication-article>
-    <EditorPublicationMasthead title={post.title} date={post.date} lang={lang} banner={masthead} indexUrl={indexUrl} />
+    <EditorPublicationMasthead
+      title={post.title}
+      excerpt={post.excerpt}
+      date={post.date}
+      lang={lang}
+      readingTime={readingTime}
+      indexUrl={indexUrl}
+    />
     <EditorPublicationArticle>
       <Content />
     </EditorPublicationArticle>
     <section class="editor-publication-article__categories">
-      <h2>{categoryLabel}</h2>
-      <ul>
-        {categories.map((category) => (
-          <li>
-            <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
-          </li>
-        ))}
-      </ul>
+      <h2>{metadataLabel}</h2>
+      <dl>
+        {categories.length > 0 && (
+          <div class="editor-publication-article__category-row">
+            <dt>{categoryLabel}</dt>
+            <dd>
+              {categories.map((category) => (
+                <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
     </section>
     <Share title={post.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
   </div>

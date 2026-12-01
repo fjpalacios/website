@@ -12,9 +12,10 @@ interface Props {
   indexUrl: string;
   order?: number;
   course?: { name: string; url: string };
+  readingTime?: number;
 }
 
-const { title, intro, date, lang, indexUrl, order, course } = Astro.props;
+const { title, intro, date, lang, indexUrl, order, course, readingTime } = Astro.props;
 const lessonLabel =
   order === undefined ? undefined : t(lang, "editorPublications.tutorialOrderOnly", { order: String(order) });
 ---
@@ -44,6 +45,11 @@ const lessonLabel =
         <a data-tutorial-course-name href={course.url}>
           {course.name}
         </a>
+      </span>
+    )}
+    {readingTime !== undefined && (
+      <span class="editor-tutorial-masthead__metadata-item" data-reading-time data-pagefind-ignore>
+        {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
       </span>
     )}
   </div>

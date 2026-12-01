@@ -61,12 +61,20 @@ for (const template of TEMPLATES) {
       );
     });
 
-    it("should use optimized WebP URL for preloadImage prop", () => {
-      content = fs.readFileSync(template.path, "utf-8");
+    it(
+      template.name === "PostsDetailPage"
+        ? "should not preload the article cover when no detail banner is rendered"
+        : "should use optimized WebP URL for the tutorial preloadImage prop",
+      () => {
+        content = fs.readFileSync(template.path, "utf-8");
 
-      // preload hint must point to the WebP, not the original JPG
-      expect(content).toMatch(new RegExp(`preloadImage=\\{${template.optimizedVar}\\.src\\}`));
-    });
+        if (template.name === "PostsDetailPage") {
+          expect(content).not.toMatch(/preloadImage=/);
+        } else {
+          expect(content).toMatch(new RegExp(`preloadImage=\\{${template.optimizedVar}\\.src\\}`));
+        }
+      },
+    );
 
     it("should use optimized WebP URL for the OG/Twitter image (Layout image prop or article head)", () => {
       content = fs.readFileSync(template.path, "utf-8");

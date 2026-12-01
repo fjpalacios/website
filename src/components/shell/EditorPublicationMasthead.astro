@@ -6,13 +6,14 @@ import type { LanguageKey } from "@/config/languages";
 
 interface Props {
   title: string;
+  excerpt?: string;
   date: Date;
   lang: LanguageKey;
-  banner: { src: string; srcset: string; width: number; height: number };
+  readingTime?: number;
   indexUrl: string;
 }
 
-const { title, date, lang, banner, indexUrl } = Astro.props;
+const { title, excerpt, date, lang, readingTime, indexUrl } = Astro.props;
 ---
 
 <header class="editor-publication-masthead">
@@ -27,17 +28,20 @@ const { title, date, lang, banner, indexUrl } = Astro.props;
     <span aria-hidden="true">/</span>
     <span aria-current="page">{title}</span>
   </nav>
-  <h1 data-pagefind-meta="title">{title}</h1>
-  <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
-  <img
-    class="editor-publication-masthead__banner"
-    src={banner.src}
-    srcset={banner.srcset}
-    sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 991px) calc(100vw - 56px), 68rem"
-    width={banner.width}
-    height={banner.height}
-    alt={title}
-    fetchpriority="high"
-    decoding="async"
-  />
+  <div class="editor-publication-masthead__title-measure">
+    <h1 data-pagefind-meta="title">{title}</h1>
+  </div>
+  {excerpt?.trim() && (
+    <p class="editor-publication-masthead__excerpt" data-pagefind-ignore>
+      {excerpt}
+    </p>
+  )}
+  <div class="editor-publication-masthead__date-row">
+    <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
+    {readingTime !== undefined && (
+      <span class="editor-publication-masthead__reading-time" data-reading-time data-pagefind-ignore>
+        {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
+      </span>
+    )}
+  </div>
 </header>

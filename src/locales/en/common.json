@@ -191,7 +191,8 @@
     "tutorialOrderOnly": "Lesson {{order}}",
     "seriesContext": "{{series}} · {{order}}",
     "orderContext": "#{{order}}",
-    "breadcrumbLabel": "Breadcrumb"
+    "breadcrumbLabel": "Breadcrumb",
+    "readingTime": "{{minutes}} min read"
   },
   "bookStats": {
     "title": "Book Statistics",

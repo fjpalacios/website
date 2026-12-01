@@ -51,12 +51,6 @@ describe("Detail page templates — cover image URL for meta tags", () => {
         expect(content).toMatch(/getImage\s*\(\s*\{[^}]*src:\s*coverImage[^}]*format:\s*["']webp["'][^}]*\}\s*\)/);
       });
 
-      it("should use optimized WebP src for preloadImage prop", () => {
-        const content = fs.readFileSync(filePath, "utf-8");
-
-        expect(content).toMatch(new RegExp(`preloadImage=\\{${template.optimizedVar}\\.src\\}`));
-      });
-
       it("should use optimized WebP src for the OG/Twitter image (Layout image prop or article head)", () => {
         const content = fs.readFileSync(filePath, "utf-8");
 
