@@ -368,8 +368,9 @@ test.describe("Load Testing - Pagination", () => {
       const navigationTime = Date.now() - startTime;
       timings.push(navigationTime);
 
-      // Verify page loaded correctly
-      const hasContent = await page.locator("article, main").isVisible();
+      // Verify page loaded correctly: both pagination pages render the books index
+      // article inside the editor shell buffer
+      const hasContent = await page.locator("article[data-editor-books-index]").isVisible();
       expect(hasContent).toBe(true);
 
       console.log(`Page ${pageNum}: ${navigationTime}ms`);

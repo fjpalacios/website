@@ -454,10 +454,24 @@ test.describe("Performance Budgets - Resource Count", () => {
 
     const sizes = await getResourceSizes(page);
 
-    console.log(`JavaScript files: ${sizes.count.js}`);
+    // Only built assets are budgeted: the preview build ships 4 `/_astro/` chunks
+    // plus `pagefind-ui.js`. A dev server serves unbundled modules instead, and
+    // third-party scripts (analytics) are not ours to bundle, so neither is counted.
+    const bundledJs = sizes.resources.filter(
+      (resource) => resource.type === "js" && /^\/(_astro|pagefind)\//.test(new URL(resource.name).pathname),
+    );
 
-    // Modern bundlers should produce 1-3 JS files (main bundle + maybe chunks)
-    expect(sizes.count.js, "Should have minimal JS files (1-5 for optimal performance)").toBeLessThanOrEqual(5);
+    console.log(`JavaScript files: ${sizes.count.js}`);
+    console.log(`Bundled JS files: ${bundledJs.length}`);
+    bundledJs.forEach((file) => {
+      console.log(`  - ${file.name.split("/").pop()}`);
+    });
+
+    // Modern bundlers should produce a handful of JS files (main bundle + chunks)
+    expect(
+      bundledJs.length,
+      `Should have minimal bundled JS files (<=5 for optimal performance). Actual: ${bundledJs.length}`,
+    ).toBeLessThanOrEqual(5);
   });
 
   test("should have minimal CSS files (ideally 1-2)", async ({ page }) => {
@@ -499,10 +513,15 @@ test.describe("Network Optimization", () => {
     // Check first static resource has cache headers
     if (resources.length > 0) {
       const testUrl = resources[0];
-      const response = await page.goto(testUrl!);
-      const cacheControl = response?.headers()["cache-control"];
+
+      // Fetched through the request API: navigating the browser to a downloadable
+      // asset such as a preloaded .woff2 starts a download and never resolves.
+      const response = await page.request.get(testUrl!);
+      const cacheControl = response.headers()["cache-control"];
 
       console.log(`Cache-Control for ${testUrl}: ${cacheControl}`);
+
+      expect(response.status(), `Static asset should be served successfully: ${testUrl}`).toBe(200);
 
       // Should have some form of caching
       expect(cacheControl).toBeTruthy();

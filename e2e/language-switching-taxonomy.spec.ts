@@ -183,7 +183,9 @@ test.describe("Language Switching - Taxonomy Pages", () => {
 
       await page.goto("/es/generos/terror/");
 
-      const languageSwitcher = await waitForLanguageSwitcherReady(page);
+      // A disabled switcher never gets data-lang-switcher-ready (the component
+      // returns before wiring it), so skip the link-readiness helper here.
+      const languageSwitcher = page.locator(".language-switcher");
 
       // Untranslated taxonomy: switcher stays disabled and points nowhere
       await expect(languageSwitcher).toBeVisible();
