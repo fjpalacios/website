@@ -376,11 +376,6 @@ test.describe("Search Functionality", () => {
       expect(href).toContain("/es/");
     });
 
-    test.skip("should show search results when typing in English page", async ({ page: _page }) => {
-      // SKIPPED: This test requires English content to exist
-      // Will be re-enabled when bilingual content is fully available
-    });
-
     test("should show zero results message for non-existent query", async ({ page }) => {
       await page.goto("/es/libros");
 
@@ -546,6 +541,71 @@ test.describe("Search Functionality", () => {
   });
 
   test.describe("Content Exclusion & Indexing", () => {
+    for (const { lang, route, tab, title } of [
+      {
+        lang: "es",
+        route: "/es/publicaciones/historia-de-la-informatica-1/",
+        tab: "experiencia.md",
+        title: "Historia de la informática (I)",
+      },
+      {
+        lang: "en",
+        route: "/en/posts/history-of-computing-1/",
+        tab: "experience.md",
+        title: "History of Computing (I)",
+      },
+    ]) {
+      test(`${lang} indexes authored content but excludes editor chrome`, async ({ page }) => {
+        await page.goto(route);
+        await expect(page.locator("main h1")).toHaveText(title);
+        await expect(page.locator(".cv__tab", { hasText: tab })).toBeVisible();
+        const explorerRoot = page.locator(".shell__rail .cv__root");
+        await expect(explorerRoot).toBeVisible();
+        await expect(explorerRoot).toContainText("~/fjp.es");
+        const encoding = page.locator(".cv__encoding");
+        await expect(encoding).toBeVisible();
+        await expect(encoding).toHaveText("Markdown · UTF-8");
+
+        const indexedContent = await page.evaluate(async (expectedRoute) => {
+          interface PagefindResultData {
+            url: string;
+            content: string;
+          }
+          interface PagefindSearchResult {
+            data(): Promise<PagefindResultData>;
+          }
+          interface PagefindSearchResponse {
+            results: PagefindSearchResult[];
+          }
+          interface PagefindApi {
+            search(query: string): Promise<PagefindSearchResponse>;
+          }
+
+          const pagefind = (await import("/pagefind/pagefind.js")) as PagefindApi;
+          const response = await pagefind.search("Hollerith");
+          const matches = await Promise.all(response.results.map((result) => result.data()));
+          const currentPath = (value: string) => {
+            const url = new URL(value, window.location.origin);
+            return url.pathname.replace(/\/+$/, "") || "/";
+          };
+          const match = matches.find((result) => currentPath(result.url) === currentPath(expectedRoute));
+          return match?.content ?? null;
+        }, route);
+
+        expect(indexedContent).not.toBeNull();
+        const normalize = (value: string) =>
+          value
+            .toLowerCase()
+            .replace(/[\p{P}\p{S}]+/gu, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        const normalizedContent = ` ${normalize(indexedContent!)} `;
+        expect(normalizedContent).toContain(` ${normalize("Hollerith")} `);
+        for (const chromeToken of [tab, "~/fjp.es", "Markdown · UTF-8"]) {
+          expect(normalizedContent).not.toContain(` ${normalize(chromeToken)} `);
+        }
+      });
+    }
     test("should NOT show index/listing pages in search results", async ({ page }) => {
       await page.goto("/es/libros");
 
