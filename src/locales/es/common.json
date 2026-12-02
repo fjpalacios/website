@@ -105,6 +105,13 @@
   "allChallenges": "Todos los retos",
   "allAuthors": "Todos los autores",
   "allCourses": "Todos los cursos",
+  "courseEditor": {
+    "catalogIntro": "Lecciones recientes agrupadas por curso, con su orden curricular y fecha de publicación.",
+    "lesson": "Lección",
+    "publishedLessonOne": "{{count}} lección publicada",
+    "publishedLessonOther": "{{count}} lecciones publicadas",
+    "noLessons": "Todavía no hay lecciones publicadas para este curso."
+  },
   "bookCount": {
     "singular": "libro",
     "plural": "libros"

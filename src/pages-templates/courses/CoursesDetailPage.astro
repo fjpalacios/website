@@ -10,18 +10,18 @@
  * Used by the unified router for both EN and ES variants.
  */
 
-import Breadcrumbs from "@components/Breadcrumbs.astro";
-import JsonLd from "@components/JsonLd.astro";
 import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import EditorCourseTimeline from "@components/shell/EditorCourseTimeline.astro";
+import type { EditorHead } from "@components/shell/editorHead";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildCourseUrl, buildCoursesIndexUrl } from "@utils/routes";
 import { getCollection, type CollectionEntry } from "astro:content";
 
+import { getAlternateLang } from "@/config/languages";
 import type { ContactItem } from "@/types/content";
+import { sortCourseLessonsByOrder } from "@/utils/courseLessons";
 import type { Language } from "@/utils/routes";
 import { generateItemListSchema } from "@/utils/schemas/itemList";
 
@@ -55,6 +55,7 @@ const {
 } = Astro.props;
 
 const pageTitle = `${t(lang, "pages.course")}: ${course.data.name}`;
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const basePath = buildCourseUrl(lang, course.data.course_slug);
 
 // SEO description
@@ -71,6 +72,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const baseUrl = t(lang, "metaData.url");
+const canonical = `${baseUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const alternateUrl = `${baseUrl}/${alternateLang}/${t(alternateLang, "routes.courses")}/${course.data.i18n ?? course.data.course_slug}/`;
 const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, baseUrl);
 
 // Course schema for Google rich results
@@ -90,11 +94,12 @@ if (course.data.description) {
   courseSchema.description = course.data.description;
 }
 
-const allCourseTutorials = await getCollection(
-  "tutorials",
-  (t) => t.data.language === lang && t.data.course === course.data.course_slug,
+const allCourseTutorials = sortCourseLessonsByOrder(
+  await getCollection(
+    "tutorials",
+    (tutorial) => tutorial.data.language === lang && tutorial.data.course === course.data.course_slug,
+  ),
 );
-allCourseTutorials.sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 
 if (allCourseTutorials.length > 0) {
   const tutorialsRoute = t(lang, "routes.tutorials");
@@ -107,52 +112,74 @@ if (allCourseTutorials.length > 0) {
 }
 
 // Generate ItemList schema for SEO
-const itemListSchema = generateItemListSchema(
-  content.map((item) => {
-    const schemaType = item.type === "book" ? "Book" : item.type === "tutorial" ? "TechArticle" : "BlogPosting";
-    const routeKey = item.type === "book" ? "books" : item.type === "tutorial" ? "tutorials" : "posts";
-
-    return {
-      name: item.title,
-      url: `/${lang}/${t(lang, `routes.${routeKey}`)}/${item.slug}/`,
-      type: schemaType,
-      description: item.excerpt,
-    };
-  }),
-  Astro.site ? Astro.site.toString() : "https://fjp.es",
-);
+const tutorialsRoute = t(lang, "routes.tutorials");
+const tutorialBySlug = new Map(allCourseTutorials.map((tutorial) => [tutorial.data.post_slug, tutorial]));
+const pageTutorials = content
+  .map(({ slug }) => tutorialBySlug.get(slug))
+  .filter((tutorial): tutorial is (typeof allCourseTutorials)[number] => tutorial !== undefined);
+const timelineTutorials = currentPage === 1 ? allCourseTutorials : sortCourseLessonsByOrder(pageTutorials);
+const itemListItems =
+  currentPage === 1
+    ? timelineTutorials.map((tutorial) => ({
+        name: tutorial.data.title,
+        url: `/${lang}/${tutorialsRoute}/${tutorial.data.post_slug}/`,
+        type: "TechArticle",
+        description: tutorial.data.excerpt,
+      }))
+    : content.map(({ title, slug, excerpt }) => ({
+        name: title,
+        url: `/${lang}/${tutorialsRoute}/${slug}/`,
+        type: "TechArticle",
+        description: excerpt,
+      }));
+const itemListSchema = generateItemListSchema(itemListItems, Astro.site ? Astro.site.toString() : "https://fjp.es");
+const head: EditorHead = {
+  title: fullTitle,
+  description,
+  canonical,
+  robots: currentPage > 5 ? "noindex, follow" : undefined,
+  alternates: hasTargetContent
+    ? [
+        { hreflang: lang, href: canonical },
+        { hreflang: alternateLang, href: alternateUrl },
+      ]
+    : [],
+  image: `${baseUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+const extraJsonLd: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@graph": [courseSchema, itemListSchema, breadcrumbSchema],
+};
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={description}
   contact={contact}
-  translationSlug={course.data.i18n}
+  head={head}
+  activeRoute="courses"
+  activeFile={`${course.data.course_slug}.md`}
   hasTargetContent={hasTargetContent}
+  translationSlug={course.data.i18n}
+  extraJsonLd={extraJsonLd}
 >
-  <JsonLd slot="schema" schema={courseSchema} />
-  <JsonLd slot="schema" schema={itemListSchema} />
-  <JsonLd slot="schema" schema={breadcrumbSchema} />
-
-  <Breadcrumbs items={breadcrumbs} lang={lang} />
-  <Title title={pageTitle} srOnly={true} useAsPagefindTitle={true} headingLevel="h1" />
-
-  <!-- Course description -->
-  {course.data.description && (
-    <div class="course-description" data-pagefind-body>
-      <p>{course.data.description}</p>
+  <EditorCourseTimeline
+    course={course}
+    tutorials={timelineTutorials}
+    totalLessons={totalItems}
+    pageTitle={pageTitle}
+    lang={lang}
+  />
+  {currentPage > 1 && (
+    <div data-pagefind-ignore>
+      <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
     </div>
   )}
-
-  <!-- Short indexable description for Pagefind -->
-  <p class="sr-only" aria-hidden="true">
-    {description}
-  </p>
-
-  <div data-pagefind-ignore>
-    <PostList posts={content} lang={lang} showOrderBadges={true} />
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
+</EditorShell>

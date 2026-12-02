@@ -105,6 +105,13 @@
   "allChallenges": "All challenges",
   "allAuthors": "All authors",
   "allCourses": "All courses",
+  "courseEditor": {
+    "catalogIntro": "Recent lessons grouped by course, with curriculum order and publication date.",
+    "lesson": "Lesson",
+    "publishedLessonOne": "{{count}} published lesson",
+    "publishedLessonOther": "{{count}} published lessons",
+    "noLessons": "No lessons have been published for this course yet."
+  },
   "bookCount": {
     "singular": "book",
     "plural": "books"
