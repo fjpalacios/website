@@ -1,0 +1,439 @@
+---
+title: "El runtime que ya traes: test runner, permisos, hilos y TypeScript"
+post_slug: "el-runtime-que-ya-traes"
+date: "2026-12-01"
+excerpt: "Test runner, argumentos, type stripping, modelo de permisos, hilos y vigilancia de ficheros: lo que instalabas ayer y hoy viene en Node."
+language: "es"
+categories: ["nodejs"]
+course: "nodejs-para-desarrolladores-backend"
+order: 13
+cover: "/images/tutorials/cabecera-nodejs-curso.jpg"
+i18n: "the-runtime-you-already-have"
+---
+
+Abre el `package.json` de casi cualquier proyecto y cuenta: `nodemon`, `dotenv`, `jest` o `vitest`, `ts-node`, `commander`, `chokidar`. Cada uno resolvía un problema real hace cinco años. Hoy Node trae respuesta para casi todos, y la diferencia entre saberlo y no saberlo es un `node_modules` con más dependencias que una procesión o tres scripts.
+
+Esta lección es la penúltima y va de eso: de mirar qué hay ya en la caja antes de instalar. Y de decidir con criterio, porque no todo lo que trae el runtime es mejor que lo que hay fuera.
+
+## Un test runner, sin instalar nada
+
+`node:test` viene con el runtime, y `node --test` descubre los ficheros `*.test.js` por su cuenta.
+
+```js
+// src/suma.test.js
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { sumar, dividir } from "./suma.js";
+
+describe("suma", () => {
+  test("suma dos positivos", () => {
+    assert.equal(sumar(2, 3), 5);
+  });
+  test("falla a propósito", () => {
+    assert.equal(sumar(2, 2), 5);
+  });
+});
+
+test("dividir por cero lanza", () => {
+  assert.throws(() => dividir(1, 0), /dividir por cero/);
+});
+```
+
+```bash
+node --test
+```
+
+```
+ℹ tests 3
+ℹ suites 1
+ℹ pass 2
+ℹ fail 1
+```
+
+`describe` y `test` agrupan, `assert` comprueba, y el resumen es legible sin configurar nada. Y con cobertura:
+
+```bash
+node --test --experimental-test-coverage
+```
+
+```
+ℹ file      | line % | branch % | funcs % | uncovered lines
+ℹ  suma.js  |  80.00 |    75.00 |  100.00 | 4
+ℹ all files |  80.00 |    75.00 |  100.00 |
+```
+
+Cuatro columnas: líneas, ramas, funciones y qué líneas quedan sin cubrir. Lo que hace falta para saber si tus tests prueban algo, sin instalar un reporter. Y hay banderas para ajustarla: `--test-coverage-include`, `--test-coverage-exclude`, `--test-coverage-lines`, `--test-coverage-branches`, `--test-coverage-functions` e `--test-coverage-include-all`, esta última para contar también los ficheros que ningún test toca.
+
+Tiene subtests, `mock` para dobles y modo watch. Lo que no tiene es la comunidad de plugins de Jest o Vitest; si tu suite necesita instantáneas complejas o integración con un framework de UI, sigue habiendo motivos para instalar. Para tests de backend, la mayoría de las veces, no.
+
+### Dos banderas que ahorran un paquete cada una
+
+El plan de esta lección las agrupa, y con razón: son la misma idea aplicada dos veces.
+
+**`--watch` sustituye a `nodemon`.** Arranca el proceso, lo reinicia cuando cambia un fichero y te lo cuenta:
+
+```bash
+node --watch app.js
+```
+
+```
+arrancado 1794705582370
+Completed running 'app.js'. Waiting for file changes before restarting...
+Change detected in '/tmp/w13/app.js'
+Restarting 'app.js'
+version 2 1794705583743
+```
+
+Los mensajes en inglés son de Node; el `arrancado` y el `version 2` son del script. No hay configuración, ni fichero de `nodemon.json`, ni patrón de ficheros que depurar: mira lo que importa tu proceso.
+
+**`--env-file` sustituye a `dotenv`**, y ya lo viste en la lección de ficheros. Aquí solo queda el contraste:
+
+```bash
+node app.js
+node --env-file=.env app.js
+```
+
+```
+PORT: undefined · APP_NAME: undefined
+PORT: 3001 · APP_NAME: curso
+```
+
+Sin la bandera, las variables no existen. Con ella, entran en `process.env` antes de que tu código se ejecute, así que no hay `dotenv.config()` ni orden de imports que cuidar.
+
+## Argumentos sin una librería
+
+`util.parseArgs` convierte la línea de comandos en un objeto, con tipos y valores por defecto.
+
+```js
+// cli.js
+import { parseArgs } from "node:util";
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    nombre: { type: "string", short: "n" },
+    verbose: { type: "boolean", short: "v", default: false },
+    puerto: { type: "string", default: "3000" },
+  },
+});
+
+if (values.verbose) console.log("modo verboso activo");
+console.log("nombre:", values.nombre, "· puerto:", values.puerto, "· resto:", positionals);
+```
+
+```bash
+node cli.js --nombre Ada -v alto
+```
+
+```
+modo verboso activo
+nombre: Ada · puerto: 3000 · resto: [ 'alto' ]
+```
+
+Y su mejor rasgo es que **es estricto**:
+
+```bash
+node cli.js --inventada
+```
+
+```
+TypeError [ERR_PARSE_ARGS_UNKNOWN_OPTION]: Unknown option '--inventada'. To specify a positional argument starting with a '-', place it at the end of the command after '--'
+```
+
+Un CLI que acepta cualquier bandera sin quejarse es un CLI donde una errata se convierte en un valor por defecto silencioso. Aquí, la errata es un error con el nombre exacto de lo que sobra.
+
+## TypeScript sin compilar
+
+Node puede ejecutar un fichero `.ts` directamente, sin `ts-node`, sin `tsc` y sin `dist/`:
+
+```ts
+// tipos.ts
+type Libro = { titulo: string; paginas: number };
+
+const libro: Libro = { titulo: "Emma", paginas: 474 };
+console.log("libro:", libro.titulo, libro.paginas);
+```
+
+```bash
+node tipos.ts
+```
+
+```
+libro: Emma 474
+```
+
+Lo que hace no es compilar: **borra los tipos**. Quita las anotaciones y ejecuta el resto, y eso impone una condición que conviene entender antes de celebrar: solo vale la sintaxis cuya información sobra en tiempo de ejecución. Un `enum` no cumple esa condición, porque genera código:
+
+```ts
+enum Color {
+  Rojo,
+  Verde,
+}
+console.log(Color.Rojo);
+```
+
+```
+SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript enum is not supported in strip-only mode
+```
+
+Por eso existe `erasableSyntaxOnly` en la configuración de TypeScript: te avisa en el editor de lo que el runtime va a rechazar. Con esa opción puesta, no hay sorpresas en el despliegue.
+
+Y el límite, que importa: esto es una función del **runtime**, no del lenguaje. No hay comprobación de tipos, no hay `tsconfig` respetado, no hay transformación de decoradores. Para eso está el curso de TypeScript. Aquí solo se explica por qué tu `node index.ts` funciona sin instalar nada.
+
+## El modelo de permisos
+
+Un proceso de Node, por defecto, puede leer cualquier fichero, escribir donde quiera y lanzar procesos hijos. `--permission` lo restringe.
+
+```js
+// lee.js
+import { readFile } from "node:fs/promises";
+console.log((await readFile("./src/suma.js", "utf8")).length);
+```
+
+```bash
+node --permission lee.js
+```
+
+```
+Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+  code: 'ERR_ACCESS_DENIED',
+```
+
+Y con permiso explícito, funciona:
+
+```bash
+node --permission --allow-fs-read=. lee.js
+```
+
+```
+156
+```
+
+Es el mismo principio que un contenedor o un `chroot`, aplicado al proceso: todo cerrado y se abre lo que se necesita. Y el detalle que lo hace interesante: **el modelo de permisos cubre también procesos hijos y workers**. Si tu proceso no puede lanzarlos, no puede escapar de sus restricciones creando otro. Eso es lo que convierte el permiso en una frontera y no en una sugerencia.
+
+## Trabajo que sale del hilo
+
+La lección del event loop terminó con una frase: el trabajo de CPU se saca del hilo. Aquí está el cómo, y el cuánto.
+
+```js
+// workers.mjs
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+
+const trabajo = () => {
+  let total = 0;
+  for (let i = 0; i < 2e8; i++) total += i;
+  return total;
+};
+
+if (isMainThread) {
+  const vacio = new Worker(new URL(import.meta.url), { workerData: "vacio" });
+  const t0 = performance.now();
+  vacio.once("message", () => {
+    console.log("arrancar un worker cuesta", (performance.now() - t0).toFixed(1), "ms");
+    vacio.terminate();
+
+    const t1 = Date.now();
+    setTimeout(() => {}, 0);
+    trabajo();
+    console.log("en el principal: el temporizador esperó", Date.now() - t1, "ms");
+
+    const conTrabajo = new Worker(new URL(import.meta.url), { workerData: "cpu" });
+    const t2 = Date.now();
+    setTimeout(() => console.log("con worker: el temporizador esperó", Date.now() - t2, "ms"), 10);
+    conTrabajo.once("message", (total) => {
+      console.log("el worker terminó a los", Date.now() - t2, "ms ·", total > 0);
+      conTrabajo.terminate();
+    });
+  });
+} else if (workerData === "vacio") {
+  parentPort.postMessage("listo");
+} else {
+  parentPort.postMessage(trabajo());
+}
+```
+
+```
+arrancar un worker cuesta 19.7 ms
+en el principal: el temporizador esperó 576 ms
+con worker: el temporizador esperó 10 ms
+el worker terminó a los 424 ms · true
+```
+
+Y la prueba que justifica todo el mecanismo: el mismo cálculo, dos sitios, un temporizador de 10 ms vigilando.
+
+```
+en el principal: el temporizador esperó 576 ms
+con worker: el temporizador esperó 10 ms
+el worker terminó a los 424 ms
+```
+
+En el hilo principal, el temporizador que pedía turno a los 10 ms salió a los 576: el servicio estuvo mudo medio segundo. Con un worker, salió a los 10 y el cálculo terminó a los 424. El trabajo cuesta lo mismo; lo que cambia es quién espera.
+
+Dos costes que no se ven en la tabla: arrancar un worker cuesta unos 20 ms, así que uno por petición es peor que no tenerlo; y los datos cruzan por _structured clone_, es decir, se copian. Compartir memoria de verdad requiere `SharedArrayBuffer` y `Atomics`, y eso ya es otro nivel.
+
+Para lo demás está `child_process`: procesos de verdad, con su propio aislamiento.
+
+```js
+// hijos.mjs
+import { execFile, spawn, fork } from "node:child_process";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
+const { stdout } = await execFileAsync("node", ["-p", "process.version"]);
+console.log("execFile devuelve:", stdout.trim());
+
+const hijo = spawn("node", ["-e", "console.log('desde el hijo'); process.exit(3)"]);
+hijo.stdout.on("data", (d) => console.log("spawn stdout:", d.toString().trim()));
+hijo.on("exit", (codigo) => console.log("spawn código de salida:", codigo));
+```
+
+```
+execFile devuelve: v26.12.1
+spawn stdout: desde el hijo
+spawn código de salida: 3
+```
+
+`execFile` acumula la salida y te la devuelve; `spawn` te da streams y el código de salida; `fork` arranca otro proceso de Node con un canal de mensajes, y con él se habla con `send` y `on("message")`.
+
+La regla para elegir: **hilos para cálculo dentro de tu proceso, procesos cuando quieres aislamiento de verdad** —un crash, una dependencia nativa, otra versión de Node—. Ninguno de los dos es gratis.
+
+## Vigilar ficheros, con las manos en alto
+
+`fs.watch` existe y funciona, con más matices de los que anuncia la documentación de los blogs. Medido en Linux con Node 26: `recursive: true` **sí funciona** (la limitación a macOS y Windows está desfasada) y **un solo `writeFile` dispara dos eventos**:
+
+```
+evento: rename · sub/nuevo.txt
+evento: change · sub/nuevo.txt
+```
+
+Dos eventos para una escritura, y con nombres que no describen lo que hiciste. Esa inconsistencia es exactamente la razón por la que `chokidar` sigue teniendo sentido: no es un envoltorio para presumir, es un amortiguador de diferencias entre plataformas.
+
+Y para el caso de todos los días, reiniciar el servidor cuando cambias un fichero, ya no hace falta nada de esto: `node --watch` viene con el runtime y sustituye a `nodemon`.
+
+## `require(esm)`, y el lío sigue ahí
+
+Node permite cargar un módulo ES desde CommonJS:
+
+```js
+// modulo-esm.mjs
+export const version = "1.0.0";
+export default function saludar() {
+  return "hola";
+}
+```
+
+```js
+// carga.cjs
+const mod = require("./modulo-esm.mjs");
+console.log("claves:", Object.keys(mod));
+console.log("version:", mod.version);
+console.log("default:", typeof mod.default, "→", mod.default());
+```
+
+```
+claves: [ '__esModule', 'default', 'version' ]
+version: 1.0.0
+default: function → hola
+```
+
+Funciona, y fíjate en `__esModule` y `default`: el módulo llega envuelto en un espacio de nombres. Si el paquete tiene export por defecto, está en `.default`, no en la raíz. Esa diferencia es la que rompe código cuando un paquete cambia de formato, y la razón por la que el «dual package hazard» sigue teniendo nombre propio: un paquete publicado en los dos formatos puede acabar cargado dos veces, con dos copias de su estado.
+
+## Ahora con tu proyecto
+
+Todo lo anterior está demostrado con scripts mínimos. Aplícalo a la API de la lección anterior y cambia el orden de las cosas: los permisos no se abren de golpe, se abren puerta a puerta, y cada puerta te dice qué bandera falta.
+
+```bash
+node --permission src/server.js
+```
+
+```
+Error [ERR_ACCESS_DENIED]: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+  code: 'ERR_ACCESS_DENIED',
+```
+
+Ni siquiera arranca: no puede leer su propio grafo de módulos. Se abre la primera puerta:
+
+```bash
+node --permission --allow-fs-read=. src/server.js
+```
+
+```
+Error: Access to this API has been restricted. Use --allow-net to manage permissions.
+```
+
+Los ficheros ya se leen; ahora falla el puerto, porque el modelo de permisos también cierra la red. Y la tercera:
+
+```bash
+node --permission --allow-fs-read=. --allow-net src/server.js
+```
+
+```
+escuchando en 3000
+```
+
+Y responde: `curl -s http://localhost:3000/salud` devuelve `{"ok":true}`. Tres banderas y un servidor encerrado en su caja.
+
+Falta un matiz que enlaza con la sección de hilos: un worker dentro de un proceso con permisos tampoco arranca.
+
+```bash
+node --permission --allow-fs-read=. trabajador.mjs
+```
+
+```
+Error: Access to this API has been restricted. Use --allow-worker to manage permissions.
+```
+
+Es la misma frontera de la que hablábamos: si el proceso no puede crear workers ni procesos hijos, no puede escapar de sus restricciones creando otro.
+
+Y los tests, sobre el proyecto real. El fichero vive junto al servicio, sin Express de por medio:
+
+```bash
+node --test
+```
+
+```
+  ✔ crea y devuelve un libro (1.417221ms)
+  ✔ un id inexistente lanza 404 (0.814419ms)
+✔ servicio de libros (5.533686ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+```
+
+Eso es lo que compró separar capas en la lección anterior: el servicio se prueba sin levantar un servidor, sin base de datos y sin abrir un puerto. Lo único que hace falta es el runtime.
+
+## La decisión: qué merece un paquete
+
+Con todo lo anterior, la tabla de decisiones queda así:
+
+| Ayer instalabas  | Hoy viene en Node | Cuándo sigue mereciendo el paquete                    |
+| ---------------- | ----------------- | ----------------------------------------------------- |
+| `nodemon`        | `node --watch`    | Nunca, para desarrollo                                |
+| `dotenv`         | `--env-file`      | Si necesitas interpolación o validación con esquema   |
+| `jest` / `mocha` | `node --test`     | UI, instantáneas complejas, ecosistema de plugins     |
+| `ts-node`        | Type stripping    | Si necesitas transformar (decoradores, `enum`)        |
+| `commander`      | `util.parseArgs`  | CLIs con subcomandos y ayuda generada                 |
+| `chokidar`       | `fs.watch`        | Casi siempre, por la inconsistencia entre plataformas |
+
+La pregunta útil no es «¿esto está de moda?» sino «¿cuánto me cuesta mantener esta dependencia?». Una librería que resuelve un problema que el runtime ya resuelve es deuda: actualizaciones, avisos de seguridad, un `package.json` que crece y nadie poda.
+
+Y la otra cara: una dependencia que te ahorra dos semanas de trabajo está haciendo su función. El criterio no es «cuantas menos, mejor», es **saber qué estás pagando**.
+
+## Qué te llevas de esta lección
+
+- `node --test` es un test runner completo, con resumen, cobertura y subtests.
+- `--watch` y `--env-file` sustituyen a `nodemon` y `dotenv` sin configuración.
+- `util.parseArgs` da argumentos tipados y, sobre todo, falla ante lo que no conoce.
+- Type stripping ejecuta `.ts` borrando tipos; `enum` y compañía no son borrables, y `erasableSyntaxOnly` te avisa antes.
+- `--permission` cierra el proceso por defecto y se abre con `--allow-*`; cubre ficheros, hijos y workers.
+- Un worker cuesta unos 20 ms arrancarlo y evita bloqueos de medio segundo en el hilo principal.
+- `execFile`, `spawn` y `fork`: procesos cuando quieres aislamiento, hilos cuando quieres cálculo.
+- `fs.watch` funciona, dispara eventos duplicados y por eso `chokidar` sigue vivo.
+- `require(esm)` carga módulos ES, pero el export por defecto llega en `.default`.
+- Los permisos se abren puerta a puerta: ficheros, red, workers y procesos hijos, cada una con su bandera.
+- El servicio de la lección anterior se prueba con `node --test` sin servidor, sin base de datos y sin puerto.
+- La pregunta no es cuántas dependencias tienes, sino cuáles estás pagando sin necesitarlas.
+
+Con esto, tu API se valida, registra, se apaga sin perder peticiones y sabe qué partes del runtime no necesita instalar. Falta una cosa, y no es del runtime: un backend que solo habla con su propia base de datos no es un backend. La última lección va de llamar a otros servicios —con timeout, con reintentos que no dupliquen cobros y con tests que no necesiten internet—, y después el curso cierra de verdad.
+
+¡Nunca dejes de programar!

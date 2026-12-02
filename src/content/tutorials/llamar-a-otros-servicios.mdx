@@ -1,0 +1,244 @@
+---
+title: "Llamar a otros servicios: timeouts, reintentos y errores que no mienten"
+post_slug: "llamar-a-otros-servicios"
+date: "2026-12-02"
+excerpt: "fetch no tiene timeout, un 500 llega como respuesta y un JSON roto revienta al leer: cómo llamar a otro servicio sin colgar tu API ni duplicar cobros."
+language: "es"
+categories: ["nodejs"]
+course: "nodejs-para-desarrolladores-backend"
+order: 14
+cover: "/images/tutorials/cabecera-nodejs-curso.jpg"
+i18n: "calling-other-services"
+---
+
+Tu API llama a otra. La otra está viva pero atascada, y tu endpoint se queda esperando. No hay error, no hay log, no hay respuesta: el cliente corta y tú te enteras por un aviso de que el servicio «va lento».
+
+La causa cabe en una frase: **`fetch` no tiene timeout**. Si no se lo pones, espera indefinidamente, y el backend que solo habla con su propia base de datos no existe: todos llamamos a alguien.
+
+Esta última lección va de llamar hacia fuera sin mentirle a nadie: ni al usuario, ni a la contabilidad.
+
+## La respuesta no es un error
+
+```js
+const ok = await fetch("http://localhost:3401/precio");
+console.log("precio:", ok.status, ok.ok, (await ok.json()).precio);
+```
+
+```
+precio: 200 true 19.9
+```
+
+Y ahora lo que rompe la intuición de quien viene de otras librerías:
+
+```js
+const noExiste = await fetch("http://localhost:3401/no-existe");
+console.log("404:", noExiste.status, noExiste.ok, (await noExiste.json()).error);
+```
+
+```
+404: 404 false no_encontrado
+```
+
+**No lanzó nada.** `fetch` solo rechaza cuando la petición no llegó a completarse; un `404` o un `500` son respuestas perfectamente válidas que tu código tiene que mirar. `res.ok` es la pregunta corta —¿2xx?— y `res.status` es la larga.
+
+Esto explica un bug clásico: un servicio que empieza a devolver `500`, tu cliente lo trata como éxito, y el error aparece tres capas más abajo convertido en «campo vacío».
+
+## Cuatro familias de fallo
+
+Y aquí está la tabla que conviene tener a mano, porque las cuatro se comportan distinto:
+
+| Qué pasó                       | Cómo se manifiesta                                         |
+| ------------------------------ | ---------------------------------------------------------- |
+| Tiempo agotado                 | `TimeoutError: The operation was aborted due to timeout`   |
+| No hay servicio                | `TypeError: fetch failed` con `cause.code: 'ECONNREFUSED'` |
+| El servicio responde 4xx o 5xx | Resuelve, `res.ok === false`                               |
+| El cuerpo no es JSON           | `SyntaxError` al llamar a `.json()`                        |
+
+Las dos primeras son rechazos, pero **no se distinguen por el mensaje**: ambas dicen lo mismo. La diferencia está en `error.cause`:
+
+```js
+try {
+  await fetch("http://localhost:3999/");
+} catch (error) {
+  console.log("sin servicio →", error.name + ":", error.message, "· cause:", error.cause?.code);
+}
+```
+
+```
+sin servicio → TypeError: fetch failed · cause: ECONNREFUSED
+```
+
+Y la cuarta, la que más despista porque llega tarde:
+
+```js
+const html = await fetch("http://localhost:3401/html");
+console.log("html:", html.status, html.ok);
+try {
+  await html.json();
+} catch (error) {
+  console.log("al leer json:", error.name + ": " + error.message);
+}
+```
+
+```
+html: 200 true
+al leer json: SyntaxError: Unexpected token '<', "<h1>soy un"...
+```
+
+`200` y `ok: true` para una página HTML. El error no es de la petición: es de creer que todo el que responde 200 habla tu idioma.
+
+## Sin timeout no hay nada
+
+La prueba, con un servidor que acepta la conexión y no contesta nunca:
+
+```js
+const pendiente = fetch("http://localhost:3402/").then(() => "respondió");
+const resultado = await Promise.race([pendiente, new Promise((r) => setTimeout(() => r("seguía pendiente"), 2000))]);
+```
+
+```
+sin timeout a los 2085 ms: seguía pendiente
+```
+
+Dos segundos y ahí sigue. En producción no son dos segundos: es hasta que el cliente corte, y mientras tanto tu proceso mantiene una conexión abierta por cada petición que entra. El remedio es el `AbortSignal` de la lección de asincronía, aplicado a una petición HTTP:
+
+```js
+try {
+  await fetch("http://localhost:3401/lento", { signal: AbortSignal.timeout(100) });
+} catch (error) {
+  console.log("timeout →", error.name + ":", error.message);
+}
+```
+
+```
+timeout → TimeoutError: The operation was aborted due to timeout
+```
+
+Cien milisegundos y un error con nombre propio. `AbortSignal.timeout()` es la forma corta de lo que en la lección 6 construías a mano con `Promise.race`: ya no hace falta el `race`, porque el runtime sabe abortar.
+
+## Reintentos que no empeoran las cosas
+
+Un reintento mal hecho convierte un fallo en dos. Las reglas son cuatro, y todas importan:
+
+- **Solo se reintenta lo idempotente.** Un `GET` se puede repetir; un `POST` de un pago, no: si el primer intento llegó y la respuesta se perdió, el reintento cobra dos veces.
+- **Solo se reintentan los fallos que tienen arreglo esperando**: `5xx`, timeout y error de red. Un `400` o un `404` no mejoran repitiendo la misma petición mal hecha.
+- **Con espera creciente.** Reintentar al instante es atacar a un servicio que ya está caído.
+- **Con límite.** Tres intentos y rendirse, con un error que diga que se rindió.
+
+```js
+async function pedir(url, { intentos = 3, espera = 50 } = {}) {
+  for (let i = 1; i <= intentos; i++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(1000) });
+      if (res.ok) return { datos: await res.json(), intento: i };
+      if (res.status < 500) throw new Error(`HTTP ${res.status} no se reintenta`);
+      console.log(`intento ${i}: ${res.status} del servidor`);
+    } catch (error) {
+      if (error.name !== "TimeoutError" && error.cause?.code !== "ECONNREFUSED") throw error;
+      console.log(`intento ${i}: ${error.name}`);
+    }
+    if (i < intentos) await new Promise((r) => setTimeout(r, espera * i));
+  }
+  throw new Error("el servicio no respondió tras los reintentos");
+}
+```
+
+```js
+const t0 = Date.now();
+const { datos, intento } = await pedir("http://localhost:3401/inestable");
+console.log("recuperado en el intento", intento, "→", datos, "·", Date.now() - t0, "ms");
+```
+
+```
+intento 1: 503 del servidor
+intento 2: 503 del servidor
+recuperado en el intento 3 → { ok: true, intentos: 3 } · 261 ms
+```
+
+Dos minutos no: 261 milisegundos, porque esperamos 50 y luego 100. La espera creciente mantiene el reintento barato cuando el servicio se recupera rápido y evita martillear cuando no.
+
+Y una advertencia que se aprende tarde: **reintentar no arregla un servicio que tarda**. Si la dependencia tarda 3 segundos y tu timeout es de 2, cada reintento añade dos segundos a la espera del usuario y consume su conexión. Reintentar sirve para fallos transitorios, no para lentitud crónica.
+
+## Cuando la dependencia está caída
+
+Tres respuestas posibles, y elegir mal es un bug de producto:
+
+- **Fallar rápido**: devolver un `503` con un mensaje claro. Es lo correcto cuando el dato es imprescindible y el usuario prefiere saberlo ya.
+- **Degradar**: responder con lo que tengas —una caché, un valor por defecto, la parte de la página que no depende del servicio—. Correcto para lo prescindible.
+- **Encolar**: aceptar el trabajo y hacerlo cuando vuelva. Correcto para lo asíncrono, y peligroso si el usuario cree que ya está hecho.
+
+La línea que no se cruza: **no mientas**. Servir un dato viejo como si fuera actual, o aceptar un pago que no has registrado, es peor que un error honesto. Un `503` con `Retry-After` es información; una respuesta inventada es una deuda.
+
+Y el detalle que hace que esto funcione en equipo: el error que devuelvas a tu cliente tiene que decir qué pasó sin contarle tu arquitectura. `{"error":"servicio_no_disponible","reintenta_en":30}` sirve; `TypeError: fetch failed at pedir (/srv/lib/cliente.js:42)` no.
+
+## Probarlo sin red
+
+Un test que llama a internet no es un test: es una lotería con el wifi de la oficina. La forma correcta es levantar un servidor local en el propio test, en el puerto `0`, para que el sistema operativo elija uno libre.
+
+```js
+// cliente.test.js
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+
+let servidor;
+let base;
+
+before(async () => {
+  servidor = createServer((req, res) => {
+    if (req.url === "/precio") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ precio: 19.9 }));
+      return;
+    }
+    res.writeHead(404, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "no_encontrado" }));
+  });
+  await new Promise((r) => servidor.listen(0, "127.0.0.1", r));
+  base = `http://127.0.0.1:${servidor.address().port}`;
+});
+
+after(() => servidor.close());
+
+test("lee el precio del servicio", async () => {
+  const res = await fetch(`${base}/precio`);
+  assert.equal(res.ok, true);
+  assert.equal((await res.json()).precio, 19.9);
+});
+
+test("un 404 no lanza, se comprueba con ok", async () => {
+  const res = await fetch(`${base}/nada`);
+  assert.equal(res.status, 404);
+  assert.equal(res.ok, false);
+});
+```
+
+```bash
+node --test cliente.test.js
+```
+
+```
+✔ lee el precio del servicio (41.11012ms)
+✔ un 404 no lanza, se comprueba con ok (8.101962ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+```
+
+Sin mocks, sin `nock`, sin red. El servidor es el runtime, el puerto lo elige el sistema y el test se limpia solo con `after`. Y para los caminos de error que un servidor no puede fingir —un timeout deliberado, una respuesta corrupta— `node:test` trae `mock`, que sustituye `fetch` por lo que necesites dentro de un test concreto.
+
+## Qué te llevas de esta lección
+
+- `fetch` solo rechaza si la petición no se completó: un `404` o un `500` son valores, y `res.ok` es tu trabajo.
+- Cuatro familias de fallo: timeout, red, HTTP e JSON. Solo las dos primeras rechazan, y se distinguen por `error.cause`.
+- `fetch` no tiene timeout por defecto; `AbortSignal.timeout()` lo pone en una línea.
+- Reintenta solo lo idempotente, solo `5xx`/red/timeout, con espera creciente y con límite.
+- Reintentar no arregla la lentitud crónica: la multiplica.
+- Cuando la dependencia cae: fallar rápido, degradar o encolar. Mentir nunca.
+- El test levanta su propio servidor en el puerto `0` y no necesita internet.
+
+Aquí cierra el curso. Empezaste preguntando por qué existe Node y acabas con dos servicios que se hablan: una API que valida, registra, se apaga sin perder peticiones, sabe qué partes del runtime no necesita instalar y llama a otros sin quedarse colgada. Lo que queda por delante —base de datos, autenticación, tests de integración, despliegue— tiene su propio camino, y ahora sabes leer lo que hay debajo de cada capa.
+
+Gracias por llegar hasta aquí.
+
+¡Nunca dejes de programar!
