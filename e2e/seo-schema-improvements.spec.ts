@@ -1,13 +1,8 @@
 import { test, expect } from "./fixtures";
+import { readJsonLdSchemas } from "./helpers/json-ld";
 
-async function findSchema(page: ReturnType<typeof test.info>, type: string) {
-  const scripts = await page.locator('script[type="application/ld+json"]').all();
-  for (const script of scripts) {
-    const content = await script.textContent();
-    const schema = JSON.parse(content!);
-    if (schema["@type"] === type) return schema;
-  }
-  return null;
+async function findSchema(page: Parameters<typeof readJsonLdSchemas>[0], type: string) {
+  return (await readJsonLdSchemas(page)).find((schema) => schema["@type"] === type) ?? null;
 }
 
 test.describe("SEO - WebSite Schema", () => {

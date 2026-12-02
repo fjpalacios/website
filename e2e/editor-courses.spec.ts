@@ -3,7 +3,6 @@ import { expect, test } from "./fixtures";
 const captures = process.env.CAPTURE_DIR;
 test.use({
   baseURL: process.env.T56_BASE_URL ?? "http://localhost:4321",
-  launchOptions: { executablePath: "/usr/sbin/chromium" },
 });
 
 for (const [route, label, courseHref, alternateCourseHref] of [
