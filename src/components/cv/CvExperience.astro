@@ -1,0 +1,58 @@
+---
+import CvHeader from "@components/cv/CvHeader.astro";
+import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import EditorTimelineRow from "@components/shell/EditorTimelineRow.astro";
+import { t } from "@locales";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ResumeExperience } from "@/types/content";
+
+interface Props {
+  lang: LanguageKey;
+  jobs: ResumeExperience[];
+  history?: string[];
+  bufferId?: string;
+  sectionId?: string;
+  showLocation?: boolean;
+}
+
+const { lang, jobs, history = [], bufferId, sectionId, showLocation = false } = Astro.props;
+const titleId = bufferId ? `${bufferId}-title` : sectionId ? `${sectionId}-title` : "cv-exp-title";
+const roleLocation = (job: ResumeExperience): string => (showLocation && job.location ? `\u00B7 ${job.location}` : "");
+---
+
+<section
+  id={bufferId ?? sectionId}
+  class:list={[bufferId && "cv__buffer-detail"]}
+  aria-labelledby={titleId}
+  tabindex={bufferId ? "-1" : undefined}
+>
+  {bufferId && <CvHeader lang={lang} as="div" />}
+  <EditorSectionHeading
+    title={t(lang, "cv.sections.experience")}
+    id={titleId}
+    tabindex={bufferId ? undefined : "-1"}
+    className="cv__section-title"
+  />
+  <ol class="cv__timeline">
+    {jobs.map((job, index) => (
+      <EditorTimelineRow number={index + 1} current={index === 0}>
+        <div class="cv__job-header">
+          <h3 class="cv__job-company">{job.url ? <a href={job.url}>{job.name}</a> : job.name}</h3>
+          <p class="cv__job-dates">{job.dates}</p>
+        </div>
+        <p class="cv__job-role">
+          {job.role}
+          {roleLocation(job) && <span class="cv__job-location"> {roleLocation(job)}</span>}
+        </p>
+        <p class="cv__job-desc" set:html={bufferId ? (job.extendedDesc ?? job.desc) : job.desc} />
+        {job.stack?.length && <p class="cv__stack">{job.stack.join(" \u00B7 ")}</p>}
+      </EditorTimelineRow>
+    ))}
+  </ol>
+  {history.length > 0 && (
+    <p class="cv__previous">
+      <strong>{t(lang, "cv.editor.previous")}</strong> {history.join(" \u00B7 ")}
+    </p>
+  )}
+</section>

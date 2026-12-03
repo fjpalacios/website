@@ -1,43 +1,29 @@
 ---
 /**
- * Categories Detail Page Template
- * Phase 3: Unified i18n Routing System
- *
- * Displays individual category with all content (posts, tutorials, books).
- * Includes pagination if category has many items.
- * Shows sidebar with all categories for navigation.
- *
- * Used by the unified router for both EN and ES variants.
+ * Bilingual mixed-content detail for a single category.
  */
-
-import Breadcrumbs from "@components/Breadcrumbs.astro";
-import JsonLd from "@components/JsonLd.astro";
 import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import EditorCategoryArticleList from "@components/shell/EditorCategoryArticleList.astro";
+import { buildSiteHead } from "@components/shell/editorHead";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
-import { buildCategoryUrl, buildCategoriesIndexUrl } from "@utils/routes";
+import { generateItemListSchema } from "@utils/schemas/itemList";
 import type { CollectionEntry } from "astro:content";
 
+import type { LanguageKey } from "@/config/languages";
+import { getAlternateLang } from "@/config/languages";
 import type { ContactItem } from "@/types/content";
-import type { Language } from "@/utils/routes";
-import { generateItemListSchema } from "@/utils/schemas/itemList";
+import type { ContentSummary } from "@/utils/blog";
+import { buildCategoriesIndexUrl, buildCategoryUrl } from "@/utils/routes";
 
 interface Props {
-  lang: Language;
+  lang: LanguageKey;
   taxonomyItem: CollectionEntry<"categories">;
-  content: Array<{
-    type: string;
-    title: string;
-    slug: string;
-    excerpt: string;
-    publishedAt: Date;
-  }>;
+  content: ContentSummary[];
   currentPage: number;
   totalPages: number;
-  totalItems: number; // Total items across all pages
+  totalItems: number;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
@@ -52,31 +38,50 @@ const {
   contact,
   hasTargetContent,
 } = Astro.props;
-
-const pageTitle = `${t(lang, "pages.category")}: ${category.data.name}`;
+const categoryName = category.data.name;
+const pageTitle = `${t(lang, "pages.category")}: ${categoryName}`;
+const siteTitle = t(lang, "title");
+const descriptionKey = totalItems === 1 ? "taxonomy.category.itemCount_one" : "taxonomy.category.itemCount_other";
+const description = t(lang, descriptionKey).replace("{{count}}", String(totalItems)).replace("{{name}}", categoryName);
 const basePath = buildCategoryUrl(lang, category.data.category_slug);
+const canonical = `${t(lang, "metaData.url")}${Astro.url.pathname}`;
+const alternateLang = getAlternateLang(lang);
+const alternateSlug = category.data.i18n ?? category.data.category_slug;
+const baseHead = buildSiteHead(lang);
+const head = {
+  ...baseHead,
+  title: `${pageTitle} - ${siteTitle}`,
+  description,
+  canonical,
+  alternates: hasTargetContent
+    ? [
+        { hreflang: lang, href: canonical },
+        {
+          hreflang: alternateLang,
+          href: `${t(lang, "metaData.url")}${buildCategoryUrl(alternateLang, alternateSlug)}/`,
+        },
+      ]
+    : [],
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: `${pageTitle} - ${siteTitle}`,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
 
-// SEO description
-const translationKey = totalItems === 1 ? "taxonomy.category.itemCount_one" : "taxonomy.category.itemCount_other";
-const description = t(lang, translationKey)
-  .replace("{{count}}", totalItems.toString())
-  .replace("{{name}}", category.data.name);
-
-// Build breadcrumbs
 const breadcrumbs: BreadcrumbItem[] = [
   { label: t(lang, "pages.home"), url: `/${lang}` },
   { label: t(lang, "pages.categories"), url: buildCategoriesIndexUrl(lang) },
-  { label: category.data.name }, // Current page, no URL
+  { label: categoryName },
 ];
-
 const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, t(lang, "metaData.url"));
-
-// Generate ItemList schema for SEO
 const itemListSchema = generateItemListSchema(
   content.map((item) => {
     const schemaType = item.type === "book" ? "Book" : item.type === "tutorial" ? "TechArticle" : "BlogPosting";
     const routeKey = item.type === "book" ? "books" : item.type === "tutorial" ? "tutorials" : "posts";
-
     return {
       name: item.title,
       url: `/${lang}/${t(lang, `routes.${routeKey}`)}/${item.slug}/`,
@@ -86,30 +91,49 @@ const itemListSchema = generateItemListSchema(
   }),
   Astro.site ? Astro.site.toString() : "https://fjp.es",
 );
+const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchema, breadcrumbSchema] };
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={description}
   contact={contact}
-  translationSlug={category.data.i18n}
+  head={head}
+  activeRoute="categories"
+  activeFile={`${category.data.category_slug}.md`}
   hasTargetContent={hasTargetContent}
+  translationSlug={category.data.i18n}
+  extraJsonLd={extraJsonLd}
 >
-  <JsonLd slot="schema" schema={itemListSchema} />
-  <JsonLd slot="schema" schema={breadcrumbSchema} />
+  <div class="editor-category-detail" data-editor-category-detail>
+    <nav class="editor-category-detail__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+      <a href={`/${lang}`}>{t(lang, "pages.home")}</a>
+      <span aria-hidden="true">/</span>
+      <a href={buildCategoriesIndexUrl(lang)}>{t(lang, "pages.categories")}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{categoryName}</span>
+    </nav>
 
-  <Breadcrumbs items={breadcrumbs} lang={lang} />
-  <Title title={pageTitle} srOnly={true} useAsPagefindTitle={true} headingLevel="h1" />
+    <header class="editor-category-detail__header">
+      <h1 class="editor-category-detail__title" aria-label={pageTitle}>
+        <span class="editor-category-detail__name">{categoryName}</span>
+      </h1>
+      <span class="sr-only" data-pagefind-meta="title">
+        {pageTitle}
+      </span>
+      <p class="editor-category-detail__description sr-only" aria-hidden="true">
+        {description}
+      </p>
+    </header>
 
-  <!-- Short indexable description for Pagefind -->
-  <p class="sr-only" aria-hidden="true">
-    {description}
-  </p>
-
-  <div data-pagefind-ignore="all">
-    <PostList posts={content} lang={lang} />
+    <div class="editor-category-detail__content" data-pagefind-ignore="all">
+      <EditorCategoryArticleList content={content} lang={lang} />
+      <div class="editor-category-detail__pagination">
+        <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
+      </div>
+    </div>
   </div>
+</EditorShell>
 
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-categories";
+</style>

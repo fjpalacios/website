@@ -1,0 +1,302 @@
+---
+import Icon from "@components/Icon.astro";
+import JsonLd from "@components/JsonLd.astro";
+import LanguageSwitcher from "@components/LanguageSwitcher.astro";
+import Search from "@components/Search.astro";
+import EditorContacts from "@components/shell/EditorContacts.astro";
+import EditorExplorer from "@components/shell/EditorExplorer.astro";
+import { buildSiteHead } from "@components/shell/editorHead";
+import type { EditorHead } from "@components/shell/editorHead";
+import EditorMobileExplorer from "@components/shell/EditorMobileExplorer.astro";
+import EditorStatusline from "@components/shell/EditorStatusline.astro";
+import { getEditorContentTabs } from "@components/shell/editorTabLinks";
+import EditorThemeToggle from "@components/shell/EditorThemeToggle.astro";
+import EditorToolbar from "@components/shell/EditorToolbar.astro";
+import SiteHeadExtras from "@components/shell/SiteHeadExtras.astro";
+import { getFooterItems } from "@config/navigation";
+import EditorLayout from "@layouts/EditorLayout.astro";
+import { t } from "@locales";
+import type { ContactItem } from "@types/content";
+import { orderEditorContacts } from "@utils/content/contact";
+import { buildLocalizedPath } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  contact: ContactItem[];
+  head?: EditorHead;
+  preloadImage?: string;
+  activeRoute?: "books" | "categories" | "courses" | "posts" | "tutorials";
+  activeFile?: string;
+  hasTargetContent?: boolean;
+  translationSlug?: string;
+  extraJsonLd?: Record<string, unknown>;
+  publicationArticle?: boolean;
+  transitions?: boolean;
+}
+
+const {
+  lang,
+  contact,
+  head: pageHead,
+  preloadImage,
+  activeRoute,
+  activeFile,
+  hasTargetContent,
+  translationSlug,
+  extraJsonLd,
+  publicationArticle = false,
+  transitions = true,
+} = Astro.props;
+
+const head = pageHead ?? buildSiteHead(lang);
+const bufferId = "shell-buffer";
+const homeUrl = `/${lang}`;
+const summaryBufferUrl = activeRoute ? `${homeUrl}/#home-summary-buffer` : "#home-summary-buffer";
+const experienceBufferUrl = activeRoute ? `${homeUrl}/#home-experience-buffer` : "#home-experience-buffer";
+const homeFile = lang === "es" ? "inicio.md" : "home.md";
+const experienceFile = t(lang, "cv.editor.expFile");
+const footerItems = await getFooterItems(lang);
+const sections = [
+  { id: "home", url: homeUrl },
+  ...footerItems.map((item) => ({ id: item.id, url: buildLocalizedPath(lang, item.routeKey) })),
+];
+const contentTabs = await getEditorContentTabs(lang);
+const tabs = [
+  { url: summaryBufferUrl, file: homeFile, className: "shell__home-tab" },
+  { url: experienceBufferUrl, file: experienceFile, className: "shell__experience-tab" },
+  ...contentTabs.map((tab) => ({
+    url: tab.href,
+    file: tab.file,
+    current: activeRoute === tab.routeKey ? ("page" as const) : undefined,
+  })),
+];
+const explorerLabel = t(lang, "shell.explorer");
+const explorerFiles = [
+  ...sections.map((section) => ({
+    href: section.url,
+    label: t(lang, `pages.${section.id}`),
+    visualFilename:
+      section.id === "home"
+        ? homeFile
+        : section.id === "about"
+          ? lang === "es"
+            ? "sobre-mi.md"
+            : "about.md"
+          : section.id === "feeds"
+            ? "rss.md"
+            : `${new URL(section.url, Astro.url).pathname.split("/").filter(Boolean).at(-1)}.md`,
+    current: section.id === (activeRoute ?? "home") ? ("page" as const) : undefined,
+  })),
+  { href: `/${lang}/cv/`, label: t(lang, "cv.editor.label"), visualFilename: "cv.md" },
+];
+const railContacts = orderEditorContacts(contact);
+const contactLabel = t(lang, "cv.editor.contact");
+const privacyUrl = buildLocalizedPath(lang, "privacy");
+const currentFile = activeFile ?? homeFile;
+---
+
+<EditorLayout lang={lang} {...head} preloadImage={preloadImage} documentClass="shell-doc" transitions={transitions}>
+  <Fragment slot="head">
+    <SiteHeadExtras lang={lang} />
+    {activeRoute === "tutorials" && head.next && (
+      <link rel="prefetch" href={new URL(head.next).pathname.replace(/\/$/, "")} />
+    )}
+    {extraJsonLd && <JsonLd schema={extraJsonLd} />}
+  </Fragment>
+
+  <div class:list={["shell", publicationArticle && "shell--publication-article"]} data-editor-route={activeRoute}>
+    <a class="shell__skip" href={`#${bufferId}`}>
+      {t(lang, "shell.skipToContent")}
+    </a>
+
+    <EditorToolbar
+      lang={lang}
+      buffersLabel={t(lang, "shell.buffers")}
+      tabs={tabs.map((tab) => ({
+        href: tab.url,
+        file: tab.file,
+        className: tab.className,
+        current: tab.current ?? (!activeRoute && tab.url === summaryBufferUrl ? "location" : undefined),
+      }))}
+    >
+      <EditorThemeToggle lang={lang} />
+      <button
+        class="cv__action search-button"
+        id="search-toggle"
+        aria-controls="searchModal"
+        aria-haspopup="dialog"
+        type="button"
+        aria-label={t(lang, "menu.search")}
+        title={t(lang, "menu.search")}
+      >
+        <Icon name="search" size="md" class="search-button__icon" />
+      </button>
+      <a class="cv__action" href={privacyUrl} aria-label={t(lang, "footer.privacy")} title={t(lang, "footer.privacy")}>
+        <Icon name="file-text" size="sm" />
+      </a>
+    </EditorToolbar>
+
+    <div class="shell__workspace">
+      <EditorMobileExplorer
+        label={explorerLabel}
+        filename={currentFile}
+        files={explorerFiles}
+        contacts={railContacts}
+        contactLabel={contactLabel}
+      />
+      <aside
+        class="shell__rail"
+        data-shell-rail
+        data-editor-pane
+        aria-label={t(lang, "shell.explorerLabel")}
+        tabindex="0"
+        data-pagefind-ignore
+      >
+        <EditorExplorer label={explorerLabel} files={explorerFiles} />
+
+        {railContacts.length > 0 && <EditorContacts items={railContacts} label={contactLabel} />}
+      </aside>
+
+      <main class="shell__buffer" data-editor-pane id={bufferId} tabindex="0" data-pagefind-body>
+        <slot />
+      </main>
+    </div>
+
+    <EditorStatusline
+      lang={lang}
+      file={currentFile}
+      detailFile={activeRoute ? undefined : experienceFile}
+      label={t(lang, "shell.status")}
+    >
+      <div class="shell__language">
+        <LanguageSwitcher
+          lang={lang}
+          editorShell
+          translationSlug={translationSlug}
+          disabled={activeRoute !== undefined && hasTargetContent === false}
+        />
+      </div>
+    </EditorStatusline>
+  </div>
+  <Search lang={lang} variant="editor" />
+</EditorLayout>
+
+<script>
+  import { bindEditorShortcuts } from "@scripts/editorShortcuts";
+  import { initTheme } from "@scripts/theme";
+
+  const POSTS_PANE_SCROLL_KEY = "__editorPostsPaneScroll";
+  interface PostsPaneScrollPosition {
+    pathname: string;
+    buffer: number;
+    workspace: number;
+  }
+
+  let shortcutsController: AbortController | undefined;
+
+  const isPostsPaneScrollPosition = (value: unknown): value is PostsPaneScrollPosition => {
+    if (typeof value !== "object" || value === null) return false;
+    return (
+      "pathname" in value &&
+      typeof value.pathname === "string" &&
+      "buffer" in value &&
+      typeof value.buffer === "number" &&
+      "workspace" in value &&
+      typeof value.workspace === "number"
+    );
+  };
+
+  const savePostsPaneScroll = (event?: Event): void => {
+    const shell = document.querySelector<HTMLElement>('.shell[data-editor-route="posts"]');
+    const buffer = shell?.querySelector<HTMLElement>(".shell__buffer");
+    const workspace = shell?.querySelector<HTMLElement>(".shell__workspace");
+    if (!buffer || !workspace || shell.dataset.editorPathname !== window.location.pathname) return;
+    if (event?.type === "astro:before-preparation") {
+      const navigationType = (event as CustomEvent<{ navigationType?: string }>).detail?.navigationType;
+      if (navigationType === "traverse") return;
+    }
+    if (event?.type === "scroll" && event.target !== buffer && event.target !== workspace) return;
+
+    const currentState = typeof history.state === "object" && history.state !== null ? history.state : {};
+    history.replaceState(
+      {
+        ...currentState,
+        [POSTS_PANE_SCROLL_KEY]: {
+          pathname: window.location.pathname,
+          buffer: buffer.scrollTop,
+          workspace: workspace.scrollTop,
+        },
+      },
+      "",
+    );
+  };
+
+  const restorePostsPaneScroll = (): void => {
+    const shell = document.querySelector<HTMLElement>('.shell[data-editor-route="posts"]');
+    const buffer = shell?.querySelector<HTMLElement>(".shell__buffer");
+    const workspace = shell?.querySelector<HTMLElement>(".shell__workspace");
+    const currentState = history.state;
+    if (!buffer || !workspace || typeof currentState !== "object" || currentState === null) return;
+
+    const savedPosition = currentState[POSTS_PANE_SCROLL_KEY];
+    if (!isPostsPaneScrollPosition(savedPosition) || savedPosition.pathname !== window.location.pathname) return;
+    buffer.scrollTop = savedPosition.buffer;
+    workspace.scrollTop = savedPosition.workspace;
+  };
+
+  document.addEventListener("scroll", savePostsPaneScroll, { capture: true, passive: true });
+  document.addEventListener("astro:before-preparation", savePostsPaneScroll);
+  document.addEventListener("astro:before-swap", () => shortcutsController?.abort());
+  window.addEventListener("beforeunload", savePostsPaneScroll);
+
+  const initializeShell = (): void => {
+    const shell = document.querySelector<HTMLElement>(".shell");
+    if (!shell || shell.dataset.editorInitialized === "true") return;
+    shell.dataset.editorInitialized = "true";
+    shell.dataset.editorPathname = window.location.pathname;
+    initTheme();
+    const sidebar = shell.querySelector<HTMLElement>("[data-shell-rail]");
+    const buffer = shell.querySelector<HTMLElement>("main");
+    const shortcuts = shell.querySelector<HTMLButtonElement>(".cv__shortcuts");
+    const helpButton = shell.querySelector<HTMLButtonElement>(".cv__shortcut-help");
+    const helpDialog = shell.querySelector<HTMLDialogElement>(".cv__shortcut-dialog");
+    const summaryTab = shell.querySelector<HTMLAnchorElement>(".shell__home-tab");
+    const detailTab = shell.querySelector<HTMLAnchorElement>(".shell__experience-tab");
+    if (!sidebar || !buffer || !shortcuts) return;
+    shortcutsController?.abort();
+    shortcutsController = new AbortController();
+    const { signal } = shortcutsController;
+    const isHomeBufferPage = (): boolean =>
+      Boolean(summaryTab && new URL(summaryTab.href).pathname === window.location.pathname);
+    const syncBuffer = (): void => {
+      if (!isHomeBufferPage()) return;
+      const detailOpen = window.location.hash === "#home-experience-buffer";
+      if (summaryTab && detailTab) {
+        (detailOpen ? summaryTab : detailTab).removeAttribute("aria-current");
+        (detailOpen ? detailTab : summaryTab).setAttribute("aria-current", "location");
+      }
+    };
+    syncBuffer();
+    window.addEventListener("hashchange", syncBuffer, { signal });
+    bindEditorShortcuts({
+      sidebar,
+      buffer,
+      shortcuts,
+      helpButton: helpButton ?? undefined,
+      helpDialog: helpDialog ?? undefined,
+      signal,
+    });
+  };
+
+  document.addEventListener("astro:page-load", () => {
+    initializeShell();
+    restorePostsPaneScroll();
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeShell, { once: true });
+  } else {
+    initializeShell();
+  }
+</script>

@@ -38,6 +38,21 @@ import type { ContactItem } from "@/types/content";
  *
  * @see ContactItem type definition in @types/content
  */
+const EDITOR_CONTACT_ORDER: readonly ContactItem["icon"][] = [
+  "map-pin",
+  "mail",
+  "phone",
+  "globe",
+  "github",
+  "linkedin",
+  "x",
+];
+
+/** Order contact entries for the CV and site editor shell without mutating their source data. */
+export function orderEditorContacts(contacts: readonly ContactItem[]): ContactItem[] {
+  return EDITOR_CONTACT_ORDER.flatMap((icon) => contacts.filter((item) => item.icon === icon));
+}
+
 export function getContact(lang: LanguageKey): ContactItem[] {
   // Map language-specific contact data
   const contactMap: Record<LanguageKey, ContactItem[]> = {

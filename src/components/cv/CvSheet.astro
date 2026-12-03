@@ -1,0 +1,303 @@
+---
+import CvExperience from "@components/cv/CvExperience.astro";
+import CvHeader from "@components/cv/CvHeader.astro";
+import CvWorkList from "@components/cv/CvWorkList.astro";
+import Icon from "@components/Icon.astro";
+import EditorExplorer from "@components/shell/EditorExplorer.astro";
+import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import EditorStatusline from "@components/shell/EditorStatusline.astro";
+import { getEditorContentTabs } from "@components/shell/editorTabLinks";
+import EditorThemeToggle from "@components/shell/EditorThemeToggle.astro";
+import EditorToolbar from "@components/shell/EditorToolbar.astro";
+import { CV_SKILL_GROUPS } from "@content/cv/skills";
+import { t } from "@locales";
+import { getContact, orderEditorContacts } from "@utils/content/contact";
+import { getEditorExperience } from "@utils/content/editorExperience";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ResumeData } from "@/types/content";
+
+interface Props {
+  lang: LanguageKey;
+  resume: ResumeData;
+}
+
+interface ExplorerFile {
+  id: string;
+  label: string;
+  screenOnly?: boolean;
+  printOnly?: boolean;
+}
+
+const { lang, resume } = Astro.props;
+const otherLang = lang === "es" ? "en" : "es";
+const summaryFile = { id: "cv-buffer", label: "cv.md" };
+const experienceFile = { id: "cv-experience-buffer", label: t(lang, "cv.editor.expFile"), screenOnly: true };
+const files: ExplorerFile[] = [
+  summaryFile,
+  experienceFile,
+  { id: "cv-exp-title", label: experienceFile.label, printOnly: true },
+  { id: "cv-skills-title", label: t(lang, "cv.editor.skillsFile") },
+  { id: "cv-projects-title", label: t(lang, "cv.editor.projectsFile") },
+  { id: "cv-freelance-title", label: t(lang, "cv.editor.freelanceFile") },
+  { id: "cv-edu-title", label: t(lang, "cv.editor.eduFile") },
+  { id: "cv-contact-title", label: t(lang, "cv.editor.contactFile"), screenOnly: true },
+  { id: "cv-vol-title", label: t(lang, "cv.editor.volunteeringFile"), screenOnly: true },
+  { id: "cv-talks-title", label: t(lang, "cv.editor.talksFile"), screenOnly: true },
+  { id: "cv-about-title", label: t(lang, "cv.editor.aboutFile"), screenOnly: true },
+];
+const PRINT_CONTACT_ICONS = new Set(["mail", "phone", "globe"]);
+const SOCIAL_CONTACT_ICONS = new Set(["github", "linkedin", "x"]);
+const orderedContacts = orderEditorContacts(getContact(lang));
+const contentTabs = await getEditorContentTabs(lang);
+const experience = getEditorExperience(resume);
+const { summary: jobs, history } = experience;
+---
+
+<div class="cv">
+  <div class="cv__card">
+    <EditorToolbar
+      lang={lang}
+      buffersLabel={t(lang, "cv.editor.buffers")}
+      tabs={[
+        { href: `#${summaryFile.id}`, file: summaryFile.label, className: "cv__tab--buffer", current: "location" },
+        { href: `#${experienceFile.id}`, file: experienceFile.label, className: "cv__tab--detail cv__screen-only" },
+        ...contentTabs.map((tab) => ({ href: tab.href, file: tab.file, className: "cv__screen-only" })),
+      ]}
+    >
+      <a href={`/${lang}`} class="cv__action" title={t(lang, "cv.backToSite")} aria-label={t(lang, "cv.backToSite")}>
+        <Icon name="chevron-left" size="sm" />
+      </a>
+      <EditorThemeToggle lang={lang} />
+      <button
+        class="cv__action"
+        type="button"
+        onclick="window.print()"
+        title={t(lang, "cv.downloadPdf")}
+        aria-label={t(lang, "cv.downloadPdf")}
+      >
+        <Icon name="file-text" size="sm" />
+      </button>
+    </EditorToolbar>
+
+    <div class="cv__workspace">
+      <aside
+        class="cv__sidebar"
+        data-editor-pane
+        data-editor-scroll-explorer-boundary
+        aria-label={t(lang, "cv.editor.label")}
+        tabindex="0"
+      >
+        <EditorExplorer
+          label={t(lang, "cv.editor.explorer")}
+          files={files.map((file) => ({
+            href: `#${file.id}`,
+            label: file.label,
+            itemClass: file.screenOnly ? "cv__screen-only" : file.printOnly ? "cv__print-only" : undefined,
+            className:
+              file.id === summaryFile.id
+                ? "cv__file--buffer"
+                : file.id === experienceFile.id
+                  ? "cv__file--detail"
+                  : undefined,
+          }))}
+        />
+
+        <section class="cv__sidebar-section" aria-labelledby="cv-skills-title">
+          <h2 class="cv__sidebar-title" id="cv-skills-title" tabindex="-1">
+            {t(lang, "cv.sections.skills")}
+          </h2>
+          <dl class="cv__skills">
+            {Object.entries(CV_SKILL_GROUPS).map(([group, skills]) => (
+              <div>
+                <dt>{t(lang, `cv.editor.${group}`)}</dt>
+                <dd>{skills.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section class="cv__sidebar-section" aria-labelledby="cv-edu-title">
+          <h2 class="cv__sidebar-title" id="cv-edu-title" tabindex="-1">
+            {t(lang, "cv.sections.education")}
+          </h2>
+          {resume.education.map((entry) => (
+            <div>
+              <p class="cv__school">
+                <strong>{entry.url ? <a href={entry.url}>{entry.name}</a> : entry.name}</strong>
+              </p>
+              <p>{entry.desc}</p>
+              <p class="cv__stack">{[entry.location, entry.dates].filter(Boolean).join(" \u00B7 ")}</p>
+            </div>
+          ))}
+        </section>
+
+        <section class="cv__sidebar-section" aria-labelledby="cv-contact-title">
+          <h2 class="cv__sidebar-title" id="cv-contact-title" tabindex="-1">
+            {t(lang, "cv.editor.contact")}
+          </h2>
+          <address class="cv__contact">
+            {orderedContacts.map((item) => (
+              <span
+                class:list={[
+                  "cv__contact-item",
+                  item.icon === "x"
+                    ? "cv__screen-only"
+                    : PRINT_CONTACT_ICONS.has(item.icon)
+                      ? "cv__print-only"
+                      : undefined,
+                ]}
+              >
+                <a href={item.link} aria-label={`${item.name}: ${item.text}`}>
+                  <span class="cv__contact-label">
+                    {SOCIAL_CONTACT_ICONS.has(item.icon) && `${item.name}: `}
+                    {item.text}
+                  </span>
+                  {SOCIAL_CONTACT_ICONS.has(item.icon) && (
+                    <span class="cv__contact-short" aria-hidden="true">
+                      {item.name}
+                    </span>
+                  )}
+                </a>
+              </span>
+            ))}
+          </address>
+        </section>
+      </aside>
+
+      <main class="cv__buffer" data-editor-pane id={summaryFile.id} tabindex="0">
+        <div class="cv__buffer-summary">
+          <CvHeader lang={lang} profile={resume.profile} />
+
+          <CvExperience lang={lang} jobs={jobs} history={history} />
+
+          <div class="cv__work">
+            <CvWorkList
+              id="cv-projects-title"
+              title={t(lang, "cv.sections.projects")}
+              items={[...resume.projects].reverse()}
+            />
+            <CvWorkList id="cv-freelance-title" title={t(lang, "cv.sections.freelance")} items={resume.freelance} />
+          </div>
+
+          <div class="cv__work cv__appendix cv__screen-only">
+            <section aria-labelledby="cv-vol-title">
+              <EditorSectionHeading
+                title={t(lang, "cv.sections.volunteering")}
+                id="cv-vol-title"
+                tabindex="-1"
+                className="cv__section-title"
+                size="secondary"
+              />
+              <ul class="cv__work-list">
+                {resume.volunteering.map((entry) => (
+                  <li>
+                    <p class="cv__work-name">
+                      <strong>{entry.name}</strong>
+                    </p>
+                    <p>{entry.desc}</p>
+                    <p class="cv__stack">{entry.dates}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-labelledby="cv-talks-title">
+              <EditorSectionHeading
+                title={t(lang, "cv.sections.talks")}
+                id="cv-talks-title"
+                tabindex="-1"
+                className="cv__section-title"
+                size="secondary"
+              />
+              <ul class="cv__work-list">
+                {resume.talks.map((entry) => (
+                  <li>
+                    <p class="cv__work-name">
+                      <strong>{entry.name}</strong>
+                    </p>
+                    <p>{entry.desc}</p>
+                    <p class="cv__stack">
+                      {entry.location} &middot; {entry.dates}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section class="cv__about-section" aria-labelledby="cv-about-title">
+              <EditorSectionHeading
+                title={t(lang, "resume.me")}
+                id="cv-about-title"
+                tabindex="-1"
+                className="cv__section-title"
+                size="secondary"
+              />
+              <div class="cv__about" set:html={resume.me} />
+            </section>
+          </div>
+        </div>
+        <CvExperience lang={lang} jobs={experience.detail} bufferId={experienceFile.id} />
+        <div class="cv__vim-eof cv__screen-only" aria-hidden="true">
+          <span>~</span>
+          <span>~</span>
+          <span>~</span>
+        </div>
+      </main>
+    </div>
+
+    <EditorStatusline lang={lang} file={summaryFile.label} detailFile={experienceFile.label}>
+      <a
+        class="cv__folio cv__folio--switch cv__screen-only"
+        href={`/${otherLang}/cv/`}
+        data-summary-href={`/${otherLang}/cv/`}
+        data-detail-href={`/${otherLang}/cv/#${experienceFile.id}`}
+        hreflang={otherLang}
+        lang={otherLang}
+        aria-label={t(lang, otherLang === "en" ? "menu.toEnglish" : "menu.toSpanish")}
+      >
+        {otherLang.toUpperCase()}
+      </a>
+      <span class="cv__folio cv__print-only">{lang.toUpperCase()}</span>
+    </EditorStatusline>
+  </div>
+</div>
+
+<script>
+  import { bindEditorShortcuts } from "@scripts/editorShortcuts";
+  import { initTheme } from "@scripts/theme";
+
+  initTheme();
+
+  const workspace = document.querySelector(".cv__workspace");
+  const sidebar = workspace?.querySelector<HTMLElement>(".cv__sidebar");
+  const buffer = workspace?.querySelector<HTMLElement>(".cv__buffer");
+  const shortcuts = document.querySelector<HTMLButtonElement>(".cv__shortcuts");
+  const helpButton = document.querySelector<HTMLButtonElement>(".cv__shortcut-help");
+  const helpDialog = document.querySelector<HTMLDialogElement>(".cv__shortcut-dialog");
+  const summaryTab = document.querySelector<HTMLAnchorElement>(".cv__tab--buffer");
+  const detailTab = document.querySelector<HTMLAnchorElement>(".cv__tab--detail");
+  const languageSwitch = document.querySelector<HTMLAnchorElement>(".cv__folio--switch");
+
+  if (sidebar && buffer && shortcuts && summaryTab && detailTab) {
+    const resetPending = bindEditorShortcuts({
+      sidebar,
+      buffer,
+      shortcuts,
+      helpButton: helpButton ?? undefined,
+      helpDialog: helpDialog ?? undefined,
+    });
+    const syncActiveTab = (): void => {
+      const hash = window.location.hash;
+      const detailOpen = hash === detailTab.hash;
+      (detailOpen ? summaryTab : detailTab).removeAttribute("aria-current");
+      (detailOpen ? detailTab : summaryTab).setAttribute("aria-current", "location");
+      if (hash === summaryTab.hash) buffer.scrollTop = 0;
+      if (languageSwitch) {
+        const target = detailOpen ? languageSwitch.dataset.detailHref : languageSwitch.dataset.summaryHref;
+        if (target) languageSwitch.href = target;
+      }
+      resetPending();
+    };
+    syncActiveTab();
+    window.addEventListener("hashchange", syncActiveTab);
+  }
+</script>

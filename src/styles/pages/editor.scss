@@ -1,0 +1,52 @@
+// Single stylesheet entry for every page `EditorLayout.astro` renders
+// (odd/tasks/site-editor-shell.md, T15, S12/S13).
+//
+// One entry, per-component partials — the split the repo already uses, assembled
+// for the editor instead of for the old site chrome. `main.scss` and its 43
+// component stylesheets never reach these pages:
+//
+//   tokens      the "Búfer activo" palette, geometry and typography
+//   mixins      the shared ascending breakpoints
+//   cv          the reference design, print rules included
+//   shell       the chrome: editor bar, explorer, buffer frame, statusline
+//   shell page  the buffer document: sections, entries, prose
+//
+// It also declares the editor font once: `cv.scss` and `components/shell.scss`
+// each carried their own `@font-face` for the same file, which only became a
+// duplicate when both landed in the same entry.
+
+@use "../design/tokens";
+@use "../design/editor-palette";
+@use "../design/section-heading";
+@use "../mixins";
+
+// Both partials are named `shell` (the chrome and the buffer document), so the
+// entry names their namespaces instead of letting Sass reject the second one.
+@use "./cv";
+@use "../components/shell" as shell-chrome;
+@use "../components/editor-explorer";
+@use "../components/editor-search";
+@use "../components/editor-books-index";
+@use "./shell" as shell-buffer;
+@use "./editor-book" as editor-book-page;
+
+// Suppress the legacy body's color interpolation and editor-pane transitions for
+// the two paints surrounding a theme mutation; normal interaction transitions
+// remain available as soon as the new palette has been painted.
+html[data-theme-switching],
+html[data-theme-switching] body,
+html[data-theme-switching] :is(.shell, .cv),
+html[data-theme-switching] :is(.shell, .cv) * {
+  transition: none !important;
+}
+
+@font-face {
+  font-family: "Noto Sans Mono";
+  src: url("/fonts/NotoSansMono-Latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  // `swap` rather than the CV's `block`: the shell pages are Lighthouse-audited
+  // and must paint their text during the webfont load. Both end on the same
+  // self-hosted face, so neither screen nor print metrics move.
+  font-display: swap;
+}

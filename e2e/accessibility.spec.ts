@@ -18,7 +18,8 @@
  */
 
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, type Page } from "@playwright/test";
+
+import { test, expect, type Page } from "./fixtures";
 
 /**
  * Helper function to open search modal and wait for it to be ready

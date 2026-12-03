@@ -1,0 +1,41 @@
+---
+import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
+import { t } from "@locales";
+import type { CollectionEntry } from "astro:content";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  categories: Array<{ item: CollectionEntry<"categories">; count: number }>;
+}
+
+const { lang, categories } = Astro.props;
+const homeLabel = t(lang, "pages.home");
+const title = t(lang, "pages.categories");
+---
+
+<div class="editor-categories-index" data-editor-categories-index>
+  <nav class="editor-categories-index__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+    <a href={`/${lang}`}>{homeLabel}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{title}</span>
+  </nav>
+
+  <header class="editor-categories-index__header">
+    <h1>{title}</h1>
+    <p class="editor-categories-index__intro" data-pagefind-ignore data-editor-categories-intro>
+      {t(lang, "editorCategories.indexIntro")}
+    </p>
+  </header>
+
+  <section class="editor-categories-index__directory" data-pagefind-ignore="all">
+    <TaxonomyListGrouped
+      items={categories}
+      title={t(lang, "allCategories")}
+      lang={lang}
+      routeKey="categories"
+      slugField="category_slug"
+    />
+  </section>
+</div>

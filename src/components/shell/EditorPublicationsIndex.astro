@@ -1,0 +1,149 @@
+---
+import EditorPublicationCard from "@components/shell/EditorPublicationCard.astro";
+import Paginator from "@components/Paginator.astro";
+import { t } from "@locales";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ContentSummary } from "@/utils/blog";
+
+interface Props {
+  publications: ContentSummary[];
+  lang: LanguageKey;
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+  displayTitle?: string;
+  breadcrumbTitle?: string;
+  tutorialContext?: boolean;
+  emptyText?: string;
+  description?: string;
+  ignoreEmptyState?: boolean;
+}
+
+const title = t(Astro.props.lang, "pages.posts");
+const {
+  publications,
+  lang,
+  currentPage,
+  totalPages,
+  basePath,
+  displayTitle,
+  breadcrumbTitle = title,
+  tutorialContext = false,
+  emptyText,
+  description,
+  ignoreEmptyState = false,
+} = Astro.props;
+const resolvedEmptyText = emptyText ?? t(lang, "emptyState.posts");
+const resolvedDescription = description ?? t(lang, "pageDescriptions.posts");
+---
+
+<article
+  class="editor-publications-index"
+  data-editor-publications-index
+  data-editor-publications-pathname={Astro.url.pathname}
+>
+  <nav class="editor-publications-index__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")}>
+    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{breadcrumbTitle}</span>
+  </nav>
+
+  <header class="editor-publications-index__header">
+    <h1>{displayTitle ?? title}</h1>
+    <p>{resolvedDescription}</p>
+  </header>
+
+  <div class="editor-publications-index__list-boundary">
+    {publications.length > 0 ? (
+      <div data-pagefind-ignore>
+        <ol class="editor-publications-index__grid" aria-label={resolvedDescription}>
+          {publications.map((publication, index) => (
+            <EditorPublicationCard
+              publication={publication}
+              lang={lang}
+              eager={index === 0}
+              tutorialContext={tutorialContext}
+            />
+          ))}
+        </ol>
+      </div>
+    ) : (
+      <div class="editor-publications-index__empty-state" data-pagefind-ignore={ignoreEmptyState || undefined}>
+        <p>{resolvedEmptyText}</p>
+      </div>
+    )}
+    <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
+  </div>
+</article>
+
+<script>
+  interface PublicationIndexScrollState {
+    pathname: string;
+    top: number;
+  }
+
+  interface PublicationIndexHistoryState {
+    [key: string]: unknown;
+    editorPublicationsIndexScroll?: PublicationIndexScrollState;
+  }
+
+  const getScrollTarget = (): HTMLElement | null => {
+    const buffer = document.querySelector<HTMLElement>(".shell__buffer");
+    const workspace = document.querySelector<HTMLElement>(".shell__workspace");
+    if (buffer && workspace && getComputedStyle(buffer).overflowY === "auto") return buffer;
+    return workspace;
+  };
+
+  const getIndexHistoryState = (): PublicationIndexHistoryState => {
+    const state: unknown = history.state;
+    return state && typeof state === "object" ? (state as PublicationIndexHistoryState) : {};
+  };
+
+  const getMountedIndex = (): HTMLElement | null => {
+    const index = document.querySelector<HTMLElement>("[data-editor-publications-index]");
+    return index?.dataset.editorPublicationsPathname === location.pathname ? index : null;
+  };
+
+  const saveIndexScroll = (event?: Event): void => {
+    if (event?.type === "astro:before-preparation") {
+      const navigationType = (event as Event & { navigationType?: string }).navigationType;
+      if (navigationType === "traverse") return;
+    }
+
+    const index = getMountedIndex();
+    const target = getScrollTarget();
+    if (!index || !target) return;
+    history.replaceState(
+      {
+        ...getIndexHistoryState(),
+        editorPublicationsIndexScroll: { pathname: location.pathname, top: target.scrollTop },
+      },
+      "",
+    );
+  };
+
+  window.addEventListener("pagehide", saveIndexScroll);
+  document.addEventListener("astro:before-preparation", saveIndexScroll);
+
+  const restoreIndexScroll = (): void => {
+    const index = getMountedIndex();
+    const saved = getIndexHistoryState().editorPublicationsIndexScroll;
+    const target = getScrollTarget();
+    if (!index || !target || saved?.pathname !== location.pathname || typeof saved.top !== "number") return;
+    requestAnimationFrame(() => {
+      if (getMountedIndex() === index) target.scrollTop = saved.top;
+    });
+  };
+
+  window.addEventListener("pageshow", (event) => {
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (!event.persisted && navigation?.type !== "back_forward") return;
+    restoreIndexScroll();
+  });
+  document.addEventListener("astro:page-load", restoreIndexScroll);
+</script>
+
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-publications-index";
+</style>

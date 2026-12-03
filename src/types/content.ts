@@ -30,9 +30,15 @@ export interface LanguagesListItem {
   languages: string[];
 }
 
+export interface ResumeExperience extends BasicListItem {
+  stack?: readonly string[];
+  historicalPeriod?: string;
+}
+
 export interface ResumeData {
   me: string;
-  experience: BasicListItem[];
+  profile?: string;
+  experience: ResumeExperience[];
   education: BasicListItem[];
   freelance: LanguagesListItem[];
   projects: LanguagesListItem[];

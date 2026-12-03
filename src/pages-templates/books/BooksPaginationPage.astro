@@ -1,22 +1,17 @@
 ---
-/**
- * Books Pagination Page Template
- * Reusable template for books pagination (page 2+)
- * Used by unified routing system
- */
-
-import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+/** Shared editor-shell template for paginated books index pages. */
+import EditorBooksIndex from "@components/shell/EditorBooksIndex.astro";
+import { buildBooksIndexHead } from "@components/shell/editorHead";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { ContactItem } from "@types/content";
+import { buildBooksIndexUrl, buildLocalizedPath } from "@utils/routes";
 
+import type { LanguageKey } from "@/config/languages";
 import type { BookSummary } from "@/utils/blog";
-import { buildBooksIndexUrl, buildLocalizedPath } from "@/utils/routes";
 
 interface Props {
-  lang: string;
+  lang: LanguageKey;
   books: BookSummary[];
   currentPage: number;
   totalPages: number;
@@ -25,73 +20,37 @@ interface Props {
 }
 
 const { lang, books, currentPage, totalPages, contact, hasTargetContent } = Astro.props;
-
-// Add page number to title and description for SEO
-const pageNumberText = lang === "en" ? `Page ${currentPage}` : `Página ${currentPage}`;
+const pageNumberText = `${t(lang, "pagination.page")} ${currentPage}`;
 const pageTitle = `${t(lang, "pages.books")} - ${pageNumberText}`;
-const displayTitle = `${t(lang, "pages.books")} - ${pageNumberText}`;
-const baseDescription = lang === "en" ? "Book reviews" : "Reseñas de libros";
-const pageDescription = `${baseDescription} - ${lang === "en" ? `page ${currentPage}` : `página ${currentPage}`}`;
+const baseDescription = t(lang, "pageDescriptions.books");
+const description = `${baseDescription} - ${t(lang, "paginator.pageLowercase")} ${currentPage}`;
 const basePath = buildBooksIndexUrl(lang);
-const statsUrl = buildLocalizedPath(lang, "books", "stats");
-const shelfUrl = buildLocalizedPath(lang, "books", "shelf");
+const head = buildBooksIndexHead(
+  lang,
+  Astro.url.pathname,
+  `${pageTitle} - ${t(lang, "title")}`,
+  description,
+  currentPage,
+  totalPages,
+);
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={pageDescription}
   contact={contact}
+  head={head}
+  activeRoute="books"
+  activeFile={lang === "es" ? "libros.md" : "books.md"}
   hasTargetContent={hasTargetContent}
-  currentPage={currentPage}
-  totalPages={totalPages}
-  basePath={basePath}
+  transitions={false}
 >
-  <h1 class="sr-only">{displayTitle}</h1>
-  <Title
-    title={displayTitle}
-    icon="book"
-    auxLinks={[
-      {
-        href: shelfUrl,
-        label: t(lang, "bookStats.viewShelf"),
-        ariaLabel: t(lang, "bookStats.viewShelfAria"),
-        icon: "book-open",
-        iconOnly: true,
-        showArrow: false,
-      },
-      {
-        href: statsUrl,
-        label: t(lang, "bookStats.viewStats"),
-        ariaLabel: t(lang, "bookStats.viewStatsAria"),
-        icon: "target",
-        iconOnly: true,
-        showArrow: false,
-      },
-    ]}
+  <EditorBooksIndex
+    books={books}
+    lang={lang}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    basePath={basePath}
+    shelfUrl={buildLocalizedPath(lang, "books", "shelf")}
+    statsUrl={buildLocalizedPath(lang, "books", "stats")}
   />
-
-  <div data-pagefind-ignore>
-    {books.length > 0 ? (
-      <PostList posts={books} lang={lang} showOrderBadges={true} />
-    ) : (
-      <div class="empty-state">
-        <p>{t(lang, "emptyState.books")}</p>
-      </div>
-    )}
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
-
-<style lang="scss">
-  @use "@/styles/mixins" as *;
-  @use "@/styles/variables" as *;
-
-  .empty-state {
-    grid-column: span 12;
-    text-align: center;
-    padding: 4rem 2rem;
-    color: $cursive-color;
-  }
-</style>
+</EditorShell>

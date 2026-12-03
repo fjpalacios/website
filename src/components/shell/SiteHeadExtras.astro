@@ -1,0 +1,82 @@
+---
+/**
+ * Site-level head tags for the pages that render inside the editor shell (T15).
+ *
+ * These are the tags `Layout.astro` publishes for every page of the old chrome:
+ * theme colours, analytics preconnects, RSS autodiscovery and the two
+ * site-wide JSON-LD blocks. `EditorLayout.astro` only knows the per-page
+ * payload, so the site-wide part travels through its `head` slot.
+ */
+import JsonLd from "@components/JsonLd.astro";
+import { hasContentInLanguage } from "@config/navigation";
+import { t } from "@locales";
+
+import { getUrlSegment, type LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+}
+
+const { lang } = Astro.props;
+
+const siteUrl = t(lang, "metaData.url");
+const siteName = t(lang, "title");
+
+const feeds: { key: string; href: string }[] = [];
+if (await hasContentInLanguage("posts", lang)) {
+  feeds.push({ key: "feeds.general", href: `/${lang}/rss.xml` });
+}
+if (await hasContentInLanguage("books", lang)) {
+  feeds.push({ key: "feeds.books", href: `/${lang}/${getUrlSegment(lang, "books")}/rss.xml` });
+}
+if (await hasContentInLanguage("tutorials", lang)) {
+  feeds.push({ key: "feeds.tutorials", href: `/${lang}/${getUrlSegment(lang, "tutorials")}/rss.xml` });
+}
+---
+
+<meta name="theme-color" content="#11151c" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#fbfef9" media="(prefers-color-scheme: light)" />
+
+<!-- Performance: Preconnect to Cloudflare Analytics (injected at edge, ~200ms savings on mobile) -->
+<link rel="preconnect" href="https://cloudflareinsights.com" />
+<link rel="dns-prefetch" href="https://cloudflareinsights.com" />
+
+<!-- Performance: Preconnect to Umami Analytics (~200ms savings on mobile) -->
+<link rel="preconnect" href="https://cloud.umami.is" />
+<link rel="dns-prefetch" href="https://cloud.umami.is" />
+
+<!-- RSS Feeds - Autodiscovery (only if content exists) -->
+{feeds.map((feed) => (
+  <link rel="alternate" type="application/rss+xml" title={`${siteName} - ${t(lang, feed.key)}`} href={feed.href} />
+))}
+
+<!-- WebSite schema (site-wide) -->
+<JsonLd
+  schema={{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteName,
+    url: siteUrl,
+    inLanguage: lang,
+    author: {
+      "@type": "Person",
+      name: siteName,
+    },
+  }}
+/>
+<!-- Person schema for site owner (site-wide, not page-specific) -->
+<JsonLd
+  schema={{
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: siteName,
+    jobTitle: t(lang, "subtitle"),
+    url: siteUrl,
+    sameAs: ["https://www.linkedin.com/in/fjpalacios/", "https://github.com/fjpalacios"],
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Valencia",
+      addressCountry: "ES",
+    },
+  }}
+/>

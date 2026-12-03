@@ -18,8 +18,7 @@
  * @group pagination
  */
 
-import { test, expect } from "@playwright/test";
-
+import { test, expect } from "./fixtures";
 import { waitForLanguageSwitcherReady } from "./helpers";
 
 test.describe("Language Switching on Pagination Pages", () => {

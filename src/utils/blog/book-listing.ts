@@ -17,6 +17,8 @@ export interface BookSummary {
   language: LanguageKey;
   date: Date;
   cover: string | undefined;
+  /** Physical-edition cover for compact index thumbnails; listing/social cover remains `cover`. */
+  physicalCover?: string;
   pages?: number;
   authorName?: string;
   authorSlug?: string;
@@ -76,6 +78,7 @@ export function prepareBookSummary(
     language: book.data.language,
     date: book.data.date,
     cover: normalizeCoverPath(coverImage),
+    physicalCover: normalizeCoverPath(book.data.book_cover),
     pages: book.data.pages,
     authorName: author?.data.name,
     authorSlug: author?.data.author_slug,

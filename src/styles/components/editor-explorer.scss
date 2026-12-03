@@ -1,0 +1,103 @@
+@use "../variables" as vars;
+
+.shell__mobile-explorer {
+  display: none;
+  flex: none;
+  border-block-end: 1px solid var(--editor-rule);
+  background: var(--editor-surface);
+  color: var(--editor-foreground);
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-block-size: 44px;
+    padding-inline: 12px;
+    color: inherit;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "⌄";
+      color: var(--editor-accent);
+      font-size: 16px;
+      line-height: 1;
+      transition: transform 120ms ease;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  &[open] summary::after {
+    transform: rotate(180deg);
+  }
+
+  .shell__mobile-explorer-file {
+    margin-inline-start: auto;
+    color: var(--editor-accent);
+    font-weight: 700;
+  }
+
+  .cv__explorer,
+  .cv__files {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cv__root {
+    display: none;
+  }
+
+  .cv__file {
+    min-block-size: 44px;
+    padding-inline: 12px;
+  }
+
+  .shell__rail-section {
+    display: block;
+    margin: 0;
+    padding: 8px 12px;
+    border: 0;
+  }
+
+  .shell__rail-title {
+    display: none;
+  }
+
+  .shell__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    inline-size: 100%;
+  }
+
+  .shell__contacts a {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media only screen and (max-width: vars.$breakpoint-small-max) {
+  .shell__mobile-explorer {
+    display: block;
+  }
+
+  .shell .shell__rail {
+    display: none;
+  }
+}
+
+@media only print {
+  .shell__mobile-explorer {
+    display: none;
+  }
+}

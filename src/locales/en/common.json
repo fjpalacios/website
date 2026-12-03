@@ -13,6 +13,28 @@
     "switchTheme": "Switch Theme",
     "search": "Search"
   },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "explorer": "Explorer",
+    "explorerLabel": "EXPLORER",
+    "status": "Status",
+    "buffers": "Buffers",
+    "shortcuts": "Shortcuts",
+    "toggleShortcuts": "Enable or disable keyboard shortcuts",
+    "shortcutHelp": "?: Help",
+    "shortcutDialogTitle": "Keyboard shortcuts",
+    "closeShortcutHelp": "Close",
+    "help": {
+      "panes": "Focus explorer / buffer",
+      "exploreOrScroll": "Traverse explorer links or scroll the pane",
+      "endStart": "Go to end / start",
+      "cycleTabs": "Next / previous tab",
+      "selectTab": "Select tab by position",
+      "pageScroll": "Scroll one page",
+      "openHelp": "Open this help",
+      "closeHelp": "Close help"
+    }
+  },
   "resume": {
     "me": "About me",
     "experience": "Experience",
@@ -77,12 +99,22 @@
     "prev": "« Previous"
   },
   "allCategories": "All categories",
+  "editorCategories": {
+    "indexIntro": "Explore the site's articles, tutorials, and book reviews by topic."
+  },
   "allGenres": "All genres",
   "allPublishers": "All publishers",
   "allSeries": "All series",
   "allChallenges": "All challenges",
   "allAuthors": "All authors",
   "allCourses": "All courses",
+  "courseEditor": {
+    "catalogIntro": "Recent lessons grouped by course, with curriculum order and publication date.",
+    "lesson": "Lesson",
+    "publishedLessonOne": "{{count}} published lesson",
+    "publishedLessonOther": "{{count}} published lessons",
+    "noLessons": "No lessons have been published for this course yet."
+  },
   "bookCount": {
     "singular": "book",
     "plural": "books"
@@ -149,6 +181,28 @@
   "genreTypes": {
     "fiction": "Fiction",
     "nonFiction": "Non-fiction"
+  },
+  "editorBooks": {
+    "auxAria": "More book sections"
+  },
+  "editorTutorials": {
+    "outline": "In this lesson",
+    "backToIndex": "Back to Tutorials"
+  },
+  "editorPublications": {
+    "kind": {
+      "post": "Article",
+      "tutorial": "Tutorial",
+      "book": "Review"
+    },
+    "courseContext": "{{course}} · {{order}}",
+    "tutorialCourseContext": "Lesson {{order}} · {{course}}",
+    "tutorialCourseOnly": "{{course}}",
+    "tutorialOrderOnly": "Lesson {{order}}",
+    "seriesContext": "{{series}} · {{order}}",
+    "orderContext": "#{{order}}",
+    "breadcrumbLabel": "Breadcrumb",
+    "readingTime": "{{minutes}} min read"
   },
   "bookStats": {
     "title": "Book Statistics",
@@ -248,13 +302,13 @@
   "search": {
     "modalTitle": "Search the site",
     "closeButton": "Close search",
-    "placeholder": "Search authors...",
+    "placeholder": "Search anything...",
     "clearButton": "Clear",
     "loadMore": "Load more results",
     "label": "Search this site",
     "filters": "Filters",
     "noResults": "No authors found",
-    "authors": "Search authors",
+    "authors": "Search anything...",
     "manyResults": "{{count}} results",
     "oneResult": "{{count}} result",
     "searching": "Searching..."
@@ -289,6 +343,16 @@
     "title": "Get Involved"
   },
   "bookDetail": {
+    "authorMale": "The author",
+    "authorFemale": "The author",
+    "publisher": "Publisher",
+    "category": "Category",
+    "genre": "Genre",
+    "review": "Review",
+    "metadata": "Metadata",
+    "serie": "Series",
+    "editions": "Editions",
+    "reviewPublishedOn": "Review published on {{date}}",
     "pages": "Pages",
     "buy": "Buy",
     "details": "Book details",
@@ -330,6 +394,28 @@
     "reviewsOtherLanguages": "Reviews in Other Languages"
   },
   "cv": {
+    "editor": {
+      "explorer": "CV file explorer",
+      "label": "EXPLORER",
+      "buffers": "CV buffers",
+      "shortcuts": "Enable or disable keyboard shortcuts",
+      "contact": "Contact",
+      "previous": "Earlier",
+      "expFile": "experience.md",
+      "skillsFile": "skills.md",
+      "projectsFile": "projects.md",
+      "freelanceFile": "freelance.md",
+      "eduFile": "education.md",
+      "contactFile": "contact.md",
+      "volunteeringFile": "volunteering.md",
+      "talksFile": "talks.md",
+      "aboutFile": "about.md",
+      "languages": "Languages",
+      "backend": "Backend and web",
+      "infra": "Infrastructure",
+      "testing": "Testing",
+      "pageKeys": "Space/Shift+Space"
+    },
     "title": "Curriculum Vitae",
     "description": "Curriculum Vitae of Francisco Javier Palacios Pérez, Software Developer",
     "sections": {

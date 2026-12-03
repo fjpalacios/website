@@ -73,6 +73,21 @@ describe("prepareBookSummary", () => {
     expect(summary.cover).toBe("/images/books/test.jpg");
   });
 
+  it("exposes a physical cover separately without changing the listing cover", () => {
+    const bookWithPhysicalCover = {
+      ...mockBook,
+      data: {
+        ...mockBook.data,
+        book_cover: "./covers/physical-edition.jpg",
+      },
+    } as CollectionEntry<"books">;
+
+    const summary = prepareBookSummary(bookWithPhysicalCover);
+
+    expect(summary.cover).toBe("/images/books/test.jpg");
+    expect(summary.physicalCover).toBe("/images/books/physical-edition.jpg");
+  });
+
   it("should include pages count", () => {
     const summary = prepareBookSummary(mockBook);
 

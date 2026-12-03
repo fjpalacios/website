@@ -13,7 +13,8 @@ export default defineConfig({
       "**/dist/**",
       "**/e2e/**",
       "**/*.config.*",
-      "src/__tests__/components/JsonLd.integration.test.ts",
+      // Astro-rendered and pipeline integration tests run under vitest.astro.config.ts.
+      "**/*.integration.test.ts",
     ],
     coverage: {
       provider: "istanbul",

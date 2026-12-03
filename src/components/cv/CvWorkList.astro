@@ -1,0 +1,26 @@
+---
+import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+
+import type { LanguagesListItem } from "@/types/content";
+
+interface Props {
+  id: string;
+  title: string;
+  items: readonly LanguagesListItem[];
+}
+
+const { id, title, items } = Astro.props;
+---
+
+<section aria-labelledby={id}>
+  <EditorSectionHeading title={title} id={id} tabindex="-1" size="secondary" className="cv__section-title" />
+  <ul class="cv__work-list">
+    {items.map((item) => (
+      <li>
+        <h3 class="cv__work-name">{item.url ? <a href={item.url}>{item.name}</a> : item.name}</h3>
+        <p set:html={item.desc} />
+        <p class="cv__stack">{item.languages.join(" \u00B7 ")}</p>
+      </li>
+    ))}
+  </ul>
+</section>

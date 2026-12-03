@@ -1,0 +1,39 @@
+---
+/**
+ * An entry list inside a shell buffer (T15).
+ *
+ * Reads the resume shapes the site already stores (`BasicListItem` and
+ * `LanguagesListItem`) and renders them the way the CV renders a work list: a
+ * name, a muted metadata line and the description. Structure and styles are the
+ * shell's own, so the buffer carries no class from the old chrome.
+ */
+import type { BasicListItem, LanguagesListItem } from "@types/content";
+
+type EntryItem = BasicListItem | LanguagesListItem;
+
+interface Props {
+  items: readonly EntryItem[];
+}
+
+const { items } = Astro.props;
+
+const separator = " \u00B7 ";
+
+function metadata(item: EntryItem): string {
+  const tags = "languages" in item ? item.languages : "stack" in item ? item.stack : undefined;
+
+  return [item.role, item.dates, item.location, tags?.join(separator)]
+    .filter((part): part is string => typeof part === "string" && part.length > 0)
+    .join(separator);
+}
+---
+
+<ul class="buffer-doc__entries">
+  {items.map((item) => (
+    <li class="buffer-doc__entry">
+      <h3 class="buffer-doc__entry-name">{item.url ? <a href={item.url}>{item.name}</a> : item.name}</h3>
+      {metadata(item) && <p class="buffer-doc__entry-meta">{metadata(item)}</p>}
+      <p class="buffer-doc__entry-text" set:html={item.desc} />
+    </li>
+  ))}
+</ul>

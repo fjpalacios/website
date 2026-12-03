@@ -1,0 +1,308 @@
+@use "../design/tokens" as editor;
+@use "../mixins" as mixins;
+
+// The buffer document (odd/tasks/site-editor-shell.md, S10, T15).
+//
+// What a page shows inside the shell's buffer is a document, not the old site
+// content: it opens with the CV's masthead, sections are `##` Markdown titles,
+// post titles remain semantic h3s, entries are a name plus one muted metadata line plus
+// prose, and every rule here belongs to the shell. That is what keeps `menu`,
+// `header`, `footer`, `title`, `latest-posts` and `resume` from matching
+// anything inside these pages.
+//
+// Rhythm and measure follow the CV's document instead of a card layout: one
+// hairline between blocks, 12px of breathing room around it, no measure cap on
+// the sections, and the CV's two-column appendix row.
+
+// Screen reader only - visually hidden but accessible. The shell renders its own
+// code-copy status region and buffer landmarks, which no other stylesheet covers.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.buffer-doc {
+  --cv-fg: var(--editor-foreground);
+  --cv-bg: var(--editor-canvas);
+  --cv-rail: var(--editor-surface);
+  --cv-cool: var(--editor-muted);
+  --cv-rule: var(--editor-rule);
+  --cv-syntax: var(--editor-accent);
+  --cv-selection: var(--editor-selection);
+  --cv-rail-width: #{editor.$rail-width};
+
+  display: grid;
+  gap: 0;
+
+  :where(h1:not(.cv__header-name), h2:not(.cv__section-title, .editor-section-heading), h3, p, ol, ul) {
+    margin: 0;
+  }
+
+  // Every block after the masthead is separated the way the CV separates its
+  // sections, with enough air around the shared hairline.
+  > * + * {
+    border-block-start: 1px solid var(--editor-rule);
+    margin-block-start: 12px;
+    padding-block-start: 12px;
+  }
+
+  &.home-summary-buffer > .buffer-doc__section:first-of-type {
+    border-block-start: 0;
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  // The CV's `# Desarrollador de software` line: 11px, bold and gold, with the
+  // marker as part of the text.
+  &__subtitle {
+    margin: 0;
+    color: var(--editor-accent);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  // One line at 30px, exactly as `CvSheet` renders the name.
+  &__name {
+    margin: 4px 0 6px;
+    font-size: clamp(1.5rem, 6vw, 1.875rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  &__section {
+    display: grid;
+    gap: 0;
+  }
+
+  &__section-body {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__vim-eof {
+    display: grid;
+    margin-block-start: 12px;
+    color: var(--editor-muted);
+    opacity: 0.45;
+  }
+
+  // The CV's appendix: two sections sharing one row of the document grid.
+  &__columns {
+    display: grid;
+    gap: 12px;
+  }
+
+  &__text {
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-block-start: 8px;
+    }
+
+    a {
+      color: var(--editor-accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  &.home-summary-buffer #home-experience-summary .cv__timeline:has(+ .cv__previous) {
+    border-block-end: 0;
+  }
+
+  .cv__timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 1px solid var(--editor-rule);
+  }
+
+  .cv__job-content {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cv__job-company a,
+  .cv__work-name a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  .cv__work-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cv__job-location {
+    color: var(--editor-muted);
+    font-size: 11px;
+  }
+
+  .cv__timeline + .buffer-doc__more {
+    margin-block-start: 10px;
+  }
+
+  &__entries {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__entry {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "name"
+      "meta"
+      "text";
+    gap: 2px;
+
+    & + & {
+      border-block-start: 1px solid var(--editor-rule);
+      padding-block-start: 10px;
+    }
+  }
+
+  &__entry-name {
+    grid-area: name;
+    margin: 0;
+    font-size: editor.$body-size;
+    overflow-wrap: anywhere;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        color: inherit;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__entry-meta {
+    grid-area: meta;
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: 11px;
+  }
+
+  &__entry-text {
+    grid-area: text;
+    margin: 0;
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-block-start: 6px;
+    }
+
+    a {
+      color: var(--editor-accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  &__more {
+    margin: 0;
+    font-size: 11px;
+
+    a {
+      color: var(--editor-accent);
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// Tablet and up: paired sections align with the CV's two-column layout.
+@include mixins.small-and-up {
+  .buffer-doc__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 32px;
+  }
+
+  .buffer-doc__columns.cv__work {
+    gap: 32px;
+
+    > section {
+      display: grid;
+      align-content: start;
+      gap: 0;
+    }
+  }
+}
+
+// Desktop: the CV's own measure for a long description. Sections keep spanning
+// the buffer.
+@include mixins.medium-and-up {
+  .buffer-doc {
+    &__entry-text {
+      max-inline-size: 80ch;
+    }
+  }
+}
+
+// Paper: the buffer document prints as text. Gold on white is unreadable, so the
+// links fall back to ink plus an underline.
+@include mixins.print {
+  .buffer-doc {
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    &__entry + &__entry {
+      border-block-start-color: editor.$line;
+    }
+  }
+}
+
+// Base document rules for editor pages. They used to arrive with main.scss;
+// shell pages own their document, so the reset lives here.
+.shell-doc {
+  block-size: 100%;
+  background: var(--editor-page);
+}
+
+.shell-doc body {
+  margin: 0;
+  min-block-size: 100%;
+  color: var(--editor-foreground);
+  // Phones get the 16px base body size small screens need to stay readable
+  // (WCAG 1.4.4). The chrome sets its own size, so it keeps its density.
+  font: 16px/#{editor.$body-leading} editor.$font;
+
+  @include mixins.small-and-up {
+    font-size: editor.$body-size;
+  }
+}

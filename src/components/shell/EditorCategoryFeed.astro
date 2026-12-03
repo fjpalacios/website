@@ -1,0 +1,40 @@
+---
+import { t } from "@locales";
+import { formatPublicationDate } from "@utils/publicationDates";
+import { buildBookUrl, buildPostUrl, buildTutorialUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ContentSummary } from "@/utils/blog";
+
+interface Props {
+  item: ContentSummary;
+  lang: LanguageKey;
+}
+
+const { item, lang } = Astro.props;
+const kind = t(lang, `editorPublications.kind.${item.type}`);
+const date = formatPublicationDate(item.date, lang);
+const href =
+  item.type === "book"
+    ? buildBookUrl(item.language, item.slug)
+    : item.type === "tutorial"
+      ? buildTutorialUrl(item.language, item.slug)
+      : buildPostUrl(item.language, item.slug);
+---
+
+<article class="editor-category-feed" data-category-entry>
+  <div class="editor-category-feed__meta">
+    <p class="editor-category-feed__type" data-category-type>
+      {kind}
+    </p>
+    <time datetime={item.date.toISOString().slice(0, 10)} data-category-date>
+      {date}
+    </time>
+  </div>
+  <h2 class="editor-category-feed__title">
+    <a href={href}>{item.title}</a>
+  </h2>
+  <p class="editor-category-feed__excerpt" data-category-excerpt>
+    {item.excerpt}
+  </p>
+</article>

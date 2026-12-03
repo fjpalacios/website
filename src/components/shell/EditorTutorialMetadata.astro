@@ -1,0 +1,48 @@
+---
+import EditorBookMetadata from "@components/shell/EditorBookMetadata.astro";
+import { t } from "@locales";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  order?: number;
+  course?: { name: string; url: string };
+  categories: { name: string; url: string }[];
+}
+
+const { lang, order, course, categories } = Astro.props;
+---
+
+{(order !== undefined || course || categories.length > 0) && (
+  <div data-tutorial-metadata>
+    <EditorBookMetadata title={t(lang, "bookDetail.metadata")}>
+      {order !== undefined && (
+        <div class="editor-book__metadata-row" data-tutorial-order-metadata>
+          <dt>{t(lang, "editorPublications.kind.tutorial")}</dt>
+          <dd>{t(lang, "editorPublications.tutorialOrderOnly", { order: String(order) })}</dd>
+        </div>
+      )}
+      {course && (
+        <div class="editor-book__metadata-row">
+          <dt>{t(lang, "pages.course")}</dt>
+          <dd>
+            <a data-tutorial-course href={course.url}>
+              {course.name}
+            </a>
+          </dd>
+        </div>
+      )}
+      {categories.length > 0 && (
+        <div class="editor-book__metadata-row">
+          <dt>{t(lang, "pages.category")}</dt>
+          <dd>
+            {categories.map((category) => (
+              <a href={category.url}>{category.name}</a>
+            ))}
+          </dd>
+        </div>
+      )}
+    </EditorBookMetadata>
+  </div>
+)}

@@ -1,14 +1,16 @@
 import type { ResumeData } from "@/types/content";
 
 export const resume: ResumeData = {
+  profile: "Self-taught. I automate platforms and processes with Python, TypeScript and Docker.",
   experience: [
     {
       name: "UST España & LATAM",
+      stack: ["Python", "Bash", "StackStorm", "Dolphin", "PagerDuty API", "MQTT", "Linux"],
       url: "https://www.ust.com/",
       location: "Madrid (remote)",
       role: "Automation & Platforms",
       dates: "Dec 2024 - Present",
-      desc: "Operational process automation with StackStorm and Dolphin (Python, Bash). PagerDuty API and MQTT integration for reactive incident response. Rigorous unit testing, comprehensive documentation and standards definition in production.",
+      desc: "Operations automation with StackStorm and Dolphin. PagerDuty and MQTT integrations for incident response.",
       extendedDesc: `Automation of operational and platform processes using StackStorm and Dolphin engines, aimed at transforming manual and repetitive tasks into orchestrated, auditable, and easily scalable workflows. Design and development of automation primarily in Python (typed) and Bash Scripting, with a strong focus on reliability, traceability, and reducing response times to incidents.<br/><br/>
       Deep integration with the PagerDuty API to orchestrate webhooks, retrieve statistics and operational metrics, and feed dashboards and alert flows that enable near real-time decision-making. Creation of event-driven automation by subscribing to MQTT server topics, so that certain infrastructure changes trigger corrective or preventive actions without human intervention.<br/><br/>
       Detailed documentation of processes and automation flows, defining standards, best practices, and conventions so that other teams can understand, reuse, and extend the work done. Implementation of comprehensive unit test batteries in complex, critical, and high-impact scripts, following a philosophy very close to TDD whenever possible: the more automated and tested, the better everyone sleeps.<br/><br/>
@@ -19,11 +21,12 @@ export const resume: ResumeData = {
     },
     {
       name: "Glue Digital",
+      stack: ["TypeScript", "NestJS", "FastAPI", "MongoDB", "Elasticsearch", "Kafka", "PHP", "React"],
       url: "https://glue.digital",
       location: "Vigo (remote)",
       role: "Full Stack Developer",
       dates: "Apr 2024 - Dec 2024",
-      desc: "Backends in Typescript (Nest.js) and Python (FastAPI) with REST/OpenAPI. MongoDB and ElasticSearch for high-traffic projects. Development in PHP (Laravel 11) and React. Created Kafka producers and consumers to connect 11 microservices.",
+      desc: "REST/OpenAPI backends in NestJS and FastAPI. Kafka producers and consumers connect 11 microservices.",
       extendedDesc: `Maintenance and creation of API backends both in Typescript (Nest.js) and Python (FastAPI) following the REST architecture and OpenAPI specification; all documented with Swagger for a correct understanding of the API by all those who can consume it. As database: MongoDB to store information and ElasticSearch for a faster query with cache for projects with a high number of requests to the database.<br/><br/>
       Maintenance and development of new features in an application written in PHP (Laravel 11), performing both backend and frontend tasks, also making requests to external APIs through Guzzle.<br/><br/>
       Maintenance and development of new functionalities in an application written in JavaScript (React).<br/><br/>
@@ -33,11 +36,23 @@ export const resume: ResumeData = {
     },
     {
       name: "Onestic",
+      stack: [
+        "Python",
+        "Bash",
+        "Concourse",
+        "GitHub Actions",
+        "Docker",
+        "Terraform",
+        "SaltStack",
+        "Promtail",
+        "Loki",
+        "Grafana",
+      ],
       url: "https://onestic.com",
       location: "Valencia (remote)",
       role: "SRE / DevOps",
       dates: "Mar 2020 - Jan 2024",
-      desc: "Automation tools (Python, Bash) and orchestration (Concourse, GitHub Actions). <em>Dockerisation</em> of projects and code standardisation with thorough testing. Centralised log viewer (Promtail, Loki, Grafana). Linux machine management with SaltStack and Terraform.",
+      desc: "Automation and orchestration with Concourse and GitHub Actions. Dockerisation, testing and centralised logs.",
       extendedDesc: `Facilitate synergies and work between development and systems teams through automation, testing (TDD and BDD) and dockerisation of projects to ensure everyone works efficiently and minimising the appearance of errors. Standardisation of code to ensure its quality and homogeneity. Testing, testing and more testing; the core of it all. Mentoring of newcomers, supervising PRs, teaching the company's philosophy and acting as a guide both during the onboarding process and afterwards.<br/><br/>
       Centralised log viewer of all the company's machines, using the Promtail, Loki and Grafana services, which not only made it possible to monitor the services of the machines without accessing the machine itself, but also to create panels and alerts that can warn through a communication channel if something is detected as not working properly.<br/><br/>
       Tool created in Django with django_rest_framework (api), celery (queue management) and gui (JS, HTML and CSS) to automate and speed up the process of creating machines for clients.<br/><br/>
@@ -48,16 +63,17 @@ export const resume: ResumeData = {
     },
     {
       name: "Avantio",
+      stack: ["MEAN Stack"],
       url: "https://www.avantio.es",
       location: "Paterna",
       role: "Full Stack Developer",
       dates: "Mar 2019 - Feb 2020",
-      desc: "Full Stack Developer (MEAN Stack)",
+      desc: "Full-stack web development with the MEAN stack.",
       extendedDesc: "Full Stack Developer (MEAN Stack)",
-      hideOnPrint: true,
     },
     {
       name: "Churba & Portillo",
+      historicalPeriod: "2010",
       url: "https://www.churbayportillo.com/",
       location: "Murcia (remote)",
       role: "Web Developer",
@@ -68,6 +84,7 @@ export const resume: ResumeData = {
     },
     {
       name: "CP San Luis",
+      historicalPeriod: "2008–2009",
       location: "Buñol",
       role: "Teacher",
       dates: "Sep 2008 - Jun 2009",
@@ -139,15 +156,13 @@ export const resume: ResumeData = {
   projects: [
     {
       name: "sargantanacode.es",
-      desc: `Web application to teach programming<br />
-      Currently all the content of that website has been moved to fjp.es.`,
+      desc: "Programming education; now on fjp.es.",
       languages: ["html5", "scss", "rubyonrails"],
     },
     {
       name: "fjp.es",
       url: "https://fjp.es",
-      desc: `Personal website and blog<br />
-      It's also an open source application; code available on GitHub`,
+      desc: "Open-source personal website and blog.",
       languages: ["astro", "html5", "scss"],
     },
   ],

@@ -1,0 +1,16 @@
+---
+/**
+ * Rendered prose inside a shell buffer (T15).
+ *
+ * The content is already HTML, exactly as `TextArea.astro` received it; only the
+ * shell's own styles apply to it, so no component stylesheet from the old chrome
+ * reaches the buffer.
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<div class="buffer-doc__text" set:html={text} />

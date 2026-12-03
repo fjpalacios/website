@@ -13,7 +13,7 @@
  * @group pagination
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Pagination - Edge Cases", () => {
   test.describe("First Page Behavior", () => {
@@ -47,13 +47,14 @@ test.describe("Pagination - Edge Cases", () => {
     test("should show page 1 as active on first page", async ({ page }) => {
       await page.goto("/es/libros/");
 
-      // Find active page indicator
-      const activePage = page.locator('[aria-current="page"], .pagination__item--active, .active');
+      // The paginator marks the current page on its own element; a bare
+      // [aria-current="page"] selector also matches the shell tabs, the file
+      // explorer and the breadcrumb.
+      const activePage = page.locator(".paginator__page--current");
 
-      if ((await activePage.count()) > 0) {
-        const text = await activePage.textContent();
-        expect(text).toContain("1");
-      }
+      await expect(activePage).toHaveCount(1);
+      await expect(activePage).toHaveAttribute("aria-current", "page");
+      await expect(activePage).toHaveText("1");
     });
 
     test("should have canonical URL without page number on first page", async ({ page }) => {
@@ -348,14 +349,14 @@ test.describe("Pagination - Edge Cases", () => {
     test("should mark current page with aria-current", async ({ page }) => {
       await page.goto("/es/libros/pagina/2/");
 
-      // Current page should have aria-current="page"
-      const currentPage = page.locator('[aria-current="page"]');
+      // Current page should have aria-current="page", scoped to the paginator so
+      // the shell tabs, file explorer and breadcrumb are not matched too.
+      const currentPage = page.locator(".paginator__page--current");
 
-      if ((await currentPage.count()) > 0) {
-        await expect(currentPage).toBeVisible();
-        const text = await currentPage.textContent();
-        expect(text).toContain("2");
-      }
+      await expect(currentPage).toHaveCount(1);
+      await expect(currentPage).toBeVisible();
+      await expect(currentPage).toHaveAttribute("aria-current", "page");
+      await expect(currentPage).toHaveText("2");
     });
 
     test("should be keyboard navigable", async ({ page }) => {
