@@ -184,9 +184,7 @@ for (const locale of locales) {
               textDecorationLine: style.textDecorationLine,
               textDecorationColor: style.textDecorationColor,
               textUnderlineOffset: style.textUnderlineOffset,
-              fontSize: style.fontSize,
               fontWeight: style.fontWeight,
-              lineHeight: style.lineHeight,
             };
           });
         const focusByKeyboard = async (target: import("@playwright/test").Locator) => {

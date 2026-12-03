@@ -214,9 +214,10 @@ test.describe("Taxonomy Routes - Categories", () => {
     // Page should load successfully
     await expect(page).toHaveTitle(/libros/i);
 
-    // Should show books in this category
-    const bookCards = page.locator(".blog__grid__post");
-    await expect(bookCards.first()).toBeVisible({ timeout: 10000 });
+    // Book-category entries retain a working book destination in the current mixed-feed layout.
+    const bookLink = page.locator('[data-category-entry] h2 a[href^="/es/libros/"]').first();
+    await expect(bookLink).toBeVisible();
+    await expect(bookLink).not.toBeEmpty();
   });
 });
 
@@ -477,7 +478,6 @@ test.describe("h1.sr-only presence", () => {
     // Taxonomy list pages
     { url: "/es/autores/", label: "authors list" },
     { url: "/es/editoriales/", label: "publishers list" },
-    { url: "/es/categorias/", label: "categories list" },
     { url: "/es/generos/", label: "genres list" },
     // Static pages
     { url: "/es/feeds/", label: "feeds" },
@@ -499,6 +499,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/libros/", label: "books list", heading: "Libros" },
     { url: "/es/publicaciones/", label: "posts list", heading: "Publicaciones" },
     { url: "/es/tutoriales/", label: "tutorials list", heading: "Tutoriales" },
+    { url: "/es/categorias/", label: "categories list", heading: "Categorías" },
   ];
 
   for (const { url, label, heading } of editorPages) {

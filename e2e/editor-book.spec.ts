@@ -798,7 +798,7 @@ test.describe("Editor book detail", () => {
   }, testInfo) => {
     await page.goto("/es/categorias/libros/");
     await expect(page).toHaveURL(/\/es\/categorias\/libros\/$/);
-    await expect(page.locator("h1").first()).toHaveText("Categoría: Libros");
+    await expect(page.locator("h1").first()).toHaveText("Libros");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/es\/categorias\/libros\/$/);
     await page
       .locator("h1")
