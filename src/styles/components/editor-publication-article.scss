@@ -37,6 +37,17 @@
   }
 
   @include editor-reading.textual-links;
+
+  &__categories a,
+  .share a {
+    transition: none;
+  }
+
+  &__body a[href] {
+    transition:
+      color 0s,
+      background-color 0.2s ease;
+  }
 }
 
 // Legacy global link transitions otherwise interpolate editor text during a theme swap.

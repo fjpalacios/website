@@ -612,6 +612,132 @@ for (const [route, title, translatedRoute] of [
   });
 }
 
+test("article prose and closure links retain AAA contrast throughout theme transitions", async ({ page }) => {
+  const captures = process.env.CAPTURE_DIR;
+  const minima: string[] = [];
+  const failures: string[] = [];
+  for (const [route, language] of [
+    ["/es/publicaciones/historia-de-la-informatica-1/", "es"],
+    ["/en/posts/history-of-computing-1/", "en"],
+  ] as const) {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route);
+      const links = page.locator(
+        ".editor-publication-article__categories a[href], .editor-publication-article .share a[href]",
+      );
+      const proseLinks = page.locator(".editor-publication-article__body a[href]");
+      await expect(links.first()).toBeVisible();
+      await expect(proseLinks.first()).toBeVisible();
+      for (const [from, to] of [
+        ["dark", "light"],
+        ["light", "dark"],
+      ] as const) {
+        if ((await page.locator("html").getAttribute("data-theme")) !== from) {
+          await page.locator("#theme-toggle").click();
+          await expect(page.locator("html")).toHaveAttribute("data-theme", from);
+          await page.waitForFunction(() =>
+            document.getAnimations().every((animation) => animation.playState !== "running"),
+          );
+        }
+        const measureLinks = async (group: Locator) =>
+          group.evaluateAll((elements) => {
+            const luminance = (color: string): number => {
+              const channels = color
+                .match(/[\d.]+/g)!
+                .slice(0, 3)
+                .map(Number)
+                .map((channel) => {
+                  const normalized = channel / 255;
+                  return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+                });
+              return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+            };
+            return elements.map((element) => {
+              const style = getComputedStyle(element);
+              const foreground = style.color;
+              let ancestor: Element | null = element;
+              let background = "rgb(255, 255, 255)";
+              while (ancestor) {
+                const candidate = getComputedStyle(ancestor).backgroundColor;
+                if (Number(candidate.match(/[\d.]+/g)?.[3] ?? 1) > 0) {
+                  background = candidate;
+                  break;
+                }
+                ancestor = ancestor.parentElement;
+              }
+              const first = luminance(foreground);
+              const second = luminance(background);
+              return {
+                color: foreground,
+                ratio: (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05),
+                transitionDurations: style.transitionDuration.split(",").map((duration) => duration.trim()),
+              };
+            });
+          });
+        const checkContrast = async (label: string): Promise<void> => {
+          const measurements = await measureLinks(links);
+          const minimum = Math.min(...measurements.map(({ ratio }) => ratio));
+          minima.push(`${language} ${width}px ${label}: ${minimum.toFixed(2)}:1`);
+          if (minimum < 7) failures.push(`${language} ${width}px ${label}: ${minimum.toFixed(2)}:1`);
+          if (
+            measurements.some(({ transitionDurations }) => transitionDurations.some((duration) => duration !== "0s"))
+          ) {
+            failures.push(`${language} ${width}px ${label}: closure-link transition is not disabled`);
+          }
+        };
+        const checkProsePalette = async (label: string): Promise<void> => {
+          const expectedAccent = await page.locator(".editor-publication-article").evaluate((element) => {
+            const probe = document.createElement("span");
+            probe.style.color = "var(--editor-accent)";
+            element.append(probe);
+            const color = getComputedStyle(probe).color;
+            probe.remove();
+            return color;
+          });
+          const styles = await measureLinks(proseLinks);
+          if (
+            styles.some(
+              ({ color, ratio, transitionDurations }) =>
+                color !== expectedAccent || ratio < 7 || transitionDurations[0] !== "0s",
+            )
+          ) {
+            failures.push(`${language} ${width}px ${label}: prose link color is not immediate AAA destination accent`);
+          }
+          if (
+            styles.some(({ transitionDurations }) => !transitionDurations.at(-1) || transitionDurations.at(-1) === "0s")
+          ) {
+            failures.push(`${language} ${width}px ${label}: prose link interaction transition was removed`);
+          }
+          minima.push(
+            `${language} ${width}px prose ${label}: ${Math.min(...styles.map(({ ratio }) => ratio)).toFixed(2)}:1`,
+          );
+        };
+        await checkContrast(`${from} settled`);
+        await checkProsePalette(`${from} settled`);
+        await page.locator("#theme-toggle").click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", to);
+        const target = page.locator(".editor-publication-article__categories");
+        await target.scrollIntoViewIfNeeded();
+        for (const frame of ["start", "middle", "end"] as const) {
+          if (frame === "middle") await page.waitForTimeout(150);
+          if (frame === "end") await page.waitForTimeout(400);
+          await checkContrast(`${from}-to-${to} ${frame}`);
+          await checkProsePalette(`${from}-to-${to} ${frame}`);
+          if (captures && width === 1440) {
+            await page.screenshot({ path: `${captures}/closure-${language}-${width}-${from}-to-${to}-${frame}.png` });
+          }
+        }
+        await page.waitForFunction(() =>
+          document.getAnimations().every((animation) => animation.playState !== "running"),
+        );
+      }
+    }
+  }
+  console.info(`Closure link contrast minima: ${minima.join("; ")}`);
+  expect(failures).toEqual([]);
+});
+
 test("article pane scroll survives Back and Forward through toolbar and full-page navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
