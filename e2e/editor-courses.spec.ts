@@ -1,4 +1,12 @@
 import { expect, test } from "./fixtures";
+import { courseTutorialHref, getCourseTutorials } from "./helpers/course-source";
+
+const COURSE_PAGE_SIZE = 10;
+const NODE_COURSE_SLUGS = { es: "nodejs-para-desarrolladores-backend", en: "nodejs-for-backend-developers" } as const;
+
+function courseLessons(language: "es" | "en") {
+  return getCourseTutorials(language, NODE_COURSE_SLUGS[language]).sort((a, b) => a.order - b.order);
+}
 
 const captures = process.env.CAPTURE_DIR;
 test.use({
@@ -51,13 +59,24 @@ for (const [route, label, courseHref, alternateCourseHref] of [
     await expect(page.locator("details[data-editor-mobile-explorer] [aria-current='page']")).toHaveCount(1);
     await expect(catalog.locator("h1")).toHaveText(label);
     const group = catalog.locator(`[data-course-group]`).filter({ has: page.locator(`a[href="${courseHref}"]`) });
+    const language = route.startsWith("es/") ? "es" : "en";
+    const expectedLessons = courseLessons(language);
+    await expect(group.locator(".editor-courses__count")).toHaveText(
+      language === "es"
+        ? `${expectedLessons.length} lecciones publicadas`
+        : `${expectedLessons.length} published lessons`,
+    );
     await expect(group.locator("[data-course-tutorial]")).toHaveCount(3);
     const twoLessonGroup = catalog.locator("[data-course-group]").filter({ hasText: "SQL" });
     await expect(twoLessonGroup.locator(".editor-courses__count")).toHaveText(
       route.startsWith("es/") ? "2 lecciones publicadas" : "2 published lessons",
     );
-    const tutorialPrefix = route.startsWith("es/") ? "/es/tutoriales/" : "/en/tutorials/";
-    await expect(group.locator(`a[href^="${tutorialPrefix}"]`)).toHaveCount(3);
+    const newestCourseLessons = [...expectedLessons].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+    expect(
+      await group
+        .locator("li[data-course-tutorial] a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual(newestCourseLessons.map(courseTutorialHref));
     await expect(page.locator(`[data-editor-courses-catalog] a[href="${courseHref}"]`)).toHaveAttribute(
       "href",
       courseHref,
@@ -168,7 +187,9 @@ for (const [route, label, courseHref, alternateCourseHref] of [
     );
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      route.startsWith("es/") ? "12 tutoriales en este curso" : "12 tutorials in this course",
+      route.startsWith("es/")
+        ? `${courseLessons("es").length} tutoriales en este curso`
+        : `${courseLessons("en").length} tutorials in this course`,
     );
     await expect(timeline.locator("ol.editor-course-timeline__list[data-pagefind-ignore]")).toBeVisible();
     const breadcrumb = timeline.locator("nav.editor-courses__breadcrumbs[data-pagefind-ignore]");
@@ -178,9 +199,15 @@ for (const [route, label, courseHref, alternateCourseHref] of [
     await expect(timeline.locator(".editor-course-timeline__eyebrow")).toHaveCount(0);
     await expect(timeline.locator(".editor-course-timeline__description")).toHaveCount(0);
     await expect(timeline.locator("a[data-course-return]")).toHaveCount(0);
-    await expect(timeline.locator("ol > li[data-course-lesson]")).not.toHaveCount(0);
-    const lessonOrders = await timeline.locator("[data-lesson-order]").allTextContents();
-    expect(lessonOrders.map(Number)).toEqual([...lessonOrders].map(Number).sort((a, b) => a - b));
+    const timelineLessons = timeline.locator("ol > li[data-course-lesson]");
+    await expect(timelineLessons).toHaveCount(expectedLessons.length);
+    expect(await timelineLessons.locator("[data-lesson-order]").allTextContents()).toEqual(
+      expectedLessons.map(({ order }) => String(order)),
+    );
+    expect(await timelineLessons.locator("h2").allTextContents()).toEqual(expectedLessons.map(({ title }) => title));
+    expect(
+      await timelineLessons.locator("h2 a").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual(expectedLessons.map(courseTutorialHref));
     const structuredData = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
       scripts.map(
         (script) =>
@@ -198,23 +225,25 @@ for (const [route, label, courseHref, alternateCourseHref] of [
           },
       ),
     );
-    const visibleLessons = await timeline.locator("[data-course-lesson] h2").allTextContents();
     const headingSequence = await timeline
       .locator("h1, h2, h3")
       .evaluateAll((headings) => headings.map((heading) => heading.tagName));
-    expect(headingSequence).toEqual(["H1", ...Array.from({ length: 12 }, () => "H2")]);
+    expect(headingSequence).toEqual(["H1", ...Array.from({ length: expectedLessons.length }, () => "H2")]);
     await expect(timeline.locator("h3")).toHaveCount(0);
     const schemas = structuredData.flatMap((schema) => schema["@graph"] ?? [schema]);
     const courseSchema = schemas.find((schema) => schema["@type"] === "Course");
     const itemListSchema = schemas.find((schema) => schema["@type"] === "ItemList");
-    expect(courseSchema?.hasPart?.map(({ name }) => name)).toEqual(visibleLessons);
+    expect(courseSchema?.hasPart?.map(({ name }) => name)).toEqual(expectedLessons.map(({ title }) => title));
     expect(typeof courseSchema?.description).toBe("string");
     expect(courseSchema?.description).not.toBe("");
-    expect(itemListSchema?.itemListElement?.map(({ item }) => item.name)).toEqual(visibleLessons);
-    await expect(timeline.locator("ol > li[data-course-lesson] p")).toHaveCount(12);
-    for (const lesson of await timeline.locator("li[data-course-lesson]").all()) {
+    expect(itemListSchema?.itemListElement?.map(({ item }) => item.name)).toEqual(
+      expectedLessons.map(({ title }) => title),
+    );
+    await expect(timeline.locator("ol > li[data-course-lesson] p")).toHaveCount(expectedLessons.length);
+    for (const [index, lesson] of (await timeline.locator("li[data-course-lesson]").all()).entries()) {
       await expect(lesson.locator("a[href^='/']")).toHaveCount(1);
-      await expect(lesson.locator("time[datetime]")).toHaveCount(1);
+      await expect(lesson.locator("time[datetime]")).toHaveAttribute("datetime", expectedLessons[index].date);
+      await expect(lesson.locator("p")).toHaveText(/\S/);
     }
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 1000 });
@@ -290,9 +319,14 @@ for (const [route, label, courseHref, alternateCourseHref] of [
       route.startsWith("es/") ? "/es/cursos" : "/en/courses",
       route.startsWith("es/") ? "/es/cursos" : "/en/courses",
     ]);
-    await expect(page.locator("[data-editor-course-timeline] [data-course-lesson]")).toHaveCount(2);
+    const historicalLessons = expectedLessons.slice(COURSE_PAGE_SIZE);
+    await expect(page.locator("[data-editor-course-timeline] [data-course-lesson]")).toHaveCount(
+      historicalLessons.length,
+    );
     await expect(page.locator(".editor-course-timeline__header [data-course-count]")).toContainText(
-      route.startsWith("es/") ? "12 lecciones publicadas" : "12 published lessons",
+      route.startsWith("es/")
+        ? `${expectedLessons.length} lecciones publicadas`
+        : `${expectedLessons.length} published lessons`,
     );
     await expect(page.locator(".paginator__button--prev")).toHaveAttribute("href", `${courseHref}/`);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://fjp.es${pageTwoHref}`);
@@ -328,20 +362,23 @@ for (const [route, label, courseHref, alternateCourseHref] of [
       await page
         .locator("[data-editor-course-timeline] h1, [data-editor-course-timeline] h2, [data-editor-course-timeline] h3")
         .evaluateAll((headings) => headings.map((heading) => heading.tagName)),
-    ).toEqual(["H1", "H2", "H2"]);
+    ).toEqual(["H1", ...Array.from({ length: historicalLessons.length }, () => "H2")]);
     await expect(page.locator("[data-editor-course-timeline] h3")).toHaveCount(0);
-    expect(pageTwoCourse?.hasPart).toHaveLength(12);
-    expect(pageTwoList?.itemListElement?.map(({ item }) => item.name)).toEqual(pageTwoTitles);
+    expect(pageTwoCourse?.hasPart?.map(({ name }) => name)).toEqual(expectedLessons.map(({ title }) => title));
+    expect(pageTwoList?.itemListElement?.map(({ item }) => item.name)).toEqual(
+      historicalLessons.map(({ title }) => title),
+    );
     await expect(page.locator(".paginator")).toBeVisible();
     expect(
       await page.locator(".paginator").evaluate((element) => element.closest("[data-pagefind-ignore]") !== null),
     ).toBe(true);
     await expect(page.locator(".paginator__button--prev")).toHaveAttribute("href", `${courseHref}/`);
-    expect(pageTwoTitles).toEqual(
-      route.startsWith("es/")
-        ? ["Errores, validación y estructura: el servicio que aguanta", "Proyecto final: una API de verdad, ensamblada"]
-        : ["Errors, validation and structure: the service that holds", "Final project: a real API, assembled"],
-    );
+    expect(pageTwoTitles).toEqual(historicalLessons.map(({ title }) => title));
+    expect(
+      await page
+        .locator("[data-editor-course-timeline] [data-course-lesson] h2 a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual(historicalLessons.map(courseTutorialHref));
     expect(pageErrors).toEqual([]);
   });
 }
@@ -366,19 +403,28 @@ for (const [lang, detailHref] of [
     const lessonList = timeline.locator("ol.editor-course-timeline__list[data-pagefind-ignore]");
     await expect(breadcrumb).toBeVisible();
     await expect(heading).toBeVisible();
-    await expect(count).toBeVisible();
+    await expect(count).toHaveText(
+      lang === "es"
+        ? `${courseLessons("es").length} lecciones publicadas`
+        : `${courseLessons("en").length} published lessons`,
+    );
     await expect(pagefindTitle).toHaveText(
       lang === "es" ? "Curso: Node.js para desarrolladores backend" : "Course: Node.js for Backend Developers",
     );
     await expect(timeline.locator(".editor-course-timeline__eyebrow")).toHaveCount(0);
     await expect(timeline.locator(".editor-course-timeline__description")).toHaveCount(0);
     await expect(timeline.locator("a[data-course-return]")).toHaveCount(0);
-    await expect(lessonList.locator("[data-course-lesson]")).toHaveCount(12);
-    await expect(lessonList.locator("h2")).toHaveCount(12);
+    const expectedLessons = courseLessons(lang as "es" | "en");
+    await expect(lessonList.locator("[data-course-lesson]")).toHaveCount(expectedLessons.length);
+    await expect(lessonList.locator("h2")).toHaveCount(expectedLessons.length);
+    expect(await lessonList.locator("h2").allTextContents()).toEqual(expectedLessons.map(({ title }) => title));
+    expect(
+      await lessonList.locator("h2 a").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual(expectedLessons.map(courseTutorialHref));
     await expect(lessonList.locator("h3")).toHaveCount(0);
     expect(
       await timeline.locator("h1, h2, h3").evaluateAll((headings) => headings.map((heading) => heading.tagName)),
-    ).toEqual(["H1", ...Array.from({ length: 12 }, () => "H2")]);
+    ).toEqual(["H1", ...Array.from({ length: expectedLessons.length }, () => "H2")]);
     await expect(page.locator("main h1")).toHaveCount(1);
     for (const positiveContent of [heading, count]) {
       expect(
@@ -406,29 +452,25 @@ for (const [lang, detailHref] of [
   });
 }
 
-for (const [lang, pageTwoHref, expectedTitles] of [
-  [
-    "es",
-    "/es/cursos/nodejs-para-desarrolladores-backend/pagina/2/",
-    ["Errores, validación y estructura: el servicio que aguanta", "Proyecto final: una API de verdad, ensamblada"],
-  ],
-  [
-    "en",
-    "/en/courses/nodejs-for-backend-developers/page/2/",
-    ["Errors, validation and structure: the service that holds", "Final project: a real API, assembled"],
-  ],
+for (const [lang, pageTwoHref] of [
+  ["es", "/es/cursos/nodejs-para-desarrolladores-backend/pagina/2/"],
+  ["en", "/en/courses/nodejs-for-backend-developers/page/2/"],
 ] as const) {
   test(`${lang} historical course page 2 preserves its source slice`, async ({ page }) => {
+    const expectedLessons = courseLessons(lang).slice(COURSE_PAGE_SIZE);
     await page.goto(pageTwoHref);
     const timeline = page.locator("[data-editor-course-timeline]");
     const lessons = timeline.locator("ol.editor-course-timeline__list[data-pagefind-ignore] [data-course-lesson]");
-    await expect(lessons).toHaveCount(2);
-    expect(await lessons.locator("h2").allTextContents()).toEqual(expectedTitles);
-    await expect(lessons.locator("h2")).toHaveCount(2);
+    await expect(lessons).toHaveCount(expectedLessons.length);
+    expect(await lessons.locator("h2").allTextContents()).toEqual(expectedLessons.map(({ title }) => title));
+    expect(
+      await lessons.locator("h2 a").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual(expectedLessons.map(courseTutorialHref));
+    await expect(lessons.locator("h2")).toHaveCount(expectedLessons.length);
     await expect(lessons.locator("h3")).toHaveCount(0);
     expect(
       await timeline.locator("h1, h2, h3").evaluateAll((headings) => headings.map((heading) => heading.tagName)),
-    ).toEqual(["H1", "H2", "H2"]);
+    ).toEqual(["H1", ...Array.from({ length: expectedLessons.length }, () => "H2")]);
     const schemas = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
       scripts.flatMap((script) => {
         const schema = JSON.parse(script.textContent ?? "{}") as {
@@ -444,10 +486,13 @@ for (const [lang, pageTwoHref, expectedTitles] of [
     );
     const courseSchema = schemas.find((schema) => schema["@type"] === "Course");
     const itemListSchema = schemas.find((schema) => schema["@type"] === "ItemList");
-    expect(courseSchema?.hasPart).toHaveLength(12);
-    expect(itemListSchema?.itemListElement?.map(({ item }) => item.name)).toEqual(expectedTitles);
+    const allLessons = courseLessons(lang);
+    expect(courseSchema?.hasPart?.map(({ name }) => name)).toEqual(allLessons.map(({ title }) => title));
+    expect(itemListSchema?.itemListElement?.map(({ item }) => item.name)).toEqual(
+      expectedLessons.map(({ title }) => title),
+    );
     await expect(timeline.locator("header [data-course-count]")).toContainText(
-      lang === "es" ? "12 lecciones publicadas" : "12 published lessons",
+      lang === "es" ? `${allLessons.length} lecciones publicadas` : `${allLessons.length} published lessons`,
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://fjp.es${pageTwoHref}`);
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
