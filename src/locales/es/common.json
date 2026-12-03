@@ -99,6 +99,9 @@
     "prev": "« Anterior"
   },
   "allCategories": "Todas las categorías",
+  "editorCategories": {
+    "indexIntro": "Explora las publicaciones, tutoriales y reseñas del sitio por tema."
+  },
   "allGenres": "Todos los géneros",
   "allPublishers": "Todas las editoriales",
   "allSeries": "Todas las series",

@@ -99,6 +99,9 @@
     "prev": "« Previous"
   },
   "allCategories": "All categories",
+  "editorCategories": {
+    "indexIntro": "Explore the site's articles, tutorials, and book reviews by topic."
+  },
   "allGenres": "All genres",
   "allPublishers": "All publishers",
   "allSeries": "All series",

@@ -1,0 +1,19 @@
+---
+import EditorCategoryFeed from "@components/shell/EditorCategoryFeed.astro";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ContentSummary } from "@/utils/blog";
+
+interface Props {
+  content: ContentSummary[];
+  lang: LanguageKey;
+}
+
+const { content, lang } = Astro.props;
+---
+
+<div class="editor-category-article-list" data-editor-category-feed>
+  {content.map((item) => (
+    <EditorCategoryFeed item={item} lang={lang} />
+  ))}
+</div>

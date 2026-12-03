@@ -1,0 +1,317 @@
+@use "../design/tokens" as editor;
+@use "../variables" as vars;
+@use "./_editor-books-frame" as frame;
+
+.editor-categories-index,
+.editor-category-detail {
+  @include frame.frame;
+
+  min-inline-size: 0;
+  color: var(--editor-foreground);
+  line-height: editor.$body-leading;
+  font-family: editor.$font;
+
+  @media (min-width: vars.$breakpoint-medium) {
+    line-height: 1.5;
+  }
+}
+
+.editor-categories-index__breadcrumbs,
+.editor-category-detail__breadcrumbs {
+  @include frame.breadcrumbs;
+
+  span:last-child {
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--editor-accent);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: 3px;
+    }
+  }
+}
+
+.editor-categories-index__header {
+  margin-block-end: 24px;
+
+  h1,
+  h2 {
+    @include frame.page-heading;
+
+    color: var(--editor-foreground);
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: var(--editor-muted);
+    font-size: 12px;
+  }
+}
+
+.editor-category-detail__header {
+  margin-block-end: 24px;
+
+  h1 {
+    @include frame.page-heading;
+
+    color: var(--editor-foreground);
+    overflow-wrap: anywhere;
+  }
+}
+
+.editor-categories-index__directory {
+  min-inline-size: 0;
+}
+
+.editor-categories-index .taxonomy-list-grouped {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editor-categories-index .taxonomy-list-grouped .letter-section {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+  margin-top: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--editor-rule);
+}
+
+.editor-categories-index .taxonomy-list-grouped .letter-section__header {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--editor-accent);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-categories-index .taxonomy-list-grouped .letter-section__items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.editor-categories-index .taxonomy-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
+.editor-categories-index .taxonomy-item__name {
+  min-width: 0;
+  color: var(--editor-foreground);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--editor-rule);
+  text-underline-offset: 3px;
+}
+
+.editor-categories-index .taxonomy-item__name:hover {
+  color: var(--editor-accent);
+}
+
+.editor-categories-index .taxonomy-item__count {
+  color: var(--editor-muted);
+  font-size: 11px;
+  opacity: 1;
+  white-space: nowrap;
+}
+
+.editor-category-detail__description {
+  max-width: 84ch;
+  margin: 0 0 24px;
+  color: var(--editor-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.editor-category-article-list {
+  min-width: 0;
+}
+
+.editor-category-feed {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 6px 16px;
+  min-width: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--editor-rule);
+}
+
+.editor-category-feed__meta {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.editor-category-feed__type {
+  margin: 2px 0 0;
+  color: var(--editor-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.editor-category-feed__meta time {
+  color: var(--editor-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell main h2.editor-category-feed__title {
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+
+.editor-category-feed__title a {
+  color: inherit;
+  text-decoration-color: var(--editor-rule);
+  text-underline-offset: 3px;
+}
+
+.editor-category-feed__title a:hover {
+  color: var(--editor-accent);
+}
+
+.editor-category-detail .editor-category-feed__title a:focus-visible,
+.editor-categories-index .taxonomy-list-grouped .taxonomy-item__name:focus-visible {
+  outline: 2px solid var(--editor-focus);
+  outline-offset: 3px;
+}
+
+.editor-category-feed__excerpt {
+  grid-column: 2;
+  min-width: 0;
+  margin: 0;
+  color: var(--editor-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.editor-category-detail__pagination .paginator {
+  margin-block-start: 16px;
+  color: var(--editor-muted);
+  font-size: 11px;
+
+  &__controls {
+    gap: 4px;
+  }
+
+  &__button,
+  &__page {
+    display: inline-flex;
+    transition: none;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 8px;
+    border: 1px solid var(--editor-rule);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--editor-tint);
+      color: var(--editor-foreground);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &__page--current {
+    border-color: var(--editor-accent);
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+  }
+
+  &__info {
+    margin-block-start: 8px;
+    color: var(--editor-muted);
+  }
+}
+
+@media (max-width: vars.$breakpoint-mobile-max) {
+  .editor-categories-index .taxonomy-list-grouped .letter-section {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .editor-categories-index .taxonomy-list-grouped .letter-section__header {
+    font-size: 24px;
+  }
+
+  .editor-categories-index .taxonomy-list-grouped .letter-section__items {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .editor-categories-index .taxonomy-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .editor-categories-index .taxonomy-item__count {
+    white-space: normal;
+  }
+
+  .editor-category-feed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .editor-category-feed__meta,
+  .editor-category-feed__excerpt {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .editor-category-detail__pagination .paginator {
+    &__controls,
+    &__pages {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    &__button,
+    &__page {
+      padding-inline: 5px;
+      font-size: 10px;
+    }
+  }
+}

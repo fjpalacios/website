@@ -19,8 +19,21 @@
   color: var(--editor-muted);
   font-size: 12px;
 
-  a {
+  a[href]:not(:has(img, svg)):not([aria-current]) {
     color: inherit;
+    background-color: transparent;
+    text-decoration: none;
     transition: none;
+
+    &:hover {
+      color: var(--editor-accent);
+      text-decoration: underline;
+      text-decoration-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: 3px;
+    }
   }
 }
