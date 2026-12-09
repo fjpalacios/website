@@ -1,6 +1,6 @@
 ---
 import { getDefaultLanguageCode, type LanguageKey } from "@/config/languages";
-import { formatVintageDate } from "@/utils/dateFormat";
+import { getPublicationDateDisplay } from "@/utils/dateFormat";
 
 interface Props {
   title: string;
@@ -12,7 +12,7 @@ interface Props {
 const { title, date, lang = getDefaultLanguageCode(), headingLevel = "h1" } = Astro.props;
 const HeadingTag = headingLevel;
 
-const formattedDate = formatVintageDate(date, lang);
+const formattedDate = getPublicationDateDisplay(date, lang);
 ---
 
 <div class="post-title">

@@ -12,4 +12,8 @@ describe("formatPublicationDate", () => {
   it("formats English publication dates using the English locale", () => {
     expect(formatPublicationDate(date, "en")).toBe("Oct 31, 2017");
   });
+
+  it("keeps the calendar day stable across timezones", () => {
+    expect(formatPublicationDate(new Date("2017-11-01T06:30:00-07:00"), "en")).toBe("Nov 1, 2017");
+  });
 });

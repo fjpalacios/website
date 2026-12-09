@@ -4,7 +4,7 @@ import EditorTimelineRow from "@components/shell/EditorTimelineRow.astro";
 import { t } from "@locales";
 import type { ContentSummary } from "@utils/blog";
 import { getLatestPosts } from "@utils/content/getLatestPosts";
-import { formatVintageDate } from "@utils/dateFormat";
+import { getPublicationDateDisplay } from "@utils/dateFormat";
 import { buildBookUrl, buildIndexUrl, buildPostUrl, buildTutorialUrl } from "@utils/routes";
 
 import type { LanguageKey } from "@/config/languages";
@@ -29,20 +29,13 @@ function contentUrl(item: ContentSummary): string {
 
 const items = await getLatestPosts(lang, limit);
 const indexUrl = buildIndexUrl("posts", lang);
-const postDateFormatter = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
 ---
 
 {items.length > 0 && (
   <BufferSection title={t(lang, "latestBlogPosts")}>
     <ol class="cv__timeline">
       {items.map((item, index) => {
-        const date = formatVintageDate(item.date, lang);
-        const dateOnly = new Date(`${date.datetime}T00:00:00Z`);
+        const date = getPublicationDateDisplay(item.date, lang);
         return (
           <EditorTimelineRow number={index + 1} current={index === 0}>
             <div class="cv__job-header">
@@ -51,7 +44,7 @@ const postDateFormatter = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-
               </h3>
               <p class="cv__job-dates buffer-doc__entry-meta">
                 <time datetime={date.datetime} aria-label={date.aria}>
-                  {postDateFormatter.format(dateOnly)}
+                  {date.visual}
                 </time>
               </p>
             </div>
