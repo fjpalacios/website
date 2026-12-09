@@ -307,26 +307,12 @@ test.describe("Pagination - Edge Cases", () => {
       }
     });
 
-    test("should not show pagination on single-page content", async ({ page }) => {
-      // Some content types might have only 1 page
+    test("keeps the Authors directory unpaginated as in the baseline", async ({ page }) => {
       await page.goto("/es/autores/");
 
-      // Count total items
-      const items = page.locator(".author-card, [data-testid='author-item']");
-      const itemCount = await items.count();
-
-      // If less than items per page, no pagination should exist
-      if (itemCount < 12) {
-        // Assuming 12 items per page
-        const pagination = page.locator(".pagination");
-        const hasPagination = (await pagination.count()) > 0;
-
-        if (hasPagination) {
-          // If pagination exists, it should only show page 1
-          const pageLinks = await pagination.locator("a[href*='/pagina/']").count();
-          expect(pageLinks).toBeLessThanOrEqual(1);
-        }
-      }
+      await expect(page.locator("[data-editor-authors-index] .taxonomy-item__name").first()).toBeVisible();
+      await expect(page.locator("[data-editor-authors-index] .paginator")).toHaveCount(0);
+      await expect(page.locator(".shell__buffer")).toBeVisible();
     });
   });
 

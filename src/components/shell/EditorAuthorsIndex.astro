@@ -1,0 +1,57 @@
+---
+import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
+import { t } from "@locales";
+import type { CollectionEntry } from "astro:content";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  itemsWithContent: Array<{ item: CollectionEntry<"authors">; count: number }>;
+  lang: LanguageKey;
+}
+
+const { itemsWithContent, lang } = Astro.props;
+const title = t(lang, "pages.authors");
+const countLabels = {
+  singular: t(lang, "authorEditor.review"),
+  plural: t(lang, "authorEditor.reviews"),
+};
+---
+
+<article class="editor-authors" data-editor-authors-index>
+  <nav class="editor-authors__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{title}</span>
+  </nav>
+
+  <header class="editor-authors__header">
+    <h1>{title}</h1>
+    {itemsWithContent.length > 0 && <p data-pagefind-ignore>{t(lang, "authorEditor.indexIntro")}</p>}
+  </header>
+
+  {itemsWithContent.length > 0 ? (
+    <section aria-labelledby="editor-authors-directory-heading">
+      <h2 class="sr-only" id="editor-authors-directory-heading" data-pagefind-ignore="all">
+        {t(lang, "authorEditor.directoryLabel")}
+      </h2>
+      <div class="editor-authors__directory">
+        <TaxonomyListGrouped
+          items={itemsWithContent}
+          title={title}
+          lang={lang}
+          routeKey="authors"
+          slugField="author_slug"
+          countLabels={countLabels}
+        />
+      </div>
+    </section>
+  ) : (
+    <div class="editor-authors__empty" data-pagefind-ignore="all" data-editor-authors-empty>
+      <p>{t(lang, "emptyState.authors")}</p>
+    </div>
+  )}
+</article>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-authors";
+</style>

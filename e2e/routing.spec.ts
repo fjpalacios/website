@@ -132,46 +132,33 @@ test.describe("Content Type Routes - Tutorials", () => {
 // ============================================================================
 
 test.describe("Taxonomy Routes - Authors", () => {
-  test("should render authors list page", async ({ page }) => {
+  test("should render the Spanish authors directory in the editor shell", async ({ page }) => {
     await page.goto("/es/autores/");
 
-    // Page should load successfully
     await expect(page).toHaveTitle(/Autores/);
-
-    // Should have author list
-    await expect(page.locator("text=/Stephen King/i")).toBeVisible();
+    await expect(page.locator('.shell[data-editor-route="authors"]')).toBeVisible();
+    await expect(page.locator("[data-editor-authors-index] h1")).toHaveText("Autores");
+    const stephenKing = page
+      .locator("[data-editor-authors-index] .taxonomy-item")
+      .filter({ has: page.locator("a[href='/es/autores/stephen-king']") });
+    await expect(stephenKing.locator(".taxonomy-item__name")).toHaveText("Stephen King");
+    await expect(stephenKing.locator(".taxonomy-item__count")).toHaveText("(10 reseñas)");
   });
 
-  test("should render author detail page", async ({ page }) => {
+  test("should render Stephen King's visible heading, biography, and real review links", async ({ page }) => {
     await page.goto("/es/autores/stephen-king/");
 
-    // Page should load successfully
     await expect(page).toHaveTitle(/Stephen King/i);
-
-    // Should have books by this author
-    const bookCards = page.locator(".blog__grid__post");
-    await expect(bookCards.first()).toBeVisible();
-
-    // Should have author heading (h1 inside sr-only div, visually hidden)
-    const authorHeading = page.locator(".sr-only h1").first();
-    await expect(authorHeading).toContainText(/Stephen King/i);
+    const detail = page.locator("[data-editor-author-detail]");
+    await expect(detail.locator("h1")).toHaveText("Stephen King");
+    await expect(detail.locator("[data-author-biography]")).toBeVisible();
+    await expect(detail.locator("[data-author-reviews] li a[href^='/es/libros/']")).toHaveCount(10);
   });
 
-  test("should render author detail page with pagination", async ({ page }) => {
-    // Assuming Stephen King has many books and pagination exists
-    await page.goto("/es/autores/stephen-king/pagina/2/");
+  test("should not create an author page-2 URL absent from the baseline route set", async ({ page }) => {
+    const response = await page.goto("/es/autores/stephen-king/pagina/2/");
 
-    // Page should load successfully (or 404 if no page 2)
-    await page.waitForLoadState("networkidle");
-
-    // If pagination exists, check it
-    const hasPagination = await page
-      .locator("text=/Página 2/i")
-      .isVisible()
-      .catch(() => false);
-    if (hasPagination) {
-      await expect(page.locator("text=/Página 2/i")).toBeVisible();
-    }
+    expect(response?.status()).toBe(404);
   });
 });
 
@@ -476,7 +463,6 @@ test.describe("Route Performance", () => {
 test.describe("h1.sr-only presence", () => {
   const pages = [
     // Taxonomy list pages
-    { url: "/es/autores/", label: "authors list" },
     { url: "/es/editoriales/", label: "publishers list" },
     { url: "/es/generos/", label: "genres list" },
     // Static pages
@@ -500,6 +486,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/publicaciones/", label: "posts list", heading: "Publicaciones" },
     { url: "/es/tutoriales/", label: "tutorials list", heading: "Tutoriales" },
     { url: "/es/categorias/", label: "categories list", heading: "Categorías" },
+    { url: "/es/autores/", label: "authors list", heading: "Autores" },
   ];
 
   for (const { url, label, heading } of editorPages) {

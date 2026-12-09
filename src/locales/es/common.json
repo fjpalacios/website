@@ -115,6 +115,17 @@
     "publishedLessonOther": "{{count}} lecciones publicadas",
     "noLessons": "Todavía no hay lecciones publicadas para este curso."
   },
+  "authorEditor": {
+    "indexIntro": "Autores con reseñas de libros publicadas.",
+    "directoryLabel": "Autores ordenados alfabéticamente",
+    "review": "reseña",
+    "reviews": "reseñas",
+    "countOne": "{{count}} reseña",
+    "countOther": "{{count}} reseñas",
+    "biography": "Biografía",
+    "reviewsHeading": "Reseñas",
+    "noReviews": "No hay reseñas disponibles para este autor."
+  },
   "bookCount": {
     "singular": "libro",
     "plural": "libros"
