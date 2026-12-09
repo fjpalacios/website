@@ -1,0 +1,47 @@
+---
+import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
+import { t } from "@locales";
+import type { CollectionEntry } from "astro:content";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  itemsWithContent: Array<{ item: CollectionEntry<"publishers">; count: number }>;
+  lang: LanguageKey;
+}
+
+const { itemsWithContent, lang } = Astro.props;
+const title = t(lang, "pages.publishers");
+---
+
+<article class="editor-publishers" data-editor-publishers-index>
+  <nav class="editor-publishers__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{title}</span>
+  </nav>
+
+  <header class="editor-publishers__header">
+    <h1>{title}</h1>
+    {itemsWithContent.length > 0 && <p data-pagefind-ignore>{t(lang, "publisherEditor.indexIntro")}</p>}
+  </header>
+
+  {itemsWithContent.length > 0 ? (
+    <section class="editor-publishers__directory editor-taxonomy-directory" data-pagefind-ignore="all">
+      <TaxonomyListGrouped
+        items={itemsWithContent}
+        title={title}
+        lang={lang}
+        routeKey="publishers"
+        slugField="publisher_slug"
+      />
+    </section>
+  ) : (
+    <div class="editor-publishers__empty" data-pagefind-ignore="all" data-editor-publishers-empty>
+      <p>{t(lang, "emptyState.publishers")}</p>
+    </div>
+  )}
+</article>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-publishers";
+</style>

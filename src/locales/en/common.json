@@ -115,6 +115,9 @@
     "publishedLessonOther": "{{count}} published lessons",
     "noLessons": "No lessons have been published for this course yet."
   },
+  "publisherEditor": {
+    "indexIntro": "Publishers with published book reviews."
+  },
   "authorEditor": {
     "indexIntro": "Authors with published book reviews.",
     "directoryLabel": "Authors sorted alphabetically",

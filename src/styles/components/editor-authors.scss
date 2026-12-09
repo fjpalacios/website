@@ -1,6 +1,7 @@
 @use "../design/tokens" as editor;
 @use "../variables" as vars;
 @use "./_editor-books-frame" as frame;
+@use "./editor-taxonomy-directory";
 
 .editor-authors,
 .editor-author-detail {
@@ -46,69 +47,6 @@
 }
 
 .editor-authors {
-  &__directory {
-    .taxonomy-list-grouped {
-      margin: 0;
-      padding: 16px 0;
-      border: 0;
-      border-block-start: 1px solid var(--editor-rule);
-    }
-
-    .letter-section {
-      &:not(:first-child) {
-        margin-block-start: 24px;
-      }
-
-      &__header {
-        margin: 0 0 12px;
-        padding-block-end: 8px;
-        border-color: var(--editor-rule);
-        color: var(--editor-accent);
-        font-size: 14px;
-        letter-spacing: 0.08em;
-      }
-
-      &__items {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px 16px;
-        margin-block-start: 0;
-      }
-    }
-
-    .taxonomy-item {
-      display: flex;
-      min-inline-size: 0;
-      flex-direction: column;
-      gap: 0;
-
-      &__name {
-        display: inline-flex;
-        align-items: center;
-        min-block-size: 44px;
-        color: var(--editor-foreground);
-        overflow-wrap: anywhere;
-        text-decoration-color: var(--editor-rule);
-        text-underline-offset: 3px;
-
-        &:hover {
-          color: var(--editor-accent);
-        }
-
-        &:focus-visible {
-          outline: 2px solid var(--editor-focus);
-          outline-offset: 3px;
-        }
-      }
-
-      &__count {
-        color: var(--editor-muted);
-        font-size: 11px;
-        opacity: 1;
-      }
-    }
-  }
-
   &__empty {
     padding-block: 20px;
     border-block: 1px solid var(--editor-rule);
@@ -305,10 +243,6 @@
 }
 
 @media (max-width: vars.$breakpoint-mobile-max) {
-  .editor-authors__directory .letter-section__items {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .editor-author-detail__columns {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;

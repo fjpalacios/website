@@ -10,31 +10,24 @@
  * Used by the unified router for both EN and ES variants.
  */
 
-import Breadcrumbs from "@components/Breadcrumbs.astro";
-import JsonLd from "@components/JsonLd.astro";
-import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import { buildArticleAlternates } from "@components/shell/editorHead";
+import EditorPublisherBooks from "@components/shell/EditorPublisherBooks.astro";
+import { getAlternateLang } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildPublisherUrl, buildPublishersIndexUrl } from "@utils/routes";
 import type { CollectionEntry } from "astro:content";
 
 import type { ContactItem } from "@/types/content";
+import type { BookSummary } from "@/utils/blog";
 import type { Language } from "@/utils/routes";
 import { generateItemListSchema } from "@/utils/schemas/itemList";
 
 interface Props {
   lang: Language;
   taxonomyItem: CollectionEntry<"publishers">;
-  content: Array<{
-    type: string;
-    title: string;
-    slug: string;
-    excerpt: string;
-    publishedAt: Date;
-  }>;
+  content: BookSummary[];
   currentPage: number;
   totalPages: number;
   totalItems: number; // Total items across all pages
@@ -54,14 +47,34 @@ const {
 } = Astro.props;
 
 const pageTitle = `${t(lang, "pages.publisher")}: ${publisher.data.name}`;
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const basePath = buildPublisherUrl(lang, publisher.data.publisher_slug);
-
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const translationSlug = publisher.data.i18n;
+const alternateUrl = `${siteUrl}${buildPublisherUrl(alternateLang, translationSlug ?? publisher.data.publisher_slug)}/`;
 // SEO description
 const translationKey = totalItems === 1 ? "taxonomy.publisher.bookCount_one" : "taxonomy.publisher.bookCount_other";
 const fallbackDescription = t(lang, translationKey)
   .replace("{{count}}", totalItems.toString())
   .replace("{{name}}", publisher.data.name);
 const description = publisher.data.description || fallbackDescription;
+const head = {
+  title: fullTitle,
+  description,
+  canonical,
+  alternates: hasTargetContent ? buildArticleAlternates(lang, canonical, alternateUrl) : [],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
 
 // Build breadcrumbs
 const breadcrumbs: BreadcrumbItem[] = [
@@ -89,21 +102,43 @@ const itemListSchema = generateItemListSchema(
 );
 ---
 
-<Layout lang={lang} title={pageTitle} description={description} contact={contact} hasTargetContent={hasTargetContent}>
-  <JsonLd slot="schema" schema={itemListSchema} />
-  <JsonLd slot="schema" schema={breadcrumbSchema} />
-
-  <Breadcrumbs items={breadcrumbs} lang={lang} />
-  <Title title={pageTitle} srOnly={true} useAsPagefindTitle={true} headingLevel="h1" />
-
-  <!-- Short indexable description for Pagefind -->
-  <p class="sr-only" aria-hidden="true">
-    {description}
-  </p>
-
-  <div data-pagefind-ignore="all">
-    <PostList posts={content} lang={lang} />
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="publishers"
+  activeFile={`${publisher.data.publisher_slug}.md`}
+  hasTargetContent={hasTargetContent}
+  translationSlug={translationSlug}
+  extraJsonLd={{ "@context": "https://schema.org", "@graph": [itemListSchema, breadcrumbSchema] }}
+>
+  <article class="editor-publisher-detail" data-editor-publisher-detail>
+    <nav
+      class="editor-publisher-detail__breadcrumbs"
+      aria-label={t(lang, "breadcrumbs.ariaLabel")}
+      data-pagefind-ignore
+    >
+      <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+      <span aria-hidden="true">/</span>
+      <a href={buildPublishersIndexUrl(lang)}>{t(lang, "pages.publishers")}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{publisher.data.name}</span>
+    </nav>
+    <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+      {pageTitle}
+    </span>
+    <header class="editor-publisher-detail__header">
+      <h1>{publisher.data.name}</h1>
+    </header>
+    <p class="sr-only" aria-hidden="true">
+      {description}
+    </p>
+    <EditorPublisherBooks
+      books={content}
+      lang={lang}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      basePath={basePath}
+    />
+  </article>
+</EditorShell>

@@ -176,13 +176,10 @@ test.describe("Taxonomy Routes - Publishers", () => {
     // Page should load successfully
     await expect(page).toHaveTitle(/Plaza/i);
 
-    // Should have books by this publisher
-    const bookCards = page.locator(".blog__grid__post");
-    await expect(bookCards.first()).toBeVisible();
-
-    // Should have publisher heading (h1 inside sr-only div, visually hidden)
-    const publisherHeading = page.locator(".sr-only h1").first();
-    await expect(publisherHeading).toContainText(/Plaza/i);
+    // Publisher reviews reuse the Books index row without adding Books-only controls.
+    const bookRows = page.locator("[data-editor-publisher-detail] [data-book-row]");
+    await expect(bookRows.first()).toBeVisible();
+    await expect(page.locator("[data-editor-publisher-detail] h1")).toContainText(/Plaza/i);
   });
 });
 
@@ -462,8 +459,7 @@ test.describe("Route Performance", () => {
 
 test.describe("h1.sr-only presence", () => {
   const pages = [
-    // Taxonomy list pages
-    { url: "/es/editoriales/", label: "publishers list" },
+    // Legacy taxonomy list pages
     { url: "/es/generos/", label: "genres list" },
     // Static pages
     { url: "/es/feeds/", label: "feeds" },
@@ -487,6 +483,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/tutoriales/", label: "tutorials list", heading: "Tutoriales" },
     { url: "/es/categorias/", label: "categories list", heading: "Categorías" },
     { url: "/es/autores/", label: "authors list", heading: "Autores" },
+    { url: "/es/editoriales/", label: "publishers list", heading: "Editoriales" },
   ];
 
   for (const { url, label, heading } of editorPages) {
