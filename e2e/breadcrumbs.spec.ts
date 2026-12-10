@@ -181,6 +181,96 @@ test.describe("Breadcrumbs", () => {
     });
   });
 
+  test("aligns About breadcrumbs and matches Tutorial breadcrumb link states", async ({ page }) => {
+    const aboutNav = "nav.editor-about__breadcrumbs";
+    const tutorialNav = "nav.editor-tutorial-masthead__breadcrumbs";
+    const bookNav = "nav.editor-book__breadcrumbs";
+    const inspect = async (route: string, selector: string, width: number) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await page.evaluate(() => document.fonts.ready);
+      return page.locator(selector).evaluate((nav) => {
+        const link = nav.querySelector("a");
+        if (!link) throw new Error("Breadcrumb link not found");
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const textRect = range.getBoundingClientRect();
+        const style = getComputedStyle(link);
+        return {
+          top: textRect.top,
+          lineHeight: style.lineHeight,
+          bodyLeadingRatio: (() => {
+            const about = document.querySelector(".editor-about");
+            if (!about) return null;
+            const bodyStyle = getComputedStyle(about);
+            return Number.parseFloat(bodyStyle.lineHeight) / Number.parseFloat(bodyStyle.fontSize);
+          })(),
+          idleColor: style.color,
+        };
+      });
+    };
+
+    for (const width of [1920, 320]) {
+      const about = await inspect("/es/acerca-de/", aboutNav, width);
+      const tutorial = await inspect("/es/tutoriales/llamar-a-otros-servicios", tutorialNav, width);
+      expect(Math.abs(about.top - tutorial.top)).toBeLessThan(1);
+      expect(about.lineHeight).toBe(tutorial.lineHeight);
+      expect(about.bodyLeadingRatio).toBeCloseTo(1.38, 2);
+    }
+
+    await page.setViewportSize({ width: 1920, height: 900 });
+    await page.goto("/es/tutoriales/llamar-a-otros-servicios", { waitUntil: "domcontentloaded" });
+    const tutorialLinks = page.locator(tutorialNav).locator("a");
+    const tutorialLink = tutorialLinks.first();
+    const tutorialIdleColor = await tutorialLink.evaluate((link) => getComputedStyle(link).color);
+    await tutorialLink.hover();
+    const tutorialHoverStyle = await tutorialLink.evaluate((link) => {
+      const style = getComputedStyle(link);
+      return {
+        color: style.color,
+        backgroundColor: style.backgroundColor,
+        textDecorationLine: style.textDecorationLine,
+        textUnderlineOffset: style.textUnderlineOffset,
+      };
+    });
+    await page.mouse.move(0, 0);
+    await page.keyboard.press("Tab");
+    await tutorialLink.focus();
+    await expect(tutorialLink).toHaveCSS("outline-style", "solid");
+    await expect(tutorialLink).toHaveCSS("outline-width", "2px");
+    await expect(tutorialLink).toHaveCSS("outline-offset", "3px");
+
+    await page.mouse.move(0, 0);
+    await page.goto("/es/libros/el-amante-japones-de-isabel-allende", { waitUntil: "domcontentloaded" });
+    const bookLinks = page.locator(bookNav).locator("a");
+    await expect(bookLinks).toHaveCount(2);
+    for (const link of await bookLinks.all()) {
+      await expect(link).toHaveCSS("color", tutorialIdleColor);
+      await expect(link).toHaveCSS("text-decoration-line", "none");
+      await link.hover();
+      await expect(link).toHaveCSS("color", tutorialHoverStyle.color);
+      await expect(link).toHaveCSS("text-decoration-line", tutorialHoverStyle.textDecorationLine);
+      await expect.soft(link).toHaveCSS("background-color", tutorialHoverStyle.backgroundColor);
+      await expect.soft(link).toHaveCSS("text-underline-offset", tutorialHoverStyle.textUnderlineOffset);
+      await page.mouse.move(0, 0);
+      await page.keyboard.press("Tab");
+      await link.focus();
+      await expect(link).toHaveCSS("outline-style", "solid");
+      await expect(link).toHaveCSS("outline-width", "2px");
+      await expect(link).toHaveCSS("outline-offset", "3px");
+      await expect(link).toBeFocused();
+      expect(await link.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+    }
+
+    await page.goto("/es/acerca-de/", { waitUntil: "domcontentloaded" });
+    const aboutLink = page.locator(aboutNav).locator("a").first();
+    await aboutLink.hover();
+    await expect(aboutLink).toHaveCSS("color", tutorialHoverStyle.color);
+    await expect(aboutLink).toHaveCSS("text-decoration-line", tutorialHoverStyle.textDecorationLine);
+    await expect.soft(aboutLink).toHaveCSS("background-color", tutorialHoverStyle.backgroundColor);
+    await expect.soft(aboutLink).toHaveCSS("text-underline-offset", tutorialHoverStyle.textUnderlineOffset);
+  });
+
   test.describe("Breadcrumb Navigation", () => {
     test("should navigate when clicking breadcrumb links", async ({ page }) => {
       await page.goto("/es/libros/area-81-de-stephen-king");

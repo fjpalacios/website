@@ -1,5 +1,6 @@
 @use "../variables" as vars;
 @use "../design/editor-reading" as editor-reading;
+@use "./_editor-publications-frame" as publications-frame;
 @use "./editor-books-frame" as books-frame;
 
 // One absolute basis for every `##`/`###`/`####` decoration in the reading buffer: the
@@ -22,7 +23,11 @@
   font-size: 13px;
 
   &__breadcrumbs {
-    @include books-frame.breadcrumbs;
+    @include publications-frame.breadcrumbs;
+
+    a[href]:not(:has(img, svg)):not([aria-current]):hover {
+      background-color: transparent;
+    }
   }
 
   &__masthead {
