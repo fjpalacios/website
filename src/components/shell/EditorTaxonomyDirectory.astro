@@ -20,14 +20,33 @@ type Props =
       kind: "series";
       itemsWithContent: Array<{ item: CollectionEntry<"series">; count: number }>;
       lang: LanguageKey;
+    }
+  | {
+      kind: "challenges";
+      itemsWithContent: Array<{ item: CollectionEntry<"challenges">; count: number }>;
+      lang: LanguageKey;
     };
 
 const { kind, itemsWithContent, lang } = Astro.props;
 const title = t(lang, `pages.${kind}`);
-const introKey = kind === "genres" ? "genreEditor" : kind === "publishers" ? "publisherEditor" : "seriesEditor";
+const introKey =
+  kind === "genres"
+    ? "genreEditor"
+    : kind === "publishers"
+      ? "publisherEditor"
+      : kind === "challenges"
+        ? "challengeEditor"
+        : "seriesEditor";
 const intro = t(lang, `${introKey}.indexIntro`);
 const emptyMessage = t(lang, `emptyState.${kind}`);
-const slugField = kind === "genres" ? "genre_slug" : kind === "publishers" ? "publisher_slug" : "series_slug";
+const slugField =
+  kind === "genres"
+    ? "genre_slug"
+    : kind === "publishers"
+      ? "publisher_slug"
+      : kind === "challenges"
+        ? "challenge_slug"
+        : "series_slug";
 ---
 
 <article
@@ -35,6 +54,7 @@ const slugField = kind === "genres" ? "genre_slug" : kind === "publishers" ? "pu
   data-editor-taxonomy-index={kind}
   data-editor-publishers-index={kind === "publishers" ? true : undefined}
   data-editor-series-index={kind === "series" ? true : undefined}
+  data-editor-challenges-index={kind === "challenges" ? true : undefined}
 >
   <nav
     class:list={["editor-taxonomy-index__breadcrumbs", kind === "publishers" && "editor-publishers__breadcrumbs"]}
@@ -73,6 +93,7 @@ const slugField = kind === "genres" ? "genre_slug" : kind === "publishers" ? "pu
       data-editor-taxonomy-empty={kind}
       data-editor-publishers-empty={kind === "publishers" ? true : undefined}
       data-editor-series-empty={kind === "series" ? true : undefined}
+      data-editor-challenges-empty={kind === "challenges" ? true : undefined}
     >
       <p>{emptyMessage}</p>
     </div>

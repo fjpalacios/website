@@ -124,6 +124,9 @@
   "seriesEditor": {
     "indexIntro": "Series with published book reviews."
   },
+  "challengeEditor": {
+    "indexIntro": "Challenges with published book reviews."
+  },
   "authorEditor": {
     "indexIntro": "Authors with published book reviews.",
     "directoryLabel": "Authors sorted alphabetically",

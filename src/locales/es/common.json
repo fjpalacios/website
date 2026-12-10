@@ -124,6 +124,9 @@
   "seriesEditor": {
     "indexIntro": "Series con reseñas de libros publicadas."
   },
+  "challengeEditor": {
+    "indexIntro": "Retos con reseñas de libros publicadas."
+  },
   "authorEditor": {
     "indexIntro": "Autores con reseñas de libros publicadas.",
     "directoryLabel": "Autores ordenados alfabéticamente",

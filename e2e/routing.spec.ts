@@ -205,6 +205,23 @@ test.describe("Taxonomy Routes - Categories", () => {
   });
 });
 
+test.describe("Taxonomy Routes - Challenges", () => {
+  test("should render the Spanish challenges directory and existing paginated detail routes in the editor shell", async ({
+    page,
+  }) => {
+    await page.goto("/es/retos/");
+    await expect(page.locator('.shell[data-editor-route="challenges"]')).toBeVisible();
+    await expect(page.locator("[data-editor-taxonomy-index='challenges'] h1")).toHaveText("Retos");
+
+    for (const route of ["/es/retos/reto-lectura-2016/pagina/2/", "/es/retos/clasicos/pagina/5/"]) {
+      await page.goto(route);
+      await expect(page.locator("[data-editor-challenges-detail] h1")).toBeVisible();
+      await expect(page.locator("[data-editor-challenges-detail] [data-book-row]").first()).toBeVisible();
+      await expect(page).toHaveURL(route);
+    }
+  });
+});
+
 test.describe("Taxonomy Routes - Series", () => {
   test("should render the Spanish Series directory and detail in the editor shell", async ({ page }) => {
     await page.goto("/es/series/");
@@ -498,6 +515,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/editoriales/", label: "publishers list", heading: "Editoriales" },
     { url: "/es/generos/", label: "genres list", heading: "Géneros" },
     { url: "/es/series/", label: "series list", heading: "Series" },
+    { url: "/es/retos/", label: "challenges list", heading: "Retos" },
   ];
 
   for (const { url, label, heading } of editorPages) {
@@ -520,6 +538,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/editoriales/plaza-janes/", label: "publisher detail" },
     { url: "/es/generos/terror/", label: "genre detail" },
     { url: "/es/series/fjallbacka/", label: "series detail" },
+    { url: "/es/retos/reto-lectura-2017/", label: "challenge detail" },
   ];
 
   for (const { url, label } of detailPages) {
