@@ -289,10 +289,10 @@ for (const lang of ["es", "en"] as const) {
       await expect(page.locator(".language-switcher")).toBeHidden();
     });
 
-    test("leaves the legacy language switcher as its existing button", async ({ page }) => {
+    test("uses a native language link on About", async ({ page }) => {
       await page.goto(`/${lang}/${lang === "es" ? "acerca-de" : "about"}`);
-      const switcher = page.locator(".language-switcher");
-      await expect(switcher).toHaveRole("button");
+      const switcher = page.locator(".shell__language a");
+      await expect(switcher).toHaveAttribute("href", lang === "es" ? "/en/about" : "/es/acerca-de");
       await expect(switcher).toHaveAttribute("data-lang-url");
     });
 
@@ -433,9 +433,10 @@ for (const lang of ["es", "en"] as const) {
       await links.nth(1).click();
       await expect(page).toHaveURL(new RegExp(`/${lang}/${lang === "es" ? "acerca-de" : "about"}/?$`));
       await expect(page.locator("main")).toHaveCount(1);
-      const aboutPagefindBody = page.locator("[data-pagefind-body]");
+      const aboutPagefindBody = page.locator("main[data-pagefind-body]");
       await expect(aboutPagefindBody).toHaveCount(1);
-      await expect(aboutPagefindBody.locator("main")).toHaveCount(1);
+      await expect(page.locator("main")).toHaveCount(1);
+      await expect(aboutPagefindBody.locator(".editor-about")).toHaveCount(1);
       expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(768);
       await context.close();
     });

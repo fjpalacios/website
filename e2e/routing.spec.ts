@@ -492,7 +492,6 @@ test.describe("h1.sr-only presence", () => {
   const pages = [
     // Static pages
     { url: "/es/feeds/", label: "feeds" },
-    { url: "/es/acerca-de/", label: "about" },
   ];
 
   for (const { url, label } of pages) {
@@ -516,6 +515,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/generos/", label: "genres list", heading: "Géneros" },
     { url: "/es/series/", label: "series list", heading: "Series" },
     { url: "/es/retos/", label: "challenges list", heading: "Retos" },
+    { url: "/es/acerca-de/", label: "about", heading: "Sobre mí" },
   ];
 
   for (const { url, label, heading } of editorPages) {
