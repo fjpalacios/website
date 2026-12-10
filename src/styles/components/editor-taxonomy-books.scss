@@ -1,0 +1,61 @@
+@use "../design/tokens" as editor;
+@use "./_editor-books-frame" as frame;
+@use "./editor-books-index";
+
+.editor-taxonomy-detail {
+  @include frame.frame;
+
+  color: var(--editor-foreground);
+  font-family: editor.$font;
+
+  &__breadcrumbs {
+    @include frame.breadcrumbs;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--editor-accent);
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--editor-focus);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  &__header {
+    margin-block-end: 24px;
+
+    h1 {
+      @include frame.page-heading;
+
+      margin: 0;
+      color: var(--editor-foreground);
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      margin: 8px 0 0;
+      color: var(--editor-muted);
+      font-size: 12px;
+    }
+  }
+
+  &__empty {
+    padding-block: 20px;
+    border-block: 1px solid var(--editor-rule);
+    color: var(--editor-muted);
+  }
+
+  .editor-books-index {
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}

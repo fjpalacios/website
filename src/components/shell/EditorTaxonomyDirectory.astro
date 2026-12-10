@@ -5,43 +5,73 @@ import type { CollectionEntry } from "astro:content";
 
 import type { LanguageKey } from "@/config/languages";
 
-interface Props {
-  itemsWithContent: Array<{ item: CollectionEntry<"publishers">; count: number }>;
-  lang: LanguageKey;
-}
+type Props =
+  | {
+      kind: "genres";
+      itemsWithContent: Array<{ item: CollectionEntry<"genres">; count: number }>;
+      lang: LanguageKey;
+    }
+  | {
+      kind: "publishers";
+      itemsWithContent: Array<{ item: CollectionEntry<"publishers">; count: number }>;
+      lang: LanguageKey;
+    };
 
-const { itemsWithContent, lang } = Astro.props;
-const title = t(lang, "pages.publishers");
+const { kind, itemsWithContent, lang } = Astro.props;
+const title = t(lang, `pages.${kind}`);
+const isGenreIndex = kind === "genres";
+const intro = isGenreIndex ? t(lang, "genreEditor.indexIntro") : t(lang, "publisherEditor.indexIntro");
+const emptyMessage = isGenreIndex ? t(lang, "emptyState.genres") : t(lang, "emptyState.publishers");
 ---
 
-<article class="editor-publishers" data-editor-publishers-index>
-  <nav class="editor-publishers__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+<article
+  class:list={[`editor-${kind}`, "editor-taxonomy-index"]}
+  data-editor-taxonomy-index={kind}
+  data-editor-publishers-index={kind === "publishers" ? true : undefined}
+>
+  <nav
+    class:list={["editor-taxonomy-index__breadcrumbs", kind === "publishers" && "editor-publishers__breadcrumbs"]}
+    aria-label={t(lang, "breadcrumbs.ariaLabel")}
+    data-pagefind-ignore
+  >
     <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
     <span aria-hidden="true">/</span>
     <span aria-current="page">{title}</span>
   </nav>
 
-  <header class="editor-publishers__header">
+  <header class:list={["editor-taxonomy-index__header", kind === "publishers" && "editor-publishers__header"]}>
     <h1>{title}</h1>
-    {itemsWithContent.length > 0 && <p data-pagefind-ignore>{t(lang, "publisherEditor.indexIntro")}</p>}
+    {itemsWithContent.length > 0 && <p data-pagefind-ignore>{intro}</p>}
   </header>
 
   {itemsWithContent.length > 0 ? (
-    <section class="editor-publishers__directory editor-taxonomy-directory" data-pagefind-ignore="all">
+    <section
+      class:list={[
+        "editor-taxonomy-index__directory",
+        "editor-taxonomy-directory",
+        kind === "publishers" && "editor-publishers__directory",
+      ]}
+      data-pagefind-ignore="all"
+    >
       <TaxonomyListGrouped
         items={itemsWithContent}
         title={title}
         lang={lang}
-        routeKey="publishers"
-        slugField="publisher_slug"
+        routeKey={kind}
+        slugField={isGenreIndex ? "genre_slug" : "publisher_slug"}
       />
     </section>
   ) : (
-    <div class="editor-publishers__empty" data-pagefind-ignore="all" data-editor-publishers-empty>
-      <p>{t(lang, "emptyState.publishers")}</p>
+    <div
+      class:list={["editor-taxonomy-index__empty", kind === "publishers" && "editor-publishers__empty"]}
+      data-pagefind-ignore="all"
+      data-editor-taxonomy-empty={kind}
+      data-editor-publishers-empty={kind === "publishers" ? true : undefined}
+    >
+      <p>{emptyMessage}</p>
     </div>
   )}
 </article>
 <style lang="scss" is:global>
-  @use "@/styles/components/editor-publishers";
+  @use "@/styles/components/editor-taxonomy-index";
 </style>

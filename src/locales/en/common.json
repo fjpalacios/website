@@ -118,6 +118,9 @@
   "publisherEditor": {
     "indexIntro": "Publishers with published book reviews."
   },
+  "genreEditor": {
+    "indexIntro": "Genres with published book reviews."
+  },
   "authorEditor": {
     "indexIntro": "Authors with published book reviews.",
     "directoryLabel": "Authors sorted alphabetically",

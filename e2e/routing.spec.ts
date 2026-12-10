@@ -219,9 +219,10 @@ test.describe("Taxonomy Routes - Genres", () => {
     // Page should load successfully
     await expect(page).toHaveTitle(/Terror/);
 
-    // Should show books in this genre
-    const bookCards = page.locator(".blog__grid__post");
-    await expect(bookCards.first()).toBeVisible();
+    // The Genre detail uses the shared Books rows and retains native book destinations.
+    const firstBook = page.locator("[data-editor-genre-detail] [data-book-row] .editor-books-index__row-link").first();
+    await expect(firstBook).toBeVisible();
+    await expect(firstBook).toHaveAttribute("href", "/es/libros/frankenstein-de-mary-shelley");
   });
 });
 
@@ -459,8 +460,6 @@ test.describe("Route Performance", () => {
 
 test.describe("h1.sr-only presence", () => {
   const pages = [
-    // Legacy taxonomy list pages
-    { url: "/es/generos/", label: "genres list" },
     // Static pages
     { url: "/es/feeds/", label: "feeds" },
     { url: "/es/acerca-de/", label: "about" },
@@ -484,6 +483,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/categorias/", label: "categories list", heading: "Categorías" },
     { url: "/es/autores/", label: "authors list", heading: "Autores" },
     { url: "/es/editoriales/", label: "publishers list", heading: "Editoriales" },
+    { url: "/es/generos/", label: "genres list", heading: "Géneros" },
   ];
 
   for (const { url, label, heading } of editorPages) {

@@ -112,9 +112,9 @@ const itemListSchema = generateItemListSchema(
   translationSlug={translationSlug}
   extraJsonLd={{ "@context": "https://schema.org", "@graph": [itemListSchema, breadcrumbSchema] }}
 >
-  <article class="editor-publisher-detail" data-editor-publisher-detail>
+  <article class="editor-taxonomy-detail editor-publisher-detail" data-editor-publisher-detail>
     <nav
-      class="editor-publisher-detail__breadcrumbs"
+      class="editor-taxonomy-detail__breadcrumbs editor-publisher-detail__breadcrumbs"
       aria-label={t(lang, "breadcrumbs.ariaLabel")}
       data-pagefind-ignore
     >
@@ -127,7 +127,7 @@ const itemListSchema = generateItemListSchema(
     <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
       {pageTitle}
     </span>
-    <header class="editor-publisher-detail__header">
+    <header class="editor-taxonomy-detail__header editor-publisher-detail__header">
       <h1>{publisher.data.name}</h1>
     </header>
     <p class="sr-only" aria-hidden="true">
