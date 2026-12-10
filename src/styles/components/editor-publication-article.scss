@@ -134,6 +134,10 @@
   }
 }
 
+.shell[data-editor-route="posts"] .editor-publication-article__body {
+  padding-inline: 0;
+}
+
 .editor-publication-article__body {
   @include editor-reading.prose-measure;
 

@@ -78,4 +78,63 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
     await expect(page.locator("body")).not.toContainText("404 - Template Not Found");
     await expect(page.locator("body")).not.toContainText('contentType=""');
   });
+
+  test("ES publication article body overrides legacy padding on direct and client navigation", async ({ page }) => {
+    const verifyLegacyCascade = async (): Promise<void> => {
+      const articleTitle = page.locator(".shell main h1");
+      await expect(articleTitle).toHaveCount(1);
+      await expect(articleTitle).toContainText("Presentación del curso Node.js");
+
+      const layout = await page.locator(".editor-publication-article__body").evaluate((body) => {
+        const paragraph = body.querySelector("p");
+        const masthead = document.querySelector(".editor-publication-masthead");
+        if (!paragraph || !masthead) throw new Error("Publication article content is incomplete");
+
+        const legacyStyle = document.createElement("style");
+        legacyStyle.textContent = ".text-area { margin-bottom: 20px; padding: 0 20px; }";
+        document.head.append(legacyStyle);
+
+        const bodyRect = body.getBoundingClientRect();
+        const paragraphRect = paragraph.getBoundingClientRect();
+        const mastheadRect = masthead.getBoundingClientRect();
+        const style = getComputedStyle(body);
+
+        return {
+          paddingLeft: style.paddingLeft,
+          paddingRight: style.paddingRight,
+          marginBottom: style.marginBottom,
+          bodyLeft: bodyRect.left,
+          paragraphLeft: paragraphRect.left,
+          mastheadLeft: mastheadRect.left,
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+        };
+      });
+
+      expect(layout.paddingLeft).toBe("0px");
+      expect(layout.paddingRight).toBe("0px");
+      expect(layout.marginBottom).toBe("20px");
+      expect(layout.paragraphLeft).toBeCloseTo(layout.bodyLeft, 1);
+      expect(layout.bodyLeft).toBeCloseTo(layout.mastheadLeft, 1);
+      expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+    };
+
+    for (const width of [320, 1216]) {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto("/es/publicaciones/presentacion-curso-nodejs-para-backend");
+      expect(response?.status()).toBe(200);
+      await verifyLegacyCascade();
+    }
+
+    await page.setViewportSize({ width: 1216, height: 900 });
+    await page.goto("/es/publicaciones/pagina/2/");
+    await page.evaluate(() => {
+      Object.assign(window, { __publicationPaddingNavigationProbe: true });
+    });
+    await page.locator('a[href*="presentacion-curso-nodejs-para-backend"]').first().click();
+    await expect(page).toHaveURL(/\/es\/publicaciones\/presentacion-curso-nodejs-para-backend\/?$/);
+    await expect(page).toHaveTitle(/Presentación del curso Node\.js/);
+    expect(await page.evaluate(() => Reflect.get(window, "__publicationPaddingNavigationProbe"))).toBe(true);
+    await verifyLegacyCascade();
+  });
 });
