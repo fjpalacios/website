@@ -94,6 +94,7 @@
 
 .editor-publication-article__body.editor-tutorial-reading__body {
   @include editor-reading.prose-measure;
+  padding-inline: 0;
   font-size: inherit;
 
   h2,

@@ -79,6 +79,61 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
     await expect(page.locator("body")).not.toContainText('contentType=""');
   });
 
+  test("ES tutorial article body overrides legacy padding on direct and client navigation", async ({ page }) => {
+    const verifyLegacyCascade = async (): Promise<void> => {
+      const articleTitle = page.locator(".shell main h1");
+      await expect(articleTitle).toHaveCount(1);
+      await expect(articleTitle).toContainText("Llamar a otros servicios");
+
+      const layout = await page.locator(".editor-tutorial-reading__body").evaluate((body) => {
+        const paragraph = body.querySelector("p");
+        if (!paragraph) throw new Error("Tutorial article content is incomplete");
+
+        const legacyStyle = document.createElement("style");
+        legacyStyle.textContent = ".text-area { margin-bottom: 20px; padding: 0 20px; }";
+        document.head.append(legacyStyle);
+
+        const paragraphRect = paragraph.getBoundingClientRect();
+        const titleRect = document.querySelector(".shell main h1")!.getBoundingClientRect();
+        const style = getComputedStyle(body);
+
+        return {
+          paddingLeft: style.paddingLeft,
+          paddingRight: style.paddingRight,
+          marginBottom: style.marginBottom,
+          paragraphLeft: paragraphRect.left,
+          titleLeft: titleRect.left,
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+        };
+      });
+
+      expect(layout.paddingLeft).toBe("0px");
+      expect(layout.paddingRight).toBe("0px");
+      expect(layout.marginBottom).toBe("20px");
+      expect(layout.paragraphLeft).toBeCloseTo(layout.titleLeft, 1);
+      expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+    };
+
+    for (const width of [320, 1216]) {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto("/es/tutoriales/llamar-a-otros-servicios");
+      expect(response?.status()).toBe(200);
+      await verifyLegacyCascade();
+    }
+
+    await page.setViewportSize({ width: 1216, height: 900 });
+    await page.goto("/es/tutoriales/");
+    await page.evaluate(() => {
+      Object.assign(window, { __tutorialPaddingNavigationProbe: true });
+    });
+    await page.locator('a[href*="llamar-a-otros-servicios"]').first().click();
+    await expect(page).toHaveURL(/\/es\/tutoriales\/llamar-a-otros-servicios\/?$/);
+    await expect(page).toHaveTitle(/Llamar a otros servicios/);
+    expect(await page.evaluate(() => Reflect.get(window, "__tutorialPaddingNavigationProbe"))).toBe(true);
+    await verifyLegacyCascade();
+  });
+
   test("ES publication article body overrides legacy padding on direct and client navigation", async ({ page }) => {
     const verifyLegacyCascade = async (): Promise<void> => {
       const articleTitle = page.locator(".shell main h1");
