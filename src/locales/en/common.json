@@ -121,6 +121,9 @@
   "genreEditor": {
     "indexIntro": "Genres with published book reviews."
   },
+  "seriesEditor": {
+    "indexIntro": "Series with published book reviews."
+  },
   "authorEditor": {
     "indexIntro": "Authors with published book reviews.",
     "directoryLabel": "Authors sorted alphabetically",

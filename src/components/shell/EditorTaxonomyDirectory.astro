@@ -15,19 +15,26 @@ type Props =
       kind: "publishers";
       itemsWithContent: Array<{ item: CollectionEntry<"publishers">; count: number }>;
       lang: LanguageKey;
+    }
+  | {
+      kind: "series";
+      itemsWithContent: Array<{ item: CollectionEntry<"series">; count: number }>;
+      lang: LanguageKey;
     };
 
 const { kind, itemsWithContent, lang } = Astro.props;
 const title = t(lang, `pages.${kind}`);
-const isGenreIndex = kind === "genres";
-const intro = isGenreIndex ? t(lang, "genreEditor.indexIntro") : t(lang, "publisherEditor.indexIntro");
-const emptyMessage = isGenreIndex ? t(lang, "emptyState.genres") : t(lang, "emptyState.publishers");
+const introKey = kind === "genres" ? "genreEditor" : kind === "publishers" ? "publisherEditor" : "seriesEditor";
+const intro = t(lang, `${introKey}.indexIntro`);
+const emptyMessage = t(lang, `emptyState.${kind}`);
+const slugField = kind === "genres" ? "genre_slug" : kind === "publishers" ? "publisher_slug" : "series_slug";
 ---
 
 <article
   class:list={[`editor-${kind}`, "editor-taxonomy-index"]}
   data-editor-taxonomy-index={kind}
   data-editor-publishers-index={kind === "publishers" ? true : undefined}
+  data-editor-series-index={kind === "series" ? true : undefined}
 >
   <nav
     class:list={["editor-taxonomy-index__breadcrumbs", kind === "publishers" && "editor-publishers__breadcrumbs"]}
@@ -53,20 +60,19 @@ const emptyMessage = isGenreIndex ? t(lang, "emptyState.genres") : t(lang, "empt
       ]}
       data-pagefind-ignore="all"
     >
-      <TaxonomyListGrouped
-        items={itemsWithContent}
-        title={title}
-        lang={lang}
-        routeKey={kind}
-        slugField={isGenreIndex ? "genre_slug" : "publisher_slug"}
-      />
+      <TaxonomyListGrouped items={itemsWithContent} title={title} lang={lang} routeKey={kind} slugField={slugField} />
     </section>
   ) : (
     <div
-      class:list={["editor-taxonomy-index__empty", kind === "publishers" && "editor-publishers__empty"]}
+      class:list={[
+        "editor-taxonomy-index__empty",
+        kind === "publishers" && "editor-publishers__empty",
+        kind === "series" && "editor-series__empty",
+      ]}
       data-pagefind-ignore="all"
       data-editor-taxonomy-empty={kind}
       data-editor-publishers-empty={kind === "publishers" ? true : undefined}
+      data-editor-series-empty={kind === "series" ? true : undefined}
     >
       <p>{emptyMessage}</p>
     </div>

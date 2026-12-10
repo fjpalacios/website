@@ -121,6 +121,9 @@
   "genreEditor": {
     "indexIntro": "Géneros con reseñas de libros publicadas."
   },
+  "seriesEditor": {
+    "indexIntro": "Series con reseñas de libros publicadas."
+  },
   "authorEditor": {
     "indexIntro": "Autores con reseñas de libros publicadas.",
     "directoryLabel": "Autores ordenados alfabéticamente",

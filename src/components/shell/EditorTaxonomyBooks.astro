@@ -14,9 +14,10 @@ interface Props {
   totalPages: number;
   basePath: string;
   indexPagination?: boolean;
+  seriesContext?: boolean;
 }
 
-const { books, lang, currentPage, totalPages, basePath, indexPagination = false } = Astro.props;
+const { books, lang, currentPage, totalPages, basePath, indexPagination = false, seriesContext = false } = Astro.props;
 const booksBySlug = new Map((await getAllBooksForLanguage(lang)).map((book) => [book.slug, book]));
 const booksWithAuthors = books.map((book) => ({
   ...book,
@@ -31,7 +32,7 @@ const booksWithAuthors = books.map((book) => ({
     data-pagefind-ignore={indexPagination ? "all" : undefined}
   >
     {booksWithAuthors.map((book, index) => (
-      <EditorBookIndexRow book={book} lang={lang} eager={index === 0} />
+      <EditorBookIndexRow book={book} lang={lang} eager={index === 0} seriesContext={seriesContext} />
     ))}
   </ol>
   <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />

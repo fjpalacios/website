@@ -27,7 +27,8 @@ interface Props {
   contact: ContactItem[];
   head?: EditorHead;
   preloadImage?: string;
-  activeRoute?: "authors" | "books" | "categories" | "courses" | "genres" | "posts" | "publishers" | "tutorials";
+  activeRoute?:
+    "authors" | "books" | "categories" | "courses" | "genres" | "posts" | "publishers" | "series" | "tutorials";
   activeFile?: string;
   hasTargetContent?: boolean;
   translationSlug?: string;

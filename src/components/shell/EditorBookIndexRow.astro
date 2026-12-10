@@ -1,5 +1,6 @@
 ---
 import OptimizedImage from "@components/OptimizedImage.astro";
+import { t } from "@locales";
 import { getBookCoverImage } from "@utils/imageImports";
 import { buildBookUrl } from "@utils/routes";
 
@@ -10,9 +11,10 @@ interface Props {
   book: BookSummary;
   lang: LanguageKey;
   eager?: boolean;
+  seriesContext?: boolean;
 }
 
-const { book, lang, eager = false } = Astro.props;
+const { book, lang, eager = false, seriesContext = false } = Astro.props;
 const dateLabel = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
   day: "2-digit",
   month: "short",
@@ -20,8 +22,22 @@ const dateLabel = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
 }).format(book.date);
 const cover = getBookCoverImage(book.physicalCover, lang);
 const authorSuffix = book.authorName ? (lang === "es" ? `, de ${book.authorName}` : `, by ${book.authorName}`) : "";
-const displayTitle =
-  authorSuffix && book.title.endsWith(authorSuffix) ? book.title.slice(0, -authorSuffix.length) : book.title;
+const authorSeparator = lang === "es" ? ", de " : ", by ";
+const normalizeInitialSpacing = (name: string): string => name.replace(/\b(\p{Lu})\.\s+(?=\p{Lu}\.)/gu, "$1.");
+const seriesSuffixIndex = book.title.lastIndexOf(authorSeparator);
+const seriesSuffix = seriesSuffixIndex < 0 ? "" : book.title.slice(seriesSuffixIndex + authorSeparator.length);
+const hasSeriesAuthorSuffix =
+  seriesContext &&
+  Boolean(book.authorName) &&
+  seriesSuffixIndex >= 0 &&
+  normalizeInitialSpacing(seriesSuffix) === normalizeInitialSpacing(book.authorName ?? "");
+const displayTitle = seriesContext
+  ? hasSeriesAuthorSuffix
+    ? book.title.slice(0, seriesSuffixIndex)
+    : book.title
+  : authorSuffix && book.title.endsWith(authorSuffix)
+    ? book.title.slice(0, -authorSuffix.length)
+    : book.title;
 ---
 
 <li class="editor-books-index__row" data-book-row>
@@ -40,6 +56,11 @@ const displayTitle =
     <span class="editor-books-index__book">
       <span class="editor-books-index__title">{displayTitle}</span>
       {book.authorName && <span class="editor-books-index__author">{book.authorName}</span>}
+      {seriesContext && book.series_order !== undefined && (
+        <span class="editor-books-index__series-order" data-series-order={book.series_order}>
+          {t(lang, "editorPublications.orderContext").replace("{{order}}", String(book.series_order))}
+        </span>
+      )}
     </span>
     <time class="editor-books-index__date" datetime={book.date.toISOString()}>
       {dateLabel}

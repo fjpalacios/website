@@ -1,15 +1,7 @@
 ---
-/**
- * Series List Page Template
- * Phase 3: Unified i18n Routing System
- *
- * Displays all series with book counts, sorted alphabetically.
- * Used by the unified router for both EN and ES variants.
- */
-
-import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import EditorTaxonomyDirectory from "@components/shell/EditorTaxonomyDirectory.astro";
+import { getAlternateLang } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
 
@@ -18,43 +10,45 @@ import type { Language } from "@/utils/routes";
 
 interface Props {
   lang: Language;
-  itemsWithContent: Array<{
-    item: CollectionEntry<"series">;
-    count: number;
-  }>;
+  itemsWithContent: Array<{ item: CollectionEntry<"series">; count: number }>;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
 
 const { lang, itemsWithContent, contact, hasTargetContent } = Astro.props;
-
 const pageTitle = t(lang, "pages.series");
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const pageDescription = t(lang, "allSeries");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const head = {
+  title: fullTitle,
+  description: pageDescription,
+  canonical,
+  alternates: [
+    { hreflang: lang, href: canonical },
+    { hreflang: alternateLang, href: `${siteUrl}/${alternateLang}/series/` },
+  ],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description: pageDescription,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={pageDescription}
   contact={contact}
+  head={head}
+  activeRoute="series"
+  activeFile="series.md"
   hasTargetContent={hasTargetContent}
 >
-  <h1 class="sr-only">{pageTitle}</h1>
-  <Title title={pageTitle} icon="book-open" />
-
-  <div data-pagefind-ignore="all">
-    {itemsWithContent.length > 0 ? (
-      <TaxonomyListGrouped
-        items={itemsWithContent}
-        title={t(lang, "allSeries")}
-        lang={lang}
-        routeKey="series"
-        slugField="series_slug"
-      />
-    ) : (
-      <div class="empty-state">
-        <p>{t(lang, "emptyState.series")}</p>
-      </div>
-    )}
-  </div>
-</Layout>
+  <EditorTaxonomyDirectory kind="series" itemsWithContent={itemsWithContent} lang={lang} />
+</EditorShell>

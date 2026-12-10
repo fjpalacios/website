@@ -205,6 +205,19 @@ test.describe("Taxonomy Routes - Categories", () => {
   });
 });
 
+test.describe("Taxonomy Routes - Series", () => {
+  test("should render the Spanish Series directory and detail in the editor shell", async ({ page }) => {
+    await page.goto("/es/series/");
+    await expect(page.locator('.shell[data-editor-route="series"]')).toBeVisible();
+    await expect(page.locator("[data-editor-taxonomy-index='series'] h1")).toHaveText("Series");
+
+    await page.goto("/es/series/fjallbacka/");
+    await expect(page).toHaveTitle(/Series: Fjällbacka/);
+    await expect(page.locator("[data-editor-series-detail] h1")).toHaveText("Fjällbacka");
+    await expect(page.locator("[data-editor-series-detail] [data-book-row]").first()).toBeVisible();
+  });
+});
+
 test.describe("Taxonomy Routes - Genres", () => {
   test("should render genres list page", async ({ page }) => {
     await page.goto("/es/generos/");
@@ -484,6 +497,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/autores/", label: "authors list", heading: "Autores" },
     { url: "/es/editoriales/", label: "publishers list", heading: "Editoriales" },
     { url: "/es/generos/", label: "genres list", heading: "Géneros" },
+    { url: "/es/series/", label: "series list", heading: "Series" },
   ];
 
   for (const { url, label, heading } of editorPages) {
@@ -505,6 +519,7 @@ test.describe("h1.sr-only presence", () => {
     { url: "/es/autores/stephen-king/", label: "author detail" },
     { url: "/es/editoriales/plaza-janes/", label: "publisher detail" },
     { url: "/es/generos/terror/", label: "genre detail" },
+    { url: "/es/series/fjallbacka/", label: "series detail" },
   ];
 
   for (const { url, label } of detailPages) {
