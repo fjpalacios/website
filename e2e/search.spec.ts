@@ -236,9 +236,9 @@ test.describe("Search Functionality", () => {
       }
     }
 
-    test("legacy About keeps its existing search surface", async ({ page }) => {
+    test("legacy Privacy keeps its existing search surface", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 720 });
-      await page.goto("/es/acerca-de/");
+      await page.goto("/es/privacidad/");
       await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
       await expect(page.locator(".search-modal__content")).toHaveCSS("border-radius", "12px");
       await expect(page.locator(".search-modal__content")).toHaveCSS("background-color", "rgb(25, 39, 52)");

@@ -20,6 +20,72 @@ const pages = [
 ] as const;
 
 for (const pageCase of pages) {
+  test(`${pageCase.lang} About keeps its content readable in print`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(pageCase.route);
+    await page.emulateMedia({ media: "print" });
+
+    const title = page.locator(".editor-about > h1");
+    await expect(title).toHaveText(pageCase.title);
+    await expect(title).toBeVisible();
+    for (const section of pageCase.sections) {
+      await expect(page.getByRole("heading", { level: 2, name: section, exact: true })).toBeVisible();
+    }
+    const paragraphs = page.locator(".editor-about__section .buffer-doc__text p");
+    expect(await paragraphs.count()).toBeGreaterThan(0);
+    await expect(paragraphs.first()).toBeVisible();
+    const printText = await paragraphs.first().evaluate((element) => {
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      return {
+        text: element.textContent?.trim(),
+        fontSize: Number.parseFloat(style.fontSize),
+        lineHeight: Number.parseFloat(style.lineHeight),
+        color: style.color,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    expect(printText.text).toBeTruthy();
+    expect(printText.fontSize).toBeGreaterThanOrEqual(12);
+    expect(printText.lineHeight).toBeGreaterThanOrEqual(16);
+    expect(printText.color).not.toBe("rgba(0, 0, 0, 0)");
+    expect(printText.width).toBeGreaterThan(0);
+    expect(printText.height).toBeGreaterThan(0);
+
+    if (process.env.CAPTURE_DIR) {
+      await page.screenshot({ path: `${process.env.CAPTURE_DIR}/about-print-${pageCase.lang}.png`, fullPage: true });
+    }
+  });
+
+  test(`${pageCase.lang} About uses the editor search modal`, async ({ page }) => {
+    await page.route("**/pagefind/**", (route) => {
+      const pathname = new URL(route.request().url()).pathname;
+      if (/pagefind-ui\.(css|js)$/.test(pathname)) return route.continue();
+      return route.abort();
+    });
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(pageCase.route);
+    expect(new URL(page.url()).pathname).toBe(pageCase.route);
+
+    const modal = page.locator("#searchModal");
+    await expect(modal).toHaveAttribute("aria-hidden", "true");
+    await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+    await expect(modal).toHaveAttribute("aria-hidden", "false");
+
+    const dialog = page.locator(".search-modal__content");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveCSS("border-radius", "0px");
+    await expect(dialog).toHaveCSS("background-color", "rgb(17, 21, 28)");
+    const input = page.locator(".pagefind-ui__search-input");
+    await expect(input).toBeVisible();
+    await expect(input).toBeFocused({ timeout: 2000 });
+    await page.keyboard.press("Escape");
+    await expect(modal).toHaveAttribute("aria-hidden", "true");
+    expect(new URL(page.url()).pathname).toBe(pageCase.route);
+  });
+
   test(`${pageCase.lang} About matches the tutorial reading frame and heading styles`, async ({ page }) => {
     const referenceRoute = "/es/tutoriales/llamar-a-otros-servicios";
     for (const width of [1440, 1920, 320, 992]) {
