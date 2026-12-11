@@ -297,7 +297,7 @@
     "tutorials": "Tutorials Feed",
     "tutorialsDescription": "Tutorials about programming and software development",
     "whatIsRss": "What is RSS?",
-    "whatIsRssDescription": "RSS is a technology that allows you to subscribe to websites and receive updates automatically. You can use readers like Feedly, Inoreader or NewsBlur to manage your subscriptions.",
+    "whatIsRssDescription": "RSS lets you follow a site's updates in a feed reader. To subscribe, copy the link to the feed you want and add it to your reader.",
     "subscribeButton": "Subscribe"
   },
   "footer": {
