@@ -27,6 +27,7 @@
 @use "../components/editor-explorer";
 @use "../components/editor-search";
 @use "../components/editor-books-index";
+@use "../components/editor-blockquote";
 @use "./shell" as shell-buffer;
 @use "./editor-book" as editor-book-page;
 

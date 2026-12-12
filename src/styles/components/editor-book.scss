@@ -195,6 +195,37 @@
   &__prose {
     @include editor-reading.prose-measure;
 
+    .spoiler {
+      transition: all 500ms cubic-bezier(0.25, 0.25, 0.75, 0.75);
+      color: transparent !important;
+      text-shadow: 0 0 5px var(--editor-foreground);
+
+      * {
+        color: transparent !important;
+        text-shadow: 0 0 5px var(--editor-foreground);
+        transition: all 500ms cubic-bezier(0.25, 0.25, 0.75, 0.75);
+      }
+
+      &:hover {
+        color: var(--editor-foreground) !important;
+        text-shadow: none;
+
+        * {
+          color: var(--editor-foreground) !important;
+          text-shadow: none;
+        }
+
+        em {
+          color: var(--editor-muted) !important;
+        }
+
+        strong,
+        code {
+          color: var(--editor-foreground) !important;
+        }
+      }
+    }
+
     > :first-child {
       margin-block-start: 0;
     }

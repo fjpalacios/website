@@ -238,6 +238,14 @@ test.describe("Editor book detail", () => {
   });
 
   test("reveals multiline spoiler text on hover and restores masking on mouse leave", async ({ page }, testInfo) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") consoleErrors.push(message.text());
+    });
+    page.on("pageerror", (error) => consoleErrors.push(error.message));
+    await page.route("**/pagefind/**", (route) =>
+      route.fulfill({ status: 200, body: "", contentType: "application/javascript" }),
+    );
     await page.emulateMedia({ reducedMotion: "reduce" });
 
     for (const theme of ["dark", "light"] as const) {
@@ -248,8 +256,16 @@ test.describe("Editor book detail", () => {
 
       const spoiler = page.locator(".editor-book__review .spoiler").first();
       const paragraph = spoiler.locator("xpath=..");
+      const nestedText = spoiler.locator("strong");
       await paragraph.scrollIntoViewIfNeeded();
+      await expect(spoiler).toHaveCSS("color", "rgba(0, 0, 0, 0)");
+      await expect(spoiler).not.toHaveCSS("text-shadow", "none");
+      await expect(nestedText).toHaveCSS("color", "rgba(0, 0, 0, 0)");
+      await expect(nestedText).not.toHaveCSS("text-shadow", "none");
       await paragraph.screenshot({ path: testInfo.outputPath(`multiline-spoiler-${theme}-masked.png`) });
+      await page.setViewportSize({ width: 320, height: 900 });
+      await paragraph.screenshot({ path: testInfo.outputPath(`multiline-spoiler-${theme}-masked-320.png`) });
+      await page.setViewportSize({ width: 1440, height: 900 });
       const fragment = await spoiler.evaluate((element) => {
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
         if (!walker.nextNode()) return null;
@@ -266,13 +282,23 @@ test.describe("Editor book detail", () => {
         .poll(() => spoiler.evaluate((element) => getComputedStyle(element).color))
         .not.toBe("rgba(0, 0, 0, 0)");
       await expect
-        .poll(() => spoiler.locator("strong").evaluate((element) => getComputedStyle(element).color))
+        .poll(() => nestedText.evaluate((element) => getComputedStyle(element).color))
         .not.toBe("rgba(0, 0, 0, 0)");
+      await expect.poll(() => nestedText.evaluate((element) => getComputedStyle(element).textShadow)).toBe("none");
       await paragraph.screenshot({ path: testInfo.outputPath(`multiline-spoiler-${theme}-revealed.png`) });
+      await page.setViewportSize({ width: 320, height: 900 });
+      await spoiler.hover();
+      await expect.poll(() => spoiler.evaluate((element) => getComputedStyle(element).textShadow)).toBe("none");
+      await paragraph.screenshot({ path: testInfo.outputPath(`multiline-spoiler-${theme}-revealed-320.png`) });
+      await page.setViewportSize({ width: 1440, height: 900 });
 
       await page.mouse.move(10, 10);
       await expect.poll(() => spoiler.evaluate((element) => getComputedStyle(element).textShadow)).not.toBe("none");
       await expect.poll(() => spoiler.evaluate((element) => getComputedStyle(element).color)).toBe("rgba(0, 0, 0, 0)");
+      await expect
+        .poll(() => nestedText.evaluate((element) => getComputedStyle(element).color))
+        .toBe("rgba(0, 0, 0, 0)");
+      await expect.poll(() => nestedText.evaluate((element) => getComputedStyle(element).textShadow)).not.toBe("none");
     }
 
     await page.goto("/es/libros/harry-potter-y-la-orden-del-fenix-de-j-k-rowling/");
@@ -283,9 +309,18 @@ test.describe("Editor book detail", () => {
     await inlineSpoiler.scrollIntoViewIfNeeded();
     const inlineStrong = inlineSpoiler.locator("strong");
     await inlineStrong.hover();
-    await expect(inlineSpoiler).toHaveCSS("color", "rgb(40, 75, 99)");
-    await expect(inlineStrong).toHaveCSS("color", "rgb(40, 75, 99)");
+    const foreground = await page.locator(".editor-book").evaluate((element) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--editor-foreground)";
+      element.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    await expect(inlineSpoiler).toHaveCSS("color", foreground);
+    await expect(inlineStrong).toHaveCSS("color", foreground);
     await inlineSpoiler.screenshot({ path: testInfo.outputPath("inline-spoiler-revealed.png") });
+    expect(consoleErrors).toEqual([]);
   });
 
   test("renders Kallocaína synopsis internal links and preserves its text", async ({ page }, testInfo) => {
