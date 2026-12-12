@@ -1,0 +1,113 @@
+---
+import Icon from "@components/Icon.astro";
+import Paginator from "@components/Paginator.astro";
+import EditorBookIndexRow from "@components/shell/EditorBookIndexRow.astro";
+import { t } from "@locales";
+
+import type { LanguageKey } from "@/config/languages";
+import type { BookSummary } from "@/utils/blog";
+
+interface Props {
+  books: BookSummary[];
+  lang: LanguageKey;
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+  shelfUrl: string;
+  statsUrl: string;
+}
+
+const { books, lang, currentPage, totalPages, basePath, shelfUrl, statsUrl } = Astro.props;
+const title = t(lang, "pages.books");
+const shelfLabel = t(lang, "bookStats.viewShelf");
+const statsLabel = t(lang, "bookStats.viewStats");
+---
+
+<div class="editor-books-index">
+  <nav class="editor-books-index__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")}>
+    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{title}</span>
+  </nav>
+
+  <header class="editor-books-index__header">
+    <h1>{title}</h1>
+    <nav class="editor-books-index__aux" aria-label={t(lang, "editorBooks.auxAria")} data-editor-books-aux>
+      <a href={shelfUrl}>
+        <Icon name="book-open" size="sm" aria-hidden="true" />
+        <span>{shelfLabel}</span>
+      </a>
+      <a href={statsUrl}>
+        <Icon name="target" size="sm" aria-hidden="true" />
+        <span>{statsLabel}</span>
+      </a>
+    </nav>
+  </header>
+
+  <article data-editor-books-index>
+    <div class="editor-books-index__list-boundary" data-pagefind-ignore>
+      {books.length > 0 ? (
+        <>
+          <ol class="editor-books-index__rows" aria-label={t(lang, "pageDescriptions.books")}>
+            {books.map((book, index) => (
+              <EditorBookIndexRow book={book} lang={lang} eager={index === 0} />
+            ))}
+          </ol>
+          <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
+        </>
+      ) : (
+        <div class="empty-state">
+          <p>{t(lang, "emptyState.books")}</p>
+        </div>
+      )}
+    </div>
+  </article>
+</div>
+
+<script>
+  interface IndexScrollState {
+    pathname: string;
+    top: number;
+  }
+
+  interface EditorBooksIndexHistoryState {
+    [key: string]: unknown;
+    editorBooksIndexScroll?: IndexScrollState;
+  }
+
+  const getScrollTarget = (): HTMLElement | null => {
+    const buffer = document.querySelector<HTMLElement>(".shell__buffer");
+    const workspace = document.querySelector<HTMLElement>(".shell__workspace");
+    if (buffer && workspace && getComputedStyle(buffer).overflowY === "auto") return buffer;
+    return workspace;
+  };
+
+  const getIndexHistoryState = (): EditorBooksIndexHistoryState => {
+    const state: unknown = history.state;
+    return state && typeof state === "object" ? (state as EditorBooksIndexHistoryState) : {};
+  };
+
+  window.addEventListener("pagehide", () => {
+    const target = getScrollTarget();
+    if (!target) return;
+    history.replaceState(
+      {
+        ...getIndexHistoryState(),
+        editorBooksIndexScroll: { pathname: location.pathname, top: target.scrollTop },
+      },
+      "",
+    );
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (!event.persisted && navigation?.type !== "back_forward") return;
+
+    const saved = getIndexHistoryState().editorBooksIndexScroll;
+    const target = getScrollTarget();
+    if (!target || saved?.pathname !== location.pathname || typeof saved.top !== "number") return;
+    requestAnimationFrame(() => {
+      target.scrollTop = saved.top;
+    });
+  });
+</script>

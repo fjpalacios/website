@@ -1,57 +1,76 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
+
+/**
+ * Book detail publishes its trail in `nav.editor-book__breadcrumbs` and the
+ * tutorial reading page in `nav.editor-tutorial-masthead__breadcrumbs`. Both
+ * render the same trail, so a case accepts either container instead of
+ * depending on one page template's class name.
+ */
+const BREADCRUMB_NAV = "nav.editor-book__breadcrumbs, nav.editor-tutorial-masthead__breadcrumbs";
+
+interface BreadcrumbTrail {
+  home: string;
+  homeHref: RegExp;
+  section: string;
+  sectionHref: RegExp;
+  current: string;
+}
+
+/**
+ * Asserts the full trail contract: home → section → current entry, in order,
+ * with literal separators that assistive technology skips, exact link targets
+ * and `aria-current` on the last, non-linked entry.
+ */
+async function expectBreadcrumbTrail(page: Page, trail: BreadcrumbTrail): Promise<void> {
+  const breadcrumbs = page.locator(BREADCRUMB_NAV);
+  await expect(breadcrumbs).toHaveCount(1);
+  await expect(breadcrumbs).toBeVisible();
+
+  const parts = breadcrumbs.locator("a, span");
+  await expect(parts).toHaveCount(5);
+
+  // Trail order: home, separator, section, separator, current page.
+  await expect(parts.nth(0)).toHaveText(trail.home);
+  await expect(parts.nth(0)).toHaveAttribute("href", trail.homeHref);
+  await expect(parts.nth(2)).toHaveText(trail.section);
+  await expect(parts.nth(2)).toHaveAttribute("href", trail.sectionHref);
+
+  // Separators are literal slashes and hidden from assistive technology.
+  await expect(parts.nth(1)).toHaveText("/");
+  await expect(parts.nth(3)).toHaveText("/");
+  await expect(parts.nth(1)).toHaveAttribute("aria-hidden", "true");
+  await expect(parts.nth(3)).toHaveAttribute("aria-hidden", "true");
+
+  // The current page closes the trail and is not a link.
+  await expect(breadcrumbs.locator("a")).toHaveCount(2);
+  await expect(parts.nth(4)).toHaveAttribute("aria-current", "page");
+  await expect(parts.nth(4)).toHaveText(trail.current);
+}
 
 test.describe("Breadcrumbs", () => {
   test.describe("Book Detail Pages", () => {
     test("should display breadcrumbs on Spanish book detail page", async ({ page }) => {
       await page.goto("/es/libros/area-81-de-stephen-king");
 
-      const breadcrumbs = page.locator("nav.breadcrumbs");
-      await expect(breadcrumbs).toBeVisible();
-
-      // Check breadcrumb items
-      const items = breadcrumbs.locator(".breadcrumbs__item");
-      await expect(items).toHaveCount(3);
-
-      // Home link
-      const homeLink = items.nth(0).locator("a.breadcrumbs__link");
-      await expect(homeLink).toHaveText("Inicio");
-      await expect(homeLink).toHaveAttribute("href", "/es");
-
-      // Books link
-      const booksLink = items.nth(1).locator("a.breadcrumbs__link");
-      await expect(booksLink).toHaveText("Libros");
-      await expect(booksLink).toHaveAttribute("href", "/es/libros");
-
-      // Current page (no link)
-      const currentPage = items.nth(2).locator(".breadcrumbs__current");
-      await expect(currentPage).toContainText("Área 81");
-      await expect(currentPage).toHaveAttribute("aria-current", "page");
+      await expectBreadcrumbTrail(page, {
+        home: "Inicio",
+        homeHref: /^\/es\/$/,
+        section: "Libros",
+        sectionHref: /^\/es\/libros$/,
+        current: "Área 81, de Stephen King",
+      });
     });
 
     test("should display breadcrumbs on another Spanish book detail page", async ({ page }) => {
       await page.goto("/es/libros/1984-de-george-orwell");
 
-      const breadcrumbs = page.locator("nav.breadcrumbs");
-      await expect(breadcrumbs).toBeVisible();
-
-      // Check breadcrumb items
-      const items = breadcrumbs.locator(".breadcrumbs__item");
-      await expect(items).toHaveCount(3);
-
-      // Home link
-      const homeLink = items.nth(0).locator("a.breadcrumbs__link");
-      await expect(homeLink).toHaveText("Inicio");
-      await expect(homeLink).toHaveAttribute("href", "/es");
-
-      // Books link
-      const booksLink = items.nth(1).locator("a.breadcrumbs__link");
-      await expect(booksLink).toHaveText("Libros");
-      await expect(booksLink).toHaveAttribute("href", "/es/libros");
-
-      // Current page (no link)
-      const currentPage = items.nth(2).locator(".breadcrumbs__current");
-      await expect(currentPage).toContainText("1984");
-      await expect(currentPage).toHaveAttribute("aria-current", "page");
+      await expectBreadcrumbTrail(page, {
+        home: "Inicio",
+        homeHref: /^\/es\/$/,
+        section: "Libros",
+        sectionHref: /^\/es\/libros$/,
+        current: "1984, de George Orwell",
+      });
     });
 
     test("should have BreadcrumbList schema on book detail page", async ({ page }) => {
@@ -101,53 +120,25 @@ test.describe("Breadcrumbs", () => {
     test("should display breadcrumbs on Spanish tutorial detail page", async ({ page }) => {
       await page.goto("/es/tutoriales/que-es-git");
 
-      const breadcrumbs = page.locator("nav.breadcrumbs");
-      await expect(breadcrumbs).toBeVisible();
-
-      // Check breadcrumb items
-      const items = breadcrumbs.locator(".breadcrumbs__item");
-      await expect(items).toHaveCount(3);
-
-      // Home link
-      const homeLink = items.nth(0).locator("a.breadcrumbs__link");
-      await expect(homeLink).toHaveText("Inicio");
-      await expect(homeLink).toHaveAttribute("href", "/es");
-
-      // Tutorials link
-      const tutorialsLink = items.nth(1).locator("a.breadcrumbs__link");
-      await expect(tutorialsLink).toHaveText("Tutoriales");
-      await expect(tutorialsLink).toHaveAttribute("href", "/es/tutoriales");
-
-      // Current page (no link)
-      const currentPage = items.nth(2).locator(".breadcrumbs__current");
-      await expect(currentPage).toHaveText("¿Qué es Git?");
-      await expect(currentPage).toHaveAttribute("aria-current", "page");
+      await expectBreadcrumbTrail(page, {
+        home: "Inicio",
+        homeHref: /^\/es$/,
+        section: "Tutoriales",
+        sectionHref: /^\/es\/tutoriales$/,
+        current: "¿Qué es Git?",
+      });
     });
 
     test("should display breadcrumbs on English tutorial detail page", async ({ page }) => {
       await page.goto("/en/tutorials/what-is-git/");
 
-      const breadcrumbs = page.locator("nav.breadcrumbs");
-      await expect(breadcrumbs).toBeVisible();
-
-      // Check breadcrumb items
-      const items = breadcrumbs.locator(".breadcrumbs__item");
-      await expect(items).toHaveCount(3);
-
-      // Home link
-      const homeLink = items.nth(0).locator("a.breadcrumbs__link");
-      await expect(homeLink).toHaveText("Home");
-      await expect(homeLink).toHaveAttribute("href", "/en");
-
-      // Tutorials link
-      const tutorialsLink = items.nth(1).locator("a.breadcrumbs__link");
-      await expect(tutorialsLink).toHaveText("Tutorials");
-      await expect(tutorialsLink).toHaveAttribute("href", "/en/tutorials");
-
-      // Current page (no link)
-      const currentPage = items.nth(2).locator(".breadcrumbs__current");
-      await expect(currentPage).toHaveText("What is Git?");
-      await expect(currentPage).toHaveAttribute("aria-current", "page");
+      await expectBreadcrumbTrail(page, {
+        home: "Home",
+        homeHref: /^\/en$/,
+        section: "Tutorials",
+        sectionHref: /^\/en\/tutorials$/,
+        current: "What is Git?",
+      });
     });
 
     test("should have BreadcrumbList schema on tutorial detail page", async ({ page }) => {
@@ -190,20 +181,116 @@ test.describe("Breadcrumbs", () => {
     });
   });
 
+  test("aligns About breadcrumbs and matches Tutorial breadcrumb link states", async ({ page }) => {
+    const aboutNav = "nav.editor-about__breadcrumbs";
+    const tutorialNav = "nav.editor-tutorial-masthead__breadcrumbs";
+    const bookNav = "nav.editor-book__breadcrumbs";
+    const inspect = async (route: string, selector: string, width: number) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await page.evaluate(() => document.fonts.ready);
+      return page.locator(selector).evaluate((nav) => {
+        const link = nav.querySelector("a");
+        if (!link) throw new Error("Breadcrumb link not found");
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const textRect = range.getBoundingClientRect();
+        const style = getComputedStyle(link);
+        return {
+          top: textRect.top,
+          lineHeight: style.lineHeight,
+          bodyLeadingRatio: (() => {
+            const about = document.querySelector(".editor-about");
+            if (!about) return null;
+            const bodyStyle = getComputedStyle(about);
+            return Number.parseFloat(bodyStyle.lineHeight) / Number.parseFloat(bodyStyle.fontSize);
+          })(),
+          idleColor: style.color,
+        };
+      });
+    };
+
+    for (const width of [1920, 320]) {
+      const about = await inspect("/es/acerca-de/", aboutNav, width);
+      const tutorial = await inspect("/es/tutoriales/llamar-a-otros-servicios", tutorialNav, width);
+      expect(Math.abs(about.top - tutorial.top)).toBeLessThan(1);
+      expect(about.lineHeight).toBe(tutorial.lineHeight);
+      expect(about.bodyLeadingRatio).toBeCloseTo(1.38, 2);
+    }
+
+    await page.setViewportSize({ width: 1920, height: 900 });
+    await page.goto("/es/tutoriales/llamar-a-otros-servicios", { waitUntil: "domcontentloaded" });
+    const tutorialLinks = page.locator(tutorialNav).locator("a");
+    const tutorialLink = tutorialLinks.first();
+    const tutorialIdleColor = await tutorialLink.evaluate((link) => getComputedStyle(link).color);
+    await tutorialLink.hover();
+    const tutorialHoverStyle = await tutorialLink.evaluate((link) => {
+      const style = getComputedStyle(link);
+      return {
+        color: style.color,
+        backgroundColor: style.backgroundColor,
+        textDecorationLine: style.textDecorationLine,
+        textUnderlineOffset: style.textUnderlineOffset,
+      };
+    });
+    await page.mouse.move(0, 0);
+    await page.keyboard.press("Tab");
+    await tutorialLink.focus();
+    await expect(tutorialLink).toHaveCSS("outline-style", "solid");
+    await expect(tutorialLink).toHaveCSS("outline-width", "2px");
+    await expect(tutorialLink).toHaveCSS("outline-offset", "3px");
+
+    await page.mouse.move(0, 0);
+    await page.goto("/es/libros/el-amante-japones-de-isabel-allende", { waitUntil: "domcontentloaded" });
+    const bookLinks = page.locator(bookNav).locator("a");
+    await expect(bookLinks).toHaveCount(2);
+    for (const link of await bookLinks.all()) {
+      await expect(link).toHaveCSS("color", tutorialIdleColor);
+      await expect(link).toHaveCSS("text-decoration-line", "none");
+      await link.hover();
+      await expect(link).toHaveCSS("color", tutorialHoverStyle.color);
+      await expect(link).toHaveCSS("text-decoration-line", tutorialHoverStyle.textDecorationLine);
+      await expect.soft(link).toHaveCSS("background-color", tutorialHoverStyle.backgroundColor);
+      await expect.soft(link).toHaveCSS("text-underline-offset", tutorialHoverStyle.textUnderlineOffset);
+      await page.mouse.move(0, 0);
+      await page.keyboard.press("Tab");
+      await link.focus();
+      await expect(link).toHaveCSS("outline-style", "solid");
+      await expect(link).toHaveCSS("outline-width", "2px");
+      await expect(link).toHaveCSS("outline-offset", "3px");
+      await expect(link).toBeFocused();
+      expect(await link.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+    }
+
+    await page.goto("/es/acerca-de/", { waitUntil: "domcontentloaded" });
+    const aboutLink = page.locator(aboutNav).locator("a").first();
+    await aboutLink.hover();
+    await expect(aboutLink).toHaveCSS("color", tutorialHoverStyle.color);
+    await expect(aboutLink).toHaveCSS("text-decoration-line", tutorialHoverStyle.textDecorationLine);
+    await expect.soft(aboutLink).toHaveCSS("background-color", tutorialHoverStyle.backgroundColor);
+    await expect.soft(aboutLink).toHaveCSS("text-underline-offset", tutorialHoverStyle.textUnderlineOffset);
+  });
+
   test.describe("Breadcrumb Navigation", () => {
     test("should navigate when clicking breadcrumb links", async ({ page }) => {
       await page.goto("/es/libros/area-81-de-stephen-king");
 
       // Click on "Libros" breadcrumb
-      await page.click(".breadcrumbs__item:nth-child(2) .breadcrumbs__link");
-      await expect(page).toHaveURL(/\/es\/libros$/);
+      const breadcrumbs = page.locator(BREADCRUMB_NAV);
+      const booksLink = breadcrumbs.locator('a[href="/es/libros"]');
+      await expect(booksLink).toHaveCount(1);
+      await expect(booksLink).toHaveText("Libros");
+
+      await booksLink.click();
+      await expect(page).toHaveURL(/\/es\/libros\/?$/);
       await expect(page).toHaveTitle(/Libros/);
     });
 
     test("should have correct aria-label for accessibility", async ({ page }) => {
       await page.goto("/es/libros/area-81-de-stephen-king");
 
-      const breadcrumbsNav = page.locator("nav.breadcrumbs");
+      const breadcrumbsNav = page.locator(BREADCRUMB_NAV);
+      await expect(breadcrumbsNav).toHaveCount(1);
       const ariaLabel = await breadcrumbsNav.getAttribute("aria-label");
 
       // Should have aria-label (either "breadcrumb" in EN or "migas de pan" in ES)
@@ -216,24 +303,20 @@ test.describe("Breadcrumbs", () => {
     test("should display arrow separators between breadcrumb items", async ({ page }) => {
       await page.goto("/es/libros/area-81-de-stephen-king");
 
-      // Check that separators are present (using CSS ::after content)
-      const items = page.locator(".breadcrumbs__item");
+      const breadcrumbs = page.locator(BREADCRUMB_NAV);
+      await expect(breadcrumbs).toHaveCount(1);
 
-      // First and second items should have separators (::after with →)
-      // Last item should NOT have separator
-      const firstItem = items.nth(0);
-      const secondItem = items.nth(1);
-      const lastItem = items.nth(2);
+      // Both separators are present and not exposed to assistive technology.
+      const separators = breadcrumbs.locator('span[aria-hidden="true"]');
+      await expect(separators).toHaveCount(2);
+      await expect(separators.nth(0)).toHaveText("/");
+      await expect(separators.nth(1)).toHaveText("/");
 
-      // We can't directly test ::after content with Playwright,
-      // but we can verify the structure is correct
-      await expect(firstItem).toBeVisible();
-      await expect(secondItem).toBeVisible();
-      await expect(lastItem).toBeVisible();
-
-      // Verify the last item doesn't have the same class pattern
-      // (it should only have .breadcrumbs__current, not a link)
-      await expect(lastItem.locator(".breadcrumbs__current")).toBeVisible();
+      // Only the two ancestors are links; the last entry is the current page.
+      await expect(breadcrumbs.locator("a")).toHaveCount(2);
+      const current = breadcrumbs.locator('[aria-current="page"]');
+      await expect(current).toHaveCount(1);
+      await expect(current).toHaveText("Área 81, de Stephen King");
     });
   });
 });

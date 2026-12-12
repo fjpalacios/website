@@ -1,7 +1,54 @@
 import { describe, it, expect } from "vitest";
+import { ZodError } from "zod";
 
-import { diffAdvisories } from "@/utils/auditDiff";
+import { diffAdvisories, hasRegression, parseBunAuditOutput } from "@/utils/auditDiff";
 import type { BunAuditReport } from "@/utils/auditDiff";
+
+/**
+ * Test-owned captures of `bun audit --json` stdout.
+ *
+ * These are static fixtures: no registry access and no live advisory
+ * state, so the parser boundary stays deterministic and its assertions
+ * cannot rot when advisories are published or fixed upstream.
+ */
+const BASE_AUDIT_STDOUT = `{
+  "postcss": [
+    {
+      "id": 1124288,
+      "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849",
+      "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading",
+      "severity": "high",
+      "vulnerable_versions": "<=8.5.17",
+      "cwe": ["CWE-22"],
+      "cvss": { "score": 7.5, "vectorString": null }
+    }
+  ]
+}`;
+
+const HEAD_AUDIT_STDOUT = `{
+  "brace-expansion": [
+    {
+      "id": 1124334,
+      "url": "https://github.com/advisories/GHSA-mh99-v99m-4gvg",
+      "title": "brace-expansion: DoS via unbounded expansion length",
+      "severity": "high",
+      "vulnerable_versions": "<=5.0.7",
+      "cwe": ["CWE-400", "CWE-770"],
+      "cvss": { "score": 7.5, "vectorString": null }
+    }
+  ],
+  "postcss": [
+    {
+      "id": 1124288,
+      "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849",
+      "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading",
+      "severity": "high",
+      "vulnerable_versions": "<=8.5.17",
+      "cwe": ["CWE-22"],
+      "cvss": { "score": 7.5, "vectorString": null }
+    }
+  ]
+}`;
 
 /**
  * Unit tests for auditDiff.
@@ -265,5 +312,58 @@ describe("hasRegression (PR-gate decision)", () => {
     };
     const head = {};
     expect(hasRegression(diffAdvisories(base, head))).toBe(false);
+  });
+});
+
+describe("parseBunAuditOutput (bun audit stdout boundary)", () => {
+  it("parses quiet-mode JSON stdout into a report", () => {
+    const report = parseBunAuditOutput(HEAD_AUDIT_STDOUT);
+    expect(Object.keys(report).sort()).toEqual(["brace-expansion", "postcss"]);
+    expect(report["brace-expansion"]?.[0]?.id).toBe(1124334);
+    expect(report["brace-expansion"]?.[0]?.severity).toBe("high");
+  });
+
+  it("parses stdout that carries bun log lines before the JSON payload", () => {
+    // When bun's log lines are merged into stdout, the banner precedes
+    // the JSON object. The parser must skip to it instead of failing.
+    const stdout = `bun audit v1.3.6 (d530ed99)\n\n${HEAD_AUDIT_STDOUT}\n`;
+    expect(parseBunAuditOutput(stdout)).toEqual(parseBunAuditOutput(HEAD_AUDIT_STDOUT));
+  });
+
+  it("throws a descriptive error when stdout has no JSON object", () => {
+    expect(() => parseBunAuditOutput("bun audit: no vulnerabilities found")).toThrow(
+      /Could not find JSON object in `bun audit --json` output/,
+    );
+  });
+
+  it("throws a descriptive error when the JSON payload is malformed", () => {
+    expect(() => parseBunAuditOutput('{ "postcss": [ }')).toThrow(/Failed to parse `bun audit --json` output/);
+  });
+
+  it("rejects output that drifts from the advisory schema", () => {
+    // A future `bun` shape change must fail loudly instead of passing
+    // an unvalidated report to the gate.
+    const drifted = `{
+      "postcss": [
+        {
+          "id": 1124288,
+          "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849",
+          "title": "PostCSS",
+          "severity": "HIGH",
+          "vulnerable_versions": "<=8.5.17",
+          "cwe": [],
+          "cvss": { "score": 7.5, "vectorString": null }
+        }
+      ]
+    }`;
+    expect(() => parseBunAuditOutput(drifted)).toThrow(ZodError);
+  });
+
+  it("drives the PR-gate decision from captured base and head audit output", () => {
+    const diff = diffAdvisories(parseBunAuditOutput(BASE_AUDIT_STDOUT), parseBunAuditOutput(HEAD_AUDIT_STDOUT));
+    expect(diff.newAdvisories.map((a) => a.packageName)).toEqual(["brace-expansion"]);
+    expect(diff.fixedAdvisories).toEqual([]);
+    expect(diff.unchangedHighCount).toBe(1);
+    expect(hasRegression(diff)).toBe(true);
   });
 });

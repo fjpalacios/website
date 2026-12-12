@@ -8,13 +8,22 @@ import path from "path";
 
 import { describe, expect, it } from "vitest";
 
-const TEMPLATES = [
+const TEMPLATES: {
+  name: string;
+  file: string;
+  optimizedVar: string;
+  rawCoverVar: string;
+  rawPathVar: string;
+  // Templates rendered through EditorShell hand the OG/Twitter image to a head builder.
+  headBuilder?: string;
+}[] = [
   {
     name: "TutorialsDetailPage",
     file: "../../pages-templates/tutorials/TutorialsDetailPage.astro",
     optimizedVar: "optimizedCoverImage",
     rawCoverVar: "coverImage",
     rawPathVar: "coverImagePath",
+    headBuilder: "buildTutorialArticleHead",
   },
   {
     name: "PostsDetailPage",
@@ -22,6 +31,7 @@ const TEMPLATES = [
     optimizedVar: "optimizedCoverImage",
     rawCoverVar: "coverImage",
     rawPathVar: "coverImagePath",
+    headBuilder: "buildPostsArticleHead",
   },
 ];
 
@@ -41,16 +51,14 @@ describe("Detail page templates — cover image URL for meta tags", () => {
         expect(content).toMatch(/getImage\s*\(\s*\{[^}]*src:\s*coverImage[^}]*format:\s*["']webp["'][^}]*\}\s*\)/);
       });
 
-      it("should use optimized WebP src for preloadImage prop", () => {
+      it("should use optimized WebP src for the OG/Twitter image (Layout image prop or article head)", () => {
         const content = fs.readFileSync(filePath, "utf-8");
 
-        expect(content).toMatch(new RegExp(`preloadImage=\\{${template.optimizedVar}\\.src\\}`));
-      });
-
-      it("should use optimized WebP src for Layout image prop (OG/Twitter meta)", () => {
-        const content = fs.readFileSync(filePath, "utf-8");
-
-        expect(content).toMatch(new RegExp(`image=\\{${template.optimizedVar}\\.src\\}`));
+        if (template.headBuilder) {
+          expect(content).toMatch(new RegExp(`${template.headBuilder}\\([^;]*?${template.optimizedVar}\\.src,`, "s"));
+        } else {
+          expect(content).toMatch(new RegExp(`image=\\{${template.optimizedVar}\\.src\\}`));
+        }
       });
 
       it("should use optimized WebP src for JSON-LD schema image field", () => {

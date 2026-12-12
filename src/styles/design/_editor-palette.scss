@@ -1,0 +1,60 @@
+@use "sass:color";
+
+@use "tokens" as editor;
+
+// Runtime screen palette for the shared editor shell and CV. Dark values retain
+// the existing editor tokens; light values follow the CV's print-paper roles.
+:root {
+  color-scheme: dark;
+  --editor-page: #{editor.$surface};
+  --editor-canvas: #{editor.$ink};
+  --editor-surface: #{editor.$surface};
+  --editor-foreground: #{editor.$paper};
+  --editor-chrome-foreground: #{editor.$paper};
+  --editor-muted: #{editor.$line};
+  --editor-rule: #{editor.$muted};
+  --editor-accent: #{editor.$accent};
+  --editor-accent-contrast: #{editor.$surface};
+  --editor-selection: #{editor.$ink};
+  --editor-tint: #{editor.$tint};
+  --editor-focus: #{editor.$focus-ring};
+  --editor-color-scheme: dark;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --editor-page: #{editor.$paper};
+    --editor-canvas: #{editor.$paper};
+    --editor-surface: #{editor.$surface};
+    --editor-foreground: #{editor.$ink};
+    --editor-chrome-foreground: #{editor.$paper};
+    --editor-muted: #{editor.$line};
+    --editor-rule: #{editor.$muted};
+    --editor-accent: #{editor.$accent};
+    --editor-accent-contrast: #{editor.$surface};
+    --editor-selection: #{editor.$tint};
+    --editor-tint: #{editor.$tint};
+    --editor-focus: #{editor.$focus-ring};
+    --editor-color-scheme: light;
+  }
+}
+
+@media screen {
+  html[data-theme="light"] {
+    color-scheme: light;
+    --editor-page: #{editor.$paper};
+    --editor-canvas: #{editor.$paper};
+    --editor-surface: #{editor.$rail-paper};
+    --editor-foreground: #{editor.$ink};
+    --editor-chrome-foreground: #{editor.$ink};
+    --editor-muted: #{editor.$muted};
+    --editor-rule: #{editor.$muted};
+    --editor-accent: #{color.adjust(editor.$accent-ink, $lightness: -8%)};
+    --editor-accent-contrast: #{editor.$paper};
+    --editor-selection: #fff8e5;
+    --editor-tint: #fff8e5;
+    --editor-focus: #{color.adjust(editor.$accent-ink, $lightness: -8%)};
+    --editor-color-scheme: light;
+  }
+}

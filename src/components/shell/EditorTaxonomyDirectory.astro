@@ -1,0 +1,104 @@
+---
+import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
+import { t } from "@locales";
+import type { CollectionEntry } from "astro:content";
+
+import type { LanguageKey } from "@/config/languages";
+
+type Props =
+  | {
+      kind: "genres";
+      itemsWithContent: Array<{ item: CollectionEntry<"genres">; count: number }>;
+      lang: LanguageKey;
+    }
+  | {
+      kind: "publishers";
+      itemsWithContent: Array<{ item: CollectionEntry<"publishers">; count: number }>;
+      lang: LanguageKey;
+    }
+  | {
+      kind: "series";
+      itemsWithContent: Array<{ item: CollectionEntry<"series">; count: number }>;
+      lang: LanguageKey;
+    }
+  | {
+      kind: "challenges";
+      itemsWithContent: Array<{ item: CollectionEntry<"challenges">; count: number }>;
+      lang: LanguageKey;
+    };
+
+const { kind, itemsWithContent, lang } = Astro.props;
+const title = t(lang, `pages.${kind}`);
+const introKey =
+  kind === "genres"
+    ? "genreEditor"
+    : kind === "publishers"
+      ? "publisherEditor"
+      : kind === "challenges"
+        ? "challengeEditor"
+        : "seriesEditor";
+const intro = t(lang, `${introKey}.indexIntro`);
+const emptyMessage = t(lang, `emptyState.${kind}`);
+const slugField =
+  kind === "genres"
+    ? "genre_slug"
+    : kind === "publishers"
+      ? "publisher_slug"
+      : kind === "challenges"
+        ? "challenge_slug"
+        : "series_slug";
+---
+
+<article
+  class:list={[`editor-${kind}`, "editor-taxonomy-index"]}
+  data-editor-taxonomy-index={kind}
+  data-editor-publishers-index={kind === "publishers" ? true : undefined}
+  data-editor-series-index={kind === "series" ? true : undefined}
+  data-editor-challenges-index={kind === "challenges" ? true : undefined}
+>
+  <nav
+    class:list={["editor-taxonomy-index__breadcrumbs", kind === "publishers" && "editor-publishers__breadcrumbs"]}
+    aria-label={t(lang, "breadcrumbs.ariaLabel")}
+    data-pagefind-ignore
+  >
+    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{title}</span>
+  </nav>
+
+  <header class:list={["editor-taxonomy-index__header", kind === "publishers" && "editor-publishers__header"]}>
+    <h1>{title}</h1>
+    {itemsWithContent.length > 0 && <p data-pagefind-ignore>{intro}</p>}
+  </header>
+
+  {itemsWithContent.length > 0 ? (
+    <section
+      class:list={[
+        "editor-taxonomy-index__directory",
+        "editor-taxonomy-directory",
+        kind === "publishers" && "editor-publishers__directory",
+      ]}
+      data-pagefind-ignore="all"
+    >
+      <TaxonomyListGrouped items={itemsWithContent} title={title} lang={lang} routeKey={kind} slugField={slugField} />
+    </section>
+  ) : (
+    <div
+      class:list={[
+        "editor-taxonomy-index__empty",
+        kind === "publishers" && "editor-publishers__empty",
+        kind === "series" && "editor-series__empty",
+      ]}
+      data-pagefind-ignore="all"
+      data-editor-taxonomy-empty={kind}
+      data-editor-publishers-empty={kind === "publishers" ? true : undefined}
+      data-editor-series-empty={kind === "series" ? true : undefined}
+      data-editor-challenges-empty={kind === "challenges" ? true : undefined}
+    >
+      <p>{emptyMessage}</p>
+    </div>
+  )}
+</article>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-taxonomy-index";
+</style>

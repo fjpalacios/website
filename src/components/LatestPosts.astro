@@ -9,7 +9,7 @@
  * - Queries all content types (books, posts, tutorials)
  * - Filters by current page language
  * - Sorts by date DESC
- * - Displays title, date (vintage format), and excerpt
+ * - Displays title, date, and excerpt
  * - Hidden in print view (for CV generation)
  * - Uses BEM methodology for styling
  *
@@ -24,7 +24,7 @@ import "@styles/components/latest-posts.scss";
 import { t } from "@locales";
 import type { ContentSummary } from "@utils/blog";
 import { getLatestPosts } from "@utils/content/getLatestPosts";
-import { formatVintageDate } from "@utils/dateFormat";
+import { getPublicationDateDisplay } from "@utils/dateFormat";
 import { buildBookUrl, buildPostUrl, buildTutorialUrl, buildIndexUrl } from "@utils/routes";
 
 interface Props {
@@ -77,7 +77,7 @@ const allPostsUrl = buildIndexUrl("posts", lang);
     <section class="latest-posts__list">
       {latestPosts.map((post) => {
         const url = getContentUrl(post);
-        const formattedDate = formatVintageDate(post.date, lang);
+        const date = getPublicationDateDisplay(post.date, lang);
         const iconName = getContentIconName(post.type);
 
         return (
@@ -87,8 +87,8 @@ const allPostsUrl = buildIndexUrl("posts", lang);
               <a href={url}>{post.title}</a>
             </section>
             <section class="latest-posts__list__post__date">
-              <time datetime={formattedDate.datetime} aria-label={formattedDate.aria}>
-                {formattedDate.visual}
+              <time datetime={date.datetime} aria-label={date.aria}>
+                {date.visual}
               </time>
             </section>
             <section class="latest-posts__list__post__excerpt">{post.excerpt}</section>

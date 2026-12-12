@@ -3,6 +3,8 @@ export type Theme = "dark" | "light";
 export const THEME_KEY = "theme";
 export const DEFAULT_THEME: Theme = "dark";
 
+let themeSwitchFrameToken = 0;
+
 export function getTheme(): Theme {
   if (typeof document === "undefined") return DEFAULT_THEME;
   return document.body.classList.contains("dark") ? "dark" : "light";
@@ -37,14 +39,23 @@ export function updateThemeIcon(): void {
 export function applyTheme(theme: Theme): void {
   if (typeof document === "undefined") return;
 
+  const root = document.documentElement;
+  root.setAttribute("data-theme-switching", "");
+  const frameToken = ++themeSwitchFrameToken;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (frameToken === themeSwitchFrameToken) root.removeAttribute("data-theme-switching");
+    });
+  });
+
   const oldTheme = invertTheme(theme);
 
   // Apply to both html and body to prevent FOUC
-  document.documentElement.classList.remove(oldTheme);
-  document.documentElement.classList.add(theme);
+  root.classList.remove(oldTheme);
+  root.classList.add(theme);
 
   // Update data-theme attribute on html for CSS selectors
-  document.documentElement.setAttribute("data-theme", theme);
+  root.setAttribute("data-theme", theme);
 
   document.body.classList.remove(oldTheme);
   document.body.classList.add(theme);

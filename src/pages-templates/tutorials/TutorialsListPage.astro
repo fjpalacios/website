@@ -1,17 +1,8 @@
 ---
-/**
- * Tutorials List Page Template
- * Displays the first page of tutorials list (page 1)
- *
- * Used by: /en/tutorials/ and /es/tutoriales/
- * Features: ItemList schema, pagination, language switcher
- */
-
-import JsonLd from "@components/JsonLd.astro";
-import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+/** First page of the bilingual tutorial index. */
+import { buildTutorialsIndexHead } from "@components/shell/editorHead";
+import EditorPublicationsIndex from "@components/shell/EditorPublicationsIndex.astro";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 
 import type { ContactItem } from "@/types/content";
@@ -28,14 +19,19 @@ interface Props {
 }
 
 const { lang, tutorials, currentPage, totalPages, contact, hasTargetContent } = Astro.props;
-
 const pageTitle = t(lang, "pages.tutorials");
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const pageDescription = lang === "en" ? "Web development tutorials and guides" : "Tutoriales y guías de desarrollo web";
-
-// Build base path for pagination
 const basePath = `/${lang}/${t(lang, "routes.tutorials")}`;
-
-// Generate ItemList schema for SEO
+const head = buildTutorialsIndexHead(
+  lang,
+  Astro.url.pathname,
+  fullTitle,
+  pageDescription,
+  currentPage,
+  totalPages,
+  hasTargetContent,
+);
 const itemListSchema = generateItemListSchema(
   tutorials.map((tutorial) => ({
     name: tutorial.title,
@@ -47,42 +43,26 @@ const itemListSchema = generateItemListSchema(
 );
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={pageDescription}
   contact={contact}
+  head={head}
+  activeRoute="tutorials"
+  activeFile={lang === "es" ? "tutoriales.md" : "tutorials.md"}
   hasTargetContent={hasTargetContent}
-  currentPage={currentPage}
-  totalPages={totalPages}
-  basePath={basePath}
+  extraJsonLd={currentPage === 1 ? itemListSchema : undefined}
 >
-  <h1 class="sr-only">{pageTitle}</h1>
-  <Title title={pageTitle} icon="graduation-cap" />
-
-  <div data-pagefind-ignore>
-    <JsonLd schema={itemListSchema} />
-
-    {tutorials.length > 0 ? (
-      <PostList posts={tutorials} lang={lang} showOrderBadges={true} />
-    ) : (
-      <div class="empty-state">
-        <p>{t(lang, "emptyState.tutorials")}</p>
-      </div>
-    )}
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
-
-<style lang="scss">
-  @use "@/styles/mixins" as *;
-  @use "@/styles/variables" as *;
-
-  .empty-state {
-    grid-column: span 12;
-    text-align: center;
-    padding: 4rem 2rem;
-    color: $cursive-color;
-  }
-</style>
+  <EditorPublicationsIndex
+    publications={tutorials}
+    lang={lang}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    basePath={basePath}
+    displayTitle={pageTitle}
+    breadcrumbTitle={pageTitle}
+    tutorialContext
+    emptyText={t(lang, "emptyState.tutorials")}
+    description={t(lang, "pageDescriptions.tutorials")}
+    ignoreEmptyState
+  />
+</EditorShell>

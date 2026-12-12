@@ -1,0 +1,426 @@
+@use "../variables" as vars;
+@use "../design/editor-reading" as editor-reading;
+@use "./_editor-publications-frame" as publications-frame;
+@use "./editor-books-frame" as books-frame;
+
+// One absolute basis for every `##`/`###`/`####` decoration in the reading buffer: the
+// shell's 18px `##` title, never the heading that carries the marker. That keeps the
+// decoration at 12.24px and its line box at the title's inherited 19.8px (`1.1`) at
+// every level, instead of shrinking it under a smaller heading.
+@mixin book-heading-marker {
+  color: var(--editor-accent);
+  font-family: inherit;
+  font-size: calc(18px * 0.68);
+  font-weight: 700;
+  line-height: calc(18px * 1.1);
+  vertical-align: baseline;
+}
+
+.editor-book {
+  display: grid;
+  gap: 0;
+  @include books-frame.frame;
+  font-size: 13px;
+
+  &__breadcrumbs {
+    @include publications-frame.breadcrumbs;
+
+    a[href]:not(:has(img, svg)):not([aria-current]):hover {
+      background-color: transparent;
+    }
+  }
+
+  &__masthead {
+    display: grid;
+    gap: 8px;
+    padding-block-end: 22px;
+    border-block-end: 1px solid var(--editor-rule);
+
+    h1 {
+      @include books-frame.page-heading;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__masthead-row {
+    display: grid;
+    grid-template-columns: 114px minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+
+  &__facts-column {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  &__cover-unit {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 0;
+  }
+
+  &__cover-frame,
+  &__author-photo-frame {
+    display: inline-grid;
+    padding: 4px;
+    border: 1px solid var(--editor-accent);
+    background-color: var(--editor-surface);
+    background-image:
+      linear-gradient(90deg, var(--editor-rule) 1px, transparent 1px),
+      linear-gradient(var(--editor-rule) 1px, transparent 1px);
+    background-size: 8px 8px;
+    box-shadow: 4px 4px 0 var(--editor-rule);
+  }
+
+  &__cover {
+    display: block;
+    inline-size: 100px;
+    block-size: 150px;
+    object-fit: cover;
+  }
+
+  &__rating {
+    display: flex;
+    justify-content: center;
+    inline-size: 100%;
+    margin-block-start: 8px;
+
+    .rating {
+      gap: 0;
+    }
+
+    .rating__stars {
+      gap: 1px;
+    }
+
+    .rating__icon {
+      inline-size: 16px;
+      block-size: 16px;
+    }
+
+    .rating__icon--filled {
+      color: var(--editor-accent);
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .rating__icon--empty {
+      color: var(--editor-muted);
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: 1.5;
+    }
+
+    &[data-favorite="true"] .rating__icon--filled {
+      color: #ef4444;
+    }
+  }
+
+  &__date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 0;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--editor-accent);
+  }
+
+  &__reading-time {
+    display: inline-flex;
+    min-inline-size: 0;
+    align-items: baseline;
+    color: var(--editor-accent);
+    overflow-wrap: anywhere;
+
+    &::before {
+      content: "·" / "";
+      padding-inline: 8px;
+      color: var(--editor-muted);
+    }
+  }
+
+  [data-metadata-separator] {
+    color: var(--editor-muted);
+  }
+
+  &__facts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-inline-size: 0;
+    color: var(--editor-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+
+    strong {
+      color: var(--editor-foreground);
+    }
+
+    a {
+      color: inherit;
+      text-underline-offset: 2px;
+
+      &:hover {
+        color: var(--editor-accent);
+      }
+    }
+  }
+
+  &__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-block-start: 24px;
+  }
+
+  &__section {
+    min-inline-size: 0;
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      line-height: 1.4;
+
+      &::before {
+        content: "## ";
+        @include book-heading-marker;
+      }
+    }
+  }
+
+  &__prose {
+    @include editor-reading.prose-measure;
+
+    .spoiler {
+      transition: all 500ms cubic-bezier(0.25, 0.25, 0.75, 0.75);
+      color: transparent !important;
+      text-shadow: 0 0 5px var(--editor-foreground);
+
+      * {
+        color: transparent !important;
+        text-shadow: 0 0 5px var(--editor-foreground);
+        transition: all 500ms cubic-bezier(0.25, 0.25, 0.75, 0.75);
+      }
+
+      &:hover {
+        color: var(--editor-foreground) !important;
+        text-shadow: none;
+
+        * {
+          color: var(--editor-foreground) !important;
+          text-shadow: none;
+        }
+
+        em {
+          color: var(--editor-muted) !important;
+        }
+
+        strong,
+        code {
+          color: var(--editor-foreground) !important;
+        }
+      }
+    }
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    > :last-child {
+      margin-block-end: 0;
+    }
+
+    p + p,
+    ul + p,
+    p + ul {
+      margin-block-start: 12px;
+    }
+
+    h3,
+    h4 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: inherit;
+
+      &::before {
+        @include book-heading-marker;
+      }
+    }
+
+    h3::before {
+      content: "### " / "";
+    }
+
+    h4::before {
+      content: "#### " / "";
+    }
+  }
+
+  &__author {
+    margin-block-start: 10px;
+    padding-block: 18px;
+    border-block: 1px solid var(--editor-rule);
+  }
+
+  &__author-copy {
+    min-inline-size: 0;
+  }
+
+  .author-info {
+    display: grid;
+    grid-template-areas: none;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    margin: 0;
+
+    &__image {
+      display: inline-grid;
+      grid-area: auto;
+      width: auto;
+      margin: 0;
+      padding: 4px;
+      border: 1px solid var(--editor-accent);
+      background-color: var(--editor-surface);
+      background-image:
+        linear-gradient(90deg, var(--editor-rule) 1px, transparent 1px),
+        linear-gradient(var(--editor-rule) 1px, transparent 1px);
+      background-size: 8px 8px;
+      box-shadow: 4px 4px 0 var(--editor-rule);
+    }
+
+    &__image__border {
+      padding: 0;
+      transform: none;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    &__image__border,
+    &__image img {
+      display: block;
+    }
+
+    &__image img {
+      inline-size: 64px;
+      block-size: 80px;
+      margin: 0;
+      aspect-ratio: auto;
+      object-fit: cover;
+    }
+
+    &__text,
+    .text-area {
+      grid-area: auto;
+      max-inline-size: 76ch;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--editor-muted);
+      font-size: 12px;
+    }
+  }
+
+  &__author--no-photo .author-info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__metadata {
+    @include editor-reading.metadata-section;
+  }
+
+  &__metadata-row {
+    @include editor-reading.metadata-row;
+  }
+
+  .editor-book__share {
+    @include editor-reading.share-section;
+  }
+
+  @include editor-reading.textual-links;
+}
+
+@media (max-width: vars.$breakpoint-mobile-max) {
+  .editor-book {
+    font-size: 12px;
+
+    &__breadcrumbs {
+      margin-block-end: 14px;
+    }
+
+    &__masthead {
+      padding-block-end: 18px;
+
+      h1 {
+        @include books-frame.page-heading;
+      }
+    }
+
+    &__masthead-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    &__cover-unit {
+      justify-self: start;
+      inline-size: 88px;
+    }
+
+    &__facts-column {
+      inline-size: 100%;
+    }
+
+    &__facts {
+      gap: 4px 10px;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    &__cover {
+      inline-size: 78px;
+      block-size: 116px;
+    }
+
+    &__content {
+      gap: 20px;
+      margin-block-start: 20px;
+    }
+
+    .author-info {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+
+      &__image {
+        justify-self: start;
+      }
+
+      &__text {
+        inline-size: 100%;
+      }
+
+      &__image img {
+        inline-size: 48px;
+        block-size: 60px;
+      }
+    }
+
+    &__author--no-photo .author-info {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__metadata-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+  }
+}

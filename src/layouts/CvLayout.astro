@@ -6,6 +6,7 @@
  * This layout is print-first: it looks great on screen but is designed
  * to produce a clean, professional PDF when printed.
  */
+import { getOGLocale } from "@config/languages";
 import { t } from "@locales";
 
 import type { LanguageKey } from "@/config/languages";
@@ -16,12 +17,15 @@ interface Props {
 
 const { lang } = Astro.props;
 
-const title = `${t(lang, "cv.title")} — ${t(lang, "title")}`;
+const title = `${t(lang, "cv.title")} \u2014 ${t(lang, "title")}`;
 const description = t(lang, "cv.description");
 const siteUrl = t(lang, "metaData.url");
-const canonicalUrl = `${siteUrl}/${lang}/cv`;
+const canonicalUrl = `${siteUrl}/${lang}/cv/`;
 const alternateLang = lang === "es" ? "en" : "es";
-const alternateUrl = `${siteUrl}/${alternateLang}/cv`;
+const alternateUrl = `${siteUrl}/${alternateLang}/cv/`;
+const ogLocale = getOGLocale(lang);
+const socialImage = `${siteUrl}/images/defaults/post-default.jpg`;
+const twitterUsername = t(lang, "metaData.twitterUsername");
 ---
 
 <!doctype html>
@@ -30,9 +34,22 @@ const alternateUrl = `${siteUrl}/${alternateLang}/cv`;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang={lang} href={canonicalUrl} />
     <link rel="alternate" hreflang={alternateLang} href={alternateUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={twitterUsername} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <link rel="preload" href="/fonts/NotoSansMono-Latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <title>{title}</title>
     <style is:global lang="scss">
@@ -41,35 +58,5 @@ const alternateUrl = `${siteUrl}/${alternateLang}/cv`;
   </head>
   <body class="cv-page">
     <slot />
-    <script>
-      /**
-       * CV print layout fixer.
-       *
-       * Problem: CSS cannot paint a background for a grid column across multiple
-       * print pages. Solution: inject a position:fixed stripe div. In @media print,
-       * position:fixed renders on EVERY page at full page height regardless of
-       * content length — perfect for a persistent sidebar background.
-       *
-       * The stripe is removed in afterprint so the screen view is unchanged.
-       */
-
-      let stripe: HTMLDivElement | null = null;
-
-      function preparePrint(): void {
-        if (!stripe) {
-          stripe = document.createElement("div");
-          stripe.className = "cv__print-stripe";
-          document.body.appendChild(stripe);
-        }
-      }
-
-      function resetPrint(): void {
-        stripe?.remove();
-        stripe = null;
-      }
-
-      window.addEventListener("beforeprint", preparePrint);
-      window.addEventListener("afterprint", resetPrint);
-    </script>
   </body>
 </html>

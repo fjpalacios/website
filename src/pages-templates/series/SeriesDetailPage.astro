@@ -1,24 +1,15 @@
 ---
 /**
- * Series Detail Page Template
- * Phase 3: Unified i18n Routing System
- *
- * Displays individual series with all books in the series.
- * Includes pagination if series has many books.
- * Shows sidebar with all series for navigation.
- *
- * Used by the unified router for both EN and ES variants.
+ * Series detail pages in the shared editor shell.
  */
 
-import Breadcrumbs from "@components/Breadcrumbs.astro";
-import JsonLd from "@components/JsonLd.astro";
-import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import { buildArticleAlternates } from "@components/shell/editorHead";
+import EditorTaxonomyBooks from "@components/shell/EditorTaxonomyBooks.astro";
+import { getAlternateLang } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
-import { buildSeriesUrl, buildSeriesIndexUrl } from "@utils/routes";
+import { buildSeriesIndexUrl, buildSeriesUrl } from "@utils/routes";
 import type { CollectionEntry } from "astro:content";
 
 import type { ContactItem } from "@/types/content";
@@ -32,7 +23,7 @@ interface Props {
   content: BookSummary[];
   currentPage: number;
   totalPages: number;
-  totalItems: number; // Total items across all pages
+  totalItems: number;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
@@ -47,32 +38,44 @@ const {
   contact,
   hasTargetContent,
 } = Astro.props;
-
 const pageTitle = `${t(lang, "pages.series")}: ${series.data.name}`;
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const basePath = buildSeriesUrl(lang, series.data.series_slug);
-
-// SEO description
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const translationSlug = series.data.i18n;
+const alternateLang = getAlternateLang(lang);
+const alternateUrl = `${siteUrl}${buildSeriesUrl(alternateLang, translationSlug ?? series.data.series_slug)}/`;
 const translationKey = totalItems === 1 ? "taxonomy.series.bookCount_one" : "taxonomy.series.bookCount_other";
 const fallbackDescription = t(lang, translationKey)
   .replace("{{count}}", totalItems.toString())
   .replace("{{name}}", series.data.name);
 const description = series.data.description || fallbackDescription;
-
-// Build breadcrumbs
+const head = {
+  title: fullTitle,
+  description,
+  canonical,
+  alternates: hasTargetContent ? buildArticleAlternates(lang, canonical, alternateUrl) : [],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+};
+const webPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: fullTitle,
+  description,
+  url: canonical,
+  inLanguage: lang,
+};
 const breadcrumbs: BreadcrumbItem[] = [
   { label: t(lang, "pages.home"), url: `/${lang}` },
   { label: t(lang, "pages.series"), url: buildSeriesIndexUrl(lang) },
-  { label: series.data.name }, // Current page, no URL
+  { label: series.data.name },
 ];
-
-const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, t(lang, "metaData.url"));
-
-// Generate ItemList schema for SEO
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
 const itemListSchema = generateItemListSchema(
   content.map((item) => {
     const schemaType = item.type === "book" ? "Book" : item.type === "tutorial" ? "TechArticle" : "BlogPosting";
     const routeKey = item.type === "book" ? "books" : item.type === "tutorial" ? "tutorials" : "posts";
-
     return {
       name: item.title,
       url: `/${lang}/${t(lang, `routes.${routeKey}`)}/${item.slug}/`,
@@ -84,28 +87,41 @@ const itemListSchema = generateItemListSchema(
 );
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={description}
   contact={contact}
-  translationSlug={series.data.i18n}
+  head={head}
+  activeRoute="series"
+  activeFile={`${series.data.series_slug}.md`}
   hasTargetContent={hasTargetContent}
+  translationSlug={translationSlug}
+  extraJsonLd={{ "@context": "https://schema.org", "@graph": [webPageSchema, itemListSchema, breadcrumbSchema] }}
 >
-  <JsonLd slot="schema" schema={itemListSchema} />
-  <JsonLd slot="schema" schema={breadcrumbSchema} />
-
-  <Breadcrumbs items={breadcrumbs} lang={lang} />
-  <Title title={pageTitle} srOnly={true} useAsPagefindTitle={true} headingLevel="h1" />
-
-  <!-- Short indexable description for Pagefind -->
-  <p class="sr-only" aria-hidden="true">
-    {description}
-  </p>
-
-  <div data-pagefind-ignore="all">
-    <PostList posts={content} lang={lang} showOrderBadges={true} />
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
+  <article class="editor-taxonomy-detail editor-series-detail" data-editor-series-detail>
+    <nav class="editor-taxonomy-detail__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+      <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+      <span aria-hidden="true">/</span>
+      <a href={buildSeriesIndexUrl(lang)}>{t(lang, "pages.series")}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{series.data.name}</span>
+    </nav>
+    <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+      {pageTitle}
+    </span>
+    <header class="editor-taxonomy-detail__header">
+      <h1>{series.data.name}</h1>
+    </header>
+    <p class="sr-only" aria-hidden="true">
+      {description}
+    </p>
+    <EditorTaxonomyBooks
+      books={content}
+      lang={lang}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      basePath={basePath}
+      indexPagination
+      seriesContext
+    />
+  </article>
+</EditorShell>

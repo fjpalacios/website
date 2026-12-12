@@ -7,13 +7,15 @@
  * Used by the unified router for both EN and ES variants.
  */
 
-import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import EditorCoursesCatalog from "@components/shell/EditorCoursesCatalog.astro";
+import type { EditorHead } from "@components/shell/editorHead";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
-import type { CollectionEntry } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 
+import { getAlternateLang } from "@/config/languages";
 import type { ContactItem } from "@/types/content";
+import { groupRecentCourseLessons } from "@/utils/courseLessons";
 import type { Language } from "@/utils/routes";
 
 interface Props {
@@ -29,32 +31,44 @@ interface Props {
 const { lang, itemsWithContent, contact, hasTargetContent } = Astro.props;
 
 const pageTitle = t(lang, "pages.courses");
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const pageDescription = t(lang, "allCourses");
+const tutorials = await getCollection("tutorials");
+const courseGroups = groupRecentCourseLessons(
+  itemsWithContent.map(({ item }) => item),
+  tutorials,
+  lang,
+);
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const head: EditorHead = {
+  title: fullTitle,
+  description: pageDescription,
+  canonical,
+  alternates: [
+    { hreflang: lang, href: canonical },
+    { hreflang: alternateLang, href: `${siteUrl}/${alternateLang}/${t(alternateLang, "routes.courses")}/` },
+  ],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description: pageDescription,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={pageDescription}
   contact={contact}
+  head={head}
+  activeRoute="courses"
+  activeFile={lang === "es" ? "cursos.md" : "courses.md"}
   hasTargetContent={hasTargetContent}
 >
-  <h1 class="sr-only">{pageTitle}</h1>
-  <Title title={pageTitle} icon="graduation-cap" />
-
-  <div data-pagefind-ignore>
-    {itemsWithContent.length > 0 ? (
-      <TaxonomyListGrouped
-        items={itemsWithContent}
-        title={t(lang, "allCourses")}
-        lang={lang}
-        routeKey="courses"
-        slugField="course_slug"
-      />
-    ) : (
-      <div class="empty-state">
-        <p>{t(lang, "emptyState.courses")}</p>
-      </div>
-    )}
-  </div>
-</Layout>
+  <EditorCoursesCatalog groups={courseGroups} lang={lang} />
+</EditorShell>

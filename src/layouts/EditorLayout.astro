@@ -1,0 +1,144 @@
+---
+/**
+ * EditorLayout - the only document owner for editor pages (T15, S12/S13).
+ *
+ * One layout, not an imitation of one: `/cv` and every page that renders the
+ * editor shell share this document, so they share the stylesheet entry, the
+ * theme pre-paint, ClientRouter, Umami and the code-copy runtime. What varies is
+ * only the head payload passed as props plus which buffer is open.
+ *
+ * The stylesheet entry is `src/styles/pages/editor.scss`: shared tokens, the
+ * shell styles, the CV (the reference design, print rules included) and the
+ * shell's buffer document. `main.scss` and its 43 component stylesheets never
+ * reach these pages.
+ */
+import DocumentScripts from "@components/shell/DocumentScripts.astro";
+import type { EditorHead } from "@components/shell/editorHead";
+import { getOGLocale } from "@config/languages";
+import { t } from "@locales";
+import { serializeJsonForHtml } from "@utils/serializeJsonForHtml";
+import { ClientRouter } from "astro:transitions";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props extends EditorHead {
+  lang: LanguageKey;
+  /** Font preloaded before first paint; `false` skips the tag. */
+  fontPreload?: string | false;
+  /** Optional image preload for a page's primary content image. */
+  preloadImage?: string;
+  /** Single-document pages opt out: their scripts do not re-init on a route change. */
+  transitions?: boolean;
+  /** Class applied to `<html>`; the site shell uses `shell-doc`. */
+  documentClass?: string;
+  /** Class applied to `<body>`; the CV uses `cv-page`. */
+  bodyClass?: string;
+  icon?: string;
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonical,
+  robots,
+  alternates = [],
+  type = "website",
+  image,
+  jsonLd,
+  fontPreload = "/fonts/NotoSansMono-Latin.woff2",
+  preloadImage,
+  transitions = true,
+  documentClass,
+  bodyClass,
+  icon = "/favicon.ico",
+} = Astro.props;
+
+// Locale and Twitter handle are the same on every page of a language, so they
+// are derived here instead of being repeated in each payload.
+const ogLocale = getOGLocale(lang);
+const twitterSite = t(lang, "metaData.twitterUsername");
+const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJsonForHtml(jsonLd) : undefined;
+---
+
+<!doctype html>
+<html lang={lang} class={documentClass}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    <link rel="canonical" href={canonical} />
+    {Astro.props.prev && <link rel="prev" href={Astro.props.prev} />}
+    {Astro.props.next && <link rel="next" href={Astro.props.next} />}
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    ))}
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={ogLocale} />
+    {image && <meta property="og:image" content={image} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={twitterSite} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {image && <meta name="twitter:image" content={image} />}
+
+    {fontPreload && <link rel="preload" href={fontPreload} as="font" type="font/woff2" crossorigin />}
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} />}
+    <link rel="icon" type="image/x-icon" href={icon} />
+
+    <!-- Site-wide tags the layout does not own (feeds, theme colours, JSON-LD) -->
+    <slot name="head" />
+
+    <!-- Umami Analytics: ~2KB, no cookies, GDPR compliant. data-domains limits tracking to fjp.es only -->
+    <script
+      is:inline
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="426f751f-3947-4965-a78d-a4573516bd8c"
+      data-auto-track="false"
+      data-domains="fjp.es"
+    ></script>
+    {transitions && <ClientRouter />}
+    <style is:global lang="scss">
+      @use "@/styles/pages/editor";
+      @use "@/styles/pages/editor-publication";
+    </style>
+    <title>{title}</title>
+
+    <!-- Pagefind CSS (loaded on demand) -->
+    <!-- Pagefind JS will be loaded dynamically when search modal opens -->
+
+    <script is:inline>
+      // Prevent FOUC (Flash of Unstyled Content) by applying theme before render.
+      // Runs synchronously in <head>: html is available, body is not yet.
+      (function () {
+        const theme = localStorage.getItem("theme") || "dark";
+        document.documentElement.classList.add(theme);
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+
+    {jsonLdMarkup && <script type="application/ld+json" set:html={jsonLdMarkup}></script>}
+  </head>
+  <body data-lang={lang} class={bodyClass}>
+    <script is:inline>
+      // Apply theme class to body (the pre-paint script cannot reach it yet).
+      // Runs synchronously before paint to avoid a flash.
+      (function () {
+        document.body.classList.add(localStorage.getItem("theme") || "dark");
+      })();
+    </script>
+    <!-- Screen reader announcements for code copy actions -->
+    <div id="code-copy-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+    <slot />
+    <DocumentScripts lang={lang} />
+  </body>
+</html>

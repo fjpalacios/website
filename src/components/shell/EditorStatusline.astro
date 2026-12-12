@@ -1,0 +1,79 @@
+---
+import { t } from "@locales";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  file: string;
+  detailFile?: string;
+  label?: string;
+}
+
+const { lang, file, detailFile, label } = Astro.props;
+const shortcuts = [
+  ["h/l", t(lang, "shell.help.panes")],
+  ["j/k", t(lang, "shell.help.exploreOrScroll")],
+  ["G/gg", t(lang, "shell.help.endStart")],
+  ["gt / gT", t(lang, "shell.help.cycleTabs")],
+  ["g + 1–9", t(lang, "shell.help.selectTab")],
+  [t(lang, "cv.editor.pageKeys"), t(lang, "shell.help.pageScroll")],
+  ["?", t(lang, "shell.help.openHelp")],
+  ["Esc", t(lang, "shell.help.closeHelp")],
+];
+const helpTitleId = `shortcut-help-title-${lang}`;
+const shortcutsStateId = `shortcut-state-${lang}`;
+---
+
+<footer class="cv__statusline" role="contentinfo" aria-label={label} data-editor-statusline data-pagefind-ignore>
+  <span class="cv__mode">NORMAL</span>
+  <span class="cv__branch">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
+      <circle cx="5" cy="4" r="2" />
+      <circle cx="5" cy="16" r="2" />
+      <circle cx="15" cy="5" r="2" />
+      <path d="M5 6v8m10-7c0 5-10 2-10 7" />
+    </svg>
+    master
+  </span>
+  <span class="cv__status-file cv__status-file--summary">
+    <span>{file}</span>
+  </span>
+  {detailFile && (
+    <span class="cv__status-file cv__status-file--detail">
+      <span>{detailFile}</span>
+    </span>
+  )}
+  <button class="cv__shortcut-help cv__screen-only" type="button" disabled>
+    {t(lang, "shell.shortcutHelp")}
+  </button>
+  <dialog class="cv__shortcut-dialog cv__screen-only" aria-labelledby={helpTitleId}>
+    <div class="cv__shortcut-heading">
+      <h2 id={helpTitleId}>{t(lang, "shell.shortcutDialogTitle")}</h2>
+      <button
+        class="cv__shortcuts"
+        type="button"
+        aria-labelledby={`${helpTitleId} ${shortcutsStateId}`}
+        aria-pressed="true"
+        disabled
+      >
+        <span id={shortcutsStateId}>[ ON ]</span>
+      </button>
+    </div>
+    <ul>
+      {shortcuts.map(([key, description]) => (
+        <li>
+          <kbd>{key}</kbd>
+          <span>{description}</span>
+        </li>
+      ))}
+    </ul>
+    <form method="dialog">
+      <button type="submit" autofocus>
+        {t(lang, "shell.closeShortcutHelp")}
+      </button>
+    </form>
+  </dialog>
+  <span class="cv__encoding">Markdown &middot; UTF-8</span>
+  <slot />
+</footer>

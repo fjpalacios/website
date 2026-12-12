@@ -1,0 +1,246 @@
+@use "../mixins" as mixins;
+@use "../variables" as vars;
+@use "./editor-books-frame" as books-frame;
+
+.editor-books-index {
+  @include books-frame.frame;
+  color: var(--editor-foreground);
+
+  &__breadcrumbs {
+    @include books-frame.breadcrumbs;
+  }
+
+  &__header {
+    position: relative;
+    padding-block-end: 16px;
+  }
+
+  h1 {
+    @include books-frame.page-heading;
+  }
+
+  &__aux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-block-start: 10px;
+
+    a {
+      display: inline-flex;
+      min-block-size: 44px;
+      align-items: center;
+      gap: 6px;
+      color: var(--editor-muted);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--editor-accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--editor-focus);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  &__list-boundary {
+    min-inline-size: 0;
+  }
+
+  &__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    min-inline-size: 0;
+    border-block-end: 1px solid var(--editor-rule);
+
+    &:first-child {
+      border-block-start: 1px solid var(--editor-rule);
+    }
+  }
+
+  &__row-link {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 66px;
+    margin-inline: -8px;
+    padding: 6px 8px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--editor-tint);
+
+      .editor-books-index__title {
+        color: var(--editor-accent);
+        text-decoration-color: var(--editor-accent);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--editor-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  &__cover {
+    display: block;
+    inline-size: 38px;
+    block-size: 56px;
+    border: 1px solid var(--editor-rule);
+    background: var(--editor-surface);
+    object-fit: cover;
+  }
+
+  &__book {
+    display: grid;
+    min-inline-size: 0;
+    gap: 2px;
+  }
+
+  &__title {
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: 3px;
+  }
+
+  &__author,
+  &__date {
+    color: var(--editor-muted);
+    font-size: 10px;
+  }
+
+  &__author {
+    overflow-wrap: anywhere;
+  }
+
+  &__date {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paginator {
+    margin-block-start: 12px;
+    color: var(--editor-muted);
+    font-size: 11px;
+
+    &__controls {
+      gap: 4px;
+    }
+
+    &__button,
+    &__page {
+      display: inline-flex;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      align-items: center;
+      justify-content: center;
+      padding-inline: 8px;
+      border: 1px solid var(--editor-rule);
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        background: var(--editor-tint);
+        color: var(--editor-foreground);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--editor-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    &__page--current {
+      border-color: var(--editor-accent);
+      background: var(--editor-accent);
+      color: var(--editor-accent-contrast);
+    }
+
+    &__info {
+      margin-block-start: 8px;
+      color: var(--editor-muted);
+    }
+  }
+
+  .empty-state {
+    padding: 32px 12px;
+    color: var(--editor-muted);
+    text-align: center;
+  }
+}
+
+@include mixins.small-and-up {
+  .editor-books-index {
+    &__header {
+      padding-inline-end: 0;
+    }
+
+    &__aux {
+      position: static;
+      margin-block-start: 10px;
+    }
+  }
+}
+
+@media (max-width: vars.$breakpoint-mobile-max) {
+  .editor-books-index {
+    &__row-link {
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 10px;
+      min-block-size: 68px;
+    }
+
+    &__cover {
+      inline-size: 36px;
+      block-size: 50px;
+    }
+
+    &__date {
+      grid-column: 2;
+      margin-block-start: -8px;
+      white-space: normal;
+      font-size: 9px;
+    }
+
+    .paginator {
+      &__controls {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      &__button,
+      &__page {
+        min-inline-size: 44px;
+        padding-inline: 5px;
+        font-size: 10px;
+      }
+
+      &__pages {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-books-index__row-link {
+    transition: none;
+  }
+}

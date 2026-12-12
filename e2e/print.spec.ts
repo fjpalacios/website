@@ -9,9 +9,9 @@
  * - Print styles don't affect screen display
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
-const TEST_URL = "/es/acerca-de";
+const TEST_URL = "/es/privacidad/";
 
 test.describe("Print Styles", () => {
   test.describe("Screen Mode (Default)", () => {
@@ -45,41 +45,42 @@ test.describe("Print Styles", () => {
 
     test("should hide email in screen mode", async ({ page }) => {
       await page.goto(TEST_URL);
-      const emailLink = page.locator('a[href^="mailto:"]');
+      const emailLink = page.locator('.header__contact a[href^="mailto:"]');
       await expect(emailLink).not.toBeVisible();
     });
 
     test("should show LinkedIn in screen mode", async ({ page }) => {
       await page.goto(TEST_URL);
-      const linkedinLink = page.locator('a[href*="linkedin.com"]');
+      const linkedinLink = page.locator('.header__contact a[href*="linkedin.com"]');
       await expect(linkedinLink).toBeVisible();
     });
 
     test("should show GitHub in screen mode", async ({ page }) => {
       await page.goto(TEST_URL);
-      const githubLink = page.locator('a[href*="github.com"]');
+      const githubLink = page.locator('.header__contact a[href*="github.com"]');
       await expect(githubLink).toBeVisible();
     });
 
     test("should show Twitter in screen mode", async ({ page }) => {
       await page.goto(TEST_URL);
-      const twitterLink = page.locator('a[href*="twitter.com"], a[href*="x.com"]');
+      const twitterLink = page.locator('.header__contact a[href*="twitter.com"], .header__contact a[href*="x.com"]');
       const count = await twitterLink.count();
       if (count > 0) {
-        await expect(twitterLink.first()).toBeVisible();
+        await expect(twitterLink).toHaveCount(1);
+        await expect(twitterLink).toBeVisible();
       }
     });
 
     test("should hide phone in screen mode", async ({ page }) => {
       await page.goto(TEST_URL);
-      const phoneLink = page.locator('a[href^="tel:"]');
+      const phoneLink = page.locator('.header__contact a[href^="tel:"]');
       await expect(phoneLink).not.toBeVisible();
     });
 
     test("should hide website in screen mode", async ({ page }) => {
       await page.goto(TEST_URL);
       // More specific selector to avoid matching email
-      const websiteLink = page.locator('a[href="https://fjp.es"]');
+      const websiteLink = page.locator('.header__contact a[href="https://fjp.es"]');
       await expect(websiteLink).not.toBeVisible();
     });
   });
@@ -206,12 +207,12 @@ test.describe("Print Styles", () => {
       await page.emulateMedia({ media: "print" });
 
       // Find Twitter/X link
-      const twitterLink = page.locator('a[href*="twitter.com"], a[href*="x.com"]');
+      const twitterLink = page.locator('.header__contact a[href*="twitter.com"], .header__contact a[href*="x.com"]');
       const count = await twitterLink.count();
 
       if (count > 0) {
-        // Get the parent container (the header__contact__item)
-        const twitterItem = twitterLink.first().locator("..");
+        await expect(twitterLink).toHaveCount(1);
+        const twitterItem = twitterLink.locator("..");
         const isHidden = await twitterItem.evaluate((el) => {
           const style = window.getComputedStyle(el);
           return style.display === "none" || style.visibility === "hidden";
@@ -228,7 +229,7 @@ test.describe("Print Styles", () => {
       await page.goto(TEST_URL);
       await page.emulateMedia({ media: "print" });
 
-      const emailLink = page.locator('a[href^="mailto:"]');
+      const emailLink = page.locator('.header__contact a[href^="mailto:"]');
       await expect(emailLink).toBeVisible();
     });
 
@@ -236,7 +237,7 @@ test.describe("Print Styles", () => {
       await page.goto(TEST_URL);
       await page.emulateMedia({ media: "print" });
 
-      const linkedinLink = page.locator('a[href*="linkedin.com"]');
+      const linkedinLink = page.locator('.header__contact a[href*="linkedin.com"]');
       await expect(linkedinLink).toBeVisible();
     });
 
@@ -244,7 +245,7 @@ test.describe("Print Styles", () => {
       await page.goto(TEST_URL);
       await page.emulateMedia({ media: "print" });
 
-      // Location typically has text content with city/country
+      // Location typically has text content with the Header contact
       const locationItem = page.locator('.header__contact__item:has-text("Valencia")');
       await expect(locationItem).toBeVisible();
     });
@@ -253,7 +254,7 @@ test.describe("Print Styles", () => {
       await page.goto(TEST_URL);
       await page.emulateMedia({ media: "print" });
 
-      const phoneLink = page.locator('a[href^="tel:"]');
+      const phoneLink = page.locator('.header__contact a[href^="tel:"]');
       await expect(phoneLink).toBeVisible();
     });
 
@@ -262,7 +263,7 @@ test.describe("Print Styles", () => {
       await page.emulateMedia({ media: "print" });
 
       // More specific selector to avoid matching email
-      const websiteLink = page.locator('a[href="https://fjp.es"]');
+      const websiteLink = page.locator('.header__contact a[href="https://fjp.es"]');
       await expect(websiteLink).toBeVisible();
     });
 

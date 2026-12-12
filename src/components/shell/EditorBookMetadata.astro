@@ -1,0 +1,14 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="editor-book__metadata" data-pagefind-ignore>
+  <h2>{title}</h2>
+  <dl>
+    <slot />
+  </dl>
+</section>

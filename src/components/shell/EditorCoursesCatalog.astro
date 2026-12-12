@@ -1,0 +1,58 @@
+---
+import EditorCourseLesson from "@components/shell/EditorCourseLesson.astro";
+import { t } from "@locales";
+import type { CourseLessonGroup } from "@utils/courseLessons";
+import { buildCourseUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/types";
+
+interface Props {
+  groups: CourseLessonGroup[];
+  lang: LanguageKey;
+}
+const { groups, lang } = Astro.props;
+const title = t(lang, "pages.courses");
+---
+
+<article class="editor-courses" data-editor-courses-catalog>
+  <nav class="editor-courses__breadcrumbs" data-pagefind-ignore aria-label={t(lang, "breadcrumbs.ariaLabel")}>
+    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{title}</span>
+  </nav>
+  <header class="editor-courses__header">
+    <h1>{title}</h1>
+    <p>{t(lang, "courseEditor.catalogIntro")}</p>
+  </header>
+  {groups.length ? (
+    <div class="editor-courses__groups" data-pagefind-ignore>
+      {groups.map(({ course, tutorials, tutorialCount }) => (
+        <section class="editor-courses__group" data-course-group aria-labelledby={`course-${course.data.course_slug}`}>
+          <h2 id={`course-${course.data.course_slug}`}>
+            <a href={buildCourseUrl(lang, course.data.course_slug)}>{course.data.name}</a>
+          </h2>
+          <p class="editor-courses__count">
+            {t(
+              lang,
+              tutorialCount === 1 ? "courseEditor.publishedLessonOne" : "courseEditor.publishedLessonOther",
+            ).replace("{{count}}", String(tutorialCount))}
+          </p>
+          {tutorials.length ? (
+            <ol class="editor-courses__recent">
+              {tutorials.map((tutorial) => (
+                <EditorCourseLesson tutorial={tutorial} lang={lang} />
+              ))}
+            </ol>
+          ) : (
+            <p class="editor-courses__empty">{t(lang, "courseEditor.noLessons")}</p>
+          )}
+        </section>
+      ))}
+    </div>
+  ) : (
+    <p class="editor-courses__empty">{t(lang, "emptyState.courses")}</p>
+  )}
+</article>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-courses";
+</style>

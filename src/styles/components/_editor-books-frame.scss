@@ -1,0 +1,31 @@
+@use "../variables" as vars;
+
+@mixin frame {
+  max-inline-size: 1000px;
+  margin-inline: auto;
+  padding: 24px 32px 56px;
+
+  @media (max-width: vars.$breakpoint-mobile-max) {
+    padding: 16px 16px 72px;
+  }
+}
+
+@mixin page-heading {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.3;
+}
+
+@mixin breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-block-end: 20px;
+  color: var(--editor-muted);
+  font-size: 12px;
+
+  a {
+    color: inherit;
+  }
+}

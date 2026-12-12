@@ -1,44 +1,29 @@
 ---
 /**
- * Genres Detail Page Template
- * Phase 3: Unified i18n Routing System
- *
- * Displays individual genre information with books.
- * Includes pagination if genre has many books.
- * Shows sidebar with all genres for navigation.
- * Supports translation via i18n field.
- *
- * Used by the unified router for both EN and ES variants.
+ * Genre detail pages in the shared editor shell.
  */
 
-import Breadcrumbs from "@components/Breadcrumbs.astro";
-import JsonLd from "@components/JsonLd.astro";
-import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import { buildArticleAlternates } from "@components/shell/editorHead";
+import EditorTaxonomyBooks from "@components/shell/EditorTaxonomyBooks.astro";
+import { getAlternateLang } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildGenreUrl, buildGenresIndexUrl } from "@utils/routes";
 import type { CollectionEntry } from "astro:content";
 
 import type { ContactItem } from "@/types/content";
+import type { BookSummary } from "@/utils/blog";
 import type { Language } from "@/utils/routes";
 import { generateItemListSchema } from "@/utils/schemas/itemList";
 
 interface Props {
   lang: Language;
   taxonomyItem: CollectionEntry<"genres">;
-  content: Array<{
-    type: string;
-    title: string;
-    slug: string;
-    excerpt: string;
-    publishedAt: Date;
-  }>;
+  content: BookSummary[];
   currentPage: number;
   totalPages: number;
-  totalItems: number; // Total items across all pages
+  totalItems: number;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
@@ -55,25 +40,41 @@ const {
 } = Astro.props;
 
 const pageTitle = `${t(lang, "pages.genre")}: ${genre.data.name}`;
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const basePath = buildGenreUrl(lang, genre.data.genre_slug);
-
-// SEO description
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const translationSlug = genre.data.i18n;
+const alternateLang = getAlternateLang(lang);
+const alternateUrl = `${siteUrl}${buildGenreUrl(alternateLang, translationSlug ?? genre.data.genre_slug)}/`;
 const translationKey = totalItems === 1 ? "taxonomy.genre.bookCount_one" : "taxonomy.genre.bookCount_other";
 const fallbackDescription = t(lang, translationKey)
   .replace("{{count}}", totalItems.toString())
   .replace("{{name}}", genre.data.name);
 const description = genre.data.description || fallbackDescription;
+const head = {
+  title: fullTitle,
+  description,
+  canonical,
+  alternates: hasTargetContent ? buildArticleAlternates(lang, canonical, alternateUrl) : [],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+};
 
-// Build breadcrumbs
+const webPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: fullTitle,
+  description,
+  url: canonical,
+  inLanguage: lang,
+};
+
 const breadcrumbs: BreadcrumbItem[] = [
   { label: t(lang, "pages.home"), url: `/${lang}` },
   { label: t(lang, "pages.genres"), url: buildGenresIndexUrl(lang) },
-  { label: genre.data.name }, // Current page, no URL
+  { label: genre.data.name },
 ];
-
-const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, t(lang, "metaData.url"));
-
-// Generate ItemList schema for SEO
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
 const itemListSchema = generateItemListSchema(
   content.map((item) => {
     const schemaType = item.type === "book" ? "Book" : item.type === "tutorial" ? "TechArticle" : "BlogPosting";
@@ -90,28 +91,40 @@ const itemListSchema = generateItemListSchema(
 );
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={description}
   contact={contact}
-  translationSlug={genre.data.i18n}
+  head={head}
+  activeRoute="genres"
+  activeFile={`${genre.data.genre_slug}.md`}
   hasTargetContent={hasTargetContent}
+  translationSlug={translationSlug}
+  extraJsonLd={{ "@context": "https://schema.org", "@graph": [webPageSchema, itemListSchema, breadcrumbSchema] }}
 >
-  <JsonLd slot="schema" schema={itemListSchema} />
-  <JsonLd slot="schema" schema={breadcrumbSchema} />
-
-  <Breadcrumbs items={breadcrumbs} lang={lang} />
-  <Title title={pageTitle} srOnly={true} useAsPagefindTitle={true} headingLevel="h1" />
-
-  <!-- Short indexable description for Pagefind -->
-  <p class="sr-only" aria-hidden="true">
-    {description}
-  </p>
-
-  <div data-pagefind-ignore="all">
-    <PostList posts={content} lang={lang} />
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
+  <article class="editor-taxonomy-detail editor-genre-detail" data-editor-genre-detail>
+    <nav class="editor-taxonomy-detail__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+      <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+      <span aria-hidden="true">/</span>
+      <a href={buildGenresIndexUrl(lang)}>{t(lang, "pages.genres")}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{genre.data.name}</span>
+    </nav>
+    <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+      {pageTitle}
+    </span>
+    <header class="editor-taxonomy-detail__header">
+      <h1>{genre.data.name}</h1>
+    </header>
+    <p class="sr-only" aria-hidden="true">
+      {description}
+    </p>
+    <EditorTaxonomyBooks
+      books={content}
+      lang={lang}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      basePath={basePath}
+      indexPagination
+    />
+  </article>
+</EditorShell>

@@ -1,10 +1,12 @@
 ---
-import TextArea from "@components/TextArea.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import BufferText from "@components/shell/BufferText.astro";
+import { buildArticleAlternates, buildSiteHead } from "@components/shell/editorHead";
+import { getAlternateLang } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { ContactItem } from "@types/contact";
 import type { Language } from "@types/i18n";
+import { getLocalizedRoute } from "@utils/routes";
 
 interface Props {
   lang: Language;
@@ -16,20 +18,60 @@ interface Props {
 }
 
 const { lang, contact, aboutContent } = Astro.props;
+const title = t(lang, "pages.about");
+const description = t(lang, "metaData.description");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname}`;
+const alternateLang = getAlternateLang(lang);
+const pageTitle = `${title} - ${t(lang, "title")}`;
+const baseHead = buildSiteHead(lang);
+const head = {
+  ...baseHead,
+  title: pageTitle,
+  description,
+  canonical,
+  alternates: buildArticleAlternates(
+    lang,
+    canonical,
+    `${siteUrl}/${alternateLang}/${getLocalizedRoute("about", alternateLang)}/`,
+  ),
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: pageTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
 ---
 
-<Layout lang={lang} contact={contact} title={t(lang, "pages.about")}>
-  <main class="about">
-    <section class="about__grid">
-      <h1 class="sr-only">{t(lang, "pages.about")}</h1>
-      <section class="about__grid__me">
-        <Title title={t(lang, "about.me")} headingLevel="h2" />
-        <TextArea text={aboutContent.me} />
-      </section>
-      <section class="about__grid__internet">
-        <Title title={t(lang, "about.internet")} headingLevel="h2" />
-        <TextArea text={aboutContent.internet} />
-      </section>
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="about"
+  activeFile={lang === "es" ? "sobre-mi.md" : "about.md"}
+  hasTargetContent={true}
+>
+  <article class="editor-about">
+    <nav class="editor-about__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+      <a href={`/${lang}`}>{t(lang, "pages.home")}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{title}</span>
+    </nav>
+    <h1>{title}</h1>
+    <section class="editor-about__section">
+      <h2>{t(lang, "about.me")}</h2>
+      <BufferText text={aboutContent.me} />
     </section>
-  </main>
-</Layout>
+    <section class="editor-about__section">
+      <h2>{t(lang, "about.internet")}</h2>
+      <BufferText text={aboutContent.internet} />
+    </section>
+  </article>
+</EditorShell>
+
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-about";
+</style>

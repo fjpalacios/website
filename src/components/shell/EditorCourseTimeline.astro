@@ -1,0 +1,73 @@
+---
+import { t } from "@locales";
+import type { CourseEntry, CourseTutorial } from "@utils/courseLessons";
+import { buildCoursesIndexUrl, buildTutorialUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/types";
+interface Props {
+  course: CourseEntry;
+  tutorials: CourseTutorial[];
+  totalLessons: number;
+  pageTitle: string;
+  lang: LanguageKey;
+}
+const { course, tutorials, totalLessons, pageTitle, lang } = Astro.props;
+const formatter = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<article class="editor-course-timeline" data-editor-course-timeline>
+  <nav class="editor-courses__breadcrumbs" data-pagefind-ignore aria-label={t(lang, "breadcrumbs.ariaLabel")}>
+    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+    <span aria-hidden="true">/</span>
+    <a href={buildCoursesIndexUrl(lang)}>{t(lang, "pages.courses")}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{course.data.name}</span>
+  </nav>
+  <header class="editor-course-timeline__header">
+    <span class="sr-only" data-pagefind-meta="title">
+      {pageTitle}
+    </span>
+    <h1>{course.data.name}</h1>
+    <p data-course-count>
+      {t(lang, totalLessons === 1 ? "courseEditor.publishedLessonOne" : "courseEditor.publishedLessonOther").replace(
+        "{{count}}",
+        String(totalLessons),
+      )}
+    </p>
+  </header>
+  {tutorials.length ? (
+    <ol class="editor-course-timeline__list" data-pagefind-ignore>
+      {tutorials.map((tutorial) => (
+        <li class="editor-course-timeline__entry" data-course-lesson>
+          <div class="editor-course-timeline__content">
+            <div class="editor-course-timeline__lesson-heading">
+              <span class="editor-course-timeline__marker" aria-hidden="true"></span>
+              {tutorial.data.order !== undefined && (
+                <span class="editor-course-timeline__order" data-lesson-order>
+                  {tutorial.data.order}
+                </span>
+              )}
+              <h2>
+                <a href={buildTutorialUrl(lang, tutorial.data.post_slug)}>{tutorial.data.title}</a>
+              </h2>
+            </div>
+            <time datetime={tutorial.data.date.toISOString().slice(0, 10)}>{formatter.format(tutorial.data.date)}</time>
+            {tutorial.data.excerpt && <p>{tutorial.data.excerpt}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <p class="editor-course-timeline__empty" data-pagefind-ignore>
+      {t(lang, "courseEditor.noLessons")}
+    </p>
+  )}
+</article>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-courses";
+</style>

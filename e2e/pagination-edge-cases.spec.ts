@@ -13,7 +13,7 @@
  * @group pagination
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Pagination - Edge Cases", () => {
   test.describe("First Page Behavior", () => {
@@ -47,13 +47,14 @@ test.describe("Pagination - Edge Cases", () => {
     test("should show page 1 as active on first page", async ({ page }) => {
       await page.goto("/es/libros/");
 
-      // Find active page indicator
-      const activePage = page.locator('[aria-current="page"], .pagination__item--active, .active');
+      // The paginator marks the current page on its own element; a bare
+      // [aria-current="page"] selector also matches the shell tabs, the file
+      // explorer and the breadcrumb.
+      const activePage = page.locator(".paginator__page--current");
 
-      if ((await activePage.count()) > 0) {
-        const text = await activePage.textContent();
-        expect(text).toContain("1");
-      }
+      await expect(activePage).toHaveCount(1);
+      await expect(activePage).toHaveAttribute("aria-current", "page");
+      await expect(activePage).toHaveText("1");
     });
 
     test("should have canonical URL without page number on first page", async ({ page }) => {
@@ -306,26 +307,12 @@ test.describe("Pagination - Edge Cases", () => {
       }
     });
 
-    test("should not show pagination on single-page content", async ({ page }) => {
-      // Some content types might have only 1 page
+    test("keeps the Authors directory unpaginated as in the baseline", async ({ page }) => {
       await page.goto("/es/autores/");
 
-      // Count total items
-      const items = page.locator(".author-card, [data-testid='author-item']");
-      const itemCount = await items.count();
-
-      // If less than items per page, no pagination should exist
-      if (itemCount < 12) {
-        // Assuming 12 items per page
-        const pagination = page.locator(".pagination");
-        const hasPagination = (await pagination.count()) > 0;
-
-        if (hasPagination) {
-          // If pagination exists, it should only show page 1
-          const pageLinks = await pagination.locator("a[href*='/pagina/']").count();
-          expect(pageLinks).toBeLessThanOrEqual(1);
-        }
-      }
+      await expect(page.locator("[data-editor-authors-index] .taxonomy-item__name").first()).toBeVisible();
+      await expect(page.locator("[data-editor-authors-index] .paginator")).toHaveCount(0);
+      await expect(page.locator(".shell__buffer")).toBeVisible();
     });
   });
 
@@ -348,14 +335,14 @@ test.describe("Pagination - Edge Cases", () => {
     test("should mark current page with aria-current", async ({ page }) => {
       await page.goto("/es/libros/pagina/2/");
 
-      // Current page should have aria-current="page"
-      const currentPage = page.locator('[aria-current="page"]');
+      // Current page should have aria-current="page", scoped to the paginator so
+      // the shell tabs, file explorer and breadcrumb are not matched too.
+      const currentPage = page.locator(".paginator__page--current");
 
-      if ((await currentPage.count()) > 0) {
-        await expect(currentPage).toBeVisible();
-        const text = await currentPage.textContent();
-        expect(text).toContain("2");
-      }
+      await expect(currentPage).toHaveCount(1);
+      await expect(currentPage).toBeVisible();
+      await expect(currentPage).toHaveAttribute("aria-current", "page");
+      await expect(currentPage).toHaveText("2");
     });
 
     test("should be keyboard navigable", async ({ page }) => {
