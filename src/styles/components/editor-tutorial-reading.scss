@@ -1,6 +1,7 @@
 @use "../variables" as vars;
 @use "../design/editor-reading" as editor-reading;
 @use "./editor-publications-frame" as frame;
+@use "./code-block-layout" as code-layout;
 
 .editor-tutorial-reading {
   @include frame.frame;
@@ -146,6 +147,31 @@
   }
 
   pre[class*="language-"] {
+    @include code-layout.formatted-block;
+    padding-block-start: 64px;
+
+    &:has(.code-line.line-number) {
+      @include code-layout.line-number-gutter;
+    }
+
+    code {
+      font-family: "Fira Code", Consolas, Monaco, "Courier New", monospace;
+      white-space: pre;
+      tab-size: 4;
+    }
+
+    // Match Prism Okaidia without applying its page-wide base selectors.
+    .token.keyword {
+      color: #66d9ef;
+    }
+
+    .token.function {
+      color: #e6db74;
+    }
+
+    .token.string {
+      color: #a6e22e;
+    }
     box-sizing: border-box !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -154,6 +180,10 @@
     background: var(--editor-surface) !important;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
+  }
+
+  pre:not([class*="language-"]) code {
+    color: var(--code);
   }
 
   body.light & pre:not([class*="language-"]) {
@@ -197,13 +227,34 @@
   }
 
   .code-toolbar {
+    @include code-layout.toolbar;
+    min-height: 53px;
+    padding-block: 4px;
     background: var(--editor-surface);
-    border-color: var(--editor-rule);
+    border-bottom: 1px solid var(--editor-rule);
   }
 
-  .code-line.line-number::before {
-    color: var(--editor-muted);
-    border-inline-end-color: var(--editor-rule);
+  .code-language-label {
+    color: var(--editor-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: "Fira Code", Consolas, Monaco, "Courier New", monospace;
+    user-select: none;
+
+    @media (min-width: vars.$breakpoint-small) {
+      font-size: 0.8rem;
+    }
+  }
+
+  .code-line.line-number {
+    @include code-layout.line-number;
+
+    &::before {
+      color: var(--editor-muted);
+      border-right-color: var(--editor-rule);
+    }
   }
 
   .code-copy-button {

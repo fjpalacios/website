@@ -595,6 +595,194 @@ test("coarse-pointer tutorial breadcrumbs retain 44px link targets", async ({ br
   }
 });
 
+test("formatted tutorial code keeps its header at the top of the code block", async ({ page }) => {
+  await page.route("**/pagefind/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    return /\/pagefind-ui(?:\.modular)?\.(?:js|css)$/.test(path) ? route.continue() : route.abort();
+  });
+  await page.goto("/es/tutoriales/llamar-a-otros-servicios");
+  const block = page
+    .locator(".editor-publication-article__body pre[class*=language-]")
+    .filter({
+      has: page.locator(".code-toolbar"),
+    })
+    .first();
+  const toolbar = block.locator(".code-toolbar");
+  await expect(toolbar.locator(".code-language-label")).toBeVisible();
+  await expect(toolbar.locator(".code-copy-button")).toBeVisible();
+
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ["dark", "light"] as const) {
+      if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+        await page.locator("#theme-toggle").click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      }
+      const button = toolbar.locator(".code-copy-button");
+      await page.keyboard.press("Tab");
+      await button.focus();
+      await expect(button).toBeFocused();
+      const geometry = await block.evaluate((pre) => {
+        const toolbar = pre.querySelector<HTMLElement>(".code-toolbar")!;
+        const label = toolbar.querySelector<HTMLElement>(".code-language-label")!;
+        const button = toolbar.querySelector<HTMLElement>(".code-copy-button")!;
+        const preRect = pre.getBoundingClientRect();
+        const toolbarRect = toolbar.getBoundingClientRect();
+        const labelRect = label.getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+        const buttonStyle = getComputedStyle(button);
+        const preStyle = getComputedStyle(pre);
+        const lineNumbers = [...pre.querySelectorAll<HTMLElement>(".code-line.line-number")];
+        const tokenColor = (selector: string, text: string) => {
+          const token = [...pre.querySelectorAll<HTMLElement>(selector)].find((element) =>
+            element.textContent?.includes(text),
+          );
+          return token ? getComputedStyle(token).color : null;
+        };
+        return {
+          toolbarPosition: getComputedStyle(toolbar).position,
+          toolbarZIndex: getComputedStyle(toolbar).zIndex,
+          toolbarTop: toolbarRect.top - preRect.top,
+          toolbarBottom: toolbarRect.bottom,
+          toolbarBorderBottom: getComputedStyle(toolbar).borderBottomWidth,
+          toolbarBorderStyle: getComputedStyle(toolbar).borderBottomStyle,
+          codeGap: pre.querySelector("code")!.getBoundingClientRect().top - toolbarRect.bottom,
+          preContentLeft: preRect.left + Number.parseFloat(preStyle.borderLeftWidth),
+          preContentRight: preRect.right - Number.parseFloat(preStyle.borderRightWidth),
+          toolbarLeft: toolbarRect.left,
+          toolbarRight: toolbarRect.right,
+          labelLeft: labelRect.left,
+          labelTransform: getComputedStyle(label).textTransform,
+          labelFontSize: getComputedStyle(label).fontSize,
+          buttonRight: buttonRect.right,
+          buttonTopInset: buttonRect.top - toolbarRect.top,
+          buttonBottomInset: toolbarRect.bottom - buttonRect.bottom,
+          buttonWidth: buttonRect.width,
+          buttonHeight: buttonRect.height,
+          focusVisible: button.matches(":focus-visible"),
+          outlineWidth: Number.parseFloat(buttonStyle.outlineWidth),
+          outlineOffset: Number.parseFloat(buttonStyle.outlineOffset),
+          paddingLeft: Number.parseFloat(preStyle.paddingLeft),
+          paddingRight: Number.parseFloat(preStyle.paddingRight),
+          overflowX: preStyle.overflowX,
+          scrollWidth: pre.scrollWidth,
+          clientWidth: pre.clientWidth,
+          pageWidth: pre.ownerDocument.documentElement.scrollWidth,
+          lines: lineNumbers.map((line) => ({
+            number: line.getAttribute("line"),
+            text: line.textContent,
+            display: getComputedStyle(line).display,
+            position: getComputedStyle(line).position,
+            marker: getComputedStyle(line, "::before").content,
+            markerBorder: getComputedStyle(line, "::before").borderInlineEndWidth,
+          })),
+          tokenColors: {
+            keyword: tokenColor(".token.keyword", "const"),
+            awaitKeyword: tokenColor(".token.keyword", "await"),
+            function: tokenColor(".token.function", "fetch"),
+            string: tokenColor(".token.string", "localhost:3401/precio"),
+            body: getComputedStyle(pre.querySelector("code")!).color,
+          },
+        };
+      });
+      const focusClearance = geometry.outlineWidth + geometry.outlineOffset;
+      expect(geometry, `${theme} ${width}px code presentation: ${JSON.stringify(geometry)}`).toMatchObject({
+        labelTransform: "uppercase",
+        toolbarBorderBottom: "1px",
+        toolbarBorderStyle: "solid",
+      });
+      expect(geometry.toolbarPosition, `${theme} ${width}px position`).toBe("absolute");
+      expect(geometry.toolbarZIndex, `${theme} ${width}px stacking`).toBe("10");
+      expect(Math.abs(geometry.toolbarTop), `${theme} ${width}px top`).toBeLessThanOrEqual(1);
+      expect(geometry.codeGap, `${theme} ${width}px code gap`).toBeGreaterThanOrEqual(8);
+      expect(geometry.toolbarLeft).toBeCloseTo(geometry.preContentLeft, 0);
+      expect(geometry.toolbarRight).toBeCloseTo(geometry.preContentRight, 0);
+      expect(geometry.labelLeft, `${theme} ${width}px label inset`).toBeCloseTo(geometry.toolbarLeft + 20, 0);
+      expect(geometry.buttonRight, `${theme} ${width}px copy inset`).toBeCloseTo(geometry.toolbarRight - 20, 0);
+      expect(geometry.buttonWidth, `${theme} ${width}px target width`).toBe(44);
+      expect(geometry.buttonHeight, `${theme} ${width}px target height`).toBe(44);
+      expect(geometry.focusVisible, `${theme} ${width}px keyboard focus`).toBe(true);
+      expect(geometry.outlineWidth, `${theme} ${width}px focus outline`).toBe(2);
+      expect(geometry.outlineOffset, `${theme} ${width}px focus offset`).toBe(2);
+      expect(geometry.buttonTopInset, `${theme} ${width}px focus top clearance`).toBeGreaterThanOrEqual(focusClearance);
+      expect(geometry.buttonBottomInset, `${theme} ${width}px focus bottom clearance`).toBeGreaterThanOrEqual(
+        focusClearance,
+      );
+      expect(geometry.labelFontSize, `${theme} ${width}px label typography`).toBe(width < 768 ? "12px" : "12.8px");
+      expect(geometry.lines.map((line) => line.number)).toEqual(["1", "2"]);
+      expect(geometry.lines.map((line) => line.marker)).toEqual(['"1"', '"2"']);
+      expect(geometry.lines.every((line) => line.display === "block" && line.position === "relative")).toBe(true);
+      expect(geometry.lines.every((line) => line.markerBorder === "1px")).toBe(true);
+      expect(geometry.paddingLeft).toBeGreaterThanOrEqual(width < 768 ? 64 : 80);
+      expect(geometry.paddingRight).toBeGreaterThanOrEqual(20);
+      expect(geometry.overflowX).toBe("auto");
+      if (width === 320) {
+        expect(geometry.scrollWidth).toBeGreaterThan(geometry.clientWidth);
+        expect(geometry.pageWidth).toBeLessThanOrEqual(width);
+      }
+      const syntaxColors = [geometry.tokenColors.keyword, geometry.tokenColors.function, geometry.tokenColors.string];
+      expect(syntaxColors.every((color) => color !== null)).toBe(true);
+      expect(
+        new Set(syntaxColors).size,
+        `${theme} ${width}px syntax colors: ${JSON.stringify(geometry.tokenColors)}`,
+      ).toBe(3);
+      expect(geometry.tokenColors.awaitKeyword).toBe(geometry.tokenColors.keyword);
+      expect(syntaxColors.every((color) => color !== geometry.tokenColors.body)).toBe(true);
+      if (captures) await block.screenshot({ path: `${captures}/code-header-${theme}-${width}.png` });
+    }
+  }
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const codeText = await block.locator("code").textContent();
+  await toolbar.locator(".code-copy-button").click();
+  await expect(toolbar.locator(".code-copy-button")).toHaveClass(/copied/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(codeText);
+});
+
+test("formatted tutorial code keeps its header after same-document navigation", async ({ page }) => {
+  await page.route("**/pagefind/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    return /\/pagefind-ui(?:\.modular)?\.(?:js|css)$/.test(path) ? route.continue() : route.abort();
+  });
+  await page.goto("/es/tutoriales/");
+  await page
+    .getByRole("link", { name: /llamar a otros servicios/i })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/es\/tutoriales\/llamar-a-otros-servicios\/?$/);
+  const block = page
+    .locator(".editor-publication-article__body pre[class*=language-]")
+    .filter({
+      has: page.locator(".code-toolbar"),
+    })
+    .first();
+  await expect(block.locator(".code-language-label")).toBeVisible();
+  await expect(block.locator(".code-copy-button")).toBeVisible();
+  await expect(block.locator(".code-toolbar")).toHaveCSS("position", "absolute");
+  await expect(block.locator(".code-language-label")).toHaveCSS("text-transform", "uppercase");
+  await expect(block.locator(".code-toolbar")).toHaveCSS("border-bottom-width", "1px");
+  await expect(block.locator(".code-line.line-number")).toHaveCount(2);
+  expect(
+    await block
+      .locator(".token.keyword")
+      .first()
+      .evaluate((token) => getComputedStyle(token).color),
+  ).not.toBe(await block.locator("code").evaluate((code) => getComputedStyle(code).color));
+  const geometry = await block.evaluate((pre) => {
+    const toolbar = pre.querySelector<HTMLElement>(".code-toolbar")!;
+    const preRect = pre.getBoundingClientRect();
+    const toolbarRect = toolbar.getBoundingClientRect();
+    return {
+      toolbarPosition: getComputedStyle(toolbar).position,
+      top: toolbarRect.top - preRect.top,
+      codeTop: pre.querySelector("code")!.getBoundingClientRect().top,
+      toolbarBottom: toolbarRect.bottom,
+    };
+  });
+  expect(geometry.toolbarPosition).toBe("absolute");
+  expect(Math.abs(geometry.top)).toBeLessThanOrEqual(1);
+  expect(geometry.codeTop).toBeGreaterThan(geometry.toolbarBottom);
+});
+
 test("tutorial masthead, date rule, and Share rule align to the Books reading measure", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");

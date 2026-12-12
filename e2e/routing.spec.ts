@@ -489,22 +489,9 @@ test.describe("Route Performance", () => {
 // ============================================================================
 
 test.describe("h1.sr-only presence", () => {
-  const pages = [
-    // Static pages
-    { url: "/es/feeds/", label: "feeds" },
-  ];
-
-  for (const { url, label } of pages) {
-    test(`${label} should have h1.sr-only`, async ({ page }) => {
-      await page.goto(url);
-      const h1 = page.locator("h1.sr-only");
-      await expect(h1).toHaveCount(1);
-    });
-  }
-
-  // Editor views (home and the content indexes) render a visible h1 instead of
-  // the legacy visually-hidden one, so assert that real contract.
+  // Editor views render a visible h1 instead of the legacy visually-hidden one.
   const editorPages = [
+    { url: "/es/feeds/", label: "feeds", heading: "Feeds RSS" },
     { url: "/es/", label: "home", heading: "Francisco Javier Palacios Pérez" },
     { url: "/es/libros/", label: "books list", heading: "Libros" },
     { url: "/es/publicaciones/", label: "posts list", heading: "Publicaciones" },

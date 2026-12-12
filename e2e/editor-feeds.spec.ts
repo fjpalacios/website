@@ -112,14 +112,19 @@ for (const pageSpec of pages) {
 
       await link.hover();
       await expect(link).toHaveCSS("text-decoration-line", "none");
-      const [hoverBackground, tint] = await link.evaluate((element) => [
-        getComputedStyle(element).backgroundColor,
-        getComputedStyle(element).getPropertyValue("--editor-tint").trim(),
-      ]);
-      expect(hoverBackground).toBe(tint);
+      const [hoverBackground, tintBackground] = await link.evaluate((element) => {
+        const tint = getComputedStyle(element).getPropertyValue("--editor-tint").trim();
+        const probe = document.createElement("span");
+        probe.style.backgroundColor = tint;
+        document.body.append(probe);
+        const resolvedTint = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return [getComputedStyle(element).backgroundColor, resolvedTint];
+      });
+      expect(hoverBackground).toBe(tintBackground);
 
       await page.mouse.move(0, 0);
-      await expect(link).not.toHaveCSS("background-color", tint);
+      await expect(link).not.toHaveCSS("background-color", tintBackground);
       await link.focus();
       await expect(link).toBeFocused();
       await expect(link).toHaveCSS("outline-style", "solid");
