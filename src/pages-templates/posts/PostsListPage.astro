@@ -10,20 +10,18 @@
  * sorted by date, providing a unified timeline view.
  */
 
-import JsonLd from "@components/JsonLd.astro";
-import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import { buildPostsIndexHead } from "@components/shell/editorHead";
+import EditorPublicationsIndex from "@components/shell/EditorPublicationsIndex.astro";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 
 import type { ContactItem } from "@/types/content";
-import type { PostSummary } from "@/utils/blog";
+import type { ContentSummary } from "@/utils/blog";
 import { generateItemListSchema } from "@/utils/schemas/itemList";
 
 interface Props {
   lang: "en" | "es";
-  posts: PostSummary[];
+  posts: ContentSummary[];
   currentPage: number;
   totalPages: number;
   contact: ContactItem[];
@@ -33,69 +31,49 @@ interface Props {
 const { lang, posts, currentPage, totalPages, contact, hasTargetContent } = Astro.props;
 
 const pageTitle = t(lang, "pages.posts");
-const pageDescription =
-  lang === "en" ? "Articles, tutorials and book reviews" : "Artículos, tutoriales y reseñas de libros";
+const pageDescription = t(lang, "pageDescriptions.posts");
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 
 // Build base path for pagination
 const basePath = `/${lang}/${t(lang, "routes.posts")}`;
-
-// Generate ItemList schema for SEO
-// NOTE: Posts page shows mixed content, so we need to map each item's type
+const head = buildPostsIndexHead(
+  lang,
+  Astro.url.pathname,
+  fullTitle,
+  pageDescription,
+  currentPage,
+  totalPages,
+  hasTargetContent,
+);
 const itemListSchema = generateItemListSchema(
-  posts.map((post) => {
-    // Map content type to Schema.org type
-    const schemaType = post.type === "book" ? "Book" : post.type === "tutorial" ? "TechArticle" : "BlogPosting";
-
-    // Map to correct route segment
-    const routeKey = post.type === "book" ? "books" : post.type === "tutorial" ? "tutorials" : "posts";
-
+  posts.map((publication) => {
+    const type = publication.type === "book" ? "Book" : publication.type === "tutorial" ? "TechArticle" : "BlogPosting";
+    const routeKey = publication.type === "book" ? "books" : publication.type === "tutorial" ? "tutorials" : "posts";
     return {
-      name: post.title,
-      url: `/${lang}/${t(lang, `routes.${routeKey}`)}/${post.slug}/`,
-      type: schemaType,
-      description: post.excerpt,
+      name: publication.title,
+      url: `/${lang}/${t(lang, `routes.${routeKey}`)}/${publication.slug}/`,
+      type,
+      description: publication.excerpt,
     };
   }),
   Astro.site ? Astro.site.toString() : "https://fjp.es",
 );
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={pageDescription}
   contact={contact}
+  head={head}
+  activeRoute="posts"
+  activeFile={lang === "es" ? "publicaciones.md" : "posts.md"}
   hasTargetContent={hasTargetContent}
-  currentPage={currentPage}
-  totalPages={totalPages}
-  basePath={basePath}
+  extraJsonLd={itemListSchema}
 >
-  <h1 class="sr-only">{pageTitle}</h1>
-  <Title title={pageTitle} icon="file-text" />
-
-  <div data-pagefind-ignore>
-    <JsonLd schema={itemListSchema} />
-
-    {posts.length > 0 ? (
-      <PostList posts={posts} lang={lang} showOrderBadges={true} />
-    ) : (
-      <div class="empty-state">
-        <p>{t(lang, "emptyState.posts")}</p>
-      </div>
-    )}
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
-
-<style lang="scss">
-  @use "@/styles/mixins" as *;
-  @use "@/styles/variables" as *;
-
-  .empty-state {
-    grid-column: span 12;
-    text-align: center;
-    padding: 4rem 2rem;
-    color: $cursive-color;
-  }
-</style>
+  <EditorPublicationsIndex
+    publications={posts}
+    lang={lang}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    basePath={basePath}
+  />
+</EditorShell>

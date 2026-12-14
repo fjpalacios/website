@@ -1,0 +1,18 @@
+---
+import EditorTaxonomyBooks from "@components/shell/EditorTaxonomyBooks.astro";
+
+import type { LanguageKey } from "@/config/languages";
+import type { BookSummary } from "@/utils/blog";
+
+interface Props {
+  books: BookSummary[];
+  lang: LanguageKey;
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+}
+
+const props = Astro.props;
+---
+
+<EditorTaxonomyBooks {...props} />

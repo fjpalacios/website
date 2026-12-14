@@ -1,0 +1,24 @@
+// Editor design tokens — the single source for the "Búfer activo" language.
+// Values come from design/system.md and its chosen artboard; the paper palette
+// mirrors what the CV print theme already renders.
+// Consumed by the CV today and by the site editor shell later (odd/tasks/site-editor-shell.md).
+
+$accent: #efbb35;
+$accent-ink: #8b6914;
+$surface: #11151c;
+$ink: #1a1a2e;
+$muted: #4a5568;
+$line: #e2e8f0;
+$paper: #fff;
+$rail-paper: #f0f2f5;
+$tint: rgba($accent, 0.15);
+$focus-ring: rgba($accent, 0.65);
+
+$rail-width: 176px;
+$a4-width: 210mm;
+// Leave a millimetre for print rounding; this is a minimum, never a fixed height.
+$print-frame: 296mm;
+
+$font: "Noto Sans Mono", "Courier New", monospace;
+$body-size: 14px;
+$body-leading: 1.38;

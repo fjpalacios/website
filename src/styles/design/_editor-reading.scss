@@ -1,0 +1,126 @@
+@mixin measure {
+  max-inline-size: 84ch;
+}
+
+@mixin prose-measure {
+  @include measure;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+@mixin heading-marker {
+  color: var(--editor-accent);
+  font-family: inherit;
+  font-size: calc(18px * 0.68);
+  font-weight: 700;
+  line-height: calc(18px * 0.68 * 1.1);
+  vertical-align: baseline;
+}
+
+@mixin metadata-section {
+  margin-block-start: 28px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--editor-rule);
+
+  h2 {
+    margin: 0 0 7px;
+    font-size: 16px;
+    line-height: 1.4;
+
+    &::before {
+      content: "## ";
+      color: var(--editor-accent);
+      font-size: 0.68em;
+    }
+  }
+
+  dl {
+    margin: 0;
+    border: 1px solid var(--editor-rule);
+    border-inline-end: 0;
+  }
+}
+
+@mixin metadata-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 5px 0 5px 5px;
+  border-block-start: 1px solid var(--editor-rule);
+  overflow-wrap: anywhere;
+
+  &:first-child {
+    border-block-start: 0;
+  }
+
+  dt {
+    color: var(--editor-muted);
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    min-inline-size: 0;
+    margin: 0;
+  }
+}
+
+@mixin textual-links {
+  a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 3px;
+
+    :is(span, strong, em, b, i) {
+      color: inherit;
+    }
+
+    code,
+    code * {
+      color: inherit !important;
+    }
+
+    &:hover {
+      background-color: var(--editor-tint);
+      color: var(--editor-accent);
+    }
+
+    &:focus-visible {
+      border-radius: 2px;
+      outline: 2px solid var(--editor-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@mixin share-section {
+  margin-block-start: 28px;
+  padding-block-start: 16px;
+  border: 0;
+  border-block-start: 1px solid var(--editor-rule);
+  background: transparent;
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    line-height: 1.4;
+
+    &::before {
+      content: "## ";
+      color: var(--editor-accent);
+      font-size: 0.68em;
+    }
+  }
+
+  .text-area {
+    @include measure;
+    padding-inline: 0;
+
+    a {
+      color: var(--editor-accent);
+      text-underline-offset: 3px;
+    }
+  }
+}

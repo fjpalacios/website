@@ -17,7 +17,7 @@
  * @group edge-cases
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Language Switching - Edge Cases", () => {
   test.describe("404 Pages", () => {

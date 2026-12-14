@@ -1,0 +1,150 @@
+---
+/**
+ * Document scripts every editor page needs after the markup (T15).
+ *
+ * Same behaviour as the copies `Layout.astro` renders for the legacy chrome:
+ * Umami's manual pageview on view-transition navigation, the code-block
+ * translations and the copy-button installer for Prism blocks. The old chrome
+ * keeps its own copy so pages that do not opt into the editor layout render
+ * byte-identically until it is deleted (S12).
+ */
+import { TIMINGS } from "@config/timings";
+import { t } from "@locales";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+}
+
+const { lang } = Astro.props;
+---
+
+<!-- Umami: track pageviews manually to support Astro View Transitions -->
+<script is:inline>
+  // Track pageview on each Astro View Transition navigation.
+  // data-auto-track="false" is set on the script tag, so we fire manually.
+  document.addEventListener("astro:page-load", function () {
+    if (typeof window.umami !== "undefined") {
+      window.umami.track();
+    }
+  });
+</script>
+<script
+  is:inline
+  set:html={`
+      // Store translations and timings in global scope
+      window.__CODE_BLOCK_I18N__ = {
+        copyText: ${JSON.stringify(t(lang, "codeBlock.copy"))},
+        copiedText: ${JSON.stringify(t(lang, "codeBlock.copied"))}
+      };
+      window.__CODE_BLOCK_TIMINGS__ = {
+        copyFeedbackMs: ${TIMINGS.CODE_COPY_FEEDBACK_MS}
+      };
+    `}
+></script>
+<script>
+  // Add copy buttons and language labels to Prism code blocks
+  (function () {
+    function setupCodeBlocks() {
+      const codeBlocks = document.querySelectorAll('pre[class*="language-"]');
+
+      // Get translations from global scope
+      const i18n = window.__CODE_BLOCK_I18N__ || { copyText: "Copy code", copiedText: "Copied" };
+      const timings = window.__CODE_BLOCK_TIMINGS__ || { copyFeedbackMs: 2000 };
+
+      codeBlocks.forEach((pre) => {
+        // Skip if already setup
+        if (pre.querySelector(".code-toolbar")) {
+          return;
+        }
+
+        try {
+          // Extract language from class
+          const languageClass = Array.from(pre.classList).find((cls) => cls.startsWith("language-"));
+          const language = languageClass ? languageClass.replace("language-", "") : "text";
+
+          // Create language label
+          const langLabel = document.createElement("span");
+          langLabel.className = "code-language-label";
+          langLabel.textContent = language;
+
+          // Create copy button
+          const button = document.createElement("button");
+          button.className = "code-copy-button";
+          button.setAttribute("aria-label", i18n.copyText);
+          button.setAttribute("type", "button");
+
+          // Lucide clipboard icon
+          button.innerHTML = `<svg class="code-copy-button__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>`;
+
+          button.addEventListener("click", async () => {
+            const code = pre.querySelector("code");
+            if (!code) return;
+
+            try {
+              await navigator.clipboard.writeText(code.textContent || "");
+              // Lucide check icon
+              button.innerHTML = `<svg class="code-copy-button__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+              button.classList.add("copied");
+
+              // Announce to screen readers
+              const statusEl = document.getElementById("code-copy-status");
+              if (statusEl) {
+                statusEl.textContent = i18n.copiedText;
+              }
+
+              setTimeout(() => {
+                // Reset to clipboard icon
+                button.innerHTML = `<svg class="code-copy-button__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>`;
+                button.classList.remove("copied");
+                if (statusEl) {
+                  statusEl.textContent = "";
+                }
+              }, timings.copyFeedbackMs);
+            } catch (err) {
+              if (import.meta.env.DEV) {
+                console.error("Failed to copy code:", err);
+              }
+            }
+          });
+
+          // Create toolbar container
+          const toolbar = document.createElement("div");
+          toolbar.className = "code-toolbar";
+
+          // Add elements to toolbar
+          toolbar.appendChild(langLabel);
+          toolbar.appendChild(button);
+
+          // Add toolbar to pre element
+          pre.style.position = "relative";
+          pre.appendChild(toolbar);
+        } catch (error) {
+          if (import.meta.env.DEV) {
+            console.error("Error setting up code block:", error);
+          }
+        }
+      });
+    }
+
+    // Defer DOM work to idle time to avoid blocking the main thread (INP)
+    function scheduleSetup() {
+      if (typeof requestIdleCallback !== "undefined") {
+        requestIdleCallback(setupCodeBlocks, { timeout: 500 });
+      } else {
+        setTimeout(setupCodeBlocks, 0);
+      }
+    }
+
+    // Run setup after paint
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", scheduleSetup);
+    } else {
+      scheduleSetup();
+    }
+
+    // Run on Astro page transitions (view transitions)
+    document.addEventListener("astro:page-load", scheduleSetup);
+  })();
+</script>

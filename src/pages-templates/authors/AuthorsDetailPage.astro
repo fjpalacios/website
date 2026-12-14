@@ -1,44 +1,26 @@
 ---
-/**
- * Authors Detail Page Template
- * Phase 3: Unified i18n Routing System
- *
- * Displays individual author information with their books.
- * Includes pagination if author has many books.
- * Shows sidebar with all authors for navigation.
- *
- * Used by the unified router for both EN and ES variants.
- */
-
 import AuthorInfo from "@components/AuthorInfo.astro";
-import Breadcrumbs from "@components/Breadcrumbs.astro";
-import JsonLd from "@components/JsonLd.astro";
 import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import EditorAuthorReviews from "@components/shell/EditorAuthorReviews.astro";
+import { buildArticleAlternates } from "@components/shell/editorHead";
+import { getAlternateLang } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildAuthorUrl, buildAuthorsIndexUrl } from "@utils/routes";
+import { generateItemListSchema } from "@utils/schemas/itemList";
 import type { CollectionEntry } from "astro:content";
 
 import type { ContactItem } from "@/types/content";
 import type { Language } from "@/utils/routes";
-import { generateItemListSchema } from "@/utils/schemas/itemList";
 
 interface Props {
   lang: Language;
   taxonomyItem: CollectionEntry<"authors">;
-  content: Array<{
-    type: string;
-    title: string;
-    slug: string;
-    excerpt: string;
-    publishedAt: Date;
-  }>;
+  content: Array<{ type: string; title: string; slug: string; excerpt: string; date: Date }>;
   currentPage: number;
   totalPages: number;
-  totalItems: number; // Total items across all pages
+  totalItems: number;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
@@ -53,36 +35,28 @@ const {
   contact,
   hasTargetContent,
 } = Astro.props;
-
-// Get gender-specific title
-const authorTitle = author.data.gender === "male" ? t(lang, "pages.authorMale") : t(lang, "pages.authorFemale");
-const pageTitle = `${authorTitle}: ${author.data.name}`;
-const basePath = buildAuthorUrl(lang, author.data.author_slug);
-
-// SEO description: use book titles if available, otherwise fall back to count string
+const genderTitle = author.data.gender === "male" ? t(lang, "pages.authorMale") : t(lang, "pages.authorFemale");
+const pageTitle = `${genderTitle}: ${author.data.name}`;
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const alternateUrl = `${siteUrl}${buildAuthorUrl(alternateLang, author.data.i18n ?? author.data.author_slug)}/`;
 const bookTitles = content
   .slice(0, 3)
   .map((item) => item.title)
   .join(", ");
 const translationKey = totalItems === 1 ? "taxonomy.author.bookCount_one" : "taxonomy.author.bookCount_other";
-const fallbackDescription = t(lang, translationKey)
-  .replace("{{count}}", totalItems.toString())
-  .replace("{{name}}", author.data.name);
-const description = bookTitles ? `${author.data.name}: ${bookTitles}.` : fallbackDescription;
-
-// Build breadcrumbs
+const description = bookTitles
+  ? `${author.data.name}: ${bookTitles}.`
+  : t(lang, translationKey).replace("{{count}}", totalItems.toString()).replace("{{name}}", author.data.name);
 const breadcrumbs: BreadcrumbItem[] = [
   { label: t(lang, "pages.home"), url: `/${lang}` },
   { label: t(lang, "pages.authors"), url: buildAuthorsIndexUrl(lang) },
-  { label: author.data.name }, // Current page, no URL
+  { label: author.data.name },
 ];
-
-const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, t(lang, "metaData.url"));
-
-// Generate ItemList schema for SEO
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
 const itemListSchema = generateItemListSchema(
   content.map((item) => {
-    // Map content type to Schema.org type
     const schemaType = item.type === "book" ? "Book" : item.type === "tutorial" ? "TechArticle" : "BlogPosting";
     const routeKey = item.type === "book" ? "books" : item.type === "tutorial" ? "tutorials" : "posts";
 
@@ -95,36 +69,69 @@ const itemListSchema = generateItemListSchema(
   }),
   Astro.site ? Astro.site.toString() : "https://fjp.es",
 );
+const fullTitle = pageTitle;
+const head = {
+  title: fullTitle,
+  description,
+  canonical,
+  alternates: hasTargetContent ? buildArticleAlternates(lang, canonical, alternateUrl) : [],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchema, breadcrumbSchema] };
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={description}
   contact={contact}
-  translationSlug={author.data.i18n}
-  shortTitle={true}
+  head={head}
+  activeRoute="authors"
+  activeFile={`${author.data.author_slug}.md`}
   hasTargetContent={hasTargetContent}
+  translationSlug={author.data.i18n}
+  extraJsonLd={extraJsonLd}
 >
-  <JsonLd slot="schema" schema={itemListSchema} />
-  <JsonLd slot="schema" schema={breadcrumbSchema} />
+  <article class="editor-author-detail" data-editor-author-detail>
+    <nav class="editor-author-detail__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+      <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+      <span aria-hidden="true">/</span>
+      <a href={buildAuthorsIndexUrl(lang)}>{t(lang, "pages.authors")}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{author.data.name}</span>
+    </nav>
 
-  <Breadcrumbs items={breadcrumbs} lang={lang} />
-  <Title title={pageTitle} srOnly={true} useAsPagefindTitle={true} headingLevel="h1" />
+    <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+      {pageTitle}
+    </span>
+    <header class="editor-author-detail__header">
+      <h1>{author.data.name}</h1>
+    </header>
 
-  <!-- Description only for meta tags — excluded from Pagefind to avoid author pages
-       appearing in search results when searching by book title -->
-  <p class="sr-only" aria-hidden="true" data-pagefind-ignore>
-    {description}
-  </p>
+    <div class="editor-author-detail__columns">
+      <section
+        class="editor-author-detail__biography"
+        aria-labelledby="editor-author-biography-heading"
+        data-author-biography
+        data-pagefind-ignore="all"
+      >
+        <h2 id="editor-author-biography-heading">{t(lang, "authorEditor.biography")}</h2>
+        <AuthorInfo author={author} border={true} withinMain={true} />
+      </section>
+      <EditorAuthorReviews content={content} lang={lang} />
+    </div>
 
-  <div class="author-detail-page__author-section" data-pagefind-ignore="all">
-    <AuthorInfo author={author} border={true} />
-  </div>
-
-  <div data-pagefind-ignore="all">
-    <PostList posts={content} lang={lang} />
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
+    <Paginator
+      currentPage={currentPage}
+      totalPages={totalPages}
+      basePath={buildAuthorUrl(lang, author.data.author_slug)}
+      lang={lang}
+    />
+  </article>
+</EditorShell>

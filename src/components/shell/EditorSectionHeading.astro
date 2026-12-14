@@ -1,0 +1,15 @@
+---
+interface Props {
+  title: string;
+  id?: string;
+  tabindex?: string;
+  size?: "primary" | "secondary";
+  className?: string;
+}
+
+const { title, id, tabindex, size = "primary", className } = Astro.props;
+---
+
+<h2 class:list={["editor-section-heading", `editor-section-heading--${size}`, className]} {id} {tabindex}>
+  <span aria-hidden="true">##</span> {title}
+</h2>

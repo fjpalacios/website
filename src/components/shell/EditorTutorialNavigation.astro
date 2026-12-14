@@ -1,0 +1,44 @@
+---
+import { t } from "@locales";
+import { buildTutorialUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+import type { TutorialNavigationItem } from "@/utils/blog/tutorials";
+
+interface Props {
+  lang: LanguageKey;
+  courseName: string;
+  previousTutorial: TutorialNavigationItem | null;
+  nextTutorial: TutorialNavigationItem | null;
+}
+
+const { lang, courseName, previousTutorial, nextTutorial } = Astro.props;
+if (!previousTutorial && !nextTutorial) return null;
+---
+
+<nav
+  class="editor-tutorial-navigation"
+  data-tutorial-navigation
+  aria-label={`${courseName} ${t(lang, "pages.course")}`}
+>
+  {previousTutorial && (
+    <a
+      class="editor-tutorial-navigation__link"
+      data-direction="previous"
+      href={buildTutorialUrl(lang, previousTutorial.slug)}
+    >
+      <span>{t(lang, "courseNavigation.previous")}</span>
+      <strong>
+        {previousTutorial.order} · {previousTutorial.title}
+      </strong>
+    </a>
+  )}
+  {nextTutorial && (
+    <a class="editor-tutorial-navigation__link" data-direction="next" href={buildTutorialUrl(lang, nextTutorial.slug)}>
+      <span>{t(lang, "courseNavigation.next")}</span>
+      <strong>
+        {nextTutorial.order} · {nextTutorial.title}
+      </strong>
+    </a>
+  )}
+</nav>

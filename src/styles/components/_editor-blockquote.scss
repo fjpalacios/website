@@ -1,0 +1,17 @@
+@use "../mixins" as legacy;
+
+.shell :is(.editor-book__prose, .editor-publication-article__body) {
+  @include legacy.blockquote-style;
+
+  blockquote {
+    color: var(--editor-foreground);
+
+    &::before {
+      color: var(--editor-accent);
+    }
+
+    cite {
+      color: var(--editor-muted);
+    }
+  }
+}

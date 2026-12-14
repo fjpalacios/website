@@ -1,0 +1,56 @@
+---
+import { t } from "@locales";
+import { formatPublicationDate } from "@utils/publicationDates";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  title: string;
+  intro: string;
+  date: Date;
+  lang: LanguageKey;
+  indexUrl: string;
+  order?: number;
+  course?: { name: string; url: string };
+  readingTime?: number;
+}
+
+const { title, intro, date, lang, indexUrl, order, course, readingTime } = Astro.props;
+const lessonLabel =
+  order === undefined ? undefined : t(lang, "editorPublications.tutorialOrderOnly", { order: String(order) });
+---
+
+<nav class="editor-tutorial-masthead__breadcrumbs" data-pagefind-ignore aria-label={t(lang, "breadcrumbs.ariaLabel")}>
+  <a href={`/${lang}`}>{t(lang, "pages.home")}</a>
+  <span aria-hidden="true">/</span>
+  <a href={indexUrl}>{t(lang, "pages.tutorials")}</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{title}</span>
+</nav>
+
+<header class="editor-tutorial-masthead">
+  <h1 data-pagefind-meta="title">{title}</h1>
+  <p class="editor-tutorial-masthead__intro">{intro}</p>
+  <div class="editor-tutorial-masthead__metadata">
+    <span class="editor-tutorial-masthead__metadata-item">
+      <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
+    </span>
+    {lessonLabel && (
+      <span class="editor-tutorial-masthead__metadata-item" data-tutorial-order>
+        {lessonLabel}
+      </span>
+    )}
+    {course && (
+      <span class="editor-tutorial-masthead__metadata-item">
+        <a data-tutorial-course-name href={course.url}>
+          {course.name}
+        </a>
+      </span>
+    )}
+    {readingTime !== undefined && (
+      <span class="editor-tutorial-masthead__metadata-item" data-reading-time data-pagefind-ignore>
+        {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
+      </span>
+    )}
+  </div>
+</header>

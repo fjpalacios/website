@@ -10,9 +10,10 @@ import { t } from "../locales";
  */
 interface Props {
   lang: LanguageKey;
+  variant?: "editor";
 }
 
-const { lang } = Astro.props;
+const { lang, variant } = Astro.props;
 
 // Prepare translations for inline script
 const searchTranslations = {
@@ -45,11 +46,11 @@ const pagefindLabels = pagefindTranslations[lang] ?? pagefindTranslations[getDef
 ---
 
 <!-- Search Modal -->
-<div class="search-modal" id="searchModal" aria-hidden="true">
+<div class:list={["search-modal", variant && `search-modal--${variant}`]} id="searchModal" aria-hidden="true">
   <div class="search-modal__backdrop"></div>
   <div class="search-modal__content" role="dialog" aria-modal="true" aria-labelledby="search-title">
     <div class="search-modal__header">
-      <h2 id="search-title" class="sr-only">
+      <h2 id="search-title" class:list={["sr-only", variant && "search-modal__title--visible"]}>
         {searchTranslations.modalTitle}
       </h2>
       <button class="search-modal__close" type="button" aria-label={searchTranslations.closeButton}>

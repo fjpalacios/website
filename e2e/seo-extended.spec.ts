@@ -15,7 +15,7 @@
  * @group extended
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("SEO Extended - Canonical URLs", () => {
   test("should have canonical URL on book list page", async ({ page }) => {

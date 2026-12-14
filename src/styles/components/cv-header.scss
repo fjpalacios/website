@@ -1,0 +1,6 @@
+// `CvHeader`'s name is a heading only in the document that owns it; embedded copies render
+// the same text as a `div`. The weight is declared here so both tags paint identically
+// instead of relying on the browser's `h1` default.
+.cv__header-name {
+  font-weight: 700;
+}

@@ -1,0 +1,60 @@
+---
+import BufferSection from "@components/shell/BufferSection.astro";
+import EditorTimelineRow from "@components/shell/EditorTimelineRow.astro";
+import { t } from "@locales";
+import type { ContentSummary } from "@utils/blog";
+import { getLatestPosts } from "@utils/content/getLatestPosts";
+import { getPublicationDateDisplay } from "@utils/dateFormat";
+import { buildBookUrl, buildIndexUrl, buildPostUrl, buildTutorialUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  limit?: number;
+}
+
+const { lang, limit = 4 } = Astro.props;
+
+function contentUrl(item: ContentSummary): string {
+  switch (item.type) {
+    case "book":
+      return buildBookUrl(item.language, item.slug);
+    case "tutorial":
+      return buildTutorialUrl(item.language, item.slug);
+    default:
+      return buildPostUrl(item.language, item.slug);
+  }
+}
+
+const items = await getLatestPosts(lang, limit);
+const indexUrl = buildIndexUrl("posts", lang);
+---
+
+{items.length > 0 && (
+  <BufferSection title={t(lang, "latestBlogPosts")}>
+    <ol class="cv__timeline">
+      {items.map((item, index) => {
+        const date = getPublicationDateDisplay(item.date, lang);
+        return (
+          <EditorTimelineRow number={index + 1} current={index === 0}>
+            <div class="cv__job-header">
+              <h3 class="buffer-doc__entry-name">
+                <a href={contentUrl(item)}>{item.title}</a>
+              </h3>
+              <p class="cv__job-dates buffer-doc__entry-meta">
+                <time datetime={date.datetime} aria-label={date.aria}>
+                  {date.visual}
+                </time>
+              </p>
+            </div>
+            <p class="buffer-doc__entry-text">{item.excerpt}</p>
+          </EditorTimelineRow>
+        );
+      })}
+    </ol>
+    <p class="buffer-doc__more">
+      <a href={indexUrl}>{t(lang, "viewAllPosts")}</a>
+    </p>
+  </BufferSection>
+)}

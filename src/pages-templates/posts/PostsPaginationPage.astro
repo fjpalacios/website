@@ -10,18 +10,17 @@
  * sorted by date, providing a unified timeline view.
  */
 
-import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import { buildPostsIndexHead } from "@components/shell/editorHead";
+import EditorPublicationsIndex from "@components/shell/EditorPublicationsIndex.astro";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 
 import type { ContactItem } from "@/types/content";
-import type { PostSummary } from "@/utils/blog";
+import type { ContentSummary } from "@/utils/blog";
 
 interface Props {
   lang: "en" | "es";
-  posts: PostSummary[];
+  posts: ContentSummary[];
   currentPage: number;
   totalPages: number;
   contact: ContactItem[];
@@ -33,49 +32,35 @@ const { lang, posts, currentPage, totalPages, contact, hasTargetContent } = Astr
 // Add page number to title and description for SEO
 const pageNumberText = lang === "en" ? `Page ${currentPage}` : `Página ${currentPage}`;
 const pageTitle = `${t(lang, "pages.posts")} - ${pageNumberText}`;
-const displayTitle = `${t(lang, "pages.posts")} - ${pageNumberText}`;
-const baseDescription =
-  lang === "en" ? "Articles and tutorials about web development" : "Artículos y tutoriales sobre desarrollo web";
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
+const baseDescription = t(lang, "pageDescriptions.postsShort");
 const pageDescription = `${baseDescription} - ${lang === "en" ? `page ${currentPage}` : `página ${currentPage}`}`;
-
-// Build base path for pagination
+const head = buildPostsIndexHead(
+  lang,
+  Astro.url.pathname,
+  fullTitle,
+  pageDescription,
+  currentPage,
+  totalPages,
+  hasTargetContent,
+);
 const basePath = `/${lang}/${t(lang, "routes.posts")}`;
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={pageDescription}
   contact={contact}
+  head={head}
+  activeRoute="posts"
+  activeFile={lang === "es" ? "publicaciones.md" : "posts.md"}
   hasTargetContent={hasTargetContent}
-  currentPage={currentPage}
-  totalPages={totalPages}
-  basePath={basePath}
 >
-  <h1 class="sr-only">{displayTitle}</h1>
-  <Title title={displayTitle} icon="file-text" />
-
-  {posts.length > 0 ? (
-    <div data-pagefind-ignore>
-      <PostList posts={posts} lang={lang} showOrderBadges={true} />
-    </div>
-  ) : (
-    <div class="empty-state">
-      <p>{t(lang, "emptyState.posts")}</p>
-    </div>
-  )}
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
-
-<style lang="scss">
-  @use "@/styles/mixins" as *;
-  @use "@/styles/variables" as *;
-
-  .empty-state {
-    grid-column: span 12;
-    text-align: center;
-    padding: 4rem 2rem;
-    color: $cursive-color;
-  }
-</style>
+  <EditorPublicationsIndex
+    publications={posts}
+    lang={lang}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    basePath={basePath}
+    displayTitle={pageTitle}
+  />
+</EditorShell>

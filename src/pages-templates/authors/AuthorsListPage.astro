@@ -1,15 +1,7 @@
 ---
-/**
- * Authors List Page Template
- * Phase 3: Unified i18n Routing System
- *
- * Displays all authors with book counts, sorted alphabetically.
- * Used by the unified router for both EN and ES variants.
- */
-
-import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import EditorAuthorsIndex from "@components/shell/EditorAuthorsIndex.astro";
+import { getAlternateLang } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
 
@@ -18,43 +10,48 @@ import type { Language } from "@/utils/routes";
 
 interface Props {
   lang: Language;
-  itemsWithContent: Array<{
-    item: CollectionEntry<"authors">;
-    count: number;
-  }>;
+  itemsWithContent: Array<{ item: CollectionEntry<"authors">; count: number }>;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
 
 const { lang, itemsWithContent, contact, hasTargetContent } = Astro.props;
-
 const pageTitle = t(lang, "pages.authors");
-const pageDescription = t(lang, "allAuthors");
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
+const description = t(lang, "allAuthors");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const head = {
+  title: fullTitle,
+  description,
+  canonical,
+  alternates: [
+    { hreflang: lang, href: canonical },
+    {
+      hreflang: alternateLang,
+      href: `${siteUrl}/${alternateLang}/${t(alternateLang, "routes.authors")}/`,
+    },
+  ],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={pageDescription}
   contact={contact}
+  head={head}
+  activeRoute="authors"
+  activeFile={lang === "es" ? "autores.md" : "authors.md"}
   hasTargetContent={hasTargetContent}
 >
-  <h1 class="sr-only">{pageTitle}</h1>
-  <Title title={pageTitle} icon="pen-line" />
-
-  <div data-pagefind-ignore="all">
-    {itemsWithContent.length > 0 ? (
-      <TaxonomyListGrouped
-        items={itemsWithContent}
-        title={t(lang, "allAuthors")}
-        lang={lang}
-        routeKey="authors"
-        slugField="author_slug"
-      />
-    ) : (
-      <div class="empty-state">
-        <p>{t(lang, "emptyState.authors")}</p>
-      </div>
-    )}
-  </div>
-</Layout>
+  <EditorAuthorsIndex itemsWithContent={itemsWithContent} lang={lang} />
+</EditorShell>

@@ -1,0 +1,95 @@
+---
+import OptimizedImage from "@components/OptimizedImage.astro";
+import { t } from "@locales";
+import { getBookCoverImage, getPostCoverImage, getTutorialCoverImage } from "@utils/imageImports";
+import { buildBookUrl, buildPostUrl, buildTutorialUrl } from "@utils/routes";
+import { formatPublicationDate } from "@utils/publicationDates";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ContentSummary } from "@/utils/blog";
+
+interface Props {
+  publication: ContentSummary;
+  lang: LanguageKey;
+  eager?: boolean;
+  tutorialContext?: boolean;
+}
+
+const { publication, lang, eager = false, tutorialContext = false } = Astro.props;
+const kind = t(lang, `editorPublications.kind.${publication.type}`);
+const tutorialLabel =
+  publication.type === "tutorial" && tutorialContext
+    ? publication.courseName && publication.order !== undefined
+      ? t(lang, "editorPublications.tutorialCourseContext", {
+          course: publication.courseName,
+          order: String(publication.order),
+        })
+      : publication.courseName
+        ? t(lang, "editorPublications.tutorialCourseOnly", { course: publication.courseName })
+        : publication.order !== undefined
+          ? t(lang, "editorPublications.tutorialOrderOnly", { order: String(publication.order) })
+          : undefined
+    : undefined;
+const context =
+  tutorialLabel ??
+  (publication.type === "tutorial"
+    ? publication.courseName && publication.order !== undefined
+      ? t(lang, "editorPublications.courseContext", {
+          course: publication.courseName,
+          order: String(publication.order),
+        })
+      : (publication.courseName ??
+        (publication.order !== undefined
+          ? t(lang, "editorPublications.orderContext", { order: String(publication.order) })
+          : undefined))
+    : publication.type === "book"
+      ? publication.seriesName && publication.series_order !== undefined
+        ? t(lang, "editorPublications.seriesContext", {
+            series: publication.seriesName,
+            order: String(publication.series_order),
+          })
+        : (publication.seriesName ??
+          (publication.series_order !== undefined
+            ? t(lang, "editorPublications.orderContext", { order: String(publication.series_order) })
+            : undefined))
+      : undefined);
+const href =
+  publication.type === "book"
+    ? buildBookUrl(publication.language, publication.slug)
+    : publication.type === "tutorial"
+      ? buildTutorialUrl(publication.language, publication.slug)
+      : buildPostUrl(publication.language, publication.slug);
+const image =
+  publication.type === "book"
+    ? getBookCoverImage(publication.cover, lang)
+    : publication.type === "tutorial"
+      ? getTutorialCoverImage(publication.cover)
+      : getPostCoverImage(publication.cover);
+---
+
+<li class="editor-publication-card" data-publication-card data-publication-type={publication.type}>
+  <article>
+    <a class="editor-publication-card__link" href={href}>
+      <OptimizedImage
+        src={image}
+        alt=""
+        sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) calc(100vw - 56px), 50vw"
+        loading={eager ? "eager" : "lazy"}
+        fetchpriority={eager ? "high" : "auto"}
+        class="editor-publication-card__image"
+      />
+      <div class="editor-publication-card__content">
+        <h2 class="editor-publication-card__title">{publication.title}</h2>
+        <time class="editor-publication-card__date" datetime={publication.date.toISOString()}>
+          {formatPublicationDate(publication.date, lang)}
+        </time>
+        <p class="editor-publication-card__excerpt">{publication.excerpt}</p>
+        <footer class="editor-publication-card__footer">
+          <p class="editor-publication-card__kind" data-publication-kind>
+            {tutorialLabel ? context : context ? `${kind} · ${context}` : kind}
+          </p>
+        </footer>
+      </div>
+    </a>
+  </article>
+</li>

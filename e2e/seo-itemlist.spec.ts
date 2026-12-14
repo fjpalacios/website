@@ -1,4 +1,5 @@
-import { test, expect, type Page, type Response } from "@playwright/test";
+import { test, expect, type Page, type Response } from "./fixtures";
+import { readJsonLdSchemas } from "./helpers/json-ld";
 
 /**
  * E2E tests for ItemList Schema.org structured data
@@ -36,16 +37,8 @@ interface ItemListSchema {
  * Helper function to find and parse ItemList schema
  */
 async function getItemListSchema(page: Page): Promise<ItemListSchema | null> {
-  const jsonLdScripts = await page.locator('script[type="application/ld+json"]').all();
-
-  for (const script of jsonLdScripts) {
-    const content = await script.textContent();
-    const schema = JSON.parse(content!) as { "@type"?: string };
-    if (schema["@type"] === "ItemList") {
-      return schema as ItemListSchema;
-    }
-  }
-  return null;
+  const schema = (await readJsonLdSchemas(page)).find((candidate) => candidate["@type"] === "ItemList");
+  return (schema as ItemListSchema | undefined) ?? null;
 }
 
 /**
@@ -224,22 +217,6 @@ test.describe("SEO ItemList Schema - Listing Pages", () => {
 });
 
 test.describe("SEO ItemList Schema - Taxonomy Detail Pages", () => {
-  /**
-   * Helper function to get ItemList schema (reused from above)
-   */
-  async function getItemListSchema(page: Page): Promise<ItemListSchema | null> {
-    const jsonLdScripts = await page.locator('script[type="application/ld+json"]').all();
-
-    for (const script of jsonLdScripts) {
-      const content = await script.textContent();
-      const schema = JSON.parse(content!) as { "@type"?: string };
-      if (schema["@type"] === "ItemList") {
-        return schema as ItemListSchema;
-      }
-    }
-    return null;
-  }
-
   /**
    * Helper function to validate ItemList structure (reused from above)
    */
@@ -481,22 +458,6 @@ test.describe("SEO ItemList Schema - Taxonomy Detail Pages", () => {
 });
 
 test.describe("SEO ItemList Schema - Data Quality", () => {
-  /**
-   * Helper function to get ItemList schema
-   */
-  async function getItemListSchema(page: Page): Promise<ItemListSchema | null> {
-    const jsonLdScripts = await page.locator('script[type="application/ld+json"]').all();
-
-    for (const script of jsonLdScripts) {
-      const content = await script.textContent();
-      const schema = JSON.parse(content!) as { "@type"?: string };
-      if (schema["@type"] === "ItemList") {
-        return schema as ItemListSchema;
-      }
-    }
-    return null;
-  }
-
   test("should have non-empty descriptions on all items", async ({ page }) => {
     await page.goto("/es/libros/");
 

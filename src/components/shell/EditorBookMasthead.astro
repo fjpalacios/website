@@ -1,0 +1,53 @@
+---
+import OptimizedImage from "@components/OptimizedImage.astro";
+import { t } from "@locales";
+import type { ImageMetadata } from "astro";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  title: string;
+  date: string;
+  displayDate: string;
+  cover: ImageMetadata;
+  readingTime?: number;
+  lang: LanguageKey;
+}
+
+const { title, date, displayDate, cover, readingTime, lang } = Astro.props;
+---
+
+<header class="editor-book__masthead">
+  <h1>{title}</h1>
+  <div class="editor-book__masthead-row">
+    <div class="editor-book__cover-unit">
+      <div class="editor-book__cover-frame">
+        <OptimizedImage
+          src={cover}
+          alt={title}
+          width={100}
+          height={150}
+          loading="eager"
+          fetchpriority="high"
+          widths={[100, 200]}
+          sizes="100px"
+          class="editor-book__cover"
+        />
+      </div>
+      <slot name="rating" />
+    </div>
+    <div class="editor-book__facts-column">
+      <p class="editor-book__date">
+        <time datetime={date}>{displayDate}</time>
+        {readingTime !== undefined && (
+          <span class="editor-book__reading-time" data-reading-time data-pagefind-ignore>
+            {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
+          </span>
+        )}
+      </p>
+      <div class="editor-book__facts">
+        <slot />
+      </div>
+    </div>
+  </div>
+</header>

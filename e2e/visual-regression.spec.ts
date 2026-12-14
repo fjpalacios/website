@@ -26,8 +26,7 @@
  * @group regression
  */
 
-import { test, expect } from "@playwright/test";
-
+import { test, expect } from "./fixtures";
 import {
   VIEWPORTS,
   STABLE_CONTENT,

@@ -74,9 +74,16 @@ jobs:
       - name: Run tests with coverage
         run: bun run test:coverage
 
+      # Astro-rendered component and taxonomy pipeline integration tests are excluded from
+      # the unit runner (vitest.config.ts) and gated here instead. The auditDiff parser
+      # behavior is covered by deterministic fixtures in the unit runner
+      # (src/__tests__/utils/auditDiff.test.ts); no gate runs live registry audits.
+      - name: Run integration tests
+        run: bun run test:integration
+
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
-        if: github.event_name == 'push'
+        if: ${{ always() && github.event_name == 'push' }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/lcov.info
@@ -84,10 +91,20 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
+  # The E2E suite is 757 chromium tests plus 5 dev-server tests. In a
+  # single worker that exceeds the job time budget, so it runs as 5
+  # parallel shards (150/152/155/151/149 chromium tests each). Playwright
+  # may split individual specs across shards, so more shards keep the
+  # slowest one away from the 15-minute ceiling. Keep the shard total in
+  # sync with every `--shard` argument below.
   e2e-tests:
-    name: E2E Tests
+    name: E2E Tests (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
 
     steps:
       - name: Checkout code
@@ -122,14 +139,16 @@ jobs:
 
       - name: Run E2E tests
         run: |
-          bun run test:e2e --project=chromium
-          bun run test:e2e:dev-server
+          # The prior timed-out shard had no HTML report artifact; keep live
+          # progress in the job log.
+          bun run test:e2e --project=chromium --shard=${{ matrix.shard }}/5 --reporter=line,html
+          bun run test:e2e:dev-server --shard=${{ matrix.shard }}/5
 
       - name: Upload test results
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}-of-5
           path: playwright-report/
           retention-days: 30
 

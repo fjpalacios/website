@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Social Media & SEO Meta Tags", () => {
   test.describe("Open Graph tags - Spanish Home", () => {

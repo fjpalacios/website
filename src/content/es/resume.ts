@@ -1,14 +1,16 @@
 import type { ResumeData } from "@/types/content";
 
 export const resume: ResumeData = {
+  profile: "Autodidacta. Automatizo plataformas y procesos con Python, TypeScript y Docker.",
   experience: [
     {
       name: "UST España & LATAM",
+      stack: ["Python", "Bash", "StackStorm", "Dolphin", "PagerDuty API", "MQTT", "Linux"],
       url: "https://www.ust.com/",
       location: "Madrid (remoto)",
       role: "Automatización y Plataformas",
       dates: "Dic 2024 - Presente",
-      desc: "Automatización de procesos operativos con StackStorm y Dolphin (Python, Bash). Integración con PagerDuty API y MQTT para respuesta reactiva ante incidencias. Testing unitario riguroso, documentación exhaustiva y definición de estándares en producción.",
+      desc: "Automatización operativa con StackStorm y Dolphin. Integraciones con PagerDuty y MQTT para responder a incidencias.",
       extendedDesc: `Automatización de procesos operativos y de plataforma mediante los motores StackStorm y Dolphin, con el objetivo de transformar tareas manuales y repetitivas en flujos orquestados, auditables y fácilmente escalables. Diseño y desarrollo de automatismos principalmente en Python (tipado) y Bash Scripting, poniendo el foco en la fiabilidad, la trazabilidad y la reducción de tiempos de respuesta ante incidencias.<br/><br/>
       Integración profunda con la API de PagerDuty para orquestar webhooks, obtener estadísticas y métricas operativas y alimentar paneles y flujos de alerta que permitan tomar decisiones en tiempo casi real. Creación de automatismos basados en eventos mediante la suscripción a topics de servidores MQTT, de forma que determinados cambios en la infraestructura disparan acciones correctivas o preventivas sin intervención humana.<br/><br/>
       Documentación detallada de procesos y flujos de automatización, definiendo estándares, buenas prácticas y convenciones para que otros equipos puedan entender, reutilizar y extender el trabajo realizado. Implementación de baterías de tests unitarios en scripts complejos, críticos y de alto impacto, siguiendo una filosofía muy cercana a TDD siempre que es posible: cuanto más automatizado y probado, mejor duerme todo el mundo.<br/><br/>
@@ -19,11 +21,12 @@ export const resume: ResumeData = {
     },
     {
       name: "Glue Digital",
+      stack: ["TypeScript", "NestJS", "FastAPI", "MongoDB", "Elasticsearch", "Kafka", "PHP", "React"],
       url: "https://glue.digital",
       location: "Vigo (remoto)",
       role: "Full Stack Developer",
       dates: "Abr 2024 - Dic 2024",
-      desc: "Backends en Typescript (Nest.js) y Python (FastAPI) con REST/OpenAPI. MongoDB y ElasticSearch para alto tráfico. Desarrollo en PHP (Laravel 11) y React. Creación de productores y consumidores de Kafka para conectar 11 microservicios.",
+      desc: "Backends REST/OpenAPI en NestJS y FastAPI. Productores y consumidores de Kafka para conectar 11 microservicios.",
       extendedDesc: `Mantenimiento y creación de backends para API tanto en Typescript (Nest.js) como en Python (FastAPI) siguiendo la arquitectura REST y la especificación OpenAPI; todo ello documentado con Swagger para un correcto entendimiento del API por parte de todos aquellos que la puedan consumir. Como base de datos: MongoDB para almacenar información y ElasticSearch para una consulta más rápida con cache para proyectos con un alto número de peticiones a la base de datos.<br/><br/>
       Mantenimiento y desarrollo de nuevas funcionalidades en una aplicación escrita en PHP (Laravel 11), realizando tareas tanto de backend como de frontend, haciendo además peticiones a APIs externas mediante Guzzle.<br/><br/>
       Mantenimiento y desarrollo de nuevas funcionalidades en una aplicación escrita en JavaScript (React).<br/><br/>
@@ -33,11 +36,23 @@ export const resume: ResumeData = {
     },
     {
       name: "Onestic",
+      stack: [
+        "Python",
+        "Bash",
+        "Concourse",
+        "GitHub Actions",
+        "Docker",
+        "Terraform",
+        "SaltStack",
+        "Promtail",
+        "Loki",
+        "Grafana",
+      ],
       url: "https://onestic.com",
       location: "Valencia (remoto)",
       role: "SRE / DevOps",
       dates: "Mar 2020 - Ene 2024",
-      desc: "Herramientas de automatización (Python, Bash) y orquestación (Concourse, GitHub Actions). <em>Dockerización</em> de proyectos y estandarización de código con testing exhaustivo. Visualizador de logs centralizado (Promtail, Loki, Grafana). Gestión de máquinas Linux con SaltStack y Terraform.",
+      desc: "Automatización y orquestación con Concourse y GitHub Actions. Dockerización con pruebas y centralización de logs.",
       extendedDesc: `Facilitar sinergias y trabajo entre equipos de desarrollo y de sistemas mediante la automatización, pruebas (TDD y BDD) y <em>dockerización</em> de proyectos para que todo el mundo trabaje de forma eficiente y minimizando la aparición de errores. Estandarizaciones de código para asegurar la calidad y homogeneidad del mismo. Testing, testing y más testing; la clave de todo. Mentorización a recién llegados, supervisando PRs, enseñando la filosofía de la empresa y haciendo de guía tanto durante el proceso de onboarding como posteriormente.<br/><br/>
       Visualizador centralizado de logs de todas las máquinas de la empresa, mediante el uso de los servicios Promtail, Loki y Grafana, a través del cual no sólo se podían monitorizar los servicios de las máquinas sin entrar a la propia máquina en sí sino también crear paneles y alertas que puedan avisar mediante un canal de comunicación si se detecta que algo no funciona bien.<br/><br/>
       Herramienta creada en Django con django_rest_framework (api), celery (gestión de colas) y gui (JS, HTML y CSS) para automatizar y agilizar el proceso de creación de máquinas para clientes.<br/><br/>
@@ -48,16 +63,17 @@ export const resume: ResumeData = {
     },
     {
       name: "Avantio",
+      stack: ["MEAN Stack"],
       url: "https://www.avantio.es",
       location: "Paterna",
       role: "Full Stack Developer",
       dates: "Mar 2019 - Feb 2020",
-      desc: "Desarrollador web full-stack (MEAN Stack)",
+      desc: "Desarrollo web full-stack con MEAN Stack.",
       extendedDesc: "Desarrollador web full-stack (MEAN Stack)",
-      hideOnPrint: true,
     },
     {
       name: "Churba & Portillo",
+      historicalPeriod: "2010",
       url: "https://www.churbayportillo.com/",
       location: "Murcia (remoto)",
       role: "Web Developer",
@@ -68,6 +84,7 @@ export const resume: ResumeData = {
     },
     {
       name: "CP San Luis",
+      historicalPeriod: "2008–2009",
       location: "Buñol",
       role: "Profesor",
       dates: "Sep 2008 - Jun 2009",
@@ -142,15 +159,13 @@ export const resume: ResumeData = {
   projects: [
     {
       name: "sargantanacode.es",
-      desc: `Aplicación web para enseñar a programar<br />
-      Actualmente todo el contenido de esa web ha sido migrado a fjp.es`,
+      desc: "Enseñanza de programación; ahora en fjp.es.",
       languages: ["html5", "scss", "rubyonrails"],
     },
     {
       name: "fjp.es",
       url: "https://fjp.es",
-      desc: `Página web personal y blog<br />
-      Es además una aplicación de código abierto; código disponible en GitHub`,
+      desc: "Blog y web personal de código abierto.",
       languages: ["astro", "html5", "scss"],
     },
   ],

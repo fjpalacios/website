@@ -16,6 +16,7 @@ describe("Books Collection Schema", () => {
         synopsis: "Esta narración cuenta cómo un virus gripal...",
         score: 5,
         pages: 1584,
+        publishedYear: 2015,
         isbn: "9788497599412",
         author: "stephen-king",
         publisher: "debolsillo",
@@ -33,7 +34,7 @@ describe("Books Collection Schema", () => {
         i18n: "",
       };
 
-      expect(() => booksSchema.parse(validBook)).not.toThrow();
+      expect(booksSchema.parse(validBook).publishedYear).toBe(2015);
     });
 
     it("should validate a minimal book entry with only required fields", async () => {
@@ -52,7 +53,7 @@ describe("Books Collection Schema", () => {
         cover: "./cover.jpg",
       };
 
-      expect(() => booksSchema.parse(minimalBook)).not.toThrow();
+      expect(booksSchema.parse(minimalBook).publishedYear).toBeUndefined();
     });
 
     it("should accept both date objects and date strings", async () => {
@@ -72,6 +73,24 @@ describe("Books Collection Schema", () => {
       };
 
       expect(() => booksSchema.parse(bookWithDateString)).not.toThrow();
+    });
+  });
+
+  describe("Publication year validation", () => {
+    it("rejects non-integer publication years", async () => {
+      const { booksSchema } = await import("@/schemas/blog");
+      const book = {
+        title: "Test",
+        post_slug: "test",
+        date: new Date("2024-01-01"),
+        excerpt: "Test",
+        language: "es",
+        score: 3,
+        author: "test-author",
+        publishedYear: 2015.5,
+      };
+
+      expect(booksSchema.safeParse(book).success).toBe(false);
     });
   });
 

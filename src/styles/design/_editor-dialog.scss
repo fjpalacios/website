@@ -1,0 +1,15 @@
+@mixin chrome {
+  padding: 20px;
+  border: 1px solid var(--editor-accent);
+  border-radius: 0;
+  background: var(--editor-surface);
+  color: var(--editor-foreground);
+  box-shadow: none;
+  font-family: "Noto Sans Mono", "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@mixin backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}

@@ -1,60 +1,63 @@
 ---
 /**
- * Categories List Page Template
- * Phase 3: Unified i18n Routing System
- *
- * Displays all categories with content counts, sorted alphabetically.
- * Used by the unified router for both EN and ES variants.
+ * Bilingual Categories index rendered in the shared editor shell.
  */
-
-import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import EditorCategoriesIndex from "@components/shell/EditorCategoriesIndex.astro";
+import { buildSiteHead } from "@components/shell/editorHead";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
 
+import type { LanguageKey } from "@/config/languages";
+import { getAlternateLang } from "@/config/languages";
 import type { ContactItem } from "@/types/content";
-import type { Language } from "@/utils/routes";
+import { buildCategoriesIndexUrl } from "@/utils/routes";
 
 interface Props {
-  lang: Language;
-  itemsWithContent: Array<{
-    item: CollectionEntry<"categories">;
-    count: number;
-  }>;
+  lang: LanguageKey;
+  itemsWithContent: Array<{ item: CollectionEntry<"categories">; count: number }>;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
 
 const { lang, itemsWithContent, contact, hasTargetContent } = Astro.props;
-
-const pageTitle = t(lang, "pages.categories");
-const pageDescription = t(lang, "allCategories");
+const title = t(lang, "pages.categories");
+const description = t(lang, "allCategories");
+const baseHead = buildSiteHead(lang);
+const canonical = `${t(lang, "metaData.url")}${Astro.url.pathname}`;
+const alternateLang = getAlternateLang(lang);
+const head = {
+  ...baseHead,
+  title: `${title} - ${t(lang, "title")}`,
+  description,
+  canonical,
+  alternates: [
+    { hreflang: lang, href: canonical },
+    { hreflang: alternateLang, href: `${t(lang, "metaData.url")}${buildCategoriesIndexUrl(alternateLang)}/` },
+  ],
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: `${title} - ${t(lang, "title")}`,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={pageDescription}
   contact={contact}
+  head={head}
+  activeRoute="categories"
+  activeFile={lang === "es" ? "categorias.md" : "categories.md"}
   hasTargetContent={hasTargetContent}
+  transitions={false}
 >
-  <h1 class="sr-only">{pageTitle}</h1>
-  <Title title={pageTitle} icon="tag" />
+  <EditorCategoriesIndex lang={lang} categories={itemsWithContent} />
+</EditorShell>
 
-  <div data-pagefind-ignore="all">
-    {itemsWithContent.length > 0 ? (
-      <TaxonomyListGrouped
-        items={itemsWithContent}
-        title={t(lang, "allCategories")}
-        lang={lang}
-        routeKey="categories"
-        slugField="category_slug"
-      />
-    ) : (
-      <div class="empty-state">
-        <p>{t(lang, "emptyState.categories")}</p>
-      </div>
-    )}
-  </div>
-</Layout>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-categories";
+</style>

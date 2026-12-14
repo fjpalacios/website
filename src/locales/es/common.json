@@ -13,6 +13,28 @@
     "switchTheme": "Cambia tema",
     "search": "Buscar"
   },
+  "shell": {
+    "skipToContent": "Saltar al contenido",
+    "explorer": "Explorador",
+    "explorerLabel": "EXPLORADOR",
+    "status": "Estado",
+    "buffers": "Búferes",
+    "shortcuts": "Atajos",
+    "toggleShortcuts": "Activar o desactivar atajos de teclado",
+    "shortcutHelp": "?: Ayuda",
+    "shortcutDialogTitle": "Atajos de teclado",
+    "closeShortcutHelp": "Cerrar",
+    "help": {
+      "panes": "Enfocar explorador / búfer",
+      "exploreOrScroll": "Recorrer enlaces del explorador o desplazar el panel",
+      "endStart": "Ir al final / inicio",
+      "cycleTabs": "Pestaña siguiente / anterior",
+      "selectTab": "Ir a pestaña por posición",
+      "pageScroll": "Desplazar una página",
+      "openHelp": "Abrir esta ayuda",
+      "closeHelp": "Cerrar la ayuda"
+    }
+  },
   "resume": {
     "me": "Sobre mí",
     "experience": "Experiencia",
@@ -77,12 +99,45 @@
     "prev": "« Anterior"
   },
   "allCategories": "Todas las categorías",
+  "editorCategories": {
+    "indexIntro": "Explora las publicaciones, tutoriales y reseñas del sitio por tema."
+  },
   "allGenres": "Todos los géneros",
   "allPublishers": "Todas las editoriales",
   "allSeries": "Todas las series",
   "allChallenges": "Todos los retos",
   "allAuthors": "Todos los autores",
   "allCourses": "Todos los cursos",
+  "courseEditor": {
+    "catalogIntro": "Lecciones recientes agrupadas por curso, con su orden curricular y fecha de publicación.",
+    "lesson": "Lección",
+    "publishedLessonOne": "{{count}} lección publicada",
+    "publishedLessonOther": "{{count}} lecciones publicadas",
+    "noLessons": "Todavía no hay lecciones publicadas para este curso."
+  },
+  "publisherEditor": {
+    "indexIntro": "Editoriales con reseñas de libros publicadas."
+  },
+  "genreEditor": {
+    "indexIntro": "Géneros con reseñas de libros publicadas."
+  },
+  "seriesEditor": {
+    "indexIntro": "Series con reseñas de libros publicadas."
+  },
+  "challengeEditor": {
+    "indexIntro": "Retos con reseñas de libros publicadas."
+  },
+  "authorEditor": {
+    "indexIntro": "Autores con reseñas de libros publicadas.",
+    "directoryLabel": "Autores ordenados alfabéticamente",
+    "review": "reseña",
+    "reviews": "reseñas",
+    "countOne": "{{count}} reseña",
+    "countOther": "{{count}} reseñas",
+    "biography": "Biografía",
+    "reviewsHeading": "Reseñas",
+    "noReviews": "No hay reseñas disponibles para este autor."
+  },
   "bookCount": {
     "singular": "libro",
     "plural": "libros"
@@ -149,6 +204,28 @@
   "genreTypes": {
     "fiction": "Ficción",
     "nonFiction": "No ficción"
+  },
+  "editorBooks": {
+    "auxAria": "Más secciones de libros"
+  },
+  "editorTutorials": {
+    "outline": "En esta lección",
+    "backToIndex": "Volver a Tutoriales"
+  },
+  "editorPublications": {
+    "kind": {
+      "post": "Artículo",
+      "tutorial": "Tutorial",
+      "book": "Reseña"
+    },
+    "courseContext": "{{course}} · {{order}}",
+    "tutorialCourseContext": "Lección {{order}} · {{course}}",
+    "tutorialCourseOnly": "{{course}}",
+    "tutorialOrderOnly": "Lección {{order}}",
+    "seriesContext": "{{series}} · {{order}}",
+    "orderContext": "n.º {{order}}",
+    "breadcrumbLabel": "Migas de pan",
+    "readingTime": "{{minutes}} min de lectura"
   },
   "bookStats": {
     "title": "Estadísticas de libros",
@@ -220,7 +297,7 @@
     "tutorials": "Feed de Tutoriales",
     "tutorialsDescription": "Tutoriales sobre programación y desarrollo de software",
     "whatIsRss": "¿Qué es RSS?",
-    "whatIsRssDescription": "RSS es una tecnología que te permite suscribirte a sitios web y recibir actualizaciones automáticamente. Puedes usar lectores como Feedly, Inoreader o NewsBlur para gestionar tus suscripciones.",
+    "whatIsRssDescription": "RSS te permite seguir las novedades de un sitio desde un lector de feeds. Para suscribirte, copia el enlace del feed que te interese y añádelo a tu lector.",
     "subscribeButton": "Suscribirse"
   },
   "footer": {
@@ -248,13 +325,13 @@
   "search": {
     "modalTitle": "Buscar en el sitio",
     "closeButton": "Cerrar búsqueda",
-    "placeholder": "Buscar autores...",
+    "placeholder": "Busca cualquier cosa...",
     "clearButton": "Limpiar",
     "loadMore": "Cargar más resultados",
     "label": "Buscar en este sitio",
     "filters": "Filtros",
     "noResults": "No se encontraron autores",
-    "authors": "Buscar autores",
+    "authors": "Busca cualquier cosa...",
     "manyResults": "{{count}} resultados",
     "oneResult": "{{count}} resultado",
     "searching": "Buscando..."
@@ -289,6 +366,16 @@
     "title": "Colabora"
   },
   "bookDetail": {
+    "authorMale": "El autor",
+    "authorFemale": "La autora",
+    "publisher": "Editorial",
+    "category": "Categoría",
+    "genre": "Género",
+    "review": "Reseña",
+    "metadata": "Metadatos",
+    "serie": "Serie",
+    "editions": "Ediciones",
+    "reviewPublishedOn": "Reseña publicada el {{date}}",
     "pages": "Páginas",
     "buy": "Comprar",
     "details": "Detalles del libro",
@@ -330,6 +417,28 @@
     "reviewsOtherLanguages": "Reseñas en otros idiomas"
   },
   "cv": {
+    "editor": {
+      "explorer": "Explorador del CV",
+      "label": "EXPLORADOR",
+      "buffers": "Búferes del CV",
+      "shortcuts": "Activar o desactivar atajos de teclado",
+      "contact": "Contacto",
+      "previous": "Anteriores",
+      "expFile": "experiencia.md",
+      "skillsFile": "tecnologias.md",
+      "projectsFile": "proyectos.md",
+      "freelanceFile": "freelance.md",
+      "eduFile": "formacion.md",
+      "contactFile": "contacto.md",
+      "volunteeringFile": "voluntariado.md",
+      "talksFile": "charlas.md",
+      "aboutFile": "sobre-mi.md",
+      "languages": "Lenguajes",
+      "backend": "Backend y web",
+      "infra": "Infraestructura",
+      "testing": "Pruebas",
+      "pageKeys": "Espacio/Mayús+Espacio"
+    },
     "title": "Currículum Vitae",
     "description": "Currículum Vitae de Francisco Javier Palacios Pérez, Desarrollador de Software",
     "sections": {

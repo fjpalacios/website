@@ -31,6 +31,9 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
+      // The CV pages are noindex, so they never belong in the sitemap.
+      filter: (page) => !/\/cv\/?$/.test(page),
+
       // Customize sitemap entries with priorities and change frequencies
       serialize(item) {
         const url = item.url;

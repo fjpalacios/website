@@ -1,0 +1,111 @@
+@use "../design/editor-reading";
+@use "./editor-publications-frame" as frame;
+
+.editor-feeds {
+  @include frame.frame;
+  color: var(--editor-foreground);
+  font-family: var(--editor-font);
+  line-height: 1.65;
+
+  > h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  > h1 {
+    margin-block-end: 8px;
+    font-size: clamp(18px, 2vw, 22px);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+
+    &::before {
+      @include editor-reading.heading-marker;
+      content: "# " / "";
+    }
+  }
+
+  .text-area {
+    max-inline-size: 84ch;
+    padding-inline: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__list {
+    max-inline-size: 84ch;
+    margin-block-start: 20px;
+  }
+
+  .feed-item {
+    padding-block: 12px;
+
+    &:first-child {
+      padding-block-start: 36px;
+    }
+    border-block-start: 1px solid var(--editor-rule);
+
+    &__title {
+      margin-block-end: 4px;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+
+      &::before {
+        @include editor-reading.heading-marker;
+        content: "## " / "";
+      }
+    }
+
+    &__description {
+      margin-block-end: 8px;
+      color: var(--editor-muted);
+      line-height: 1.65;
+    }
+
+    &__link {
+      display: inline-flex;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--editor-rule);
+      background: transparent;
+      color: var(--editor-accent);
+      text-decoration-line: none;
+
+      &:hover {
+        background-color: var(--editor-tint);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--editor-focus);
+        outline-offset: 3px;
+      }
+    }
+
+    &__icon-rss {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  &__information {
+    max-inline-size: 84ch;
+    margin-block-start: 28px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--editor-rule);
+
+    > h2 {
+      margin-block-end: 8px;
+      font-size: 16px;
+      line-height: 1.4;
+
+      &::before {
+        @include editor-reading.heading-marker;
+        content: "## " / "";
+      }
+    }
+  }
+}

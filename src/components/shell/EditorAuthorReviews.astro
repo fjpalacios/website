@@ -1,0 +1,46 @@
+---
+import { t } from "@locales";
+import { getPublicationDateDisplay } from "@utils/dateFormat";
+import { buildBookUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  content: Array<{ title: string; slug: string; date: Date }>;
+  lang: LanguageKey;
+}
+
+const { content, lang } = Astro.props;
+const countKey = content.length === 1 ? "authorEditor.countOne" : "authorEditor.countOther";
+const countLabel = t(lang, countKey).replace("{{count}}", String(content.length));
+---
+
+<section
+  class="editor-author-reviews"
+  aria-labelledby="editor-author-reviews-heading"
+  data-author-reviews
+  data-pagefind-ignore="all"
+>
+  <h2 id="editor-author-reviews-heading">{t(lang, "authorEditor.reviewsHeading")}</h2>
+  <p class="editor-author-reviews__count">{countLabel}</p>
+  {content.length > 0 ? (
+    <ul class="editor-author-reviews__list" role="list">
+      {content.map((item) => {
+        const formattedDate = getPublicationDateDisplay(item.date, lang);
+        return (
+          <li class="editor-author-reviews__item" data-author-review>
+            <a href={buildBookUrl(lang, item.slug)}>{item.title}</a>
+            <time datetime={formattedDate.datetime} aria-label={formattedDate.aria}>
+              {formattedDate.visual}
+            </time>
+          </li>
+        );
+      })}
+    </ul>
+  ) : (
+    <p class="editor-author-reviews__empty">{t(lang, "authorEditor.noReviews")}</p>
+  )}
+</section>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-authors";
+</style>

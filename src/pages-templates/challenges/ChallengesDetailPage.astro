@@ -1,43 +1,29 @@
 ---
 /**
- * Challenges Detail Page Template
- * Phase 3: Unified i18n Routing System
- *
- * Displays individual reading challenge with all books.
- * Includes pagination if challenge has many books.
- * Shows sidebar with all challenges for navigation.
- *
- * Used by the unified router for both EN and ES variants.
+ * Challenge detail pages in the shared editor shell.
  */
 
-import Breadcrumbs from "@components/Breadcrumbs.astro";
-import JsonLd from "@components/JsonLd.astro";
-import Paginator from "@components/Paginator.astro";
-import PostList from "@components/PostList.astro";
-import Title from "@components/Title.astro";
-import Layout from "@layouts/Layout.astro";
+import { buildArticleAlternates } from "@components/shell/editorHead";
+import EditorTaxonomyBooks from "@components/shell/EditorTaxonomyBooks.astro";
+import { getAlternateLang } from "@config/languages";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildChallengeUrl, buildChallengesIndexUrl } from "@utils/routes";
 import type { CollectionEntry } from "astro:content";
 
 import type { ContactItem } from "@/types/content";
+import type { BookSummary } from "@/utils/blog";
 import type { Language } from "@/utils/routes";
 import { generateItemListSchema } from "@/utils/schemas/itemList";
 
 interface Props {
   lang: Language;
   taxonomyItem: CollectionEntry<"challenges">;
-  content: Array<{
-    type: string;
-    title: string;
-    slug: string;
-    excerpt: string;
-    publishedAt: Date;
-  }>;
+  content: BookSummary[];
   currentPage: number;
   totalPages: number;
-  totalItems: number; // Total items across all pages
+  totalItems: number;
   contact: ContactItem[];
   hasTargetContent: boolean;
 }
@@ -52,31 +38,43 @@ const {
   contact,
   hasTargetContent,
 } = Astro.props;
-
 const pageTitle = `${t(lang, "pages.challenge")}: ${challenge.data.name}`;
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const basePath = buildChallengeUrl(lang, challenge.data.challenge_slug);
-
-// SEO description
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const alternateUrl = `${siteUrl}${buildChallengeUrl(alternateLang, challenge.data.i18n ?? challenge.data.challenge_slug)}/`;
 const translationKey = totalItems === 1 ? "taxonomy.challenge.bookCount_one" : "taxonomy.challenge.bookCount_other";
-const description = t(lang, translationKey)
+const fallbackDescription = t(lang, translationKey)
   .replace("{{count}}", totalItems.toString())
   .replace("{{name}}", challenge.data.name);
-
-// Build breadcrumbs
+const description = challenge.data.description || fallbackDescription;
+const head = {
+  title: fullTitle,
+  description,
+  canonical,
+  alternates: hasTargetContent ? buildArticleAlternates(lang, canonical, alternateUrl) : [],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+};
+const webPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: fullTitle,
+  description,
+  url: canonical,
+  inLanguage: lang,
+};
 const breadcrumbs: BreadcrumbItem[] = [
   { label: t(lang, "pages.home"), url: `/${lang}` },
   { label: t(lang, "pages.challenges"), url: buildChallengesIndexUrl(lang) },
-  { label: challenge.data.name }, // Current page, no URL
+  { label: challenge.data.name },
 ];
-
-const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, t(lang, "metaData.url"));
-
-// Generate ItemList schema for SEO
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
 const itemListSchema = generateItemListSchema(
   content.map((item) => {
     const schemaType = item.type === "book" ? "Book" : item.type === "tutorial" ? "TechArticle" : "BlogPosting";
     const routeKey = item.type === "book" ? "books" : item.type === "tutorial" ? "tutorials" : "posts";
-
     return {
       name: item.title,
       url: `/${lang}/${t(lang, `routes.${routeKey}`)}/${item.slug}/`,
@@ -88,28 +86,40 @@ const itemListSchema = generateItemListSchema(
 );
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={pageTitle}
-  description={description}
   contact={contact}
-  translationSlug={challenge.data.i18n}
+  head={head}
+  activeRoute="challenges"
+  activeFile={`${challenge.data.challenge_slug}.md`}
   hasTargetContent={hasTargetContent}
+  translationSlug={challenge.data.i18n}
+  extraJsonLd={{ "@context": "https://schema.org", "@graph": [webPageSchema, itemListSchema, breadcrumbSchema] }}
 >
-  <JsonLd slot="schema" schema={itemListSchema} />
-  <JsonLd slot="schema" schema={breadcrumbSchema} />
-
-  <Breadcrumbs items={breadcrumbs} lang={lang} />
-  <Title title={pageTitle} srOnly={true} useAsPagefindTitle={true} headingLevel="h1" />
-
-  <!-- Short indexable description for Pagefind -->
-  <p class="sr-only" aria-hidden="true">
-    {description}
-  </p>
-
-  <div data-pagefind-ignore>
-    <PostList posts={content} lang={lang} />
-  </div>
-
-  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
-</Layout>
+  <article class="editor-taxonomy-detail editor-challenges-detail" data-editor-challenges-detail>
+    <nav class="editor-taxonomy-detail__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
+      <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
+      <span aria-hidden="true">/</span>
+      <a href={buildChallengesIndexUrl(lang)}>{t(lang, "pages.challenges")}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{challenge.data.name}</span>
+    </nav>
+    <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+      {pageTitle}
+    </span>
+    <header class="editor-taxonomy-detail__header">
+      <h1>{challenge.data.name}</h1>
+    </header>
+    <p class="sr-only" aria-hidden="true">
+      {description}
+    </p>
+    <EditorTaxonomyBooks
+      books={content}
+      lang={lang}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      basePath={basePath}
+      indexPagination
+    />
+  </article>
+</EditorShell>

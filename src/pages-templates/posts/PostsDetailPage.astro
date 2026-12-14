@@ -10,21 +10,21 @@
  * Books and tutorials have their own detail pages.
  */
 
-import Icon from "@components/Icon.astro";
-import OptimizedImage from "@components/OptimizedImage.astro";
-import PostTitle from "@components/PostTitle.astro";
 import Share from "@components/Share.astro";
-import Layout from "@layouts/Layout.astro";
+import { buildPostsArticleHead } from "@components/shell/editorHead";
+import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
+import EditorPublicationMasthead from "@components/shell/EditorPublicationMasthead.astro";
+import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { getPostCoverImage } from "@utils/imageImports";
-import { IMAGE_DIMENSIONS, RESPONSIVE_SIZES } from "@utils/images";
-import { buildCategoryUrl } from "@utils/routes";
+import { buildCategoryUrl, buildPostsIndexUrl } from "@utils/routes";
 import { getImage } from "astro:assets";
 import { render, type CollectionEntry } from "astro:content";
 
 import type { ContactItem } from "@/types/content";
 import { findCategoriesBySlug } from "@/utils/blog";
 import { getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
+import { estimateReadingTime } from "@/utils/readingTime";
 
 interface Props {
   lang: "en" | "es";
@@ -34,26 +34,23 @@ interface Props {
 
 const { lang, postEntry, contact } = Astro.props;
 const post = postEntry.data;
+const readingTime = estimateReadingTime(postEntry.body);
 const { Content } = await render(postEntry);
 
 // Get categories from taxonomy collection (filtered by language)
 const allCategories = await getCollectionByLanguage("categories", lang);
 const categories = findCategoriesBySlug(allCategories, post.categories);
 
-// Cover image with fallback (returns ImageMetadata for optimization)
+// Cover image with fallback (returns ImageMetadata for optimization).
 const coverImage = getPostCoverImage(post.cover);
-// Generate optimized WebP URL for meta tags and preload hint.
-// coverImage.src points to the original JPG from the import —
-// getImage() processes it at build time and returns the final WebP URL.
 const optimizedCoverImage = await getImage({ src: coverImage, format: "webp" });
-
-// Share component data
 const baseUrl = t(lang, "metaData.url");
 const currentUrl = new URL(Astro.url.pathname, baseUrl).href;
 const twitterUsername = t(lang, "metaData.twitterUsername");
 
 // Build JSON-LD schema for article
-const categoryLabel = lang === "en" ? "Category" : "Categoría";
+const categoryLabel = t(lang, "pages.category");
+const metadataLabel = t(lang, "bookDetail.metadata");
 const articleSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
@@ -61,78 +58,61 @@ const articleSchema: Record<string, unknown> = {
   description: post.excerpt,
   image: optimizedCoverImage.src,
   datePublished: post.date.toISOString(),
-  author: {
-    "@type": "Person",
-    name: t(lang, "title"),
-  },
-  publisher: {
-    "@type": "Person",
-    name: t(lang, "title"),
-  },
+  author: { "@type": "Person", name: t(lang, "title") },
+  publisher: { "@type": "Person", name: t(lang, "title") },
   inLanguage: lang,
 };
-
-// Add modified date if available
-if (post.update_date) {
-  articleSchema.dateModified = post.update_date.toISOString();
-}
+if (post.update_date) articleSchema.dateModified = post.update_date.toISOString();
+const head = buildPostsArticleHead(
+  lang,
+  Astro.url.pathname,
+  post.title,
+  post.excerpt,
+  optimizedCoverImage.src,
+  post.i18n,
+);
+const indexUrl = `${buildPostsIndexUrl(lang)}/`;
+const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
 ---
 
-<Layout
+<EditorShell
   lang={lang}
-  title={post.title}
-  description={post.excerpt}
   contact={contact}
+  head={head}
+  activeRoute="posts"
+  activeFile={`${routedSlug}.md`}
+  publicationArticle
+  hasTargetContent={Boolean(post.i18n)}
   translationSlug={post.i18n}
-  image={optimizedCoverImage.src}
-  type="article"
-  schema={articleSchema}
-  preloadImage={optimizedCoverImage.src}
+  extraJsonLd={articleSchema}
 >
-  <main class="post">
-    <section class="post__content">
-      <div class="cover-image-wrapper">
-        <OptimizedImage
-          src={coverImage}
-          alt={post.title}
-          width={IMAGE_DIMENSIONS.POST_COVER_MEDIUM.width}
-          height={IMAGE_DIMENSIONS.POST_COVER_MEDIUM.height}
-          sizes={RESPONSIVE_SIZES.FULL_WIDTH}
-          loading="eager"
-          fetchpriority="high"
-        />
-      </div>
-      <h1 class="sr-only">{post.title}</h1>
-      <!-- Pagefind title meta -->
-      <span data-pagefind-meta="title" class="pagefind-meta">
-        {post.title}
-      </span>
-      <PostTitle title={post.title} date={post.date} lang={lang} headingLevel="h2" />
-      <div class="text-area">
-        <Content />
-      </div>
+  <div class="editor-publication-article" data-editor-publication-article>
+    <EditorPublicationMasthead
+      title={post.title}
+      excerpt={post.excerpt}
+      date={post.date}
+      lang={lang}
+      readingTime={readingTime}
+      indexUrl={indexUrl}
+    />
+    <EditorPublicationArticle>
+      <Content />
+    </EditorPublicationArticle>
+    <section class="editor-publication-article__categories">
+      <h2>{metadataLabel}</h2>
+      <dl>
+        {categories.length > 0 && (
+          <div class="editor-publication-article__category-row">
+            <dt>{categoryLabel}</dt>
+            <dd>
+              {categories.map((category) => (
+                <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
     </section>
-
-    <section class="post__info">
-      <Icon name="folder" size="md" class="post__info__icon" />
-      <ul class="post__info__text">
-        {categories.map((category) => (
-          <li>
-            <a
-              href={buildCategoryUrl(lang, category.data.category_slug)}
-              class="post__info__text__item"
-              title={categoryLabel}
-            >
-              {category.data.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  </main>
-  <Share title={post.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
-</Layout>
-
-<style lang="scss">
-  @use "@/styles/components/post.scss";
-</style>
+    <Share title={post.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
+  </div>
+</EditorShell>

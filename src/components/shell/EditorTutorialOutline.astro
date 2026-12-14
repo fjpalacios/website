@@ -1,0 +1,33 @@
+---
+import { t } from "@locales";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  lang: LanguageKey;
+  headings: Heading[];
+}
+
+const { lang, headings } = Astro.props;
+---
+
+{headings.length > 0 && (
+  <details class="editor-tutorial-outline" data-tutorial-outline data-pagefind-ignore>
+    <summary>{t(lang, "editorTutorials.outline")}</summary>
+    <nav aria-label={t(lang, "editorTutorials.outline")}>
+      <ol>
+        {headings.map((heading) => (
+          <li data-depth={heading.depth} class:list={{ "editor-tutorial-outline__nested": heading.depth > 2 }}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+)}

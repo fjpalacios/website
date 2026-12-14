@@ -33,7 +33,7 @@
  * @group performance
  */
 
-import { test, expect, type Page } from "@playwright/test";
+import { blockThirdParty, test, expect, type Page } from "./fixtures";
 
 /**
  * Performance thresholds for load testing
@@ -221,6 +221,7 @@ test.describe("Load Testing - Concurrent Users", () => {
     const results = await Promise.allSettled(
       Array.from({ length: concurrentUsers }, async (_, userIndex) => {
         const context = await browser.newContext();
+        await blockThirdParty(context);
         const page = await context.newPage();
 
         try {
@@ -367,8 +368,9 @@ test.describe("Load Testing - Pagination", () => {
       const navigationTime = Date.now() - startTime;
       timings.push(navigationTime);
 
-      // Verify page loaded correctly
-      const hasContent = await page.locator("article, main").isVisible();
+      // Verify page loaded correctly: both pagination pages render the books index
+      // article inside the editor shell buffer
+      const hasContent = await page.locator("article[data-editor-books-index]").isVisible();
       expect(hasContent).toBe(true);
 
       console.log(`Page ${pageNum}: ${navigationTime}ms`);

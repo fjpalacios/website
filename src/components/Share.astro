@@ -13,9 +13,10 @@ interface Props {
   url: string;
   lang: LanguageKey;
   twitterUsername: string;
+  editor?: boolean;
 }
 
-const { title, url, lang, twitterUsername } = Astro.props;
+const { title, url, lang, twitterUsername, editor = false } = Astro.props;
 
 // Get share content based on language using centralized map
 const shareContentMap: Record<LanguageKey, string> = {
@@ -28,7 +29,7 @@ const shareContent = shareContentMap[lang] ?? shareContentMap[getDefaultLanguage
 const message = buildShareMessage(shareContent, title, url, twitterUsername);
 ---
 
-<section class="share">
-  <Title title={t(lang, "share.title")} />
+<section class:list={["share", editor && "editor-book__share"]} data-pagefind-ignore={editor ? true : undefined}>
+  {editor ? <h2>{t(lang, "share.title")}</h2> : <Title title={t(lang, "share.title")} />}
   <div class="text-area" set:html={message} />
 </section>

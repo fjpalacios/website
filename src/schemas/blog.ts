@@ -40,6 +40,7 @@ export const booksSchema = z
     synopsis: z.string().optional(),
     score: z.union([z.number().int().min(1).max(5), z.literal("fav")]),
     pages: z.number().positive().optional(),
+    publishedYear: z.number().int().optional(),
     isbn: z.string().optional(),
     asin: z.string().optional(),
 

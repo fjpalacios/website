@@ -16,9 +16,10 @@ interface Props {
   lang: string;
   routeKey: string;
   slugField: string;
+  countLabels?: { singular: string; plural: string };
 }
 
-const { items, lang, routeKey, slugField } = Astro.props;
+const { items, lang, routeKey, slugField, countLabels } = Astro.props;
 
 const itemsWithContent = items.filter(({ count }) => count > 0);
 const basePath = t(lang, `routes.${routeKey}`);
@@ -101,7 +102,8 @@ const sortedLetters = Object.keys(groupedItems).sort();
       <div class="letter-section__items">
         {groupedItems[letter].map(({ item, count }) => {
           const slug = item.data[slugField];
-          const countLabel = count === 1 ? countSingular : countPlural;
+          const countLabel =
+            count === 1 ? (countLabels?.singular ?? countSingular) : (countLabels?.plural ?? countPlural);
           return (
             <div class="taxonomy-item">
               <a href={`/${lang}/${basePath}/${slug}`} class="taxonomy-item__name">

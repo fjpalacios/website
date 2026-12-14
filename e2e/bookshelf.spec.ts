@@ -26,7 +26,8 @@
  */
 
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, type Page } from "@playwright/test";
+
+import { test, expect, type Page } from "./fixtures";
 
 /**
  * Viewport configurations for responsive testing

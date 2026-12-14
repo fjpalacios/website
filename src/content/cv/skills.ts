@@ -1,30 +1,7 @@
-/**
- * CV Skills / Technologies
- *
- * Single source of truth for the technology list shown on both /es/cv and /en/cv.
- * Edit here to update both language versions simultaneously.
- */
-
-export const CV_SKILLS: readonly string[] = [
-  "Python",
-  "TypeScript",
-  "JavaScript",
-  "Bash Scripting",
-  "Pytest",
-  "Selenium",
-  "Jest",
-  "Vitest",
-  "Playwright",
-  "NestJS",
-  "FastAPI",
-  "Django",
-  "React",
-  "StackStorm",
-  "Apache Kafka",
-  "Terraform",
-  "SaltStack",
-  "CI/CD",
-  "Docker",
-  "ElasticSearch",
-  "Grafana/Loki",
-] as const;
+/** Shared technology groups for the two CVs. Labels are localized by the CV. */
+export const CV_SKILL_GROUPS = {
+  languages: ["Python", "TypeScript", "JavaScript", "Bash Scripting"],
+  backend: ["NestJS", "FastAPI", "Django", "React"],
+  infra: ["Docker", "CI/CD", "Terraform", "SaltStack", "StackStorm", "Apache Kafka", "Elasticsearch", "Grafana/Loki"],
+  testing: ["Pytest", "Selenium", "Jest", "Vitest", "Playwright"],
+} as const;

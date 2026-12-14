@@ -1,0 +1,42 @@
+---
+import Paginator from "@components/Paginator.astro";
+import EditorBookIndexRow from "@components/shell/EditorBookIndexRow.astro";
+import { t } from "@locales";
+import { getAllBooksForLanguage } from "@utils/booksPages";
+
+import type { LanguageKey } from "@/config/languages";
+import type { BookSummary } from "@/utils/blog";
+
+interface Props {
+  books: BookSummary[];
+  lang: LanguageKey;
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+  indexPagination?: boolean;
+  seriesContext?: boolean;
+}
+
+const { books, lang, currentPage, totalPages, basePath, indexPagination = false, seriesContext = false } = Astro.props;
+const booksBySlug = new Map((await getAllBooksForLanguage(lang)).map((book) => [book.slug, book]));
+const booksWithAuthors = books.map((book) => ({
+  ...book,
+  authorName: booksBySlug.get(book.slug)?.authorName,
+}));
+---
+
+<div class="editor-books-index" data-pagefind-ignore={indexPagination ? undefined : "all"}>
+  <ol
+    class="editor-books-index__rows"
+    aria-label={t(lang, "pageDescriptions.books")}
+    data-pagefind-ignore={indexPagination ? "all" : undefined}
+  >
+    {booksWithAuthors.map((book, index) => (
+      <EditorBookIndexRow book={book} lang={lang} eager={index === 0} seriesContext={seriesContext} />
+    ))}
+  </ol>
+  <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
+</div>
+<style lang="scss" is:global>
+  @use "@/styles/components/editor-taxonomy-books";
+</style>

@@ -11,18 +11,27 @@ import path from "path";
 
 import { describe, expect, it } from "vitest";
 
-const TEMPLATES = [
+const TEMPLATES: {
+  name: string;
+  path: string;
+  coverVar: string;
+  optimizedVar: string;
+  // Templates rendered through EditorShell hand the OG/Twitter image to a head builder.
+  headBuilder?: string;
+}[] = [
   {
     name: "TutorialsDetailPage",
     path: path.resolve(__dirname, "../../pages-templates/tutorials/TutorialsDetailPage.astro"),
     coverVar: "coverImage",
     optimizedVar: "optimizedCoverImage",
+    headBuilder: "buildTutorialArticleHead",
   },
   {
     name: "PostsDetailPage",
     path: path.resolve(__dirname, "../../pages-templates/posts/PostsDetailPage.astro"),
     coverVar: "coverImage",
     optimizedVar: "optimizedCoverImage",
+    headBuilder: "buildPostsArticleHead",
   },
 ];
 
@@ -52,18 +61,30 @@ for (const template of TEMPLATES) {
       );
     });
 
-    it("should use optimized WebP URL for preloadImage prop", () => {
+    it(
+      template.name === "PostsDetailPage"
+        ? "should not preload the article cover when no detail banner is rendered"
+        : "should use optimized WebP URL for the tutorial preloadImage prop",
+      () => {
+        content = fs.readFileSync(template.path, "utf-8");
+
+        if (template.name === "PostsDetailPage") {
+          expect(content).not.toMatch(/preloadImage=/);
+        } else {
+          expect(content).toMatch(new RegExp(`preloadImage=\\{${template.optimizedVar}\\.src\\}`));
+        }
+      },
+    );
+
+    it("should use optimized WebP URL for the OG/Twitter image (Layout image prop or article head)", () => {
       content = fs.readFileSync(template.path, "utf-8");
 
-      // preload hint must point to the WebP, not the original JPG
-      expect(content).toMatch(new RegExp(`preloadImage=\\{${template.optimizedVar}\\.src\\}`));
-    });
-
-    it("should use optimized WebP URL for Layout image prop (OG/Twitter)", () => {
-      content = fs.readFileSync(template.path, "utf-8");
-
-      // og:image must serve WebP
-      expect(content).toMatch(new RegExp(`image=\\{${template.optimizedVar}\\.src\\}`));
+      // og:image must serve WebP, through the layout prop or the article head builder
+      if (template.headBuilder) {
+        expect(content).toMatch(new RegExp(`${template.headBuilder}\\([^;]*?${template.optimizedVar}\\.src,`, "s"));
+      } else {
+        expect(content).toMatch(new RegExp(`image=\\{${template.optimizedVar}\\.src\\}`));
+      }
     });
 
     it("should use optimized WebP URL for JSON-LD schema image field", () => {

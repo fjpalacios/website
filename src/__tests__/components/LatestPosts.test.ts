@@ -38,14 +38,13 @@ describe("LatestPosts Component", () => {
     expect(content).toContain("await getLatestPosts(lang, limit)");
   });
 
-  it("should use vintage date formatting", () => {
+  it("uses the shared publication date formatter", () => {
     const content = fs.readFileSync(componentPath, "utf-8");
 
-    // Check for formatVintageDate import and usage
-    expect(content).toContain("formatVintageDate");
+    expect(content).toContain('from "@utils/dateFormat"');
+    expect(content).toContain("getPublicationDateDisplay");
     expect(content).toContain("datetime");
-    expect(content).toContain("aria");
-    expect(content).toContain("visual");
+    expect(content).toContain("aria-label");
   });
 
   it("should use route builders for URLs", () => {

@@ -1,5 +1,6 @@
 @use "../variables" as *;
 @use "../mixins" as *;
+@use "./code-block-layout" as code-layout;
 
 // Import Prism theme (okaidia is similar to one-dark-pro)
 @import "prismjs/themes/prism-okaidia.css";
@@ -24,9 +25,9 @@
 pre[class*="language-"],
 .text-area pre[class*="language-"],
 div pre[class*="language-"] {
-  position: relative;
   margin: 1.5rem -20px !important; // Negative margins to break out of container padding
-  padding: 3rem 1rem 1rem 1rem;
+  padding-inline: 1rem;
+  padding-block-end: 1rem;
   padding-left: calc(3rem + 1rem); // Space for line numbers
   padding-right: 20px; // Match container padding
   border-radius: 0;
@@ -36,63 +37,25 @@ div pre[class*="language-"] {
   overflow-x: auto;
   counter-reset: line;
   background: $primary !important; // Override Prism theme
-
-  @include medium-and-up {
-    padding-left: calc(3.5rem + 1.5rem);
-    padding-right: 20px;
-    padding-top: 3.5rem;
-  }
+  @include code-layout.formatted-block;
+  @include code-layout.line-number-gutter;
 }
 
 // Line numbers styling (rehype-prism-plus uses .line-number class)
 .code-line.line-number {
-  display: block;
-  position: relative;
-  padding-left: 0;
+  @include code-layout.line-number;
 
   &::before {
-    content: attr(line);
-    position: absolute;
-    left: calc(-3rem - 1rem);
-    width: 2.5rem;
-    text-align: right;
-    padding-right: 1rem;
     color: $code-syntax-line-numbers; // Increased contrast from #636d83 (3.1:1) to (4.7:1)
-    font-variant-numeric: tabular-nums;
-    user-select: none;
-    font-weight: 400;
-    border-right: 1px solid $border-light;
-
-    @include medium-and-up {
-      left: calc(-3.5rem - 1.5rem);
-      width: 3rem;
-      padding-right: 1.25rem;
-    }
+    border-right-color: $border-light;
   }
 }
 
 // Code toolbar (contains language label and copy button)
 .code-toolbar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%; // Full width of the pre element
-  height: 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px; // Match pre's horizontal padding
+  @include code-layout.toolbar;
   background: $primary;
   border-bottom: 1px solid $border-light;
-  z-index: 10;
-  box-sizing: border-box !important; // Include padding in width
-  overflow: hidden; // Prevent content overflow
-
-  @include medium-and-up {
-    height: 3rem;
-    padding: 0 20px;
-  }
 }
 
 // Language label
