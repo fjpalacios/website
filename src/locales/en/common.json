@@ -26,6 +26,7 @@
     "closeShortcutHelp": "Close",
     "help": {
       "panes": "Focus explorer / buffer",
+      "history": "Back / forward in browser history",
       "exploreOrScroll": "Traverse explorer links or scroll the pane",
       "endStart": "Go to end / start",
       "cycleTabs": "Next / previous tab",

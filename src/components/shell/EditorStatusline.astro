@@ -13,6 +13,7 @@ interface Props {
 const { lang, file, detailFile, label } = Astro.props;
 const shortcuts = [
   ["h/l", t(lang, "shell.help.panes")],
+  ["H/L", t(lang, "shell.help.history")],
   ["j/k", t(lang, "shell.help.exploreOrScroll")],
   ["G/gg", t(lang, "shell.help.endStart")],
   ["gt / gT", t(lang, "shell.help.cycleTabs")],

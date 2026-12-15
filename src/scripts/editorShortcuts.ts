@@ -130,6 +130,7 @@ export function bindEditorShortcuts({
       if (event.key === "Shift") return;
       let key = event.key.toLowerCase();
       if (event.key === "G") key = "G";
+      else if (event.shiftKey && (key === "h" || key === "l")) key = key.toUpperCase();
       else if (event.shiftKey && key === "t") key = "T";
       if (key.toLowerCase() === "g" && event.repeat) {
         resetPending();
@@ -144,17 +145,22 @@ export function bindEditorShortcuts({
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
-        (event.shiftKey && key !== "G" && key !== "T")
+        (event.shiftKey && key !== "G" && key !== "T" && key !== "H" && key !== "L") ||
+        ((key === "H" || key === "L") && !event.shiftKey)
       )
         return;
       if (
-        !["h", "l", "j", "k", "g", "G", "t", "T", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(key) ||
+        !["h", "l", "H", "L", "j", "k", "g", "G", "t", "T", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(
+          key,
+        ) ||
         shortcuts.getAttribute("aria-pressed") !== "true"
       )
         return;
+      const isHistoryShortcut = key === "H" || key === "L";
+      if (isHistoryShortcut && event.repeat) return;
       const isTabSequence =
         (key === "g" && !leadingG) || (Boolean(leadingG) && (key === "t" || key === "T" || /^[0-9]$/.test(key)));
-      if (getComputedStyle(buffer).overflowY !== "auto" && !isTabSequence) return;
+      if (getComputedStyle(buffer).overflowY !== "auto" && !isTabSequence && !isHistoryShortcut) return;
 
       if (
         !(target instanceof HTMLElement) ||
@@ -165,7 +171,10 @@ export function bindEditorShortcuts({
 
       if ((key === "t" || key === "T" || /^[0-9]$/.test(key)) && !leadingG) return;
 
-      if ((key === "t" || key === "T" || /^[0-9]$/.test(key)) && leadingG) {
+      if (key === "H" || key === "L") {
+        if (key === "H") window.history.back();
+        else window.history.forward();
+      } else if ((key === "t" || key === "T" || /^[0-9]$/.test(key)) && leadingG) {
         const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>(".cv__tabs a[href]")).filter((tab) => {
           if (tab.tabIndex < 0 || tab.getClientRects().length === 0) return false;
           for (let ancestor: HTMLElement | null = tab; ancestor; ancestor = ancestor.parentElement) {

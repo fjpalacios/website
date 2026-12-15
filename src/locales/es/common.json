@@ -26,6 +26,7 @@
     "closeShortcutHelp": "Cerrar",
     "help": {
       "panes": "Enfocar explorador / búfer",
+      "history": "Atrás / adelante en el historial",
       "exploreOrScroll": "Recorrer enlaces del explorador o desplazar el panel",
       "endStart": "Ir al final / inicio",
       "cycleTabs": "Pestaña siguiente / anterior",
