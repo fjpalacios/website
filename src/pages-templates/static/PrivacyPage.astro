@@ -1,4 +1,5 @@
 ---
+import ConsentBanner from "@components/ConsentBanner.astro";
 import { buildArticleAlternates, buildSiteHead } from "@components/shell/editorHead";
 import { getAlternateLang } from "@config/languages";
 import EditorShell from "@layouts/EditorShell.astro";
@@ -47,7 +48,14 @@ const contactSubject = encodeURIComponent(
 const updatedDate = getPublicationDateDisplay(new Date(lastUpdated), lang);
 ---
 
-<EditorShell lang={lang} contact={contact} head={head} activeFile={lang === "es" ? "privacidad.md" : "privacy.md"}>
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeFile="privacy.md"
+  hasTargetContent={true}
+  inlineConsentInPage={true}
+>
   <article class="editor-publication-article editor-privacy">
     <header class="editor-publication-masthead">
       <div class="editor-publication-masthead__title-measure">
@@ -62,6 +70,7 @@ const updatedDate = getPublicationDateDisplay(new Date(lastUpdated), lang);
 
     <div class="editor-publication-article__body text-area editor-privacy__body">
       <p>{t(lang, "privacy.intro")}</p>
+      <ConsentBanner lang={lang} policy />
 
       <h2>{t(lang, "privacy.storageTitle")}</h2>
       <p>{t(lang, "privacy.storageText")}</p>

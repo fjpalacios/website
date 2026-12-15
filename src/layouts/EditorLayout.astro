@@ -12,6 +12,7 @@
  * shell's buffer document. `main.scss` and its 43 component stylesheets never
  * reach these pages.
  */
+import ConsentBanner from "@components/ConsentBanner.astro";
 import DocumentScripts from "@components/shell/DocumentScripts.astro";
 import type { EditorHead } from "@components/shell/editorHead";
 import { getOGLocale } from "@config/languages";
@@ -33,6 +34,8 @@ interface Props extends EditorHead {
   documentClass?: string;
   /** Class applied to `<body>`; the CV uses `cv-page`. */
   bodyClass?: string;
+  /** EditorShell mounts its consent notice inside the flex shell. */
+  shellConsent?: boolean;
   icon?: string;
 }
 
@@ -51,6 +54,7 @@ const {
   transitions = true,
   documentClass,
   bodyClass,
+  shellConsent = false,
   icon = "/favicon.ico",
 } = Astro.props;
 
@@ -97,15 +101,6 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
     <!-- Site-wide tags the layout does not own (feeds, theme colours, JSON-LD) -->
     <slot name="head" />
 
-    <!-- Umami Analytics: ~2KB, no cookies, GDPR compliant. data-domains limits tracking to fjp.es only -->
-    <script
-      is:inline
-      defer
-      src="https://cloud.umami.is/script.js"
-      data-website-id="426f751f-3947-4965-a78d-a4573516bd8c"
-      data-auto-track="false"
-      data-domains="fjp.es"
-    ></script>
     {transitions && <ClientRouter />}
     <style is:global lang="scss">
       @use "@/styles/pages/editor";
@@ -139,6 +134,7 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
     <!-- Screen reader announcements for code copy actions -->
     <div id="code-copy-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
     <slot />
+    {!shellConsent && <ConsentBanner lang={lang} />}
     <DocumentScripts lang={lang} />
   </body>
 </html>

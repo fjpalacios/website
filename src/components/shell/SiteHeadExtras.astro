@@ -37,14 +37,6 @@ if (await hasContentInLanguage("tutorials", lang)) {
 <meta name="theme-color" content="#11151c" media="(prefers-color-scheme: dark)" />
 <meta name="theme-color" content="#fbfef9" media="(prefers-color-scheme: light)" />
 
-<!-- Performance: Preconnect to Cloudflare Analytics (injected at edge, ~200ms savings on mobile) -->
-<link rel="preconnect" href="https://cloudflareinsights.com" />
-<link rel="dns-prefetch" href="https://cloudflareinsights.com" />
-
-<!-- Performance: Preconnect to Umami Analytics (~200ms savings on mobile) -->
-<link rel="preconnect" href="https://cloud.umami.is" />
-<link rel="dns-prefetch" href="https://cloud.umami.is" />
-
 <!-- RSS Feeds - Autodiscovery (only if content exists) -->
 {feeds.map((feed) => (
   <link rel="alternate" type="application/rss+xml" title={`${siteName} - ${t(lang, feed.key)}`} href={feed.href} />

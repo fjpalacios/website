@@ -20,15 +20,10 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<!-- Umami: track pageviews manually to support Astro View Transitions -->
-<script is:inline>
-  // Track pageview on each Astro View Transition navigation.
-  // data-auto-track="false" is set on the script tag, so we fire manually.
-  document.addEventListener("astro:page-load", function () {
-    if (typeof window.umami !== "undefined") {
-      window.umami.track();
-    }
-  });
+<script>
+  import { initializeAnalyticsConsent } from "@scripts/analyticsConsent";
+
+  initializeAnalyticsConsent();
 </script>
 <script
   is:inline

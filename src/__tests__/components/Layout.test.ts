@@ -16,31 +16,24 @@ describe("Layout component", () => {
     content = fs.readFileSync(LAYOUT_PATH, "utf-8");
   });
 
-  describe("Resource hints — preconnect", () => {
-    it("should include preconnect hint for cloudflareinsights.com", () => {
+  describe("Analytics resource hints", () => {
+    it("should not publish unconditional provider connection hints", () => {
       content = fs.readFileSync(LAYOUT_PATH, "utf-8");
+      const editorHead = fs.readFileSync(
+        path.resolve(__dirname, "../../components/shell/SiteHeadExtras.astro"),
+        "utf-8",
+      );
+      const analyticsHints =
+        /<link\s+rel="(?:preconnect|dns-prefetch)"\s+href="https:\/\/(?:cloud\.umami\.is|cloudflareinsights\.com)"/;
 
-      // Cloudflare injects its Web Analytics beacon script at the edge.
-      // Preconnecting early eliminates the connection setup latency (~200ms on mobile).
-      expect(content).toMatch(/<link\s+rel="preconnect"\s+href="https:\/\/cloudflareinsights\.com"/);
+      expect(content).not.toMatch(analyticsHints);
+      expect(editorHead).not.toMatch(analyticsHints);
     });
 
-    it("should include dns-prefetch fallback for cloudflareinsights.com", () => {
+    it("should not publish an unconditional Umami script", () => {
       content = fs.readFileSync(LAYOUT_PATH, "utf-8");
 
-      // dns-prefetch is a fallback for browsers that don't support preconnect
-      expect(content).toMatch(/<link\s+rel="dns-prefetch"\s+href="https:\/\/cloudflareinsights\.com"/);
-    });
-
-    it("should place resource hints before ClientRouter and other scripts", () => {
-      content = fs.readFileSync(LAYOUT_PATH, "utf-8");
-
-      const preconnectPos = content.indexOf('rel="preconnect"');
-      const clientRouterPos = content.indexOf("<ClientRouter");
-
-      expect(preconnectPos).toBeGreaterThan(-1);
-      expect(clientRouterPos).toBeGreaterThan(-1);
-      expect(preconnectPos).toBeLessThan(clientRouterPos);
+      expect(content).not.toMatch(/<script[^>]+src="https:\/\/cloud\.umami\.is\/script\.js"/);
     });
   });
 

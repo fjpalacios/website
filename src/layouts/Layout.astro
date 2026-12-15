@@ -1,4 +1,5 @@
 ---
+import ConsentBanner from "@components/ConsentBanner.astro";
 import Footer from "@components/Footer.astro";
 import Header from "@components/Header.astro";
 import JsonLd from "@components/JsonLd.astro";
@@ -103,14 +104,6 @@ const nextPageUrl =
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
-    <!-- Performance: Preconnect to Cloudflare Analytics (injected at edge, ~200ms savings on mobile) -->
-    <link rel="preconnect" href="https://cloudflareinsights.com" />
-    <link rel="dns-prefetch" href="https://cloudflareinsights.com" />
-
-    <!-- Performance: Preconnect to Umami Analytics (~200ms savings on mobile) -->
-    <link rel="preconnect" href="https://cloud.umami.is" />
-    <link rel="dns-prefetch" href="https://cloud.umami.is" />
-
     <!-- Performance: Preload cover images for detail pages (improves LCP) -->
     {preloadImage && <link rel="preload" as="image" href={preloadImage} />}
 
@@ -143,15 +136,6 @@ const nextPageUrl =
       />
     )}
 
-    <!-- Umami Analytics: ~2KB, no cookies, GDPR compliant. data-domains limits tracking to fjp.es only -->
-    <script
-      is:inline
-      defer
-      src="https://cloud.umami.is/script.js"
-      data-website-id="426f751f-3947-4965-a78d-a4573516bd8c"
-      data-auto-track="false"
-      data-domains="fjp.es"
-    ></script>
     <ClientRouter />
     <style is:global lang="scss">
       @use "../styles/main";
@@ -223,6 +207,7 @@ const nextPageUrl =
         <Header lang={lang} contact={contact} />
         <!-- Named slot for JSON-LD schemas (outside pagefind-body to avoid indexing) -->
         <slot name="schema" />
+        <ConsentBanner lang={lang} />
         <div class="content" data-pagefind-body>
           <slot />
         </div>
@@ -233,15 +218,10 @@ const nextPageUrl =
     <!-- Search Modal (global, accessible from menu) -->
     <Search lang={lang} />
 
-    <!-- Umami: track pageviews manually to support Astro View Transitions -->
-    <script is:inline>
-      // Track pageview on each Astro View Transition navigation.
-      // data-auto-track="false" is set on the script tag, so we fire manually.
-      document.addEventListener("astro:page-load", function () {
-        if (typeof window.umami !== "undefined") {
-          window.umami.track();
-        }
-      });
+    <script>
+      import { initializeAnalyticsConsent } from "@scripts/analyticsConsent";
+
+      initializeAnalyticsConsent();
     </script>
     <script
       is:inline
