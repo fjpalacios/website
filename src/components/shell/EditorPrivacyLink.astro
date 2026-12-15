@@ -1,0 +1,16 @@
+---
+import { t } from "@locales";
+import { buildLocalizedPath } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+}
+
+const { lang } = Astro.props;
+---
+
+<div class="shell__privacy-link" data-editor-privacy-link>
+  <a href={buildLocalizedPath(lang, "privacy")}>{t(lang, "footer.privacy")}</a>
+</div>
