@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { blockThirdParty, expect, test } from "./fixtures";
 
 /**
  * Shell contract (odd/tasks/site-editor-shell.md, S4/S6/S7).
@@ -427,9 +427,20 @@ for (const lang of ["es", "en"] as const) {
               "/es/retos",
               "/es/autores",
               "/es/cursos",
+              "/es/privacidad",
               "/es/cv/",
             ]
-          : ["/en", "/en/about", "/en/posts", "/en/tutorials", "/en/feeds", "/en/categories", "/en/courses", "/en/cv/"];
+          : [
+              "/en",
+              "/en/about",
+              "/en/posts",
+              "/en/tutorials",
+              "/en/feeds",
+              "/en/categories",
+              "/en/courses",
+              "/en/privacy",
+              "/en/cv/",
+            ];
       const expectedContactHrefs = [
         "https://osm.org/go/b_qODpV--",
         "https://github.com/fjpalacios",
@@ -437,6 +448,7 @@ for (const lang of ["es", "en"] as const) {
         "https://x.com/fjpalacios",
       ];
       const context = await browser.newContext({ viewport: { width: 320, height: 800 }, hasTouch: true });
+      await blockThirdParty(context);
       const page = await context.newPage();
       await page.goto(HOME[lang]);
 
@@ -1125,7 +1137,9 @@ for (const lang of ["es", "en"] as const) {
       await expect(toolbar).not.toContainText("fjp.es");
       await expect(toolbar.locator("#theme-toggle")).toBeVisible();
       await expect(toolbar.locator("#search-toggle")).toBeVisible();
-      await expect(toolbar.getByRole("link", { name: /privacidad|privacy/i })).toBeVisible();
+      await expect(toolbar.getByRole("link", { name: /privacidad|privacy/i })).toHaveCount(0);
+      const privacyRoute = lang === "es" ? "/es/privacidad" : "/en/privacy";
+      await expect(rail.locator(`a[href="${privacyRoute}"]`)).toBeVisible();
       const status = page.locator("footer[data-editor-statusline]");
       await expect(status.locator(".cv__branch svg")).toHaveCount(1);
       await expect(status).toContainText("Markdown · UTF-8");

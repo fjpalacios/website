@@ -11,7 +11,7 @@
 
 import { test, expect } from "./fixtures";
 
-const TEST_URL = "/es/privacidad/";
+const TEST_URL = "/es/libros/estanteria/";
 
 test.describe("Print Styles", () => {
   test.describe("Screen Mode (Default)", () => {

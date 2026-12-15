@@ -102,11 +102,17 @@ const explorerFiles = [
             : `${new URL(section.url, Astro.url).pathname.split("/").filter(Boolean).at(-1)}.md`,
     current: section.id === (isHomePage ? "home" : activeRoute) ? ("page" as const) : undefined,
   })),
+  {
+    href: buildLocalizedPath(lang, "privacy"),
+    label: t(lang, "footer.privacy"),
+    visualFilename: lang === "es" ? "privacidad.md" : "privacy.md",
+    current:
+      Astro.url.pathname.replace(/\/$/, "") === buildLocalizedPath(lang, "privacy") ? ("page" as const) : undefined,
+  },
   { href: `/${lang}/cv/`, label: t(lang, "cv.editor.label"), visualFilename: "cv.md" },
 ];
 const railContacts = orderEditorContacts(contact);
 const contactLabel = t(lang, "cv.editor.contact");
-const privacyUrl = buildLocalizedPath(lang, "privacy");
 const currentFile = activeFile ?? homeFile;
 ---
 
@@ -146,9 +152,6 @@ const currentFile = activeFile ?? homeFile;
       >
         <Icon name="search" size="md" class="search-button__icon" />
       </button>
-      <a class="cv__action" href={privacyUrl} aria-label={t(lang, "footer.privacy")} title={t(lang, "footer.privacy")}>
-        <Icon name="file-text" size="sm" />
-      </a>
     </EditorToolbar>
 
     <div class="shell__workspace">

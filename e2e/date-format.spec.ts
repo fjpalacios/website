@@ -35,7 +35,7 @@ for (const { lang, home, privacy, posts, locale } of locales) {
     }
 
     await page.goto(privacy);
-    const privacyDate = page.locator(".post-title time");
+    const privacyDate = page.locator(".editor-publication-masthead__date-row time");
     await expect(privacyDate).toBeVisible();
     const datetime = await privacyDate.getAttribute("datetime");
     expect(datetime).toBe("2026-03-02");
