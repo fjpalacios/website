@@ -65,8 +65,9 @@ const {
 const head = pageHead ?? buildSiteHead(lang);
 const bufferId = "shell-buffer";
 const homeUrl = `/${lang}`;
-const summaryBufferUrl = activeRoute ? `${homeUrl}/#home-summary-buffer` : "#home-summary-buffer";
-const experienceBufferUrl = activeRoute ? `${homeUrl}/#home-experience-buffer` : "#home-experience-buffer";
+const isHomePage = Astro.url.pathname.replace(/\/$/, "") === homeUrl;
+const summaryBufferUrl = isHomePage ? "#home-summary-buffer" : `${homeUrl}/#home-summary-buffer`;
+const experienceBufferUrl = isHomePage ? "#home-experience-buffer" : `${homeUrl}/#home-experience-buffer`;
 const homeFile = lang === "es" ? "inicio.md" : "home.md";
 const experienceFile = t(lang, "cv.editor.expFile");
 const footerItems = await getFooterItems(lang);
@@ -99,7 +100,7 @@ const explorerFiles = [
           : section.id === "feeds"
             ? "rss.md"
             : `${new URL(section.url, Astro.url).pathname.split("/").filter(Boolean).at(-1)}.md`,
-    current: section.id === (activeRoute ?? "home") ? ("page" as const) : undefined,
+    current: section.id === (isHomePage ? "home" : activeRoute) ? ("page" as const) : undefined,
   })),
   { href: `/${lang}/cv/`, label: t(lang, "cv.editor.label"), visualFilename: "cv.md" },
 ];
@@ -130,7 +131,7 @@ const currentFile = activeFile ?? homeFile;
         href: tab.url,
         file: tab.file,
         className: tab.className,
-        current: tab.current ?? (!activeRoute && tab.url === summaryBufferUrl ? "location" : undefined),
+        current: tab.current ?? (isHomePage && !activeRoute && tab.url === summaryBufferUrl ? "location" : undefined),
       }))}
     >
       <EditorThemeToggle lang={lang} />
@@ -208,6 +209,26 @@ const currentFile = activeFile ?? homeFile;
 
   let shortcutsController: AbortController | undefined;
 
+  const syncHomeBuffer = (): void => {
+    const shell = document.querySelector<HTMLElement>(".shell");
+    const summaryTab = shell?.querySelector<HTMLAnchorElement>(".shell__home-tab");
+    const detailTab = shell?.querySelector<HTMLAnchorElement>(".shell__experience-tab");
+    if (!shell || !summaryTab || !detailTab || new URL(summaryTab.href).pathname !== window.location.pathname) return;
+
+    const detailOpen = window.location.hash === "#home-experience-buffer";
+    shell.dataset.activeBuffer = detailOpen ? "experience" : "summary";
+    (detailOpen ? summaryTab : detailTab).removeAttribute("aria-current");
+    (detailOpen ? detailTab : summaryTab).setAttribute("aria-current", "location");
+  };
+
+  document.addEventListener("click", (event) => {
+    if ((event.target as Element | null)?.closest(".shell__home-tab, .shell__experience-tab")) {
+      requestAnimationFrame(syncHomeBuffer);
+    }
+  });
+  window.addEventListener("hashchange", syncHomeBuffer);
+  window.addEventListener("popstate", syncHomeBuffer);
+
   const isPostsPaneScrollPosition = (value: unknown): value is PostsPaneScrollPosition => {
     if (typeof value !== "object" || value === null) return false;
     return (
@@ -264,6 +285,7 @@ const currentFile = activeFile ?? homeFile;
   window.addEventListener("beforeunload", savePostsPaneScroll);
 
   const initializeShell = (): void => {
+    syncHomeBuffer();
     const shell = document.querySelector<HTMLElement>(".shell");
     if (!shell || shell.dataset.editorInitialized === "true") return;
     shell.dataset.editorInitialized = "true";
@@ -274,24 +296,10 @@ const currentFile = activeFile ?? homeFile;
     const shortcuts = shell.querySelector<HTMLButtonElement>(".cv__shortcuts");
     const helpButton = shell.querySelector<HTMLButtonElement>(".cv__shortcut-help");
     const helpDialog = shell.querySelector<HTMLDialogElement>(".cv__shortcut-dialog");
-    const summaryTab = shell.querySelector<HTMLAnchorElement>(".shell__home-tab");
-    const detailTab = shell.querySelector<HTMLAnchorElement>(".shell__experience-tab");
     if (!sidebar || !buffer || !shortcuts) return;
     shortcutsController?.abort();
     shortcutsController = new AbortController();
     const { signal } = shortcutsController;
-    const isHomeBufferPage = (): boolean =>
-      Boolean(summaryTab && new URL(summaryTab.href).pathname === window.location.pathname);
-    const syncBuffer = (): void => {
-      if (!isHomeBufferPage()) return;
-      const detailOpen = window.location.hash === "#home-experience-buffer";
-      if (summaryTab && detailTab) {
-        (detailOpen ? summaryTab : detailTab).removeAttribute("aria-current");
-        (detailOpen ? detailTab : summaryTab).setAttribute("aria-current", "location");
-      }
-    };
-    syncBuffer();
-    window.addEventListener("hashchange", syncBuffer, { signal });
     bindEditorShortcuts({
       sidebar,
       buffer,
@@ -304,6 +312,7 @@ const currentFile = activeFile ?? homeFile;
 
   document.addEventListener("astro:page-load", () => {
     initializeShell();
+    syncHomeBuffer();
     restorePostsPaneScroll();
   });
   if (document.readyState === "loading") {

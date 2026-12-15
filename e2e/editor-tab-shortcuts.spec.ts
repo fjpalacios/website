@@ -44,6 +44,9 @@ for (const lang of ["es", "en"] as const) {
             return `${actual.pathname.replace(/\/$/, "")}${actual.hash}`;
           })
           .toBe(expected);
+        await expect
+          .poll(() => page.locator(".shell").getAttribute("data-editor-pathname"))
+          .toBe(new URL(page.url()).pathname);
       };
       await page.keyboard.press("g");
       await page.keyboard.press("t");
@@ -60,6 +63,11 @@ for (const lang of ["es", "en"] as const) {
     });
 
     test("wraps backward and forward across the first and final visible tabs", async ({ page }) => {
+      const expectInitializedShell = async (): Promise<void> => {
+        await expect
+          .poll(() => page.locator(".shell").getAttribute("data-editor-pathname"))
+          .toBe(new URL(page.url()).pathname);
+      };
       const finalUrl = new URL((await page.locator(".cv__tabs a").last().getAttribute("href"))!, page.url());
       await page.keyboard.press("g");
       await page.keyboard.press("Shift+t");
@@ -67,12 +75,14 @@ for (const lang of ["es", "en"] as const) {
         .poll(() => new URL(page.url()).pathname.replace(/\/$/, ""))
         .toBe(finalUrl.pathname.replace(/\/$/, ""));
       await expect(page.locator(".cv__tabs a").last()).toHaveAttribute("aria-current", "page");
+      await expectInitializedShell();
       await page.keyboard.press("g");
       await page.keyboard.press("t");
       const firstUrl = new URL((await page.locator(".cv__tabs a").first().getAttribute("href"))!, page.url());
       await expect
         .poll(() => `${new URL(page.url()).pathname.replace(/\/$/, "")}${new URL(page.url()).hash}`)
         .toBe(`${firstUrl.pathname.replace(/\/$/, "")}${firstUrl.hash}`);
+      await expectInitializedShell();
     });
 
     test("selects one-based visible positions including local experience and consumes invalid positions", async ({

@@ -108,17 +108,45 @@ for (const lang of ["es", "en"] as const) {
         await page.locator("main [id]").evaluateAll((ids) => new Set(ids.map((element) => element.id)).size),
       );
       await expect(page.locator("main")).toHaveCount(1);
-      const experienceTab = page.getByRole("link", { name: lang === "es" ? "experiencia.md" : "experience.md" });
+      const experienceTab = page.locator(".shell__experience-tab");
+      const summaryTab = page.locator(".shell__home-tab");
       await expect(experienceTab).toBeVisible();
+      await page.evaluate(() => {
+        (window as Window & { shellDocumentMarker?: string }).shellDocumentMarker = "same-document";
+      });
       await experienceTab.click();
       await expect(page).toHaveURL(/#home-experience-buffer$/);
       await expect(detail).toBeVisible();
+      await expect(experienceTab).toHaveAttribute("aria-current", "location");
+      await expect(summaryTab).not.toHaveAttribute("aria-current", /.+/);
+      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
+      await summaryTab.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/#home-summary-buffer$/);
+      await expect(page.locator(".home-summary-buffer")).toBeVisible();
+      await expect(summaryTab).toHaveAttribute("aria-current", "location");
+      await expect(experienceTab).not.toHaveAttribute("aria-current", /.+/);
+      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
+      expect(await page.evaluate(() => (window as Window & { shellDocumentMarker?: string }).shellDocumentMarker)).toBe(
+        "same-document",
+      );
+      await experienceTab.click();
+      await expect(page).toHaveURL(/#home-experience-buffer$/);
+      await expect(experienceTab).toHaveAttribute("aria-current", "location");
+      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
       await page.goBack();
       await expect(page).not.toHaveURL(/#home-experience-buffer$/);
+      await expect(page.locator(".home-summary-buffer")).toBeVisible();
+      await expect(summaryTab).toHaveAttribute("aria-current", "location");
+      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
       await page.goForward();
       await expect(page).toHaveURL(/#home-experience-buffer$/);
       await expect(detail).toBeVisible();
-      await expect(page.locator(".shell__experience-tab")).toHaveAttribute("aria-current", "location");
+      await expect(experienceTab).toHaveAttribute("aria-current", "location");
+      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
+      expect(await page.evaluate(() => (window as Window & { shellDocumentMarker?: string }).shellDocumentMarker)).toBe(
+        "same-document",
+      );
       await expect(page.locator(".cv__status-file--detail")).toHaveText(
         lang === "es" ? "experiencia.md" : "experience.md",
       );
@@ -128,6 +156,59 @@ for (const lang of ["es", "en"] as const) {
       expect(new URL(page.url()).pathname).toBe(detailPath);
       await expect(page.locator(".home-summary-buffer")).toBeVisible();
       await expect(detail).toBeHidden();
+
+      await page.goto(`/${lang}/${lang === "es" ? "acerca-de" : "about"}`);
+      await page.evaluate(() => {
+        (window as Window & { shellDocumentMarker?: string }).shellDocumentMarker = "client-navigation";
+      });
+      await expect(experienceTab).toHaveAttribute("href", `${HOME[lang]}#home-experience-buffer`);
+      await experienceTab.click();
+      await expect(page).toHaveURL(new RegExp(`/${lang}/?#home-experience-buffer$`));
+      await expect(page.locator("#home-experience-buffer")).toBeVisible();
+      expect(await page.evaluate(() => (window as Window & { shellDocumentMarker?: string }).shellDocumentMarker)).toBe(
+        "client-navigation",
+      );
+      await page.goto(`/${lang}/cv/`);
+      await expect(page.locator(".cv__tab--buffer")).not.toHaveAttribute("data-astro-reload", /.*/);
+      await expect(page.locator(".cv__tab--buffer")).toHaveAttribute("href", /#cv-/);
+    });
+
+    test("restores the experience buffer when returning from publications", async ({ page }) => {
+      const summaryTab = page.locator(".shell__home-tab");
+      const experienceTab = page.locator(".shell__experience-tab");
+      const summary = page.locator(".home-summary-buffer");
+      const experience = page.locator("#home-experience-buffer");
+      const activeTabs = page.locator(".cv__tabs a[aria-current]");
+      const publicationsTab = page.locator(`.cv__tabs a[href*="/${lang === "es" ? "publicaciones" : "posts"}"]`);
+      const experienceUrl = new URL((await experienceTab.getAttribute("href")) ?? "", page.url()).href;
+
+      await expect(summary).toBeVisible();
+      await expect(summaryTab).toHaveAttribute("aria-current", "location");
+      await expect(activeTabs).toHaveCount(1);
+      await experienceTab.click();
+      await expect(page).toHaveURL(experienceUrl);
+      await expect(experience).toBeVisible();
+      await expect(experienceTab).toHaveAttribute("aria-current", "location");
+      await expect(activeTabs).toHaveCount(1);
+
+      await publicationsTab.click();
+      await expect(page).toHaveURL(new RegExp(`/${lang}/${lang === "es" ? "publicaciones" : "posts"}/?$`));
+      await expect(page.locator("main h1")).toBeVisible();
+      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await expect(page.locator('.cv__tabs a[aria-current="page"]')).toHaveCount(1);
+
+      await page.goBack();
+      await expect(page).toHaveURL(experienceUrl);
+      await expect(experience).toBeVisible();
+      await expect(summary).toBeHidden();
+      await expect(experienceTab).toHaveAttribute("aria-current", "location");
+      await expect(activeTabs).toHaveCount(1);
+
+      await page.goForward();
+      await expect(page).toHaveURL(new RegExp(`/${lang}/${lang === "es" ? "publicaciones" : "posts"}/?$`));
+      await expect(page.locator("main h1")).toBeVisible();
+      await expect(page.locator('.cv__tabs a[aria-current="page"]')).toHaveCount(1);
+      await expect(activeTabs).toHaveCount(1);
     });
 
     test("keeps the masthead anchored when switching buffers at mobile and desktop widths", async ({ page }) => {

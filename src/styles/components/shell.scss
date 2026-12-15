@@ -110,7 +110,8 @@
       display: none;
     }
 
-    &:has(#home-experience-buffer:target) {
+    &:has(#home-experience-buffer:target),
+    &[data-active-buffer="experience"] {
       .home-summary-buffer {
         display: none;
       }
