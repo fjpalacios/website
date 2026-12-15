@@ -84,8 +84,8 @@ function getTestPages(): string[] {
     // Books
     "/es/libros/",
     "/es/libros/pagina/2/",
-    "/es/libros/el-hobbit-j-r-r-tolkien/",
-    "/es/libros/1984-george-orwell/",
+    "/es/libros/el-hobbit-de-john-ronald-reuel-tolkien/",
+    "/es/libros/1984-de-george-orwell/",
 
     // Tutorials
     "/es/tutoriales/",
@@ -105,7 +105,7 @@ function getTestPages(): string[] {
     "/es/generos/ciencia-ficcion/",
     "/es/categorias/",
     "/es/series/",
-    "/es/desafios/",
+    "/es/retos/",
     "/es/cursos/",
 
     // Static pages
@@ -138,13 +138,18 @@ test.describe("Load Testing - Sequential Navigation", () => {
       const startTime = Date.now();
 
       try {
-        await page.goto(url, { waitUntil: "networkidle", timeout: 10000 });
-        const navigationTime = Date.now() - startTime;
-        timings.push(navigationTime);
+        const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 10000 });
+        expect(response?.ok(), `Expected successful response for ${url}`).toBe(true);
 
-        // Verify page loaded successfully
         const title = await page.title();
         expect(title).toBeTruthy();
+
+        const heading = page.locator("main h1").first();
+        await expect(heading).toBeVisible();
+        expect((await heading.innerText()).trim()).toBeTruthy();
+
+        const navigationTime = Date.now() - startTime;
+        timings.push(navigationTime);
 
         // Log progress every 10 pages
         if ((i + 1) % 10 === 0) {
