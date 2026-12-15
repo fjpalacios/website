@@ -316,11 +316,12 @@
     "analyticsTitle": "Web analytics",
     "analyticsText": "Umami is used to measure site traffic. Umami does not use cookies, does not track individual users and does not build profiles. The data collected is aggregated and anonymous (pages visited, referrers, device type). The script is loaded from",
     "cloudflareTitle": "Cloudflare Web Analytics",
-    "cloudflareText": "This site is hosted on Cloudflare Pages, which may inject its own analytics beacon. Like Umami, it does not use cookies or persistent identifiers.",
+    "cloudflareText": "The site is hosted on Cloudflare Pages and uses Cloudflare Web Analytics to measure visits and performance.",
     "thirdPartyTitle": "Third-party services",
     "youtubeText": "Some pages may include embedded YouTube videos. The YouTube iframe only loads if you click the player; until then, only the video thumbnail is loaded from",
     "contactTitle": "Contact",
-    "contactText": "For any questions about this policy you can write to"
+    "contactText": "The site controller is Francisco Javier Palacios Pérez. For enquiries, including those about your data, you can write to",
+    "rightsText": "Your message will be used to reply. Where applicable, you may exercise your rights of access, rectification, erasure, restriction of processing, objection and portability, and complain to the"
   },
   "search": {
     "modalTitle": "Search the site",

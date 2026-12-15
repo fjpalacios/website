@@ -316,11 +316,12 @@
     "analyticsTitle": "Analítica web",
     "analyticsText": "Se usa Umami para medir el tráfico de la web. Umami no utiliza cookies, no rastrea usuarios individuales y no construye perfiles. Los datos recogidos son agregados y anónimos (páginas visitadas, referrers, tipo de dispositivo). El script se carga desde",
     "cloudflareTitle": "Cloudflare Web Analytics",
-    "cloudflareText": "Esta web está alojada en Cloudflare Pages, que puede inyectar su propio beacon de analítica. Al igual que Umami, no utiliza cookies ni identificadores persistentes.",
+    "cloudflareText": "La web está alojada en Cloudflare Pages y usa Cloudflare Web Analytics para medir las visitas y el rendimiento.",
     "thirdPartyTitle": "Servicios de terceros",
     "youtubeText": "Algunas páginas pueden incluir vídeos de YouTube incrustados. El iframe de YouTube solo se carga si haces clic en el reproductor; hasta entonces, únicamente se carga la miniatura del vídeo desde",
     "contactTitle": "Contacto",
-    "contactText": "Para cualquier consulta sobre esta política puedes escribir a"
+    "contactText": "El responsable del sitio es Francisco Javier Palacios Pérez. Para consultas, incluidas las relativas a tus datos, puedes escribir a",
+    "rightsText": "El mensaje se utilizará para responderte. Cuando proceda, puedes ejercer tus derechos de acceso, rectificación, supresión, limitación del tratamiento, oposición y portabilidad, y presentar una reclamación ante la"
   },
   "search": {
     "modalTitle": "Buscar en el sitio",

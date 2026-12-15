@@ -64,6 +64,28 @@ for (const spec of pages) {
     expect(await page.locator(".shell__buffer").getAttribute("data-pagefind-body")).toBe("");
   });
 
+  test(`${spec.lang} factual hosting and contact disclosures`, async ({ page }) => {
+    const response = await page.goto(spec.route);
+    expect(response?.status()).toBe(200);
+
+    const paragraphs = page.locator(".editor-privacy__body p");
+    await expect(paragraphs.filter({ hasText: "Cloudflare Pages" })).toHaveText(
+      spec.lang === "es"
+        ? "La web está alojada en Cloudflare Pages y usa Cloudflare Web Analytics para medir las visitas y el rendimiento."
+        : "The site is hosted on Cloudflare Pages and uses Cloudflare Web Analytics to measure visits and performance.",
+    );
+    await expect(paragraphs.filter({ has: page.getByRole("link", { name: "javi@fjp.es" }) })).toHaveText(
+      spec.lang === "es"
+        ? "El responsable del sitio es Francisco Javier Palacios Pérez. Para consultas, incluidas las relativas a tus datos, puedes escribir a javi@fjp.es. El mensaje se utilizará para responderte. Cuando proceda, puedes ejercer tus derechos de acceso, rectificación, supresión, limitación del tratamiento, oposición y portabilidad, y presentar una reclamación ante la AEPD."
+        : "The site controller is Francisco Javier Palacios Pérez. For enquiries, including those about your data, you can write to javi@fjp.es. Your message will be used to reply. Where applicable, you may exercise your rights of access, rectification, erasure, restriction of processing, objection and portability, and complain to the AEPD.",
+    );
+    const aepd = page.getByRole("link", { name: "AEPD" });
+    await expect(aepd).toHaveAttribute("href", "https://www.aepd.es/");
+    await expect(aepd).toHaveAttribute("target", "_blank");
+    await expect(aepd).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(page.locator(".editor-privacy__body a[href^='mailto:javi@fjp.es']")).toHaveCount(1);
+  });
+
   test(`${spec.lang} Privacy matches publication reading measure across viewports and themes`, async ({ page }) => {
     await page.route("**/pagefind/**", (route) => route.abort());
     for (const width of [320, 992, 1440]) {

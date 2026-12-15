@@ -90,6 +90,10 @@ const updatedDate = getPublicationDateDisplay(new Date(lastUpdated), lang);
       <h2>{t(lang, "privacy.contactTitle")}</h2>
       <p>
         {t(lang, "privacy.contactText")} <a href={`mailto:${contactEmail}?subject=${contactSubject}`}>{contactEmail}</a>
+        . {t(lang, "privacy.rightsText")}{" "}
+        <a href="https://www.aepd.es/" rel="noopener noreferrer" target="_blank">
+          AEPD
+        </a>
         .
       </p>
     </div>
