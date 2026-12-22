@@ -11,11 +11,21 @@ interface Props {
 const { text, width, color = SKILL_COLORS.SUCCESS } = Astro.props;
 const darkColor = darken(color, 25);
 const clampedWidth = Math.min(100, Math.max(0, width));
-const displayPercentage = clampedWidth.toFixed(1);
+const lang = Astro.url.pathname.startsWith("/en/") ? "en" : "es";
+const displayPercentage = new Intl.NumberFormat(lang, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+}).format(clampedWidth);
 ---
 
 <div
   class="skill-bar"
+  role="progressbar"
+  aria-label={text}
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow={clampedWidth.toFixed(1)}
+  aria-valuetext={`${displayPercentage}%`}
   style={`--skill-color: ${color}; --skill-dark-color: ${darkColor}; --skill-width: ${clampedWidth}%`}
 >
   <div class="skill-bar__text">{text}</div>

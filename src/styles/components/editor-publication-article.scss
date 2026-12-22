@@ -8,8 +8,9 @@
   color: var(--editor-foreground);
 
   &__categories {
-    @include editor-reading.measure;
     @include editor-reading.metadata-section;
+
+    max-inline-size: var(--editor-publication-reading-measure);
 
     font-size: 13px;
   }
@@ -20,6 +21,9 @@
 
   .share {
     @include editor-reading.share-section;
+
+    max-inline-size: var(--editor-publication-reading-measure);
+    font-size: 13px;
 
     .title {
       margin: 0;
@@ -33,6 +37,10 @@
 
     .title__heading {
       display: block;
+    }
+
+    .text-area {
+      max-inline-size: var(--editor-publication-reading-measure);
     }
   }
 
@@ -216,6 +224,46 @@
     overscroll-behavior-inline: contain;
   }
 
+  // Challenge/year progress bars embedded from MDX (SkillBar), styled like
+  // the book-stats bars: editor accent fill on a canvas track. Their legacy
+  // stylesheet only arrived via main.scss, which editor pages never load.
+  .skill-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    align-items: baseline;
+    margin-block: 24px;
+
+    &__text {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    &__box {
+      grid-column: 1 / -1;
+      block-size: 10px;
+      border: 1px solid var(--editor-rule);
+      background: var(--editor-canvas);
+
+      &__level {
+        block-size: 100%;
+        inline-size: var(--skill-width, 0%);
+        background: var(--editor-accent);
+      }
+
+      &__percent {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        color: var(--editor-accent);
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
   :where(a) {
     overflow-wrap: anywhere;
   }
@@ -237,7 +285,8 @@
     font-size: 12px;
   }
 
-  .editor-publication-article__categories {
+  .editor-publication-article__categories,
+  .editor-publication-article .share {
     font-size: 12px;
   }
 
