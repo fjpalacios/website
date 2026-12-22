@@ -1,60 +1,49 @@
 ---
 /**
- * ScoreDistribution Component
- * Displays book score distribution with star/heart icons
+ * ScoreDistribution - editor-native rows with proportional bars.
+ * Favorites are 5-star books marked as favorites, so they are shown
+ * separately from the remaining 5-star books.
  */
-
-import Icon from "@components/Icon.astro";
+import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
-import type { ScoreDistribution } from "@/utils/blog/book-stats";
+import { percentOf, type ScoreDistribution } from "@/utils/blog/book-stats";
+
+import StatRow from "./StatRow.astro";
 
 interface Props {
   distribution: ScoreDistribution;
+  total: number;
   lang: LanguageKey;
 }
 
-const { distribution, lang } = Astro.props;
-
+const { distribution, total, lang } = Astro.props;
 const t = getTranslations(lang);
 
-// Score entries in display order
-const scoreEntries = [
-  { key: "fav" as const, count: 5, isFavorite: true, label: t.bookStats.scoreLabels.favorites },
-  { key: 5 as const, count: 5, isFavorite: false, label: t.bookStats.scoreLabels.fiveStars },
-  { key: 4 as const, count: 4, isFavorite: false, label: t.bookStats.scoreLabels.fourStars },
-  { key: 3 as const, count: 3, isFavorite: false, label: t.bookStats.scoreLabels.threeStars },
-  { key: 2 as const, count: 2, isFavorite: false, label: t.bookStats.scoreLabels.twoStars },
-  { key: 1 as const, count: 1, isFavorite: false, label: t.bookStats.scoreLabels.oneStar },
+const entries = [
+  { label: t.bookStats.scoreLabels.favorites, count: distribution.fav },
+  { label: t.bookStats.scoreLabels.fiveStars, count: distribution[5] },
+  { label: t.bookStats.scoreLabels.fourStars, count: distribution[4] },
+  { label: t.bookStats.scoreLabels.threeStars, count: distribution[3] },
+  { label: t.bookStats.scoreLabels.twoStars, count: distribution[2] },
+  { label: t.bookStats.scoreLabels.oneStar, count: distribution[1] },
 ];
+const max = Math.max(...entries.map((entry) => entry.count), 1);
 ---
 
-<section class="book-stats-container__section">
-  <h2 class="book-stats-container__section-title">{t.bookStats.scoreDistribution}</h2>
-
-  <div class="score-distribution">
-    {scoreEntries.map(({ key, count, isFavorite, label }) => {
-      const bookCount = distribution[key];
-      const booksText = bookCount === 1 ? t.bookCount.singular : t.bookCount.plural;
-
-      return (
-        <div class="score-distribution__card">
-          <div
-            class={`score-distribution__stars ${isFavorite ? "score-distribution__stars--favorite" : ""}`}
-            role="img"
-            aria-label={label}
-          >
-            {Array.from({ length: count }).map(() => (
-              <Icon name={isFavorite ? "heart" : "star"} class="score-distribution__icon" size="lg" filled={true} />
-            ))}
-          </div>
-          <div class="score-distribution__label">{label}</div>
-          <div class="score-distribution__count">
-            {bookCount} {booksText}
-          </div>
-        </div>
-      );
-    })}
-  </div>
+<section class="ebs__section">
+  <EditorSectionHeading title={t.bookStats.scoreDistribution} />
+  <ul class="ebs__rows">
+    {entries.map((entry) => (
+      <li>
+        <StatRow
+          label={entry.label}
+          count={String(entry.count)}
+          percent={String(percentOf(entry.count, total))}
+          fillPercent={Math.round((entry.count / max) * 100)}
+        />
+      </li>
+    ))}
+  </ul>
 </section>

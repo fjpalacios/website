@@ -1,0 +1,39 @@
+---
+/**
+ * BooksByYear - books grouped by review year, proportional bars.
+ */
+import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+
+import type { LanguageKey } from "@/config/languages";
+import { getTranslations } from "@/locales";
+import { percentOf, type BooksByYear } from "@/utils/blog/book-stats";
+
+import StatRow from "./StatRow.astro";
+
+interface Props {
+  byYear: BooksByYear[];
+  total: number;
+  lang: LanguageKey;
+}
+
+const { byYear, total, lang } = Astro.props;
+const t = getTranslations(lang);
+const max = Math.max(...byYear.map((entry) => entry.count), 1);
+---
+
+<section class="ebs__section">
+  <EditorSectionHeading title={t.bookStats.booksByYear} />
+  <p class="ebs__column-meta">{t.bookStats.booksByYearNote}</p>
+  <ul class="ebs__rows">
+    {byYear.map((entry) => (
+      <li>
+        <StatRow
+          label={String(entry.year)}
+          count={String(entry.count)}
+          percent={String(percentOf(entry.count, total))}
+          fillPercent={Math.round((entry.count / max) * 100)}
+        />
+      </li>
+    ))}
+  </ul>
+</section>

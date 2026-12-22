@@ -1,128 +1,76 @@
 ---
 /**
- * GenreBreakdown Component
- * Displays genres with book counts, separated by fiction/non-fiction
- * Cards are clickable and link to genre pages
+ * GenreBreakdown - top genres by type, with proportional bars.
+ * A book with two fiction genres counts in both, so percentages
+ * over fiction books can add up to more than 100%.
  */
+import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
 
-import { getCollection } from "astro:content";
-
-import Icon from "@/components/Icon.astro";
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
-import type { GenresWithCountByType } from "@/utils/blog/book-stats";
+import { percentOf, type GenresWithCountByType } from "@/utils/blog/book-stats";
 import { buildGenreUrl, buildGenresIndexUrl } from "@/utils/routes";
+
+import StatRow from "./StatRow.astro";
 
 interface Props {
   genresWithCount: GenresWithCountByType;
+  fictionBooksCount: number;
+  nonFictionBooksCount: number;
   lang: LanguageKey;
 }
 
-const { genresWithCount, lang } = Astro.props;
-
+const { genresWithCount, fictionBooksCount, nonFictionBooksCount, lang } = Astro.props;
 const t = getTranslations(lang);
-
-// Limit to top 5 genres
 const TOP_LIMIT = 5;
-const fictionTop5 = genresWithCount.fiction.slice(0, TOP_LIMIT);
-const nonFictionTop5 = genresWithCount.nonFiction.slice(0, TOP_LIMIT);
 
-const fictionTotal = genresWithCount.fiction.length;
-const nonFictionTotal = genresWithCount.nonFiction.length;
-
-// Get all books to count unique books per type
-const allBooks = await getCollection("books");
-const booksInLanguage = allBooks.filter((book) => book.data.language === lang);
-
-// Get unique fiction books (books that have at least one fiction genre)
-const fictionGenreSlugs = new Set(genresWithCount.fiction.map((g) => g.genre.data.genre_slug));
-const fictionBooks = booksInLanguage.filter((book) => {
-  if (!book.data.genres || book.data.genres.length === 0) return false;
-  return book.data.genres.some((genreSlug: string) => fictionGenreSlugs.has(genreSlug));
-});
-
-// Get unique non-fiction books (books that have at least one non-fiction genre)
-const nonFictionGenreSlugs = new Set(genresWithCount.nonFiction.map((g) => g.genre.data.genre_slug));
-const nonFictionBooks = booksInLanguage.filter((book) => {
-  if (!book.data.genres || book.data.genres.length === 0) return false;
-  return book.data.genres.some((genreSlug: string) => nonFictionGenreSlugs.has(genreSlug));
-});
-
-const fictionBooksCount = fictionBooks.length;
-const nonFictionBooksCount = nonFictionBooks.length;
-
-// Build genres index URL
-const genresIndexUrl = buildGenresIndexUrl(lang);
+const columns = [
+  {
+    title: t.bookStats.fiction,
+    items: genresWithCount.fiction.slice(0, TOP_LIMIT),
+    total: genresWithCount.fiction.length,
+    books: fictionBooksCount,
+  },
+  {
+    title: t.bookStats.nonFiction,
+    items: genresWithCount.nonFiction.slice(0, TOP_LIMIT),
+    total: genresWithCount.nonFiction.length,
+    books: nonFictionBooksCount,
+  },
+];
+const topOf = (total: number): string =>
+  t.bookStats.topNOfTotal.replace("{n}", String(Math.min(TOP_LIMIT, total))).replace("{total}", String(total));
 ---
 
-<section class="book-stats-container__section">
-  <h2 class="book-stats-container__section-title">{t.bookStats.genres}</h2>
-
-  <div class="genre-breakdown">
-    <!-- Fiction Section -->
-    <div class="genre-breakdown__section">
-      <div class="genre-breakdown__header">
-        <Icon name="book-open" size="lg" filled={true} class="genre-breakdown__icon genre-breakdown__icon--fiction" />
-        <div class="genre-breakdown__header-text">
-          <h3 class="genre-breakdown__title">{t.bookStats.fiction}</h3>
-          <p class="genre-breakdown__total">
-            Top {TOP_LIMIT} de {fictionTotal} · {fictionBooksCount}
-            {t.bookStats.booksInTotal}
+<section class="ebs__section">
+  <EditorSectionHeading title={t.bookStats.genres} />
+  <div class="ebs__columns">
+    {columns.map((column) => {
+      const max = Math.max(...column.items.map((item) => item.count), 1);
+      return (
+        <div class="ebs__column">
+          <h3 class="ebs__column-title">{column.title}</h3>
+          <p class="ebs__column-meta">
+            {topOf(column.total)} | {column.books} {t.bookStats.booksInTotal}
           </p>
+          <ul class="ebs__rows">
+            {column.items.map((item) => (
+              <li>
+                <StatRow
+                  label={item.genre.data.name}
+                  count={String(item.count)}
+                  percent={String(percentOf(item.count, column.books))}
+                  fillPercent={Math.round((item.count / max) * 100)}
+                  href={buildGenreUrl(lang, item.genre.data.genre_slug)}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-
-      <div class="genre-breakdown__list">
-        {fictionTop5.map((item) => (
-          <a href={buildGenreUrl(lang, item.genre.data.genre_slug)} class="genre-breakdown__card">
-            <span class="genre-breakdown__name">{item.genre.data.name}</span>
-            <span class="genre-breakdown__count">{item.count}</span>
-          </a>
-        ))}
-      </div>
-
-      {fictionTotal > TOP_LIMIT && (
-        <div class="genre-breakdown__view-all">
-          <a href={genresIndexUrl} class="genre-breakdown__view-all-link">
-            {t.bookStats.viewAllGenres}
-          </a>
-        </div>
-      )}
-    </div>
-
-    <!-- Non-Fiction Section -->
-    <div class="genre-breakdown__section">
-      <div class="genre-breakdown__header">
-        <Icon name="book" size="lg" filled={true} class="genre-breakdown__icon genre-breakdown__icon--non-fiction" />
-        <div class="genre-breakdown__header-text">
-          <h3 class="genre-breakdown__title">{t.bookStats.nonFiction}</h3>
-          <p class="genre-breakdown__total">
-            Top {TOP_LIMIT} de {nonFictionTotal} · {nonFictionBooksCount}
-            {t.bookStats.booksInTotal}
-          </p>
-        </div>
-      </div>
-
-      <div class="genre-breakdown__list">
-        {nonFictionTop5.map((item) => (
-          <a href={buildGenreUrl(lang, item.genre.data.genre_slug)} class="genre-breakdown__card">
-            <span class="genre-breakdown__name">{item.genre.data.name}</span>
-            <span class="genre-breakdown__count">{item.count}</span>
-          </a>
-        ))}
-      </div>
-
-      {nonFictionTotal > TOP_LIMIT && (
-        <div class="genre-breakdown__view-all">
-          <a href={genresIndexUrl} class="genre-breakdown__view-all-link">
-            {t.bookStats.viewAllGenres}
-          </a>
-        </div>
-      )}
-    </div>
+      );
+    })}
   </div>
+  <p class="ebs__aux">
+    <a href={buildGenresIndexUrl(lang)}>{t.bookStats.viewAllGenres}</a>
+  </p>
 </section>
-
-<style lang="scss">
-  @use "../../styles/components/genre-breakdown.scss";
-</style>

@@ -5,7 +5,12 @@ import type { CollectionEntry } from "astro:content";
 import { describe, expect, it } from "vitest";
 
 import {
+  countBooksByAuthorSlugs,
+  countBooksByGenreSlugs,
+  countClassicsBooks,
   getActiveChallenges,
+  getAverageScore,
+  getBooksByYear,
   getAuthorsByGender,
   getClassicsBooks,
   getFiveStarBooks,
@@ -20,6 +25,7 @@ import {
   getTotalGenres,
   getTotalPublishers,
   getTotalSeries,
+  percentOf,
 } from "@/utils/blog/book-stats";
 
 // ============================================================================
@@ -688,5 +694,67 @@ describe("book-stats utilities", () => {
       expect(challengeSlugs).toContain("pesadillas");
       expect(challengeSlugs).toContain("155-libros");
     });
+  });
+});
+
+describe("getAverageScore", () => {
+  it("counts favorites as 5 and rounds to one decimal", () => {
+    // ES fixtures: fav, 5, 4, 3 -> (5+5+4+3)/4 = 4.25 -> 4.3
+    expect(getAverageScore(mockBooks, "es")).toBe(4.3);
+  });
+  it("ignores scores outside 1-5", () => {
+    const books = [
+      { ...mockBooks[1], data: { ...mockBooks[1].data, score: 9 } },
+      { ...mockBooks[2], data: { ...mockBooks[2].data, score: 4 } },
+    ] as CollectionEntry<"books">[];
+    expect(getAverageScore(books, "es")).toBe(4);
+  });
+  it("returns 0 for an empty list", () => {
+    expect(getAverageScore([], "es")).toBe(0);
+  });
+});
+
+describe("getBooksByYear", () => {
+  it("groups by review year ascending with exact counts", () => {
+    expect(getBooksByYear(mockBooks, "es")).toEqual([{ year: 2024, count: 4 }]);
+  });
+  it("keeps a 1 January date in its own year regardless of build timezone", () => {
+    const books = [
+      { ...mockBooks[0], data: { ...mockBooks[0].data, date: new Date("2025-01-01") } },
+    ] as CollectionEntry<"books">[];
+    expect(getBooksByYear(books, "es")).toEqual([{ year: 2025, count: 1 }]);
+  });
+  it("skips invalid dates", () => {
+    const books = [
+      { ...mockBooks[0], data: { ...mockBooks[0].data, date: new Date("not-a-date") } },
+    ] as CollectionEntry<"books">[];
+    expect(getBooksByYear(books, "es")).toEqual([]);
+  });
+  it("returns empty for an empty list", () => {
+    expect(getBooksByYear([], "es")).toEqual([]);
+  });
+});
+
+describe("percentOf", () => {
+  it("rounds to the nearest integer percent", () => {
+    expect(percentOf(1, 3)).toBe(33);
+    expect(percentOf(37, 143)).toBe(26);
+  });
+  it("returns 0 for an empty whole", () => {
+    expect(percentOf(5, 0)).toBe(0);
+  });
+});
+
+describe("count helpers", () => {
+  it("counts books by author slugs in the language", () => {
+    expect(countBooksByAuthorSlugs(mockBooks, "es", new Set(["author-1"]))).toBe(2);
+    expect(countBooksByAuthorSlugs(mockBooks, "en", new Set(["author-1"]))).toBe(0);
+  });
+  it("counts books by genre slugs in the language", () => {
+    expect(countBooksByGenreSlugs(mockBooks, "es", new Set(["genre-1"]))).toBe(2);
+    expect(countBooksByGenreSlugs(mockBooks, "es", new Set(["genre-3"]))).toBe(2);
+  });
+  it("counts classics without a capped list", () => {
+    expect(countClassicsBooks(mockBooks, "es")).toBe(getClassicsBooks(mockBooks, "es", 999).length);
   });
 });

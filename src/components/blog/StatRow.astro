@@ -1,0 +1,34 @@
+---
+/**
+ * StatRow - one statistics row: label, proportional bar, count | %.
+ * The bar is decorative (aria-hidden): the datum lives in the text.
+ * Fill width travels as the --ebs-fill custom property, the same
+ * pattern SkillBar uses, so no inline size is hard-coded here.
+ */
+interface Props {
+  label: string;
+  count: string;
+  percent: string;
+  fillPercent: number;
+  href?: string;
+  variant?: "challenge";
+}
+
+const { label, count, percent, fillPercent, href, variant } = Astro.props;
+const clampedFill = Math.min(100, Math.max(0, fillPercent));
+const Row = href ? "a" : "div";
+---
+
+<Row class:list={["ebs__row", variant === "challenge" && "ebs__row--challenge", href && "ebs__row--link"]} href={href}>
+  <span class="ebs__row-label">{label}</span>
+  <span class="ebs__bar" aria-hidden="true">
+    <span class="ebs__bar-fill" style={`--ebs-fill: ${clampedFill}%`}></span>
+  </span>
+  <span class="ebs__row-count">
+    <span class="ebs__count-value">{count}</span>
+    <span class="ebs__count-sep" aria-hidden="true">
+      |
+    </span>
+    <span class="ebs__count-pct">{percent}%</span>
+  </span>
+</Row>
