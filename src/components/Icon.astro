@@ -143,7 +143,21 @@ const strokeValue = isFillable && filled ? "none" : "currentColor";
     <Fragment set:html={iconPath} />
   </svg>
 ) : (
-  <span class={className} role="img" aria-label={`Missing icon: ${name}`}>
-    ❌
-  </span>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={iconSize}
+    height={iconSize}
+    viewBox={viewBox}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    class={className}
+    role="img"
+    aria-label={`Missing icon: ${name}`}
+  >
+    <circle cx="12" cy="12" r="10"></circle>
+    <path d="m15 9-6 6"></path>
+    <path d="m9 9 6 6"></path>
+  </svg>
 )}
