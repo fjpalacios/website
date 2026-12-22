@@ -160,9 +160,7 @@ const totalBooks = totalPhysical + totalDigital;
                       {book.seriesOrder !== undefined ? ` #${book.seriesOrder}` : ""}
                     </div>
                   )}
-                  <span class="shelf-book__lang-badge" aria-label={`Reseña en ${book.review.data.language}`}>
-                    {book.review.data.language === "en" ? "🇬🇧" : "🇪🇸"}
-                  </span>
+                  <span class="shelf-book__lang-badge">{book.review.data.language.toUpperCase()}</span>
                 </a>
               ))}
             </div>
@@ -255,9 +253,7 @@ const totalBooks = totalPhysical + totalDigital;
                       {book.seriesOrder !== undefined ? ` #${book.seriesOrder}` : ""}
                     </div>
                   )}
-                  <span class="shelf-book__lang-badge" aria-label={`Reseña en ${book.review.data.language}`}>
-                    {book.review.data.language === "en" ? "🇬🇧" : "🇪🇸"}
-                  </span>
+                  <span class="shelf-book__lang-badge">{book.review.data.language.toUpperCase()}</span>
                 </a>
               ))}
             </div>
