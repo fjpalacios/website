@@ -1,0 +1,230 @@
+@use "../variables" as vars;
+@use "./editor-books-frame" as books-frame;
+
+// Editor-native bookshelf. Mobile first; tokens only, no legacy
+// overrides, hover is a tint, motion respects prefers-reduced-motion.
+// Book rows share one grid: title, author, series and badge columns
+// start (badge: end) at the same x in every row, linked or not.
+.editor-book-shelf {
+  @include books-frame.frame;
+  color: var(--editor-foreground);
+  font-size: 14px;
+  line-height: 1.5;
+
+  &__breadcrumbs {
+    @include books-frame.breadcrumbs;
+
+    a:hover {
+      background: var(--editor-tint);
+      color: var(--editor-accent);
+    }
+  }
+
+  h1 {
+    @include books-frame.page-heading;
+
+    span {
+      color: var(--editor-accent);
+    }
+  }
+
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--editor-focus);
+    outline-offset: 2px;
+  }
+
+  // YAML frontmatter totals, same block as book statistics but with
+  // fixed label/value columns so the figures right-align at one x.
+  &__frontmatter {
+    margin-block: 16px 8px;
+    padding: 12px 16px;
+    border: 1px solid var(--editor-rule);
+    background: var(--editor-surface);
+    color: var(--editor-muted);
+    font-size: 13px;
+
+    dl {
+      margin: 4px 0;
+    }
+
+    dl div {
+      display: grid;
+      grid-template-columns: 20ch 5ch;
+      gap: 8px;
+    }
+
+    dt::after {
+      content: ":";
+    }
+
+    dd {
+      margin: 0;
+      color: var(--editor-foreground);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+  }
+
+  &__section {
+    margin-block-start: 32px;
+  }
+
+  &__count {
+    color: var(--editor-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Other-language reviews fold like a Vim fold: the summary carries
+  // the section heading and a marker that rotates when open.
+  &__summary {
+    display: flex;
+    min-block-size: 44px;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: "▸";
+      color: var(--editor-accent);
+      transition: transform 160ms ease;
+    }
+
+    &:hover {
+      background: var(--editor-tint);
+    }
+  }
+
+  &__fold[open] &__summary::before {
+    transform: rotate(90deg);
+  }
+
+  // The summary heading mirrors .editor-section-heading (18px, gold
+  // ## marker) without nesting an h2 inside <summary>, which would
+  // lose the heading role.
+  &__summary &__section-heading {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+
+    > span[aria-hidden="true"] {
+      color: var(--editor-accent);
+      font-size: 0.68em;
+      vertical-align: 0.15em;
+    }
+  }
+
+  &__rows {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--editor-rule);
+  }
+
+  &__row {
+    border-block-end: 1px solid var(--editor-rule);
+  }
+
+  &__book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5ch;
+    grid-template-areas:
+      "title badge"
+      "author author"
+      "series series";
+    column-gap: 12px;
+    row-gap: 2px;
+    min-block-size: 44px;
+    align-items: baseline;
+    padding: 10px 12px;
+    color: inherit;
+    text-decoration: none;
+
+    // Four fixed columns from desktop: every author, series and
+    // badge sits at the same x whatever the title length.
+    @media (min-width: vars.$breakpoint-medium) {
+      grid-template-columns: minmax(0, 1fr) 24ch 22ch 5ch;
+      grid-template-areas: "title author series badge";
+      column-gap: 16px;
+    }
+  }
+
+  &__book--link {
+    &:hover {
+      background: var(--editor-tint);
+
+      .editor-book-shelf__title {
+        color: var(--editor-accent);
+        text-decoration-color: var(--editor-accent);
+      }
+    }
+  }
+
+  &__title {
+    grid-area: title;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+  }
+
+  &__book--link &__title {
+    text-decoration: underline;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: 3px;
+  }
+
+  // Books without a review recede: muted title, same weight.
+  &__book:not(.editor-book-shelf__book--link) &__title {
+    color: var(--editor-muted);
+  }
+
+  &__author {
+    grid-area: author;
+    overflow-wrap: anywhere;
+    color: var(--editor-muted);
+    font-size: 13px;
+  }
+
+  &__series {
+    grid-area: series;
+    overflow-wrap: anywhere;
+    color: var(--editor-muted);
+    font-size: 13px;
+    font-style: italic;
+
+    &:empty {
+      display: none;
+
+      @media (min-width: vars.$breakpoint-medium) {
+        display: block;
+      }
+    }
+  }
+
+  // Fixed-width text badge: EN and ES occupy exactly the same box.
+  &__badge {
+    grid-area: badge;
+    inline-size: 4ch;
+    justify-self: end;
+    padding-block: 2px;
+    border: 1px solid var(--editor-rule);
+    color: var(--editor-accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-book-shelf__summary::before {
+    transition: none;
+  }
+}

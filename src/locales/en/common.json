@@ -439,7 +439,9 @@
     "digital": "Digital Books",
     "intro": "This is my personal book collection. Some of them have reviews on the blog, linked for your reading.",
     "withReview": "With Review",
-    "reviewsOtherLanguages": "Reviews in Other Languages"
+    "reviewsOtherLanguages": "Reviews in Other Languages",
+    "total": "Total",
+    "reviewLanguage": "Review language: {{lang}}"
   },
   "cv": {
     "editor": {

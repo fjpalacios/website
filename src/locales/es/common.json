@@ -439,7 +439,9 @@
     "digital": "Libros digitales",
     "intro": "Esta es mi colección personal de libros. Algunos de ellos tienen reseña en el blog, y están enlazados para que puedas leerla.",
     "withReview": "Con reseña",
-    "reviewsOtherLanguages": "Reseñas en otros idiomas"
+    "reviewsOtherLanguages": "Reseñas en otros idiomas",
+    "total": "Total",
+    "reviewLanguage": "Idioma de la reseña: {{lang}}"
   },
   "cv": {
     "editor": {
