@@ -12,12 +12,12 @@
  * @param {"xs" | "sm" | "md" | "lg" | "xl"} [size] - Icon size variant
  */
 
-import Icon from "@components/Icon.astro";
+import Icon from "@components/atoms/icon/Icon.astro";
 
+import "./rating.css";
+
+import { t } from "@/locales";
 import type { LanguageKey } from "@/types";
-
-import { t } from "../locales";
-import "@styles/components/rating.scss";
 
 interface Props {
   score: number | "fav";
@@ -40,13 +40,15 @@ const ariaLabel = isFavorite
 const scoreText = isFavorite ? t(lang, "rating.favoriteText") : `${numericScore}/5`;
 ---
 
-<div class={`rating rating--${size} ${isFavorite ? "rating--favorite" : ""}`} role="img" aria-label={ariaLabel}>
+<div class:list={["rating", isFavorite && "rating--favorite"]} role="img" aria-label={ariaLabel}>
   <div class="rating__stars">
     {Array.from({ length: 5 }, (_, i) => {
       const starIndex = i + 1;
       const iconName = isFavorite ? "heart" : "star";
       const isFilled = starIndex <= numericScore;
-      const iconClass = isFilled ? "rating__icon--filled" : "rating__icon--empty";
+      const iconClass = isFilled
+        ? `rating__icon--filled${isFavorite ? " rating__icon--favorite" : ""}`
+        : "rating__icon--empty";
 
       return <Icon name={iconName} class={`rating__icon ${iconClass}`} size={size} filled={isFilled} />;
     })}

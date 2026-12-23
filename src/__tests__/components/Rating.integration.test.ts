@@ -1,7 +1,7 @@
 // Rendered-behavior tests for the Rating component.
 // Runs with `vitest.astro.config.ts` (the Astro container seam), not the plain unit config.
 
-import Rating from "@components/Rating.astro";
+import Rating from "@components/atoms/rating/Rating.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -100,13 +100,12 @@ describe("Rating rendered output", () => {
     expect(favoriteText.document.querySelector(".rating__text")?.textContent?.trim()).toBe("Favorite");
   });
 
-  it("applies the md size modifier by default and the requested one otherwise", async (): Promise<void> => {
+  it("sizes the icons md by default and as requested otherwise", async (): Promise<void> => {
     const defaultSize = await renderRating({ score: 3, lang: "en" });
-    expect(defaultSize.document.querySelector(".rating")?.classList.contains("rating--md")).toBe(true);
+    expect(defaultSize.document.querySelector(".rating__stars svg")?.getAttribute("width")).toBe("1.25rem");
 
     const extraLarge = await renderRating({ score: 3, lang: "en", size: "xl" });
-    expect(extraLarge.document.querySelector(".rating")?.classList.contains("rating--xl")).toBe(true);
-    expect(extraLarge.document.querySelector(".rating")?.classList.contains("rating--md")).toBe(false);
+    expect(extraLarge.document.querySelector(".rating__stars svg")?.getAttribute("width")).toBe("2rem");
   });
 
   it("renders Spanish accessible names and text from the locale files", async (): Promise<void> => {
