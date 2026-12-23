@@ -5,7 +5,7 @@
  * The bar is decorative: completed/total and % are in the text, so no
  * progressbar role is nested inside the link.
  */
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 import { getChallengeConfig } from "@/config/challenges";
 import type { LanguageKey } from "@/config/languages";
@@ -30,7 +30,7 @@ const percent = new Intl.NumberFormat(lang, {
 
 {challenges.length > 0 && (
   <section class="ebs__section">
-    <EditorSectionHeading title={t.bookStats.activeChallenges} />
+    <Heading level={2}>{t.bookStats.activeChallenges}</Heading>
     <ul class="ebs__rows">
       {challenges.map((item) => {
         const config = getChallengeConfig(item.challenge.data.challenge_slug);

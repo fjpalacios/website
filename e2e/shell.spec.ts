@@ -1805,7 +1805,7 @@ for (const lang of ["es", "en"] as const) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(HOME[lang]);
         await expect(page.locator("#home-experience-summary")).toBeVisible();
-        const headings = page.locator(".home-summary-buffer h2.editor-section-heading:visible");
+        const headings = page.locator(".home-summary-buffer h2.heading:visible");
         await expect(headings).toHaveCount(8);
         await expect(page.locator("main h1:visible")).toHaveCount(1);
         const measurements = await headings.evaluateAll((elements) =>
@@ -1818,8 +1818,8 @@ for (const lang of ["es", "en"] as const) {
               label: heading.textContent?.trim() ?? "(unlabelled)",
               tag: heading.tagName,
               hasVariant:
-                heading.classList.contains("editor-section-heading--primary") ||
-                heading.classList.contains("editor-section-heading--secondary"),
+                heading.classList.contains("heading--section") ||
+                heading.classList.contains("heading--section-compact"),
               attached: heading.isConnected && next.isConnected,
               gap: nextRect.top - headingRect.bottom,
             };
@@ -1828,7 +1828,7 @@ for (const lang of ["es", "en"] as const) {
         expect(measurements, `all eight summary headings attached at ${width}px`).toHaveLength(8);
         for (const heading of measurements) {
           expect(heading.tag, `${heading.label}: remains H2`).toBe("H2");
-          expect(heading.hasVariant, `${heading.label}: primary or secondary heading variant`).toBe(true);
+          expect(heading.hasVariant, `${heading.label}: section or compact heading variant`).toBe(true);
           expect(heading.attached, `${heading.label}: heading and next content are attached`).toBe(true);
           expect(heading.gap, `${heading.label} at ${width}px`).toBe(7);
         }

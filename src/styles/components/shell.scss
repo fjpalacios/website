@@ -334,7 +334,7 @@
   // Section headings inside the buffer mirror the CV's Markdown titles: same
   // 18px size and the same 0.68em gold marker, and nothing the CV does not draw
   // (no padding, no rule under the line).
-  & main h2:not(.editor-section-heading) {
+  & main h2:not(.heading) {
     margin: 0 0 7px;
     font-size: 18px;
     line-height: 1.1;

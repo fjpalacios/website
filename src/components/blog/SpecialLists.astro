@@ -3,8 +3,8 @@
  * SpecialLists - favorites, other 5-star, classics and recent books.
  */
 
-import Icon from "@components/Icon.astro";
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
+import Icon from "@components/atoms/icon/Icon.astro";
 import type { CollectionEntry } from "astro:content";
 
 import type { LanguageKey } from "@/config/languages";
@@ -54,7 +54,7 @@ const lists = [
 ---
 
 <section class="ebs__section">
-  <EditorSectionHeading title={t.bookStats.specialLists} />
+  <Heading level={2}>{t.bookStats.specialLists}</Heading>
   <div class="ebs__columns">
     {lists.map((list) => (
       <div class="ebs__column">

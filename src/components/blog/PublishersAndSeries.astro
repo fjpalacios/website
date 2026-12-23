@@ -2,7 +2,7 @@
 /**
  * PublishersAndSeries - top publishers and series, with proportional bars.
  */
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
@@ -51,7 +51,7 @@ const columns = [
 ---
 
 <section class="ebs__section">
-  <EditorSectionHeading title={t.bookStats.publishersAndSeries} />
+  <Heading level={2}>{t.bookStats.publishersAndSeries}</Heading>
   <div class="ebs__columns">
     {columns.map((column) => {
       const max = Math.max(...column.items.map((item) => item.count), 1);

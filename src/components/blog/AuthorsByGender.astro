@@ -2,7 +2,7 @@
 /**
  * AuthorsByGender - unique authors and books, by author gender.
  */
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
@@ -28,7 +28,7 @@ const femaleBooksPct = percentOf(femaleBooks, totalBooks);
 ---
 
 <section class="ebs__section">
-  <EditorSectionHeading title={t.bookStats.authorsByGender} />
+  <Heading level={2}>{t.bookStats.authorsByGender}</Heading>
   <div class="ebs__gender">
     <p class="ebs__gender-line">
       <span>

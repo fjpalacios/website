@@ -4,7 +4,7 @@
  * Favorites are 5-star books marked as favorites, so they are shown
  * separately from the remaining 5-star books.
  */
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
@@ -33,7 +33,7 @@ const max = Math.max(...entries.map((entry) => entry.count), 1);
 ---
 
 <section class="ebs__section">
-  <EditorSectionHeading title={t.bookStats.scoreDistribution} />
+  <Heading level={2}>{t.bookStats.scoreDistribution}</Heading>
   <ul class="ebs__rows">
     {entries.map((entry) => (
       <li>

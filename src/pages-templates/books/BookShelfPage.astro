@@ -1,8 +1,8 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import { getCollection } from "astro:content";
 
 import { buildSiteHead } from "@/components/shell/editorHead";
-import EditorSectionHeading from "@/components/shell/EditorSectionHeading.astro";
 import EditorShelfBookRow from "@/components/shell/EditorShelfBookRow.astro";
 import { getAlternateLang, type LanguageKey } from "@/config/languages";
 import { shelf } from "@/content/shelf";
@@ -188,9 +188,7 @@ const sections: ShelfSection[] = [
         </>
       ))}
     </nav>
-    <h1>
-      <span aria-hidden="true">#</span> {title}
-    </h1>
+    <Heading level={1}>{title}</Heading>
 
     <div class="editor-book-shelf__frontmatter" aria-label={title}>
       <span aria-hidden="true">---</span>
@@ -229,11 +227,9 @@ const sections: ShelfSection[] = [
           </details>
         ) : (
           <>
-            <EditorSectionHeading
-              title={`${section.heading} (${section.books.length})`}
-              id={`shelf-${section.id}`}
-              className="editor-book-shelf__section-heading"
-            />
+            <Heading level={2} id={`shelf-${section.id}`} className="editor-book-shelf__section-heading">
+              {`${section.heading} (${section.books.length})`}
+            </Heading>
             <ul class="editor-book-shelf__rows" role="list">
               {section.books.map((book) => (
                 <EditorShelfBookRow {...book} />

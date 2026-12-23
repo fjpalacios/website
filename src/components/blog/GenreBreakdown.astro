@@ -4,7 +4,7 @@
  * A book with two fiction genres counts in both, so percentages
  * over fiction books can add up to more than 100%.
  */
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
@@ -43,7 +43,7 @@ const topOf = (total: number): string =>
 ---
 
 <section class="ebs__section">
-  <EditorSectionHeading title={t.bookStats.genres} />
+  <Heading level={2}>{t.bookStats.genres}</Heading>
   <div class="ebs__columns">
     {columns.map((column) => {
       const max = Math.max(...column.items.map((item) => item.count), 1);

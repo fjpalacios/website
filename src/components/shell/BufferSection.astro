@@ -6,7 +6,7 @@
  * the text, the size and the colour come from the shell's buffer typography, so
  * the index and the CV cannot drift apart.
  */
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 interface Props {
   title: string;
@@ -17,7 +17,9 @@ const { title, compact = false } = Astro.props;
 ---
 
 <section class:list={["buffer-doc__section", compact && "buffer-doc__section--compact"]}>
-  <EditorSectionHeading title={title} size={compact ? "secondary" : "primary"} />
+  <Heading level={2} size={compact ? "section-compact" : "section"}>
+    {title}
+  </Heading>
   <div class="buffer-doc__section-body">
     <slot />
   </div>

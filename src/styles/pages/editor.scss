@@ -17,7 +17,6 @@
 // duplicate when both landed in the same entry.
 
 @use "../design/tokens";
-@use "../design/section-heading";
 @use "../mixins";
 
 // Both partials are named `shell` (the chrome and the buffer document), so the

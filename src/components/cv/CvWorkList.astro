@@ -1,5 +1,5 @@
 ---
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 import type { LanguagesListItem } from "@/types/content";
 
@@ -13,7 +13,9 @@ const { id, title, items } = Astro.props;
 ---
 
 <section aria-labelledby={id}>
-  <EditorSectionHeading title={title} id={id} tabindex="-1" size="secondary" className="cv__section-title" />
+  <Heading level={2} size="section-compact" id={id} tabindex="-1" className="cv__section-title">
+    {title}
+  </Heading>
   <ul class="cv__work-list">
     {items.map((item) => (
       <li>

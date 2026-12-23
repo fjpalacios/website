@@ -41,7 +41,7 @@
   display: grid;
   gap: 0;
 
-  :where(h1:not(.cv__header-name), h2:not(.cv__section-title, .editor-section-heading), h3, p, ol, ul) {
+  :where(h1:not(.cv__header-name), h2:not(.cv__section-title, .heading), h3, p, ol, ul) {
     margin: 0;
   }
 

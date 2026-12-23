@@ -6,6 +6,8 @@
  * same x whether the row links or not. A text badge marks reviews
  * written in the other language.
  */
+import Badge from "@components/atoms/badge/Badge.astro";
+
 interface Props {
   title: string;
   author: string;
@@ -27,10 +29,9 @@ const Tag = href ? "a" : "div";
     <span class="editor-book-shelf__author">{author}</span>
     <span class="editor-book-shelf__series">{seriesLabel}</span>
     {badge && (
-      <span class="editor-book-shelf__badge">
-        <span aria-hidden="true">{badge}</span>
-        {badgeLabel && <span class="sr-only">{badgeLabel}</span>}
-      </span>
+      <Badge className="editor-book-shelf__badge" ariaLabel={badgeLabel}>
+        {badge}
+      </Badge>
     )}
   </Tag>
 </li>

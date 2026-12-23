@@ -20,14 +20,6 @@
     }
   }
 
-  h1 {
-    @include books-frame.page-heading;
-
-    span {
-      color: var(--editor-accent);
-    }
-  }
-
   a:focus-visible,
   summary:focus-visible {
     outline: 2px solid var(--editor-focus);
@@ -106,7 +98,7 @@
     transform: rotate(90deg);
   }
 
-  // The summary heading mirrors .editor-section-heading (18px, gold
+  // The summary heading mirrors the section Heading (18px, gold
   // ## marker) without nesting an h2 inside <summary>, which would
   // lose the heading role.
   &__summary &__section-heading {
@@ -207,19 +199,10 @@
     }
   }
 
-  // Fixed-width text badge: EN and ES occupy exactly the same box.
+  // Placement only: the badge itself is the Badge atom.
   &__badge {
     grid-area: badge;
-    inline-size: 4ch;
     justify-self: end;
-    padding-block: 2px;
-    border: 1px solid var(--editor-rule);
-    color: var(--editor-accent);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    line-height: 1.2;
-    text-align: center;
   }
 }
 

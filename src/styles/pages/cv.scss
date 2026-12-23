@@ -39,7 +39,7 @@ html {
 
   inline-size: 100%;
 
-  :where(h1, h2:not(.editor-section-heading), h3, p, dl, dd, ol, ul) {
+  :where(h1, h2:not(.heading), h3, p, dl, dd, ol, ul) {
     margin: 0;
   }
 

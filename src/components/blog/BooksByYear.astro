@@ -2,7 +2,7 @@
 /**
  * BooksByYear - books grouped by review year, proportional bars.
  */
-import EditorSectionHeading from "@components/shell/EditorSectionHeading.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
@@ -22,7 +22,7 @@ const max = Math.max(...byYear.map((entry) => entry.count), 1);
 ---
 
 <section class="ebs__section">
-  <EditorSectionHeading title={t.bookStats.booksByYear} />
+  <Heading level={2}>{t.bookStats.booksByYear}</Heading>
   <p class="ebs__column-meta">{t.bookStats.booksByYearNote}</p>
   <ul class="ebs__rows">
     {byYear.map((entry) => (
