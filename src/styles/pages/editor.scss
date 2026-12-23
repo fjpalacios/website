@@ -5,7 +5,8 @@
 // for the editor instead of for the old site chrome. `main.scss` and its 43
 // component stylesheets never reach these pages:
 //
-//   tokens      the "Búfer activo" palette, geometry and typography
+//   tokens      compile-time Sass values for legacy partials; the runtime
+//               palette lives in src/styles/tokens.css (pure CSS)
 //   mixins      the shared ascending breakpoints
 //   cv          the reference design, print rules included
 //   shell       the chrome: editor bar, explorer, buffer frame, statusline
@@ -16,7 +17,6 @@
 // duplicate when both landed in the same entry.
 
 @use "../design/tokens";
-@use "../design/editor-palette";
 @use "../design/section-heading";
 @use "../mixins";
 

@@ -7,11 +7,11 @@
  * theme pre-paint, ClientRouter, Umami and the code-copy runtime. What varies is
  * only the head payload passed as props plus which buffer is open.
  *
- * The stylesheet entry is `src/styles/pages/editor.scss`: shared tokens, the
- * shell styles, the CV (the reference design, print rules included) and the
- * shell's buffer document. `main.scss` and its 43 component stylesheets never
- * reach these pages.
+ * Tokens load first (`src/styles/tokens.css` declares the cascade
+ * layer order); `src/styles/pages/editor.scss` carries the legacy shell
+ * and CV styles.
  */
+import "@/styles/tokens.css";
 import ConsentBanner from "@components/ConsentBanner.astro";
 import DocumentScripts from "@components/shell/DocumentScripts.astro";
 import type { EditorHead } from "@components/shell/editorHead";

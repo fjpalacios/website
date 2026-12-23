@@ -1,0 +1,190 @@
+/*
+ * Design tokens: the single runtime source for the editor design
+ * language. Legacy SCSS keeps compile-time values in
+ * design/_tokens.scss; architecture tests pin the palette so the two
+ * cannot drift apart.
+ *
+ * Type and spacing steps carry their pixel value (--text-12,
+ * --space-8) because the editor scale is exact, not a fluid
+ * hierarchy: a step means that size.
+ *
+ * Breakpoints cannot be custom properties in media queries, so the
+ * only allowed literals are min-width 768px / 992px / 1200px and
+ * max-width 767px / 991px / 1199px.
+ *
+ * The layer order is declared here and nowhere else. Legacy SCSS is
+ * unlayered and unlayered CSS beats layered CSS, so a component must
+ * not carry both kinds of stylesheet at once.
+ */
+@layer tokens, base, atoms, molecules, organisms, templates;
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+
+    /* Colour — editor palette, dark (default) */
+    --editor-page: #11151c;
+    --editor-canvas: #1a1a2e;
+    --editor-surface: #11151c;
+    --editor-foreground: #ffffff;
+    --editor-chrome-foreground: #ffffff;
+    --editor-muted: #e2e8f0;
+    --editor-rule: #4a5568;
+    --editor-accent: #efbb35;
+    --editor-accent-contrast: #11151c;
+    --editor-selection: #1a1a2e;
+    --editor-tint: rgba(239, 187, 53, 0.15);
+    --editor-focus: rgba(239, 187, 53, 0.65);
+    --editor-color-scheme: dark;
+
+    --font-mono: "Noto Sans Mono", "Courier New", monospace;
+    --font-code: "Fira Code", Consolas, Monaco, "Courier New", monospace;
+    --font-serif: Georgia, serif;
+    --editor-font: var(--font-mono);
+    --text-9: 9px;
+    --text-10: 10px;
+    --text-11: 11px;
+    --text-12: 12px;
+    --text-13: 13px;
+    --text-14: 14px;
+    --text-15: 15px;
+    --text-16: 16px;
+    --text-18: 18px;
+    --text-20: 20px;
+    --text-24: 24px;
+    --text-28: 28px;
+    --text-30: 30px;
+    --text-heading: clamp(18px, 2vw, 22px);
+    --leading-none: 1;
+    --leading-tight: 1.1;
+    --leading-snug: 1.3;
+    --leading-body: 1.38;
+    --leading-normal: 1.4;
+    --leading-relaxed: 1.5;
+    --leading-prose: 1.65;
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --tracking-tight: -0.025em;
+    --tracking-wide: 0.05em;
+    --tracking-wider: 0.08em;
+
+    --space-2: 2px;
+    --space-4: 4px;
+    --space-6: 6px;
+    --space-8: 8px;
+    --space-10: 10px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-28: 28px;
+    --space-32: 32px;
+    --space-40: 40px;
+    --space-56: 56px;
+    --space-72: 72px;
+
+    --measure-compact: 62ch;
+    --measure-narrow: 76ch;
+    --measure-reading: 84ch;
+    --measure-wide: 92ch;
+
+    /* Dark syntax defines three roles; the rest inherit the
+       foreground colour. */
+    --syntax-keyword: #66d9ef;
+    --syntax-function: #e6db74;
+    --syntax-string: #a6e22e;
+
+    --motion-fast: 120ms;
+    --motion-base: 160ms;
+    --motion-slow: 200ms;
+    --motion-slower: 300ms;
+    --motion-book: 500ms;
+    --ease-standard: ease;
+    --ease-out: ease-out;
+    --ease-book: cubic-bezier(0.25, 0.25, 0.75, 0.75);
+
+    /* Row columns — exact tracks so equivalent rows align */
+    --row-index: 42px;
+    --row-index-compact: 36px;
+    --row-count: 5ch;
+    --row-author: 24ch;
+    --row-date: 22ch;
+    --row-stat-label: 96px;
+    --row-stat-label-wide: 160px;
+    --row-stat-label-widest: 240px;
+    --row-stat-count: 10ch;
+    --row-stat-count-wide: 16ch;
+    --row-meta-label: minmax(90px, 150px);
+    --row-rail: 44px;
+    --row-rail-desktop: 24px;
+
+    --rail-width: clamp(208px, 20vw, 248px);
+    --target-min: 44px;
+    --border-width: 1px;
+    --border-width-strong: 2px;
+    --focus-offset: 2px;
+    --focus-offset-wide: 3px;
+    --radius-none: 0;
+    --radius-sm: 2px;
+  }
+
+  @media print {
+    :root {
+      color-scheme: light;
+      --editor-page: #ffffff;
+      --editor-canvas: #ffffff;
+      --editor-surface: #11151c;
+      --editor-foreground: #1a1a2e;
+      --editor-chrome-foreground: #ffffff;
+      --editor-muted: #e2e8f0;
+      --editor-rule: #4a5568;
+      --editor-accent: #efbb35;
+      --editor-accent-contrast: #11151c;
+      --editor-selection: rgba(239, 187, 53, 0.15);
+      --editor-tint: rgba(239, 187, 53, 0.15);
+      --editor-focus: rgba(239, 187, 53, 0.65);
+      --editor-color-scheme: light;
+    }
+  }
+
+  @media screen {
+    html[data-theme="light"] {
+      color-scheme: light;
+      --editor-page: #ffffff;
+      --editor-canvas: #ffffff;
+      --editor-surface: #f0f2f5;
+      --editor-foreground: #1a1a2e;
+      --editor-chrome-foreground: #1a1a2e;
+      --editor-muted: #4a5568;
+      --editor-rule: #4a5568;
+      --editor-accent: rgb(40.5223825379%, 30.6104328524%, 5.8305586385%);
+      --editor-accent-contrast: #ffffff;
+      --editor-selection: #fff8e5;
+      --editor-tint: #fff8e5;
+      --editor-focus: rgb(40.5223825379%, 30.6104328524%, 5.8305586385%);
+      --editor-color-scheme: light;
+
+      --syntax-comment: #4a5568;
+      --syntax-keyword: #6b21a8;
+      --syntax-string: #166534;
+      --syntax-function: #1d4ed8;
+      --syntax-number: #9a3412;
+      --syntax-plain: #1a1a2e;
+      --syntax-copied: #166534;
+    }
+  }
+
+  /* Reduced motion is honoured here, once, through the motion
+     tokens instead of per component. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --motion-fast: 0.01ms;
+      --motion-base: 0.01ms;
+      --motion-slow: 0.01ms;
+      --motion-slower: 0.01ms;
+      --motion-book: 0.01ms;
+    }
+  }
+}
