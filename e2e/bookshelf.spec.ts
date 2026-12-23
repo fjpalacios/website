@@ -279,14 +279,25 @@ test.describe("bookshelf visual regression", () => {
   for (const [name, viewport, colorScheme] of shots) {
     test(name, async ({ page }) => {
       await page.setViewportSize(viewport);
-      await page.addInitScript((theme) => localStorage.setItem("theme", theme), colorScheme);
+      await page.addInitScript((theme) => {
+        localStorage.setItem("theme", theme);
+        // A decided consent keeps the banner out of the shelf snapshot;
+        // the banner has its own snapshot in visual-regression.spec.ts.
+        localStorage.setItem(
+          "fjp-consent",
+          JSON.stringify({
+            version: 1,
+            analytics: false,
+            videos: false,
+            expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+          }),
+        );
+      }, colorScheme);
       await page.goto(ES_URL);
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await expect(page.locator("[data-consent-banner]")).toBeHidden();
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(name, {
-        animations: "disabled",
-        maxDiffPixelRatio: 0.02,
-      });
+      await expect(page).toHaveScreenshot(name, { animations: "disabled" });
     });
   }
 });

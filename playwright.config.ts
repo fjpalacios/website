@@ -20,6 +20,8 @@ export default defineConfig({
     },
     {
       name: "visual-regression",
+      // A pixel diff is a finding, not flakiness to retry away.
+      retries: 0,
       use: { ...devices["Desktop Chrome"] },
       testMatch: ["**/visual-regression.spec.ts", "**/bookshelf.spec.ts"],
     },
