@@ -719,6 +719,17 @@ html {
 @include mixins.screen {
   .cv-page {
     color-scheme: var(--editor-color-scheme);
+    // Consent notice and CV card share exactly one viewport: the banner in
+    // flow above, the card taking the rest, so the document never scrolls
+    // and the title does not shift when focus moves between buffers.
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+
+    .cv {
+      flex: 1;
+      min-block-size: 0;
+    }
 
     // The local Astro toolbar is not part of the editor chrome.
     astro-dev-toolbar {
@@ -728,7 +739,7 @@ html {
 
   .cv {
     &__card {
-      block-size: 100dvh;
+      block-size: 100%;
       min-block-size: 0;
     }
 

@@ -81,6 +81,12 @@
   &__copy p {
     margin: 0 0 4px;
   }
+  // The privacy link is a standalone target, not inline prose: inline boxes
+  // ignore min-height, so it rendered 17px tall against the 44px rule below.
+  &__copy a {
+    display: inline-flex;
+    align-items: center;
+  }
   &__actions {
     display: flex;
     flex-wrap: wrap;

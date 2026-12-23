@@ -133,8 +133,8 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
     </script>
     <!-- Screen reader announcements for code copy actions -->
     <div id="code-copy-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
-    <slot />
     {!shellConsent && <ConsentBanner lang={lang} />}
+    <slot />
     <DocumentScripts lang={lang} />
   </body>
 </html>
