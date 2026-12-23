@@ -12,6 +12,7 @@ import {
   layerOrderDeclarations,
   ownBlockViolations,
   resolveImport,
+  stripComments,
   type SourceFile,
 } from "./checks";
 
@@ -57,6 +58,11 @@ describe("checkers flag violating fixtures", () => {
     ];
     const candidates = ["src/components/Alive.astro", "src/components/Dead.astro"];
     expect(findUnreachable(candidates, ["src/pages/index.astro"], files)).toEqual(["src/components/Dead.astro"]);
+  });
+
+  it("strips nested comments until none survive", () => {
+    expect(stripComments("<!<!-- -->-- .x {}")).not.toContain("<!--");
+    expect(stripComments("//* */* .x {}")).not.toContain("/*");
   });
 
   it("flags a token used without being defined", () => {

@@ -34,10 +34,19 @@ export function stripFencedCode(text: string): string {
 
 /** Remove block, line and HTML comments so mentions cannot fake definitions. */
 export function stripComments(text: string): string {
-  return text
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/(^|[^:])\/\/.*$/gm, "$1");
+  // One pass can join the halves of a nested comment into a new one,
+  // so repeat until the text stops changing.
+  let stripped = text;
+  let previous: string;
+  do {
+    previous = stripped;
+    stripped = stripped
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/\/\*[\s\S]*$/, "")
+      .replace(/<!--[\s\S]*$/, "");
+  } while (stripped !== previous);
+  return stripped.replace(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
 export function extractImports(file: SourceFile): string[] {
