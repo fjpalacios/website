@@ -73,6 +73,7 @@
     --tracking-wider: 0.08em;
 
     --space-2: 2px;
+    --space-3: 3px;
     --space-4: 4px;
     --space-6: 6px;
     --space-7: 7px;
@@ -91,6 +92,8 @@
     --measure-compact: 62ch;
     --measure-frame: 1000px;
     --badge-inline-size: 4ch;
+    --frontmatter-label: 24ch;
+    --frontmatter-value: 6ch;
     --measure-narrow: 76ch;
     --measure-reading: 84ch;
     --measure-wide: 92ch;

@@ -1,0 +1,154 @@
+// Rendered contracts for the frame molecules: breadcrumb semantics and
+// link states, the single buffer frame geometry, and the YAML
+// frontmatter rows callers rely on. Runs with vitest.astro.config.ts.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { Window } from "happy-dom";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+let container: Awaited<ReturnType<typeof AstroContainer.create>>;
+const windows: Window[] = [];
+
+beforeAll(async (): Promise<void> => {
+  container = await AstroContainer.create();
+});
+
+afterAll((): void => {
+  for (const testWindow of windows) testWindow.close();
+});
+
+async function render(
+  component: Parameters<typeof container.renderToString>[0],
+  props: Record<string, unknown>,
+  slot = "",
+): Promise<InstanceType<typeof Window>["document"]> {
+  const html = await container.renderToString(component, { props, slots: { default: slot } });
+  const testWindow = new Window();
+  testWindow.document.body.innerHTML = html;
+  windows.push(testWindow);
+  return testWindow.document;
+}
+
+function moleculeCss(name: string): string {
+  return readFileSync(join(process.cwd(), `src/components/molecules/${name}/${name}.css`), "utf8");
+}
+
+const trail = [{ label: "Inicio", url: "/es/" }, { label: "Libros", url: "/es/libros/" }, { label: "Estantería" }];
+
+describe("Breadcrumbs", () => {
+  it("renders the trail with hidden separators and a non-linked current page", async () => {
+    const document = await render(Breadcrumbs, { items: trail, ariaLabel: "migas de pan" });
+    const nav = document.querySelector('nav.breadcrumbs[aria-label="migas de pan"]');
+    expect(nav).not.toBeNull();
+    const links = nav?.querySelectorAll("a.breadcrumbs__link");
+    expect(links).toHaveLength(2);
+    expect(links?.[0].getAttribute("href")).toBe("/es/");
+    expect(links?.[1].textContent?.trim()).toBe("Libros");
+    const separators = nav?.querySelectorAll('.breadcrumbs__separator[aria-hidden="true"]');
+    expect(separators).toHaveLength(2);
+    expect(separators?.[0].textContent?.trim()).toBe("/");
+    const current = nav?.querySelector('.breadcrumbs__current[aria-current="page"]');
+    expect(current?.textContent?.trim()).toBe("Estantería");
+    expect(nav?.querySelector('a[aria-current="page"]')).toBeNull();
+    expect(nav?.hasAttribute("data-pagefind-ignore")).toBe(false);
+  });
+
+  it("keeps the pagefind opt-out and caller placement class when given", async () => {
+    const document = await render(Breadcrumbs, {
+      items: trail,
+      ariaLabel: "migas de pan",
+      pagefindIgnore: true,
+      className: "editor-about__breadcrumbs",
+    });
+    const nav = document.querySelector("nav.breadcrumbs.editor-about__breadcrumbs");
+    expect(nav?.getAttribute("data-pagefind-ignore")).toBe("");
+  });
+});
+
+describe("BufferFrame", () => {
+  it("renders the requested element with caller class, data hooks and breadcrumbs", async () => {
+    const document = await render(
+      BufferFrame,
+      {
+        as: "article",
+        className: "editor-book-shelf",
+        attributes: { "data-editor-book-shelf": true },
+        breadcrumbs: { items: trail, ariaLabel: "migas de pan" },
+      },
+      "<h1>Mi estantería</h1>",
+    );
+    const frame = document.querySelector("article.buffer-frame.editor-book-shelf");
+    expect(frame).not.toBeNull();
+    expect(frame?.hasAttribute("data-editor-book-shelf")).toBe(true);
+    expect(frame?.querySelector("nav.breadcrumbs")).not.toBeNull();
+    expect(frame?.querySelector("h1")?.textContent).toBe("Mi estantería");
+  });
+
+  it("defaults to a plain div without breadcrumbs", async () => {
+    const document = await render(BufferFrame, {}, "<p>Contenido</p>");
+    const frame = document.querySelector("div.buffer-frame");
+    expect(frame).not.toBeNull();
+    expect(frame?.querySelector("nav.breadcrumbs")).toBeNull();
+  });
+});
+
+describe("Frontmatter", () => {
+  it("renders YAML fences around aligned label and value rows", async () => {
+    const document = await render(Frontmatter, {
+      ariaLabel: "Mi estantería",
+      items: [
+        { label: "Libros físicos", value: 165 },
+        { label: "Total", value: "165" },
+      ],
+    });
+    const frontmatter = document.querySelector('.frontmatter[aria-label="Mi estantería"]');
+    expect(frontmatter).not.toBeNull();
+    const fences = frontmatter?.querySelectorAll('.frontmatter__fence[aria-hidden="true"]');
+    expect(fences).toHaveLength(2);
+    expect(fences?.[0].textContent?.trim()).toBe("---");
+    const rows = frontmatter?.querySelectorAll(".frontmatter__row");
+    expect(rows).toHaveLength(2);
+    expect(rows?.[0].querySelector("dt.frontmatter__label")?.textContent?.trim()).toBe("Libros físicos");
+    expect(rows?.[0].querySelector("dd.frontmatter__value")?.textContent?.trim()).toBe("165");
+    expect(rows?.[1].querySelector("dd.frontmatter__value")?.textContent?.trim()).toBe("165");
+  });
+});
+
+describe("molecule stylesheet contracts", () => {
+  it("gives breadcrumb links the shared target size and a visible focus ring", () => {
+    const css = moleculeCss("breadcrumbs");
+    expect(css).toContain("min-block-size: var(--target-min)");
+    expect(css).toContain("min-inline-size: var(--target-min)");
+    expect(css).toMatch(/\.breadcrumbs__link:focus-visible\s*\{[^}]*outline:[^}]*var\(--editor-focus\)/);
+  });
+
+  it("keeps breadcrumb links muted at rest and accented with an underline on hover", () => {
+    const css = moleculeCss("breadcrumbs");
+    expect(css).toMatch(/\.breadcrumbs__link\s*\{[^}]*color: var\(--editor-muted\)/);
+    expect(css).toMatch(/\.breadcrumbs__link\s*\{[^}]*text-decoration: none/);
+    expect(css).toMatch(/\.breadcrumbs__link:hover\s*\{[^}]*color: var\(--editor-accent\)/);
+    expect(css).toMatch(/\.breadcrumbs__link:hover\s*\{[^}]*text-decoration: underline/);
+    expect(css).toMatch(/\.breadcrumbs__current\s*\{[^}]*color: var\(--editor-foreground\)/);
+  });
+
+  it("frames the buffer at the shared measure with one padding scale", () => {
+    const css = moleculeCss("buffer-frame");
+    expect(css).toContain("max-inline-size: var(--measure-frame)");
+    expect(css).toContain("padding-inline: var(--space-32)");
+    expect(css).toContain("@media (max-width: 767px)");
+    expect(css).toContain("padding-inline: var(--space-16)");
+  });
+
+  it("aligns frontmatter values in one tabular column", () => {
+    const css = moleculeCss("frontmatter");
+    expect(css).toContain("grid-template-columns: var(--frontmatter-label) var(--frontmatter-value)");
+    expect(css).toMatch(/\.frontmatter__value\s*\{[^}]*font-variant-numeric: tabular-nums/);
+    expect(css).toMatch(/\.frontmatter__value\s*\{[^}]*text-align: end/);
+  });
+});

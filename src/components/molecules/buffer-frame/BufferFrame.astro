@@ -1,0 +1,34 @@
+---
+import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
+
+import type { BreadcrumbItem } from "@/utils/breadcrumb";
+
+import "./buffer-frame.css";
+
+interface Props {
+  as?: "article" | "div";
+  className?: string;
+  attributes?: Record<string, string | boolean | undefined>;
+  breadcrumbs?: {
+    items: readonly BreadcrumbItem[];
+    ariaLabel: string;
+    pagefindIgnore?: boolean;
+    className?: string;
+  };
+}
+
+const { as = "div", className, attributes, breadcrumbs } = Astro.props;
+const Tag = as;
+---
+
+<Tag class:list={["buffer-frame", className]} {...attributes}>
+  {breadcrumbs && (
+    <Breadcrumbs
+      items={breadcrumbs.items}
+      ariaLabel={breadcrumbs.ariaLabel}
+      pagefindIgnore={breadcrumbs.pagefindIgnore}
+      className={breadcrumbs.className}
+    />
+  )}
+  <slot />
+</Tag>

@@ -1,0 +1,51 @@
+@layer molecules {
+  /* A path, not prose: ancestors stay muted and unadorned until hover,
+     so the accent keeps meaning "you can go here" instead of competing
+     with the current page. */
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-8);
+    margin-block-end: var(--space-20);
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+    line-height: var(--leading-normal);
+  }
+
+  .breadcrumbs__link {
+    display: inline-flex;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    align-items: center;
+    color: var(--editor-muted);
+    text-decoration: none;
+    transition: none;
+  }
+
+  .breadcrumbs__link:hover {
+    color: var(--editor-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--space-3);
+  }
+
+  .breadcrumbs__link:focus-visible {
+    color: var(--editor-accent);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .breadcrumbs__separator {
+    color: var(--editor-muted);
+  }
+
+  .breadcrumbs__current {
+    display: inline-flex;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    align-items: center;
+    color: var(--editor-foreground);
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+}
