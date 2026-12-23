@@ -265,7 +265,12 @@ for (const {
     test("fills the entire screen on desktop, tablet and mobile", async ({ page }) => {
       for (const viewport of [DESKTOP_VIEWPORT, TABLET_VIEWPORT, MOBILE_VIEWPORT]) {
         await page.setViewportSize(viewport);
-        expect(await page.locator(".cv__card").boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
+        // The consent notice sits above the card in flow; together they fill
+        // the viewport exactly and the document does not scroll.
+        const card = (await page.locator(".cv__card").boundingBox())!;
+        expect(card.x).toBe(0);
+        expect(card.width).toBe(viewport.width);
+        expect(card.y + card.height).toBe(viewport.height);
         const viewportScrollSize = await page.evaluate(() => ({
           width: document.documentElement.scrollWidth,
           height: document.documentElement.scrollHeight,
@@ -879,6 +884,7 @@ for (const {
       const dialog = page.getByRole("dialog", { name: lang === "es" ? "Atajos de teclado" : "Keyboard shortcuts" });
       await expect(dialog.locator("kbd")).toHaveText([
         "h/l",
+        "H/L",
         "j/k",
         "G/gg",
         "gt / gT",

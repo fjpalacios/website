@@ -402,10 +402,37 @@ test("article category metadata matches the Tutorials metadata row at mobile and
       const articleMetrics = await readMetadata(articleHeading);
       const { borderBlockStartWidth: tutorialRowDivider, ...tutorialRowStyle } = tutorialMetrics.row;
       const { borderBlockStartWidth: articleRowDivider, ...articleRowStyle } = articleMetrics.row;
-      const { row: _tutorialRow, ...tutorialStyle } = tutorialMetrics;
-      const { row: _articleRow, ...articleStyle } = articleMetrics;
+      const {
+        row: _tutorialRow,
+        sectionWidth: _tutorialSection,
+        listWidth: _tutorialList,
+        ...tutorialStyle
+      } = tutorialMetrics;
+      const {
+        row: _articleRow,
+        sectionWidth: _articleSection,
+        listWidth: _articleList,
+        ...articleStyle
+      } = articleMetrics;
       expect(articleStyle).toEqual(tutorialStyle);
-      expect(tutorialRowStyle).toEqual(articleRowStyle);
+      // Row geometry that follows the page measure differs by design; the
+      // label column and value offset above must not.
+      const {
+        width: _tutorialRowWidth,
+        valueWidth: _tutorialValue,
+        columns: tutorialColumns,
+        ...tutorialRowContract
+      } = tutorialRowStyle;
+      const {
+        width: _articleRowWidth,
+        valueWidth: _articleValue,
+        columns: articleColumns,
+        ...articleRowContract
+      } = articleRowStyle;
+      expect(articleRowContract).toEqual(tutorialRowContract);
+      expect(articleColumns.split(" ")[0]).toBe(tutorialColumns.split(" ")[0]);
+      expect(tutorialMetrics.listWidth).toBe(tutorialMetrics.sectionWidth);
+      expect(articleMetrics.listWidth).toBe(articleMetrics.sectionWidth);
       expect(tutorialMetrics.listBorders.top).toBe("1px");
       expect(tutorialRowDivider).toBe("1px");
       expect(articleRowDivider).toBe("0px");

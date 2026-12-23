@@ -28,6 +28,25 @@ async function _pageExists(page: Page, url: string): Promise<boolean> {
   return response?.status() !== 404;
 }
 
+/**
+ * Presses the search shortcut until the modal opens. The listener is attached
+ * by a bundled script, so a single press right after goto can land before
+ * hydration; polling the condition is the wait, not a fixed sleep.
+ */
+async function openSearchWithShortcut(page: Page): Promise<void> {
+  const modal = page.locator("#searchModal");
+  await expect
+    .poll(
+      async () => {
+        if ((await modal.getAttribute("aria-hidden")) === "false") return true;
+        await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+        return (await modal.getAttribute("aria-hidden")) === "false";
+      },
+      { timeout: 10000 },
+    )
+    .toBe(true);
+}
+
 test.describe("Search Functionality", () => {
   test.describe("Editor search styling", () => {
     for (const lang of ["es", "en"] as const) {
@@ -60,7 +79,7 @@ test.describe("Search Functionality", () => {
             };
           });
           await page.keyboard.press("Escape");
-          await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+          await openSearchWithShortcut(page);
           const modal = page.locator("#searchModal");
           await expect(modal).toHaveAttribute("aria-hidden", "false");
           const dialog = page.locator(".search-modal__content");
@@ -236,12 +255,13 @@ test.describe("Search Functionality", () => {
       }
     }
 
-    test("legacy Estantería keeps its existing search surface", async ({ page }) => {
+    test("Estantería uses the editor search surface", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 720 });
       await page.goto("/es/libros/estanteria/");
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
-      await expect(page.locator(".search-modal__content")).toHaveCSS("border-radius", "12px");
-      await expect(page.locator(".search-modal__content")).toHaveCSS("background-color", "rgb(25, 39, 52)");
+      await openSearchWithShortcut(page);
+      // Square editor dialog, not the legacy rounded surface.
+      await expect(page.locator(".search-modal__content")).toHaveCSS("border-radius", "0px");
+      await expect(page.locator(".search-modal__content")).toBeVisible();
     });
   });
   test.describe("Search Modal", () => {
@@ -256,7 +276,7 @@ test.describe("Search Functionality", () => {
       await expect(modal).toHaveAttribute("aria-hidden", "true");
 
       // Press Cmd+K (use Meta key for Mac, Control for others)
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Modal should be visible
       await expect(modal).toHaveAttribute("aria-hidden", "false");
@@ -294,7 +314,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open modal
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       const modal = page.locator("#searchModal");
       await expect(modal).toHaveAttribute("aria-hidden", "false");
 
@@ -309,7 +329,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open modal
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       const modal = page.locator("#searchModal");
       await expect(modal).toHaveAttribute("aria-hidden", "false");
 
@@ -325,7 +345,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open modal
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       const modal = page.locator("#searchModal");
       await expect(modal).toHaveAttribute("aria-hidden", "false");
 
@@ -347,7 +367,7 @@ test.describe("Search Functionality", () => {
       await waitForPagefindReady(page);
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
@@ -383,7 +403,7 @@ test.describe("Search Functionality", () => {
       await waitForPagefindReady(page);
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Wait for modal to open and focus delay (TIMINGS.SEARCH_INPUT_FOCUS_MS = 300ms)
       await page.waitForTimeout(800);
@@ -411,7 +431,7 @@ test.describe("Search Functionality", () => {
       await waitForPagefindReady(page);
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
@@ -453,7 +473,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Wait for Pagefind to initialize
       await page.waitForTimeout(1000);
@@ -468,7 +488,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/en/books");
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Wait for Pagefind to initialize
       await page.waitForTimeout(1000);
@@ -613,7 +633,7 @@ test.describe("Search Functionality", () => {
       await waitForPagefindReady(page);
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
@@ -674,7 +694,7 @@ test.describe("Search Functionality", () => {
       await waitForPagefindReady(page);
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       await page.waitForTimeout(1000);
 
       // Search for a book title that appears in the content of listing page schemas
@@ -708,7 +728,7 @@ test.describe("Search Functionality", () => {
       await waitForPagefindReady(page);
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       await page.waitForTimeout(800);
 
       // Search for a known book
@@ -733,7 +753,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/autores");
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       await page.waitForTimeout(1000);
 
       // Search for an author that has a detail page (not just books)
@@ -762,7 +782,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       await page.waitForTimeout(1000);
 
       // Search with accents and special characters
@@ -781,7 +801,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       await page.waitForTimeout(1000);
 
       // Type very long query (100+ chars)
@@ -800,7 +820,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       await page.waitForTimeout(1000);
 
       // Leave search empty (just focus input)
@@ -818,7 +838,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
       await page.waitForTimeout(1000);
 
       // Search with symbols
@@ -842,7 +862,7 @@ test.describe("Search Functionality", () => {
       await waitForPagefindReady(page);
 
       // Open search and perform search
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
@@ -865,7 +885,7 @@ test.describe("Search Functionality", () => {
       await page.waitForFunction((oldUrl) => window.location.href !== oldUrl, currentUrl, { timeout: 10000 });
 
       // Try opening search again on new page (should work after Astro view transition)
-      await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+      await openSearchWithShortcut(page);
 
       // Modal should open
       await expect(modal).toHaveAttribute("aria-hidden", "false", { timeout: 5000 });

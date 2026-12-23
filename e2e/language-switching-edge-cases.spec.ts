@@ -21,32 +21,17 @@ import { test, expect } from "./fixtures";
 
 test.describe("Language Switching - Edge Cases", () => {
   test.describe("404 Pages", () => {
-    test("should keep user on 404 when switching language on non-existent page", async ({ page }) => {
-      // Go to a non-existent page in Spanish
+    test("switching language on a 404 lands on the other language home", async ({ page }) => {
       const response = await page.goto("/es/this-page-does-not-exist/");
-
-      // Should show 404
       expect(response?.status()).toBe(404);
 
-      // Language switcher might not be present on 404, which is OK
-      const languageSwitcher = page.locator(".language-switcher");
-      const isVisible = await languageSwitcher.isVisible({ timeout: 2000 }).catch(() => false);
-
-      if (isVisible) {
-        // Check if switcher is disabled or enabled
-        const isDisabled = await languageSwitcher.isDisabled().catch(() => true);
-
-        if (!isDisabled) {
-          // If enabled, clicking might redirect to English homepage OR stay on 404
-          // Both behaviors are acceptable
-          await languageSwitcher.click();
-          await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => null);
-
-          // Just verify we're on an English page (404 or homepage)
-          const finalUrl = page.url();
-          expect(finalUrl).toMatch(/\/en\//);
-        }
-      }
+      // The 404 exists in both languages, so the selector stays enabled; with
+      // no counterpart route to land on it goes to the English home. Cancel
+      // the auto-redirect first so it cannot race the assertion.
+      await page.getByRole("button", { name: /cancelar la redirección/i }).click();
+      await page.locator(".language-switcher").click();
+      await expect(page).toHaveURL(/\/en\/?$/);
+      await expect(page.getByRole("heading", { level: 1 })).not.toContainText("404");
     });
 
     test.skip("should handle switching from valid page to non-existent translation", async ({ page: _page }) => {

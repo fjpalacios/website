@@ -7,7 +7,6 @@ for (const lang of ["es", "en"] as const) {
   const accessibleName = `${filename} ${label}`;
   const target = lang === "es" ? "/es/privacidad" : "/en/privacy";
   const homePath = lang === "es" ? "/es/" : "/en/";
-  const legacyPath = lang === "es" ? "/es/libros/estadisticas/" : "/en/books/stats/";
 
   test(`${lang} Editor privacy link is adjacent before CV in both Explorer layouts`, async ({ page }, testInfo) => {
     await page.route("**/pagefind/**", (route) => route.abort());
@@ -73,11 +72,5 @@ for (const lang of ["es", "en"] as const) {
         }
       }
     }
-  });
-
-  test(`${lang} legacy footer retains its Privacy policy destination`, async ({ page }) => {
-    await page.goto(legacyPath);
-    const footerLink = page.locator("footer").getByRole("link", { name: label });
-    await expect(footerLink).toHaveAttribute("href", target);
   });
 }

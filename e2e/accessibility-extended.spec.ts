@@ -163,7 +163,10 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
     await expect(buffer).toHaveAttribute("tabindex", "0");
     await expect(buffer).toHaveAttribute("id", "shell-buffer");
     await expect(page.getByRole("main")).toHaveCount(1);
-    await expect(page.getByRole("complementary")).toHaveCount(1);
+    // Two named complementary landmarks coexist until consent is given: the
+    // explorer rail and the consent notice.
+    await expect(page.getByRole("complementary", { name: /explorador/i })).toHaveCount(1);
+    await expect(page.getByRole("complementary", { name: /preferencias de privacidad/i })).toHaveCount(1);
     await expect(page.locator(".shell__skip")).toHaveAttribute("href", "#shell-buffer");
 
     // Start from body

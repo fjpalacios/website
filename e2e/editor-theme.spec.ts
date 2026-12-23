@@ -20,7 +20,7 @@ const THEME_FRAME_ROUTES = [
       ".cv__editor-bar",
       ".shell__home-tab[aria-current]",
       ".cv__tab:not([aria-current])",
-      ".cv__actions a.cv__action",
+      ".cv__actions .cv__action",
       ".shell__rail",
       ".cv__file[aria-current]",
       ".cv__file:not([aria-current])",
@@ -38,7 +38,7 @@ const THEME_FRAME_ROUTES = [
       ".cv__editor-bar",
       ".shell__home-tab[aria-current]",
       ".cv__tab:not([aria-current])",
-      ".cv__actions a.cv__action",
+      ".cv__actions .cv__action",
       ".shell__rail",
       ".cv__file[aria-current]",
       ".cv__file:not([aria-current])",
@@ -56,7 +56,7 @@ const THEME_FRAME_ROUTES = [
       ".cv__editor-bar",
       ".cv__tab[aria-current]",
       ".cv__tab:not([aria-current])",
-      ".cv__actions a.cv__action",
+      ".cv__actions .cv__action",
       ".shell__rail",
       ".cv__file[aria-current]",
       ".cv__file:not([aria-current])",
@@ -74,7 +74,7 @@ const THEME_FRAME_ROUTES = [
       ".cv__editor-bar",
       ".cv__tab[aria-current]",
       ".cv__tab:not([aria-current])",
-      ".cv__actions a.cv__action",
+      ".cv__actions .cv__action",
       ".shell__mobile-explorer",
       ".shell__buffer",
       ".shell__buffer a",
@@ -90,7 +90,7 @@ const THEME_FRAME_ROUTES = [
       ".cv__editor-bar",
       ".cv__tab[aria-current]",
       ".cv__tab:not([aria-current])",
-      ".cv__actions a.cv__action",
+      ".cv__actions .cv__action",
       ".shell__rail",
       ".cv__file[aria-current]",
       ".cv__file:not([aria-current])",
@@ -108,7 +108,7 @@ const THEME_FRAME_ROUTES = [
       ".cv__editor-bar",
       ".cv__tab[aria-current]",
       ".cv__tab:not([aria-current])",
-      ".cv__actions a.cv__action",
+      ".cv__actions .cv__action",
       ".shell__rail",
       ".cv__file[aria-current]",
       ".cv__file:not([aria-current])",
@@ -203,7 +203,8 @@ test("theme palette reaches every rendered editor region in the first frame in b
       const sourcePalette = await page.evaluate(
         (selectors) =>
           selectors.map((selector) => {
-            const element = document.querySelector<HTMLElement>(selector)!;
+            const element = document.querySelector<HTMLElement>(selector);
+            if (!element) return [`missing:${selector}`];
             const style = getComputedStyle(element);
             return [style.color, style.backgroundColor, style.borderColor];
           }),

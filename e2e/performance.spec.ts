@@ -454,9 +454,13 @@ test.describe("Performance Budgets - Resource Count", () => {
 
     const sizes = await getResourceSizes(page);
 
-    // Only built assets are budgeted: the preview build ships 4 `/_astro/` chunks
-    // plus `pagefind-ui.js`. A dev server serves unbundled modules instead, and
-    // third-party scripts (analytics) are not ours to bundle, so neither is counted.
+    // Only built assets are budgeted. The home page ships six first-party
+    // entry chunks (ClientRouter, consent banner + consent module, editor
+    // shell, document scripts, theme) plus `pagefind-ui.js`; each is a
+    // single-purpose entry and total JS weight is budgeted separately above.
+    // The count is exact so a new chunk fails here and forces the decision.
+    // A dev server serves unbundled modules instead, and third-party scripts
+    // (analytics) are not ours to bundle, so neither is counted.
     const bundledJs = sizes.resources.filter(
       (resource) => resource.type === "js" && /^\/(_astro|pagefind)\//.test(new URL(resource.name).pathname),
     );
@@ -470,8 +474,8 @@ test.describe("Performance Budgets - Resource Count", () => {
     // Modern bundlers should produce a handful of JS files (main bundle + chunks)
     expect(
       bundledJs.length,
-      `Should have minimal bundled JS files (<=5 for optimal performance). Actual: ${bundledJs.length}`,
-    ).toBeLessThanOrEqual(5);
+      `Should have minimal bundled JS files (<=7, the current entry chunks). Actual: ${bundledJs.length}`,
+    ).toBeLessThanOrEqual(7);
   });
 
   test("should have minimal CSS files (ideally 1-2)", async ({ page }) => {
