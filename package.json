@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --ext .astro,.js,.ts,.jsx,.tsx --fix",
     "lint:check": "eslint . --ext .astro,.js,.ts,.jsx,.tsx",
+    "lint:css": "stylelint --allow-empty-input \"src/styles/tokens.css\" \"src/components/atoms/**/*.css\" \"src/components/molecules/**/*.css\" \"src/components/organisms/**/*.css\" \"src/templates/**/*.css\"",
     "test": "bun run test:unit && bun run test:integration",
     "test:unit": "vitest run src/__tests__",
     "test:integration": "vitest run --config vitest.astro.config.ts src/__tests__/components src/__tests__/utils/taxonomyPages.integration.test.ts",
@@ -34,7 +35,7 @@
     "test:visual": "bun run scripts/kill-dev-servers.ts && bun run build && playwright test --project=visual-regression",
     "test:visual:update": "bun run scripts/kill-dev-servers.ts && bun run build && playwright test --project=visual-regression --update-snapshots",
     "typecheck": "tsc --noEmit",
-    "check": "bun run lint:check && bun run format:check && bun run typecheck && bun run test",
+    "check": "bun run lint:check && bun run lint:css && bun run format:check && bun run typecheck && bun run test",
     "ci": "bun run check && bun run test:all",
     "new:book": "tsx scripts/new-book.ts",
     "new:post": "tsx scripts/new-post.ts",
@@ -58,7 +59,11 @@
       "eslint --fix",
       "prettier --write"
     ],
-    "*.{json,css,scss,md}": [
+    "*.css": [
+      "stylelint --allow-empty-input",
+      "prettier --write"
+    ],
+    "*.{json,scss,md}": [
       "prettier --write"
     ]
   },
@@ -99,6 +104,7 @@
     "pagefind": "^1.6.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
+    "stylelint": "18.3.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.76.0",

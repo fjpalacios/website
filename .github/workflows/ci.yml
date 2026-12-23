@@ -41,6 +41,9 @@ jobs:
       - name: Run ESLint
         run: bun run lint:check
 
+      - name: Run Stylelint
+        run: bun run lint:css
+
       - name: Check formatting
         run: bun x prettier --check "src/**/*.{js,jsx,ts,tsx,astro,json,css,scss,md}"
 
