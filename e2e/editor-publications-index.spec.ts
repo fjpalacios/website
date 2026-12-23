@@ -205,7 +205,7 @@ for (const [langRoute, pagePath] of [
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`/${langRoute}/${pagePath}/`);
     const contrastFailures: string[] = [];
-    const breadcrumb = page.locator(".editor-publications-index__breadcrumbs a").first();
+    const breadcrumb = page.locator(".breadcrumbs a").first();
     const cardLink = page.locator(".editor-publication-card__link").first();
     const pagerLink = page.locator(".paginator__button--prev").first();
     const checkChrome = async (width: number, theme: "dark" | "light"): Promise<void> => {

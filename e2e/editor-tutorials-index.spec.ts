@@ -17,7 +17,7 @@ for (const [route, label] of [
     await expect(page.locator("[data-editor-statusline]")).toContainText(
       route.startsWith("es/") ? "tutoriales.md" : "tutorials.md",
     );
-    await expect(page.locator(".editor-publications-index__breadcrumbs [aria-current=page]")).toHaveText(label);
+    await expect(page.locator(".breadcrumbs [aria-current=page]")).toHaveText(label);
     await expect(page.locator(".editor-publications-index__header h1")).toHaveText(label);
     const cards = page.locator("[data-publication-card]");
     await expect(cards).not.toHaveCount(0);

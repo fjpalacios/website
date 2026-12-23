@@ -9,16 +9,16 @@ const visualRoutes = new Set([
 ]);
 
 const targets = [
-  { route: "/es/publicaciones/", selector: ".editor-publications-index__breadcrumbs a" },
-  { route: "/es/publicaciones/pagina/11/", selector: ".editor-publications-index__breadcrumbs a" },
-  { route: "/en/posts/", selector: ".editor-publications-index__breadcrumbs a" },
-  { route: "/en/posts/page/11/", selector: ".editor-publications-index__breadcrumbs a" },
-  { route: "/es/publicaciones/historia-de-la-informatica-1/", selector: ".editor-publication-masthead__breadcrumbs a" },
-  { route: "/en/posts/history-of-computing-1/", selector: ".editor-publication-masthead__breadcrumbs a" },
-  { route: "/es/tutoriales/", selector: ".editor-publications-index__breadcrumbs a" },
-  { route: "/en/tutorials/", selector: ".editor-publications-index__breadcrumbs a" },
-  { route: "/es/tutoriales/el-event-loop-el-modelo-mental/", selector: ".editor-tutorial-masthead__breadcrumbs a" },
-  { route: "/en/tutorials/the-event-loop-the-mental-model/", selector: ".editor-tutorial-masthead__breadcrumbs a" },
+  { route: "/es/publicaciones/", selector: ".breadcrumbs a" },
+  { route: "/es/publicaciones/pagina/11/", selector: ".breadcrumbs a" },
+  { route: "/en/posts/", selector: ".breadcrumbs a" },
+  { route: "/en/posts/page/11/", selector: ".breadcrumbs a" },
+  { route: "/es/publicaciones/historia-de-la-informatica-1/", selector: ".breadcrumbs a" },
+  { route: "/en/posts/history-of-computing-1/", selector: ".breadcrumbs a" },
+  { route: "/es/tutoriales/", selector: ".breadcrumbs a" },
+  { route: "/en/tutorials/", selector: ".breadcrumbs a" },
+  { route: "/es/tutoriales/el-event-loop-el-modelo-mental/", selector: ".breadcrumbs a" },
+  { route: "/en/tutorials/the-event-loop-the-mental-model/", selector: ".breadcrumbs a" },
 ] as const;
 
 const styleProperties = ["color", "textDecorationLine", "backgroundColor"] as const;
@@ -48,7 +48,7 @@ test("Publications and Tutorials breadcrumbs match Courses and Categories link s
         await page.locator("#theme-toggle").click();
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       }
-      const courseLink = page.locator(".editor-courses__breadcrumbs a").first();
+      const courseLink = page.locator(".breadcrumbs a").first();
       const reference = await getStyles(courseLink);
       await courseLink.hover();
       await page.waitForFunction(() =>
@@ -56,7 +56,7 @@ test("Publications and Tutorials breadcrumbs match Courses and Categories link s
       );
       const courseHover = await getStyles(courseLink);
       await page.goto("/es/categorias/");
-      const categoryLink = page.locator(".editor-categories-index__breadcrumbs a").first();
+      const categoryLink = page.locator(".breadcrumbs a").first();
       expect(await getStyles(categoryLink)).toEqual(reference);
       await categoryLink.hover();
       await page.waitForFunction(() =>

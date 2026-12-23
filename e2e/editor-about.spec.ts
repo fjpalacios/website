@@ -138,7 +138,7 @@ for (const pageCase of pages) {
         if (width === 320) await page.locator("#theme-toggle").click();
         const referenceClip = await page.locator(".editor-tutorial-reading").evaluate((node) => {
           const rect = node.getBoundingClientRect();
-          const breadcrumbs = node.querySelector(".editor-tutorial-masthead__breadcrumbs");
+          const breadcrumbs = node.querySelector(".breadcrumbs");
           const masthead = node.querySelector(".editor-tutorial-masthead");
           if (!breadcrumbs || !masthead) throw new Error("Expected tutorial breadcrumb and masthead");
           const breadcrumbRect = breadcrumbs.getBoundingClientRect();
@@ -155,7 +155,7 @@ for (const pageCase of pages) {
       await expect(page).toHaveURL(new RegExp(`${pageCase.route.replaceAll("/", "\\/")}?$`));
       await expect(page.getByRole("heading", { level: 1, name: pageCase.title, exact: true })).toBeVisible();
       await expect(page.getByRole("heading", { level: 2, name: pageCase.sections[0], exact: true })).toBeVisible();
-      const breadcrumb = page.locator(".editor-about__breadcrumbs");
+      const breadcrumb = page.locator(".breadcrumbs");
       const breadcrumbCount = await breadcrumb.count();
       expect.soft(breadcrumbCount).toBe(1);
       if (breadcrumbCount === 1) {

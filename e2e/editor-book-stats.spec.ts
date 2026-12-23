@@ -31,7 +31,7 @@ test.describe("book statistics ES", () => {
   test("visible H1, frontmatter totals and sections", async ({ page }) => {
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("h1")).toContainText("Estadísticas de libros");
-    const frontmatter = page.locator(".ebs__frontmatter");
+    const frontmatter = page.locator(".frontmatter");
     await expect(frontmatter).toContainText("143");
     await expect(frontmatter).toContainText("100");
     expect(await page.locator(".ebs__section").count()).toBeGreaterThanOrEqual(6);

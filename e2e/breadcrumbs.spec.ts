@@ -1,12 +1,10 @@
 import { expect, test, type Page } from "./fixtures";
 
 /**
- * Book detail publishes its trail in `nav.editor-book__breadcrumbs` and the
- * tutorial reading page in `nav.editor-tutorial-masthead__breadcrumbs`. Both
- * render the same trail, so a case accepts either container instead of
- * depending on one page template's class name.
+ * Every page publishes its trail through the same breadcrumb molecule,
+ * so one selector covers book detail and tutorial reading alike.
  */
-const BREADCRUMB_NAV = "nav.editor-book__breadcrumbs, nav.editor-tutorial-masthead__breadcrumbs";
+const BREADCRUMB_NAV = "nav.breadcrumbs";
 
 interface BreadcrumbTrail {
   home: string;
@@ -182,9 +180,9 @@ test.describe("Breadcrumbs", () => {
   });
 
   test("aligns About breadcrumbs and matches Tutorial breadcrumb link states", async ({ page }) => {
-    const aboutNav = "nav.editor-about__breadcrumbs";
-    const tutorialNav = "nav.editor-tutorial-masthead__breadcrumbs";
-    const bookNav = "nav.editor-book__breadcrumbs";
+    const aboutNav = BREADCRUMB_NAV;
+    const tutorialNav = BREADCRUMB_NAV;
+    const bookNav = BREADCRUMB_NAV;
     const inspect = async (route: string, selector: string, width: number) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(route, { waitUntil: "domcontentloaded" });

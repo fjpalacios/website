@@ -215,7 +215,7 @@ for (const locale of locales) {
             };
           });
         };
-        const courseBreadcrumb = page.locator("[data-editor-courses-catalog] .editor-courses__breadcrumbs");
+        const courseBreadcrumb = page.locator("[data-editor-courses-catalog] .breadcrumbs");
         const readBreadcrumbLinkStyle = (element: import("@playwright/test").Locator) =>
           element.evaluate((node) => {
             const style = getComputedStyle(node);
@@ -275,7 +275,7 @@ for (const locale of locales) {
             };
           });
           expect(geometry, `${categoryRoute} at ${width}px in ${theme}`).toEqual(courseGeometry);
-          const categoryBreadcrumb = frame.locator("nav[class$='__breadcrumbs']");
+          const categoryBreadcrumb = frame.locator("nav.breadcrumbs");
           expect(await readBreadcrumbStyle(categoryBreadcrumb)).toEqual(courseBreadcrumbStyle);
           const categoryBreadcrumbLink = categoryBreadcrumb.locator("a").first();
           expect(await readBreadcrumbLinkStyle(categoryBreadcrumbLink)).toEqual(courseBreadcrumbLinkRest);

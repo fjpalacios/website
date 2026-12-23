@@ -484,10 +484,7 @@ for (const [route, title, translatedRoute] of [
     await expect(page.locator("meta[name='twitter:image']")).toHaveAttribute("content", /^https:\/\//);
     await expect(article.locator("[data-pagefind-meta='title']")).toHaveText(title);
     await expect(page.locator("[data-pagefind-body]")).toHaveCount(1);
-    await expect(article.locator(".editor-publication-masthead__breadcrumbs")).toHaveAttribute(
-      "data-pagefind-ignore",
-      "",
-    );
+    await expect(article.locator(".breadcrumbs")).toHaveAttribute("data-pagefind-ignore", "");
     await expect(article.locator(".editor-publication-article__categories")).not.toHaveAttribute(
       "data-pagefind-ignore",
     );
@@ -592,7 +589,7 @@ for (const [route, title, translatedRoute] of [
     const currentTab = page.locator(".cv__tabs .cv__tab[aria-current='page']");
     const desktopRailLabel = page.locator(".shell__rail .cv__file--named").first();
     const desktopContact = page.locator(".shell__contacts a").first();
-    const breadcrumbs = page.locator(".editor-publication-masthead__breadcrumbs a").first();
+    const breadcrumbs = page.locator(".breadcrumbs a").first();
     for (const chromeLink of [currentTab, desktopRailLabel, desktopContact, breadcrumbs]) {
       await expect(chromeLink).toHaveCSS("transition-property", "none");
     }

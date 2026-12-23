@@ -430,7 +430,7 @@ test.describe("Navigation Integration", () => {
     await page.goto("/es/libros/1984-de-george-orwell/");
 
     // The book detail trail is published by the editor shell
-    const breadcrumbs = page.locator("nav.editor-book__breadcrumbs");
+    const breadcrumbs = page.locator("nav.breadcrumbs");
     await expect(breadcrumbs).toHaveCount(1);
     await expect(breadcrumbs).toBeVisible();
     await expect(breadcrumbs).toHaveAttribute("aria-label", "migas de pan");

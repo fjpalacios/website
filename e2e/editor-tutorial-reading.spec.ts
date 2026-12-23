@@ -49,10 +49,10 @@ for (const lesson of lessons) {
       "href",
       lesson.route.startsWith("/es/") ? "/es" : "/en",
     );
-    await expect(article.locator(".editor-tutorial-masthead__breadcrumbs")).toContainText(
+    await expect(article.locator(".breadcrumbs")).toContainText(
       lesson.route.startsWith("/es/") ? "Tutoriales" : "Tutorials",
     );
-    await expect(article.locator(".editor-tutorial-masthead__breadcrumbs")).not.toContainText(lesson.course);
+    await expect(article.locator(".breadcrumbs")).not.toContainText(lesson.course);
     await expect(article.locator("[data-tutorial-course]")).toContainText(lesson.course);
     await expect(article.locator("[data-tutorial-metadata] h2")).toHaveText(
       lesson.route.startsWith("/es/") ? "Metadatos" : "Metadata",
@@ -107,7 +107,7 @@ for (const lesson of lessons) {
     await expect(
       article.locator(".editor-publication-article__body h2[id], .editor-publication-article__body h3[id]").first(),
     ).toHaveAttribute("id", /.+/);
-    const breadcrumbs = article.locator(".editor-tutorial-masthead__breadcrumbs a");
+    const breadcrumbs = article.locator(".breadcrumbs a");
     await breadcrumbs.first().focus();
     await page.keyboard.press("Tab");
     await expect(breadcrumbs.nth(1)).toBeFocused();
@@ -538,7 +538,7 @@ test("tutorial breadcrumb text and frame align with Books without overflowing in
   for (const width of [320, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/es/libros/harry-potter-y-la-orden-del-fenix-de-j-k-rowling/");
-    const book = await page.locator(".editor-book__breadcrumbs").evaluate((element) => {
+    const book = await page.locator(".breadcrumbs").evaluate((element) => {
       const rect = element.getBoundingClientRect();
       const link = element.querySelector("a")!;
       const range = document.createRange();
@@ -547,7 +547,7 @@ test("tutorial breadcrumb text and frame align with Books without overflowing in
       return { x: rect.x, y: rect.y, width: rect.width, textY: text.y };
     });
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-    const tutorial = await page.locator(".editor-tutorial-masthead__breadcrumbs").evaluate((element) => {
+    const tutorial = await page.locator(".breadcrumbs").evaluate((element) => {
       const rect = element.getBoundingClientRect();
       const link = element.querySelector("a")!;
       const range = document.createRange();
@@ -577,7 +577,7 @@ test("coarse-pointer tutorial breadcrumbs retain 44px link targets", async ({ br
   const page = await context.newPage();
   try {
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-    const links = await page.locator(".editor-tutorial-masthead__breadcrumbs a").evaluateAll((anchors) =>
+    const links = await page.locator(".breadcrumbs a").evaluateAll((anchors) =>
       anchors.map((anchor) => {
         const rect = anchor.getBoundingClientRect();
         const range = document.createRange();
@@ -588,7 +588,8 @@ test("coarse-pointer tutorial breadcrumbs retain 44px link targets", async ({ br
     expect(links).toHaveLength(2);
     for (const link of links) {
       expect(link.height).toBeGreaterThanOrEqual(44);
-      expect(Math.abs(link.textTop - link.boxTop)).toBeLessThanOrEqual(2);
+      // The text sits centred in the 44px target, not pinned to its top.
+      expect(link.textTop - link.boxTop).toBeGreaterThan(8);
     }
   } finally {
     await context.close();
@@ -921,10 +922,7 @@ test("no-JavaScript lesson links remain native and render the real reading page"
     );
     await expect(page.locator("[data-tutorial-outline], .editor-tutorial-outline")).toHaveCount(0);
     await expect(page.locator("[data-tutorial-back-to-index]")).toHaveCount(0);
-    await expect(page.locator(".editor-tutorial-masthead__breadcrumbs a").nth(1)).toHaveAttribute(
-      "href",
-      "/es/tutoriales",
-    );
+    await expect(page.locator(".breadcrumbs a").nth(1)).toHaveAttribute("href", "/es/tutoriales");
   } finally {
     await context.close();
   }

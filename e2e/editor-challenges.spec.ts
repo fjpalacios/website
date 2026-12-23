@@ -128,10 +128,7 @@ test.describe("Challenges editor", () => {
         await expect(detail.locator("[data-pagefind-meta='title']")).toBeAttached();
         await expect(page).toHaveTitle(/Reto: .+/);
         await expect(page.locator("main[data-pagefind-body]")).toHaveCount(1);
-        await expect(detail.locator("nav.editor-taxonomy-detail__breadcrumbs")).toHaveAttribute(
-          "data-pagefind-ignore",
-          "",
-        );
+        await expect(detail.locator("nav.breadcrumbs")).toHaveAttribute("data-pagefind-ignore", "");
         const rows = detail.locator("[data-book-row]");
         await expect(rows).not.toHaveCount(0);
         await expect(rows.first().locator(".editor-books-index__cover")).toBeVisible();

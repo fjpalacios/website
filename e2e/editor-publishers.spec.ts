@@ -181,7 +181,7 @@ test.describe("Publishers editor", () => {
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto("/es/editoriales/acantilado/");
-      const breadcrumb = page.locator("[data-editor-publisher-detail] nav.editor-publisher-detail__breadcrumbs");
+      const breadcrumb = page.locator("[data-editor-publisher-detail] nav.breadcrumbs");
       await expect(breadcrumb).toHaveAttribute("aria-label", "migas de pan");
       await expect(breadcrumb).toHaveAttribute("data-pagefind-ignore", "");
       await expect(breadcrumb.locator("a")).toHaveCount(2);
@@ -206,11 +206,9 @@ test.describe("Publishers editor", () => {
           };
         });
       await page.goto("/es/autores/stephen-king/");
-      const authorStyles = await styles("[data-editor-author-detail] nav.editor-author-detail__breadcrumbs");
+      const authorStyles = await styles("[data-editor-author-detail] nav.breadcrumbs");
       await page.goto("/es/editoriales/acantilado/");
-      expect(await styles("[data-editor-publisher-detail] nav.editor-publisher-detail__breadcrumbs")).toEqual(
-        authorStyles,
-      );
+      expect(await styles("[data-editor-publisher-detail] nav.breadcrumbs")).toEqual(authorStyles);
       await expect(breadcrumb).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await expect(breadcrumb).toHaveCSS("padding", "0px");
       const secondLink = breadcrumb.locator("a").nth(1);
@@ -236,10 +234,7 @@ test.describe("Publishers editor", () => {
     await expect(page.locator("main[data-pagefind-body]")).toHaveCount(1);
     await expect(detail.locator("[data-pagefind-ignore='all'] [data-book-row]")).not.toHaveCount(0);
     await expect(detail.locator("[data-pagefind-ignore='all'] .paginator")).toBeAttached();
-    await expect(detail.locator("nav.editor-publisher-detail__breadcrumbs")).toHaveAttribute(
-      "data-pagefind-ignore",
-      "",
-    );
+    await expect(detail.locator("nav.breadcrumbs")).toHaveAttribute("data-pagefind-ignore", "");
     await expect(detail.locator(".sr-only").last()).toHaveText(
       await page.locator("meta[name='description']").getAttribute("content"),
     );

@@ -101,7 +101,7 @@ for (const [route, label, courseHref, alternateCourseHref] of [
       route.startsWith("es/") ? "Todos los cursos" : "All courses",
     );
     await expect(catalog.locator(".editor-courses__groups [data-course-tutorial]")).not.toHaveCount(0);
-    await expect(catalog.locator(".editor-courses__breadcrumbs[data-pagefind-ignore]")).toBeVisible();
+    await expect(catalog.locator(".breadcrumbs[data-pagefind-ignore]")).toBeVisible();
     expect(
       await group.evaluate(
         (element) => element.closest("[data-pagefind-ignore]")?.classList.contains("editor-courses__groups") ?? false,
@@ -192,7 +192,7 @@ for (const [route, label, courseHref, alternateCourseHref] of [
         : `${courseLessons("en").length} tutorials in this course`,
     );
     await expect(timeline.locator("ol.editor-course-timeline__list[data-pagefind-ignore]")).toBeVisible();
-    const breadcrumb = timeline.locator("nav.editor-courses__breadcrumbs[data-pagefind-ignore]");
+    const breadcrumb = timeline.locator("nav.breadcrumbs[data-pagefind-ignore]");
     await expect(breadcrumb).toBeVisible();
     await expect(breadcrumb.locator(`a[href="/${route.split("/")[0]}/"]`)).toHaveCount(1);
     await expect(breadcrumb.locator(`a[href="/${route}"]`)).toHaveCount(1);
@@ -396,7 +396,7 @@ for (const [lang, detailHref] of [
     await page.goto(detailHref);
     const main = page.locator("main.shell__buffer[data-pagefind-body]");
     const timeline = main.locator("[data-editor-course-timeline]");
-    const breadcrumb = timeline.locator("nav.editor-courses__breadcrumbs[data-pagefind-ignore]");
+    const breadcrumb = timeline.locator("nav.breadcrumbs[data-pagefind-ignore]");
     const heading = timeline.locator("header h1");
     const count = timeline.locator("header [data-course-count]");
     const pagefindTitle = timeline.locator('[data-pagefind-meta="title"]');
@@ -438,7 +438,7 @@ for (const [lang, detailHref] of [
     expect(await breadcrumb.evaluate((element) => element.closest("[data-pagefind-ignore]") === element)).toBe(true);
     expect(
       await timeline.evaluate((element) => {
-        const crumb = element.querySelector("nav.editor-courses__breadcrumbs");
+        const crumb = element.querySelector("nav.breadcrumbs");
         const header = element.querySelector("header");
         const list = element.querySelector("ol.editor-course-timeline__list");
         if (!crumb || !header || !list) return false;

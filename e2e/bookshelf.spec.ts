@@ -21,7 +21,7 @@ const ES_URL = "/es/libros/estanteria/";
 const EN_URL = "/en/books/shelf/";
 
 async function frontmatterTotals(page: Page): Promise<number[]> {
-  const values = await page.locator(".editor-book-shelf__frontmatter dd").allTextContents();
+  const values = await page.locator(".frontmatter dd").allTextContents();
   return values.map((value) => Number(value.trim()));
 }
 
@@ -43,7 +43,7 @@ test.describe("bookshelf ES", () => {
     await expect(page.locator(".shell")).toBeVisible();
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("h1")).toContainText("Mi estantería");
-    await expect(page.locator(".editor-book-shelf__breadcrumbs a")).toHaveCount(2);
+    await expect(page.locator(".breadcrumbs a")).toHaveCount(2);
 
     const [physical, digital, total] = await frontmatterTotals(page);
     expect(physical).toBeGreaterThan(0);
@@ -210,9 +210,7 @@ test.describe("bookshelf alignment and overflow", () => {
     }
 
     const totalRights = await page.evaluate(() =>
-      [...document.querySelectorAll(".editor-book-shelf__frontmatter dd")].map(
-        (dd) => dd.getBoundingClientRect().right,
-      ),
+      [...document.querySelectorAll(".frontmatter dd")].map((dd) => dd.getBoundingClientRect().right),
     );
     for (const right of totalRights) {
       expect(Math.abs(right - totalRights[0])).toBeLessThanOrEqual(1);

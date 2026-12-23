@@ -142,7 +142,9 @@ test.describe("editor books index buffer", () => {
       expect(geometry.nav.x).toBe(geometry.heading.x);
       expect(geometry.nav.y).toBeGreaterThanOrEqual(geometry.heading.bottom);
       expect(geometry.sizes.every((size) => size.height >= 44)).toBe(true);
-      expect(geometry.sizes[1].y).toBeGreaterThan(geometry.sizes[0].y);
+      // Reading order holds whether the pair shares a row or wraps.
+      const [first, second] = geometry.sizes;
+      expect(second.y > first.y || (second.y === first.y && second.x > first.x)).toBe(true);
     }
   });
 
