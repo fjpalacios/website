@@ -34,19 +34,26 @@ export function stripFencedCode(text: string): string {
 
 /** Remove block, line and HTML comments so mentions cannot fake definitions. */
 export function stripComments(text: string): string {
-  // One pass can join the halves of a nested comment into a new one,
-  // so repeat until the text stops changing.
-  let stripped = text;
-  let previous: string;
-  do {
-    previous = stripped;
-    stripped = stripped
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/\/\*[\s\S]*$/, "")
-      .replace(/<!--[\s\S]*$/, "");
-  } while (stripped !== previous);
-  return stripped.replace(/(^|[^:])\/\/.*$/gm, "$1");
+  // Removing a nested comment can join its halves into a new opener,
+  // so repeat until none remain.
+  let withoutDelimited = text;
+  while (withoutDelimited.includes("/*") || withoutDelimited.includes("<!--")) {
+    withoutDelimited = removeDelimited(removeDelimited(withoutDelimited, "/*", "*/"), "<!--", "-->");
+  }
+  return withoutDelimited.replace(/(^|[^:])\/\/.*$/gm, "$1");
+}
+
+function removeDelimited(text: string, open: string, close: string): string {
+  let result = "";
+  let rest = text;
+  for (;;) {
+    const start = rest.indexOf(open);
+    if (start === -1) return result + rest;
+    result += rest.slice(0, start);
+    const end = rest.indexOf(close, start + open.length);
+    if (end === -1) return result;
+    rest = rest.slice(end + close.length);
+  }
 }
 
 export function extractImports(file: SourceFile): string[] {
