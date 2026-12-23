@@ -209,7 +209,6 @@
     "auxAria": "Más secciones de libros"
   },
   "editorTutorials": {
-    "outline": "En esta lección",
     "backToIndex": "Volver a Tutoriales"
   },
   "editorPublications": {
@@ -291,8 +290,7 @@
   },
   "courseNavigation": {
     "previous": "Tutorial anterior",
-    "next": "Siguiente tutorial",
-    "continue": "Continúa aprendiendo"
+    "next": "Siguiente tutorial"
   },
   "feeds": {
     "title": "Feeds RSS",
@@ -374,11 +372,6 @@
     "favorite": "Marcado como favorito",
     "outOfFive": "Puntuación {{score}} de 5 estrellas",
     "favoriteText": "Favorito"
-  },
-  "badges": {
-    "course": "Curso: {{name}}",
-    "series": "Series: {{name}}",
-    "tutorialOrder": "Tutorial {{order}}"
   },
   "breadcrumbs": {
     "ariaLabel": "migas de pan"

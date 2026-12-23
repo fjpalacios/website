@@ -209,7 +209,6 @@
     "auxAria": "More book sections"
   },
   "editorTutorials": {
-    "outline": "In this lesson",
     "backToIndex": "Back to Tutorials"
   },
   "editorPublications": {
@@ -291,8 +290,7 @@
   },
   "courseNavigation": {
     "previous": "Previous tutorial",
-    "next": "Next tutorial",
-    "continue": "Continue learning"
+    "next": "Next tutorial"
   },
   "feeds": {
     "title": "RSS Feeds",
@@ -374,11 +372,6 @@
     "favorite": "Rated as favorite",
     "outOfFive": "Rated {{score}} out of 5 stars",
     "favoriteText": "Favorite"
-  },
-  "badges": {
-    "course": "Course: {{name}}",
-    "series": "Series: {{name}}",
-    "tutorialOrder": "Tutorial {{order}}"
   },
   "breadcrumbs": {
     "ariaLabel": "breadcrumb"
