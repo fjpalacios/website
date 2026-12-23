@@ -1,0 +1,23 @@
+---
+import "./heading.css";
+
+interface Props {
+  level: 1 | 2;
+  size?: "display" | "page" | "section" | "section-compact";
+  id?: string;
+  tabindex?: string;
+  className?: string;
+}
+
+const { level, size = level === 1 ? "page" : "section", id, tabindex, className } = Astro.props;
+const Tag = level === 1 ? "h1" : "h2";
+const marker = level === 1 ? "#" : "##";
+---
+
+<Tag class:list={["heading", `heading--${size}`, className]} {id} {tabindex}>
+  <span class:list={["heading__marker", `heading__marker--${size}`]} aria-hidden="true">
+    {marker}
+  </span>
+  {size !== "display" ? " " : ""}
+  <slot />
+</Tag>

@@ -1,0 +1,55 @@
+@layer atoms {
+  .link {
+    color: var(--editor-accent);
+    text-underline-offset: var(--space-2);
+  }
+
+  .link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Prose links stay inline: a 44px box would break the line they sit in. */
+  .link--inline:hover {
+    background: var(--editor-tint);
+  }
+
+  /* Standalone navigation links carry the full target size. */
+  .link--quiet {
+    display: inline-flex;
+    min-block-size: var(--target-min);
+    align-items: center;
+    color: inherit;
+  }
+
+  .link--quiet:hover {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  .link--action {
+    display: inline-flex;
+    min-block-size: var(--target-min);
+    align-items: center;
+    gap: var(--space-8);
+    padding-block: var(--space-8);
+    padding-inline: var(--space-16);
+    border: var(--border-width) solid var(--editor-accent);
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+    transition:
+      background-color var(--motion-fast) var(--ease-standard),
+      color var(--motion-fast) var(--ease-standard);
+  }
+
+  .link--action:hover {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  .link__prefix {
+    font-weight: var(--weight-bold);
+  }
+}

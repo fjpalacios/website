@@ -1,0 +1,17 @@
+---
+import "./button.css";
+
+interface Props {
+  type?: "button" | "submit";
+  id?: string;
+  hidden?: boolean;
+  ariaLabel?: string;
+  className?: string;
+}
+
+const { type = "button", id, hidden = false, ariaLabel, className } = Astro.props;
+---
+
+<button class:list={["button", className]} {type} {id} {hidden} aria-label={ariaLabel}>
+  <slot />
+</button>
