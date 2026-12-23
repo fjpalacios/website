@@ -17,7 +17,6 @@ describe("Courses editor shell template contracts", () => {
     expect(source).toMatch(/<EditorShell[\s\S]*?activeRoute="courses"/);
     expect(source).toContain('activeFile={lang === "es" ? "cursos.md" : "courses.md"}');
     expect(source).toContain("hasTargetContent={hasTargetContent}");
-    expect(source).not.toContain('import Layout from "@layouts/Layout.astro"');
   });
 
   it("keeps published lesson counts localized and singular only for one in both course views", () => {

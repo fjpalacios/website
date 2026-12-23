@@ -359,35 +359,57 @@ test.describe("404 Error Handling", () => {
     const response = await page.goto("/es/libros/libro-que-no-existe/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("text=/404|No encontrado/i")).toBeVisible();
+    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
   });
 
   test("should return 404 for non-existent post", async ({ page }) => {
     const response = await page.goto("/es/publicaciones/post-inexistente/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("text=/404|No encontrado/i")).toBeVisible();
+    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
   });
 
   test("should return 404 for non-existent tutorial", async ({ page }) => {
     const response = await page.goto("/es/tutoriales/tutorial-inexistente/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("text=/404|No encontrado/i")).toBeVisible();
+    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
   });
 
   test("should return 404 for non-existent author", async ({ page }) => {
     const response = await page.goto("/es/autores/autor-inexistente/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("text=/404|No encontrado/i")).toBeVisible();
+    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
   });
 
   test("should return 404 for invalid route", async ({ page }) => {
     const response = await page.goto("/es/ruta-invalida-123/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("text=/404|No encontrado/i")).toBeVisible();
+    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
+  });
+
+  test("renders the editor shell buffer with a noindex head", async ({ page }) => {
+    const response = await page.goto("/es/ruta-invalida-123/");
+
+    expect(response?.status()).toBe(404);
+    await expect(page.locator("[data-editor-not-found]")).toBeVisible();
+    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
+    await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", "noindex, follow");
+    await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(0);
+    await expect(page.locator("[data-editor-not-found] a[href='/es/']").last()).toBeVisible();
+  });
+
+  test("cancelling the countdown stops the auto-redirect", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/es/ruta-invalida-123/");
+
+    await page.getByRole("button", { name: "Cancelar la redirección" }).click();
+    await page.clock.fastForward(10_000);
+
+    await expect(page).toHaveURL(/\/es\/ruta-invalida-123\/$/);
+    await expect(page.locator("[data-editor-not-found]")).toBeVisible();
   });
 
   test("should return 404 for pagination beyond available pages", async ({ page }) => {

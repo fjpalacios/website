@@ -30,7 +30,7 @@ export const TIMINGS = {
    * being annoying. The 2 second duration is standard for temporary
    * success messages.
    *
-   * Used in: src/layouts/Layout.astro
+   * Used in: src/components/shell/DocumentScripts.astro
    *
    * @example
    * ```typescript

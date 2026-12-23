@@ -430,7 +430,8 @@
     "subtitle": "Página no encontrada",
     "message": "Lo sentimos, la página que buscas no existe o ha sido movida.",
     "redirect": "Serás redirigido a la página de inicio en {{seconds}} segundos...",
-    "button": "Ir a la página de inicio ahora"
+    "button": "Ir a la página de inicio ahora",
+    "cancelRedirect": "Cancelar la redirección"
   },
   "shelf": {
     "title": "Mi estantería",
