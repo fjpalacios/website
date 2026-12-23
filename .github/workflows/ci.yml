@@ -171,6 +171,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # The Playwright image ships no unzip, which setup-bun needs to
+      # unpack the Bun release.
+      - name: Install unzip
+        run: apt-get update && apt-get install -y --no-install-recommends unzip
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
