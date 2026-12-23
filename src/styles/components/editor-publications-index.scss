@@ -1,20 +1,14 @@
 @use "../variables" as vars;
-@use "./editor-books-frame" as frame;
-@use "./editor-publications-frame" as publications-frame;
+@use "../design/editor-reading" as editor-reading;
 
 .editor-publications-index {
-  @include frame.frame;
   color: var(--editor-foreground);
-
-  &__breadcrumbs {
-    @include publications-frame.breadcrumbs;
-  }
 
   &__header {
     margin-block-end: 20px;
 
     h1 {
-      @include frame.page-heading;
+      @include editor-reading.page-heading;
     }
 
     p {

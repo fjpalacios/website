@@ -1,9 +1,7 @@
 @use "../variables" as vars;
 @use "../design/editor-reading" as editor-reading;
-@use "./editor-publications-frame" as frame;
 
 .editor-publication-article {
-  @include frame.frame;
   --editor-publication-reading-measure: 84ch;
   color: var(--editor-foreground);
 
@@ -77,14 +75,6 @@
   &__title-measure {
     max-inline-size: 84ch;
     font-size: 13px;
-  }
-
-  &__breadcrumbs {
-    @include frame.breadcrumbs;
-
-    span:last-child {
-      overflow-wrap: anywhere;
-    }
   }
 
   h1 {

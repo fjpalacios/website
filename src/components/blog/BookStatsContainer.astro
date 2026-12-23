@@ -1,4 +1,5 @@
 ---
+import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
 /**
  * BookStatsContainer - editor-native book statistics.
  * Loads collections once and passes plain data to each widget.
@@ -79,28 +80,15 @@ const byYear = getBooksByYear(allBooks, lang);
 
 {hasBooks ? (
   <>
-    <div class="ebs__frontmatter" aria-label={t.bookStats.generalStats}>
-      <span aria-hidden="true">---</span>
-      <dl>
-        <div>
-          <dt>{t.bookStats.totalBooks}</dt>
-          <dd>{totalBooks}</dd>
-        </div>
-        <div>
-          <dt>{t.bookStats.totalAuthors}</dt>
-          <dd>{totalAuthors}</dd>
-        </div>
-        <div>
-          <dt>{t.bookStats.averageScore}</dt>
-          <dd>{averageScore.toLocaleString(lang)}</dd>
-        </div>
-        <div>
-          <dt>{t.bookStats.favoritesPercent}</dt>
-          <dd>{favoritesPercent}%</dd>
-        </div>
-      </dl>
-      <span aria-hidden="true">---</span>
-    </div>
+    <Frontmatter
+      ariaLabel={t.bookStats.generalStats}
+      items={[
+        { label: t.bookStats.totalBooks, value: totalBooks },
+        { label: t.bookStats.totalAuthors, value: totalAuthors },
+        { label: t.bookStats.averageScore, value: averageScore.toLocaleString(lang) },
+        { label: t.bookStats.favoritesPercent, value: `${favoritesPercent}%` },
+      ]}
+    />
 
     <ScoreDistribution distribution={scoreDistribution} total={totalBooks} lang={lang} />
     <AuthorsByGender authorsByGender={authorsByGender} femaleBooks={femaleBooks} maleBooks={maleBooks} lang={lang} />

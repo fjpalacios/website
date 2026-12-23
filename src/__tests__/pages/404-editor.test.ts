@@ -44,12 +44,13 @@ describe("404 editor shell contract", () => {
     expect(css).not.toContain("linear-gradient");
   });
 
-  it("composes the buffer from the heading, link, button and badge atoms", () => {
+  it("composes the buffer from the atoms inside the frame molecule", () => {
     const source = fs.readFileSync(TEMPLATE_PATH, "utf8");
 
     for (const atom of ["heading/Heading", "link/Link", "button/Button", "badge/Badge"]) {
       expect(source).toContain(`@components/atoms/${atom}.astro`);
     }
+    expect(source).toContain("@components/molecules/buffer-frame/BufferFrame.astro");
   });
 
   it("localizes the cancel action in both languages", () => {

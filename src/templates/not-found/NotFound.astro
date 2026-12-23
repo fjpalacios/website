@@ -3,6 +3,7 @@ import Badge from "@components/atoms/badge/Badge.astro";
 import Button from "@components/atoms/button/Button.astro";
 import Heading from "@components/atoms/heading/Heading.astro";
 import Link from "@components/atoms/link/Link.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { t } from "@/locales";
@@ -18,20 +19,19 @@ const { lang, pathname } = Astro.props;
 const homeUrl = `/${lang}/`;
 ---
 
-<article
-  class="not-found"
-  data-editor-not-found
-  data-home-url={homeUrl}
-  data-redirect-text={t(lang, "notFound.redirect")}
+<BufferFrame
+  as="article"
+  className="not-found"
+  attributes={{
+    "data-editor-not-found": true,
+    "data-home-url": homeUrl,
+    "data-redirect-text": t(lang, "notFound.redirect"),
+  }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: homeUrl }, { label: "404" }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+  }}
 >
-  <nav class="not-found__breadcrumbs" aria-label="Breadcrumb">
-    <Link href={homeUrl} variant="quiet">
-      {t(lang, "pages.home")}
-    </Link>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">404</span>
-  </nav>
-
   <Heading level={1} size="display">
     {t(lang, "notFound.heading")}
   </Heading>
@@ -73,7 +73,7 @@ const homeUrl = `/${lang}/`;
     <span>~</span>
     <span>~</span>
   </div>
-</article>
+</BufferFrame>
 
 <script>
   const REDIRECT_SECONDS = 5;

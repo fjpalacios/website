@@ -1,4 +1,5 @@
 ---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Paginator from "@components/Paginator.astro";
 import EditorPublicationCard from "@components/shell/EditorPublicationCard.astro";
 import { t } from "@locales";
@@ -38,17 +39,18 @@ const resolvedEmptyText = emptyText ?? t(lang, "emptyState.posts");
 const resolvedDescription = description ?? t(lang, "pageDescriptions.posts");
 ---
 
-<article
-  class="editor-publications-index"
-  data-editor-publications-index
-  data-editor-publications-pathname={Astro.url.pathname}
+<BufferFrame
+  as="article"
+  className="editor-publications-index"
+  attributes={{
+    "data-editor-publications-index": true,
+    "data-editor-publications-pathname": Astro.url.pathname,
+  }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: breadcrumbTitle }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+  }}
 >
-  <nav class="editor-publications-index__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")}>
-    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{breadcrumbTitle}</span>
-  </nav>
-
   <header class="editor-publications-index__header">
     <h1>{displayTitle ?? title}</h1>
     <p>{resolvedDescription}</p>
@@ -75,7 +77,7 @@ const resolvedDescription = description ?? t(lang, "pageDescriptions.posts");
     )}
     <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
   </div>
-</article>
+</BufferFrame>
 
 <script>
   interface PublicationIndexScrollState {

@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
 import { t } from "@locales";
 import { formatPublicationDate } from "@utils/publicationDates";
 
@@ -17,17 +18,15 @@ const { title, excerpt, date, lang, readingTime, indexUrl } = Astro.props;
 ---
 
 <header class="editor-publication-masthead">
-  <nav
-    class="editor-publication-masthead__breadcrumbs"
-    data-pagefind-ignore
-    aria-label={t(lang, "editorPublications.breadcrumbLabel")}
-  >
-    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-    <span aria-hidden="true">/</span>
-    <a href={indexUrl}>{t(lang, "pages.posts")}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{title}</span>
-  </nav>
+  <Breadcrumbs
+    items={[
+      { label: t(lang, "pages.home"), url: `/${lang}/` },
+      { label: t(lang, "pages.posts"), url: indexUrl },
+      { label: title },
+    ]}
+    ariaLabel={t(lang, "editorPublications.breadcrumbLabel")}
+    pagefindIgnore
+  />
   <div class="editor-publication-masthead__title-measure">
     <h1 data-pagefind-meta="title">{title}</h1>
   </div>

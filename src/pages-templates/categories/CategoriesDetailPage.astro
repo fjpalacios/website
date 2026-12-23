@@ -1,4 +1,5 @@
 ---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 /**
  * Bilingual mixed-content detail for a single category.
  */
@@ -104,15 +105,20 @@ const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchem
   translationSlug={category.data.i18n}
   extraJsonLd={extraJsonLd}
 >
-  <div class="editor-category-detail" data-editor-category-detail>
-    <nav class="editor-category-detail__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
-      <a href={`/${lang}`}>{t(lang, "pages.home")}</a>
-      <span aria-hidden="true">/</span>
-      <a href={buildCategoriesIndexUrl(lang)}>{t(lang, "pages.categories")}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{categoryName}</span>
-    </nav>
-
+  <BufferFrame
+    as="div"
+    className="editor-category-detail"
+    attributes={{ "data-editor-category-detail": true }}
+    breadcrumbs={{
+      items: [
+        { label: t(lang, "pages.home"), url: `/${lang}` },
+        { label: t(lang, "pages.categories"), url: buildCategoriesIndexUrl(lang) },
+        { label: categoryName },
+      ],
+      ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+      pagefindIgnore: true,
+    }}
+  >
     <header class="editor-category-detail__header">
       <h1 class="editor-category-detail__title" aria-label={pageTitle}>
         <span class="editor-category-detail__name">{categoryName}</span>
@@ -131,7 +137,7 @@ const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchem
         <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
       </div>
     </div>
-  </div>
+  </BufferFrame>
 </EditorShell>
 
 <style lang="scss" is:global>

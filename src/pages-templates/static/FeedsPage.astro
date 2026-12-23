@@ -1,4 +1,5 @@
 ---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import { buildArticleAlternates, buildSiteHead } from "@components/shell/editorHead";
 import TextArea from "@components/TextArea.astro";
 import { getAlternateLang } from "@config/languages";
@@ -62,7 +63,7 @@ const rssInfoContent = `<p>${t(lang, "feeds.whatIsRssDescription")}</p>`;
 ---
 
 <EditorShell lang={lang} contact={contact} head={head} activeRoute="feeds" activeFile="rss.md" hasTargetContent={true}>
-  <article class="editor-feeds">
+  <BufferFrame as="article" className="editor-feeds">
     <h1>{pageTitle}</h1>
     <TextArea text={`<p>${pageDescription}</p>`} />
     <section class="editor-feeds__list" aria-label={pageTitle}>
@@ -94,7 +95,7 @@ const rssInfoContent = `<p>${t(lang, "feeds.whatIsRssDescription")}</p>`;
       <h2>{t(lang, "feeds.whatIsRss")}</h2>
       <TextArea text={rssInfoContent} />
     </section>
-  </article>
+  </BufferFrame>
 </EditorShell>
 
 <style lang="scss" is:global>

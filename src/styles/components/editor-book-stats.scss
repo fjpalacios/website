@@ -1,32 +1,22 @@
 @use "../variables" as vars;
-@use "./editor-books-frame" as books-frame;
+@use "../design/editor-reading" as editor-reading;
 
 // Editor-native book statistics. Mobile first; tokens only, no legacy
 // overrides, hover is a tint, motion respects prefers-reduced-motion.
 .editor-book-stats {
-  @include books-frame.frame;
   color: var(--editor-foreground);
   font-size: 14px;
   line-height: 1.5;
 
-  &__breadcrumbs {
-    @include books-frame.breadcrumbs;
-
-    a:hover {
-      background: var(--editor-tint);
-      color: var(--editor-accent);
-    }
-  }
-
   h1 {
-    @include books-frame.page-heading;
+    @include editor-reading.page-heading;
 
     span {
       color: var(--editor-accent);
     }
   }
 
-  a {
+  a:not(.breadcrumbs__link) {
     color: inherit;
 
     &:focus-visible {
@@ -37,34 +27,6 @@
 }
 
 .ebs {
-  &__frontmatter {
-    margin-block: 16px 8px;
-    padding: 12px 16px;
-    border: 1px solid var(--editor-rule);
-    background: var(--editor-surface);
-    color: var(--editor-muted);
-    font-size: 13px;
-
-    dl {
-      margin: 4px 0;
-    }
-
-    dl div {
-      display: flex;
-      gap: 8px;
-    }
-
-    dt::after {
-      content: ":";
-    }
-
-    dd {
-      margin: 0;
-      color: var(--editor-foreground);
-      font-weight: 700;
-    }
-  }
-
   &__section {
     margin-block-start: 32px;
   }

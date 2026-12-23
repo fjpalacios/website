@@ -1,5 +1,6 @@
 ---
 import AuthorInfo from "@components/AuthorInfo.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Paginator from "@components/Paginator.astro";
 import EditorAuthorReviews from "@components/shell/EditorAuthorReviews.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
@@ -98,15 +99,20 @@ const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchem
   translationSlug={author.data.i18n}
   extraJsonLd={extraJsonLd}
 >
-  <article class="editor-author-detail" data-editor-author-detail>
-    <nav class="editor-author-detail__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
-      <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-      <span aria-hidden="true">/</span>
-      <a href={buildAuthorsIndexUrl(lang)}>{t(lang, "pages.authors")}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{author.data.name}</span>
-    </nav>
-
+  <BufferFrame
+    as="article"
+    className="editor-author-detail"
+    attributes={{ "data-editor-author-detail": true }}
+    breadcrumbs={{
+      items: [
+        { label: t(lang, "pages.home"), url: `/${lang}/` },
+        { label: t(lang, "pages.authors"), url: buildAuthorsIndexUrl(lang) },
+        { label: author.data.name },
+      ],
+      ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+      pagefindIgnore: true,
+    }}
+  >
     <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
       {pageTitle}
     </span>
@@ -133,5 +139,5 @@ const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchem
       basePath={buildAuthorUrl(lang, author.data.author_slug)}
       lang={lang}
     />
-  </article>
+  </BufferFrame>
 </EditorShell>

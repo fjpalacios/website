@@ -1,5 +1,6 @@
 ---
 import Icon from "@components/atoms/icon/Icon.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Paginator from "@components/Paginator.astro";
 import EditorBookIndexRow from "@components/shell/EditorBookIndexRow.astro";
 import { t } from "@locales";
@@ -23,13 +24,13 @@ const shelfLabel = t(lang, "bookStats.viewShelf");
 const statsLabel = t(lang, "bookStats.viewStats");
 ---
 
-<div class="editor-books-index">
-  <nav class="editor-books-index__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")}>
-    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{title}</span>
-  </nav>
-
+<BufferFrame
+  className="editor-books-index"
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+  }}
+>
   <header class="editor-books-index__header">
     <h1>{title}</h1>
     <nav class="editor-books-index__aux" aria-label={t(lang, "editorBooks.auxAria")} data-editor-books-aux>
@@ -62,7 +63,7 @@ const statsLabel = t(lang, "bookStats.viewStats");
       )}
     </div>
   </article>
-</div>
+</BufferFrame>
 
 <script>
   interface IndexScrollState {

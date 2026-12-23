@@ -1,62 +1,18 @@
 @use "../variables" as vars;
-@use "./editor-books-frame" as books-frame;
 
 // Editor-native bookshelf. Mobile first; tokens only, no legacy
 // overrides, hover is a tint, motion respects prefers-reduced-motion.
 // Book rows share one grid: title, author, series and badge columns
 // start (badge: end) at the same x in every row, linked or not.
 .editor-book-shelf {
-  @include books-frame.frame;
   color: var(--editor-foreground);
   font-size: 14px;
   line-height: 1.5;
 
-  &__breadcrumbs {
-    @include books-frame.breadcrumbs;
-
-    a:hover {
-      background: var(--editor-tint);
-      color: var(--editor-accent);
-    }
-  }
-
-  a:focus-visible,
+  a:not(.breadcrumbs__link):focus-visible,
   summary:focus-visible {
     outline: 2px solid var(--editor-focus);
     outline-offset: 2px;
-  }
-
-  // YAML frontmatter totals, same block as book statistics but with
-  // fixed label/value columns so the figures right-align at one x.
-  &__frontmatter {
-    margin-block: 16px 8px;
-    padding: 12px 16px;
-    border: 1px solid var(--editor-rule);
-    background: var(--editor-surface);
-    color: var(--editor-muted);
-    font-size: 13px;
-
-    dl {
-      margin: 4px 0;
-    }
-
-    dl div {
-      display: grid;
-      grid-template-columns: 20ch 5ch;
-      gap: 8px;
-    }
-
-    dt::after {
-      content: ":";
-    }
-
-    dd {
-      margin: 0;
-      color: var(--editor-foreground);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      text-align: end;
-    }
   }
 
   &__section {

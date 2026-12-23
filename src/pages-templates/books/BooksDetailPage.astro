@@ -4,6 +4,7 @@
  * their existing templates and layouts.
  */
 import AuthorInfo from "@components/AuthorInfo.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Share from "@components/Share.astro";
 import EditorBookMasthead from "@components/shell/EditorBookMasthead.astro";
 import EditorBookMetadata from "@components/shell/EditorBookMetadata.astro";
@@ -171,17 +172,21 @@ const activeFile = book.post_slug + ".md";
   hasTargetContent={hasTargetContent}
   extraJsonLd={breadcrumbSchema}
 >
-  <article class="editor-book">
+  <BufferFrame
+    as="article"
+    className="editor-book"
+    breadcrumbs={{
+      items: [
+        { label: t(lang, "pages.home"), url: "/" + lang + "/" },
+        { label: t(lang, "pages.books"), url: booksIndexUrl },
+        { label: book.title },
+      ],
+      ariaLabel: breadcrumbLabel,
+    }}
+  >
     <span data-pagefind-meta="title" class="sr-only">
       {book.title}
     </span>
-    <nav class="editor-book__breadcrumbs" aria-label={breadcrumbLabel}>
-      <a href={"/" + lang + "/"}>{t(lang, "pages.home")}</a>
-      <span aria-hidden="true">/</span>
-      <a href={booksIndexUrl}>{t(lang, "pages.books")}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{book.title}</span>
-    </nav>
 
     <EditorBookMasthead
       title={book.title}
@@ -332,5 +337,5 @@ const activeFile = book.post_slug + ".md";
     </EditorBookMetadata>
 
     <Share title={book.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} editor />
-  </article>
+  </BufferFrame>
 </EditorShell>

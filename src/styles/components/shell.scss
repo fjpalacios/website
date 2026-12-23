@@ -315,6 +315,12 @@
 
     padding: var(--shell-buffer-block-start) 20px 32px;
     background: var(--editor-canvas);
+
+    // A framed document carries its own padding; the buffer is only its
+    // scroll container, so the two never stack.
+    &:has(> .buffer-frame) {
+      padding: 0;
+    }
     color: var(--editor-foreground);
 
     .home-summary-buffer,

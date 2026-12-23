@@ -2,7 +2,7 @@
 /**
  * Genre detail pages in the shared editor shell.
  */
-
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
 import EditorTaxonomyBooks from "@components/shell/EditorTaxonomyBooks.astro";
 import { getAlternateLang } from "@config/languages";
@@ -101,14 +101,20 @@ const itemListSchema = generateItemListSchema(
   translationSlug={translationSlug}
   extraJsonLd={{ "@context": "https://schema.org", "@graph": [webPageSchema, itemListSchema, breadcrumbSchema] }}
 >
-  <article class="editor-taxonomy-detail editor-genre-detail" data-editor-genre-detail>
-    <nav class="editor-taxonomy-detail__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
-      <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-      <span aria-hidden="true">/</span>
-      <a href={buildGenresIndexUrl(lang)}>{t(lang, "pages.genres")}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{genre.data.name}</span>
-    </nav>
+  <BufferFrame
+    as="article"
+    className="editor-taxonomy-detail editor-genre-detail"
+    attributes={{ "data-editor-genre-detail": true }}
+    breadcrumbs={{
+      items: [
+        { label: t(lang, "pages.home"), url: `/${lang}/` },
+        { label: t(lang, "pages.genres"), url: buildGenresIndexUrl(lang) },
+        { label: genre.data.name },
+      ],
+      ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+      pagefindIgnore: true,
+    }}
+  >
     <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
       {pageTitle}
     </span>
@@ -126,5 +132,5 @@ const itemListSchema = generateItemListSchema(
       basePath={basePath}
       indexPagination
     />
-  </article>
+  </BufferFrame>
 </EditorShell>

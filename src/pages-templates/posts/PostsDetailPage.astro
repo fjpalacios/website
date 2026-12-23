@@ -9,7 +9,7 @@
  * NOTE: This template is ONLY for the "posts" collection.
  * Books and tutorials have their own detail pages.
  */
-
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Share from "@components/Share.astro";
 import { buildPostsArticleHead } from "@components/shell/editorHead";
 import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
@@ -86,7 +86,7 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
   translationSlug={post.i18n}
   extraJsonLd={articleSchema}
 >
-  <div class="editor-publication-article" data-editor-publication-article>
+  <BufferFrame className="editor-publication-article" attributes={{ "data-editor-publication-article": true }}>
     <EditorPublicationMasthead
       title={post.title}
       excerpt={post.excerpt}
@@ -114,5 +114,5 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
       </dl>
     </section>
     <Share title={post.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
-  </div>
+  </BufferFrame>
 </EditorShell>

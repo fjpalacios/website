@@ -1,8 +1,6 @@
 @use "../design/editor-reading";
-@use "./editor-publications-frame" as frame;
 
 .editor-feeds {
-  @include frame.frame;
   color: var(--editor-foreground);
   font-family: var(--editor-font);
   line-height: 1.65;

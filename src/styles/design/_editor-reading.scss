@@ -1,3 +1,10 @@
+// Page titles share one scale whether or not they carry a marker.
+@mixin page-heading {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.3;
+}
+
 @mixin measure {
   max-inline-size: 84ch;
 }
@@ -67,7 +74,7 @@
 }
 
 @mixin textual-links {
-  a[href]:not(:has(img, svg)) {
+  a[href]:not(:has(img, svg)):not(.breadcrumbs__link) {
     color: var(--editor-accent);
     text-decoration-line: underline;
     text-decoration-color: currentColor;

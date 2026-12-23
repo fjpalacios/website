@@ -1,4 +1,5 @@
 ---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
 import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
@@ -49,23 +50,21 @@ const slugField =
         : "series_slug";
 ---
 
-<article
-  class:list={[`editor-${kind}`, "editor-taxonomy-index"]}
-  data-editor-taxonomy-index={kind}
-  data-editor-publishers-index={kind === "publishers" ? true : undefined}
-  data-editor-series-index={kind === "series" ? true : undefined}
-  data-editor-challenges-index={kind === "challenges" ? true : undefined}
+<BufferFrame
+  as="article"
+  className={`editor-${kind} editor-taxonomy-index`}
+  attributes={{
+    "data-editor-taxonomy-index": kind,
+    "data-editor-publishers-index": kind === "publishers" ? true : undefined,
+    "data-editor-series-index": kind === "series" ? true : undefined,
+    "data-editor-challenges-index": kind === "challenges" ? true : undefined,
+  }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+    pagefindIgnore: true,
+  }}
 >
-  <nav
-    class:list={["editor-taxonomy-index__breadcrumbs", kind === "publishers" && "editor-publishers__breadcrumbs"]}
-    aria-label={t(lang, "breadcrumbs.ariaLabel")}
-    data-pagefind-ignore
-  >
-    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{title}</span>
-  </nav>
-
   <header class:list={["editor-taxonomy-index__header", kind === "publishers" && "editor-publishers__header"]}>
     <h1>{title}</h1>
     {itemsWithContent.length > 0 && <p data-pagefind-ignore>{intro}</p>}
@@ -98,7 +97,7 @@ const slugField =
       <p>{emptyMessage}</p>
     </div>
   )}
-</article>
+</BufferFrame>
 <style lang="scss" is:global>
   @use "@/styles/components/editor-taxonomy-index";
 </style>

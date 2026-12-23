@@ -1,10 +1,11 @@
 @use "../variables" as vars;
 @use "../design/editor-reading" as editor-reading;
-@use "./editor-publications-frame" as frame;
 @use "./code-block-layout" as code-layout;
 
 .editor-tutorial-reading {
-  @include frame.frame;
+  // The shell buffer carries a 2px focus border on tutorial pages; the
+  // frame top padding absorbs it so the breadcrumb aligns with the
+  // other framed pages.
   padding-block-start: 22px;
   min-inline-size: 0;
   color: var(--editor-foreground);
@@ -69,14 +70,6 @@
     min-inline-size: 0;
     color: inherit;
     text-underline-offset: 2px;
-    overflow-wrap: anywhere;
-  }
-}
-
-.editor-tutorial-masthead__breadcrumbs {
-  @include frame.breadcrumbs;
-
-  span:last-child {
     overflow-wrap: anywhere;
   }
 }
@@ -417,14 +410,6 @@ body.light .editor-publication-article__body.editor-tutorial-reading__body {
       outline: 2px solid var(--editor-focus);
       outline-offset: 2px;
     }
-  }
-}
-
-@media (pointer: coarse) {
-  .editor-tutorial-masthead__breadcrumbs a {
-    display: inline-flex;
-    min-block-size: 44px;
-    align-items: flex-start;
   }
 }
 

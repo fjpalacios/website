@@ -1,5 +1,7 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
 import { getCollection } from "astro:content";
 
 import { buildSiteHead } from "@/components/shell/editorHead";
@@ -179,35 +181,22 @@ const sections: ShelfSection[] = [
   activeFile={lang === "es" ? "estanteria.md" : "shelf.md"}
   hasTargetContent={true}
 >
-  <article class="editor-book-shelf" data-editor-book-shelf>
-    <nav class="editor-book-shelf__breadcrumbs" aria-label="Breadcrumb">
-      {breadcrumbs.map((crumb, index) => (
-        <>
-          {index > 0 && <span aria-hidden="true">/</span>}
-          {crumb.url ? <a href={crumb.url}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
-        </>
-      ))}
-    </nav>
+  <BufferFrame
+    as="article"
+    className="editor-book-shelf"
+    attributes={{ "data-editor-book-shelf": true }}
+    breadcrumbs={{ items: breadcrumbs, ariaLabel: t(lang, "breadcrumbs.ariaLabel") }}
+  >
     <Heading level={1}>{title}</Heading>
 
-    <div class="editor-book-shelf__frontmatter" aria-label={title}>
-      <span aria-hidden="true">---</span>
-      <dl>
-        <div>
-          <dt>{t(lang, "shelf.physical")}</dt>
-          <dd>{totalPhysical}</dd>
-        </div>
-        <div>
-          <dt>{t(lang, "shelf.digital")}</dt>
-          <dd>{totalDigital}</dd>
-        </div>
-        <div>
-          <dt>{t(lang, "shelf.total")}</dt>
-          <dd>{totalBooks}</dd>
-        </div>
-      </dl>
-      <span aria-hidden="true">---</span>
-    </div>
+    <Frontmatter
+      ariaLabel={title}
+      items={[
+        { label: t(lang, "shelf.physical"), value: totalPhysical },
+        { label: t(lang, "shelf.digital"), value: totalDigital },
+        { label: t(lang, "shelf.total"), value: totalBooks },
+      ]}
+    />
 
     {sections.map((section) => (
       <section class="editor-book-shelf__section" aria-labelledby={`shelf-${section.id}`}>
@@ -239,7 +228,7 @@ const sections: ShelfSection[] = [
         )}
       </section>
     ))}
-  </article>
+  </BufferFrame>
 </EditorShell>
 
 <style is:global lang="scss">

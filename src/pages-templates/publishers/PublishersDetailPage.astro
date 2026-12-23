@@ -9,7 +9,7 @@
  *
  * Used by the unified router for both EN and ES variants.
  */
-
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
 import EditorPublisherBooks from "@components/shell/EditorPublisherBooks.astro";
 import { getAlternateLang } from "@config/languages";
@@ -112,18 +112,20 @@ const itemListSchema = generateItemListSchema(
   translationSlug={translationSlug}
   extraJsonLd={{ "@context": "https://schema.org", "@graph": [itemListSchema, breadcrumbSchema] }}
 >
-  <article class="editor-taxonomy-detail editor-publisher-detail" data-editor-publisher-detail>
-    <nav
-      class="editor-taxonomy-detail__breadcrumbs editor-publisher-detail__breadcrumbs"
-      aria-label={t(lang, "breadcrumbs.ariaLabel")}
-      data-pagefind-ignore
-    >
-      <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-      <span aria-hidden="true">/</span>
-      <a href={buildPublishersIndexUrl(lang)}>{t(lang, "pages.publishers")}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{publisher.data.name}</span>
-    </nav>
+  <BufferFrame
+    as="article"
+    className="editor-taxonomy-detail editor-publisher-detail"
+    attributes={{ "data-editor-publisher-detail": true }}
+    breadcrumbs={{
+      items: [
+        { label: t(lang, "pages.home"), url: `/${lang}/` },
+        { label: t(lang, "pages.publishers"), url: buildPublishersIndexUrl(lang) },
+        { label: publisher.data.name },
+      ],
+      ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+      pagefindIgnore: true,
+    }}
+  >
     <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
       {pageTitle}
     </span>
@@ -140,5 +142,5 @@ const itemListSchema = generateItemListSchema(
       totalPages={totalPages}
       basePath={basePath}
     />
-  </article>
+  </BufferFrame>
 </EditorShell>

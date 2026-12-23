@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
 import { t } from "@locales";
 import { formatPublicationDate } from "@utils/publicationDates";
 
@@ -20,13 +21,15 @@ const lessonLabel =
   order === undefined ? undefined : t(lang, "editorPublications.tutorialOrderOnly", { order: String(order) });
 ---
 
-<nav class="editor-tutorial-masthead__breadcrumbs" data-pagefind-ignore aria-label={t(lang, "breadcrumbs.ariaLabel")}>
-  <a href={`/${lang}`}>{t(lang, "pages.home")}</a>
-  <span aria-hidden="true">/</span>
-  <a href={indexUrl}>{t(lang, "pages.tutorials")}</a>
-  <span aria-hidden="true">/</span>
-  <span aria-current="page">{title}</span>
-</nav>
+<Breadcrumbs
+  items={[
+    { label: t(lang, "pages.home"), url: `/${lang}` },
+    { label: t(lang, "pages.tutorials"), url: indexUrl },
+    { label: title },
+  ]}
+  ariaLabel={t(lang, "breadcrumbs.ariaLabel")}
+  pagefindIgnore
+/>
 
 <header class="editor-tutorial-masthead">
   <h1 data-pagefind-meta="title">{title}</h1>

@@ -1,4 +1,5 @@
 ---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import { getCollection } from "astro:content";
 
 import BookStatsContainer from "@/components/blog/BookStatsContainer.astro";
@@ -75,20 +76,17 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
   activeFile={lang === "es" ? "estadisticas.md" : "stats.md"}
   hasTargetContent={hasAlternateContent}
 >
-  <article class="editor-book-stats" data-editor-book-stats>
-    <nav class="editor-book-stats__breadcrumbs" aria-label="Breadcrumb">
-      {breadcrumbs.map((crumb, index) => (
-        <>
-          {index > 0 && <span aria-hidden="true">/</span>}
-          {crumb.url ? <a href={crumb.url}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
-        </>
-      ))}
-    </nav>
+  <BufferFrame
+    as="article"
+    className="editor-book-stats"
+    attributes={{ "data-editor-book-stats": true }}
+    breadcrumbs={{ items: breadcrumbs, ariaLabel: t(lang, "breadcrumbs.ariaLabel") }}
+  >
     <h1>
       <span aria-hidden="true">#</span> {title}
     </h1>
     <BookStatsContainer {lang} />
-  </article>
+  </BufferFrame>
 </EditorShell>
 
 <style is:global lang="scss">

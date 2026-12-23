@@ -1,4 +1,5 @@
 ---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
 import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
@@ -18,13 +19,16 @@ const countLabels = {
 };
 ---
 
-<article class="editor-authors" data-editor-authors-index>
-  <nav class="editor-authors__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
-    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{title}</span>
-  </nav>
-
+<BufferFrame
+  as="article"
+  className="editor-authors"
+  attributes={{ "data-editor-authors-index": true }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+    pagefindIgnore: true,
+  }}
+>
   <header class="editor-authors__header">
     <h1>{title}</h1>
     {itemsWithContent.length > 0 && <p data-pagefind-ignore>{t(lang, "authorEditor.indexIntro")}</p>}
@@ -51,7 +55,7 @@ const countLabels = {
       <p>{t(lang, "emptyState.authors")}</p>
     </div>
   )}
-</article>
+</BufferFrame>
 <style lang="scss" is:global>
   @use "@/styles/components/editor-authors";
 </style>

@@ -13,7 +13,7 @@ describe("books page locale sources", () => {
     const list = read("src/pages-templates/books/BooksListPage.astro");
     const pagination = read("src/pages-templates/books/BooksPaginationPage.astro");
 
-    expect(index).toContain('aria-label={t(lang, "breadcrumbs.ariaLabel")}');
+    expect(index).toContain('ariaLabel: t(lang, "breadcrumbs.ariaLabel")');
     expect(index).toContain('aria-label={t(lang, "editorBooks.auxAria")}');
     expect(index).toContain('aria-label={t(lang, "pageDescriptions.books")}');
     expect(index).not.toMatch(/aria-label=\{lang ===/);

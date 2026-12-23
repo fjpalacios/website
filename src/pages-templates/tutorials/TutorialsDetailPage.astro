@@ -6,7 +6,7 @@
  * Used by: /en/tutorials/[slug]/ and /es/tutoriales/[slug]/
  * Features: Breadcrumbs, course relationship, categories, cover image, schema.org
  */
-
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Share from "@components/Share.astro";
 import { buildTutorialArticleHead } from "@components/shell/editorHead";
 import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
@@ -125,7 +125,7 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
   translationSlug={tutorial.i18n}
   extraJsonLd={breadcrumbSchema}
 >
-  <div class="editor-tutorial-reading" data-editor-tutorial-reading>
+  <BufferFrame className="editor-tutorial-reading" attributes={{ "data-editor-tutorial-reading": true }}>
     <EditorTutorialMasthead
       title={tutorial.title}
       intro={tutorial.excerpt}
@@ -149,5 +149,5 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
     )}
     <EditorTutorialMetadata lang={lang} order={tutorial.order} course={courseInfo} categories={categoryLinks} />
     <Share title={tutorial.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} editor />
-  </div>
+  </BufferFrame>
 </EditorShell>

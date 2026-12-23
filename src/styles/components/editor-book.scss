@@ -1,7 +1,5 @@
 @use "../variables" as vars;
 @use "../design/editor-reading" as editor-reading;
-@use "./_editor-publications-frame" as publications-frame;
-@use "./editor-books-frame" as books-frame;
 
 // One absolute basis for every `##`/`###`/`####` decoration in the reading buffer: the
 // shell's 18px `##` title, never the heading that carries the marker. That keeps the
@@ -19,16 +17,7 @@
 .editor-book {
   display: grid;
   gap: 0;
-  @include books-frame.frame;
   font-size: 13px;
-
-  &__breadcrumbs {
-    @include publications-frame.breadcrumbs;
-
-    a[href]:not(:has(img, svg)):not([aria-current]):hover {
-      background-color: transparent;
-    }
-  }
 
   &__masthead {
     display: grid;
@@ -37,7 +26,7 @@
     border-block-end: 1px solid var(--editor-rule);
 
     h1 {
-      @include books-frame.page-heading;
+      @include editor-reading.page-heading;
       overflow-wrap: anywhere;
     }
   }
@@ -352,15 +341,11 @@
   .editor-book {
     font-size: 12px;
 
-    &__breadcrumbs {
-      margin-block-end: 14px;
-    }
-
     &__masthead {
       padding-block-end: 18px;
 
       h1 {
-        @include books-frame.page-heading;
+        @include editor-reading.page-heading;
       }
     }
 

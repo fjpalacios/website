@@ -1,4 +1,5 @@
 ---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import EditorCourseLesson from "@components/shell/EditorCourseLesson.astro";
 import { t } from "@locales";
 import type { CourseLessonGroup } from "@utils/courseLessons";
@@ -14,12 +15,16 @@ const { groups, lang } = Astro.props;
 const title = t(lang, "pages.courses");
 ---
 
-<article class="editor-courses" data-editor-courses-catalog>
-  <nav class="editor-courses__breadcrumbs" data-pagefind-ignore aria-label={t(lang, "breadcrumbs.ariaLabel")}>
-    <a href={`/${lang}/`}>{t(lang, "pages.home")}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{title}</span>
-  </nav>
+<BufferFrame
+  as="article"
+  className="editor-courses"
+  attributes={{ "data-editor-courses-catalog": true }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+    pagefindIgnore: true,
+  }}
+>
   <header class="editor-courses__header">
     <h1>{title}</h1>
     <p>{t(lang, "courseEditor.catalogIntro")}</p>
@@ -52,7 +57,7 @@ const title = t(lang, "pages.courses");
   ) : (
     <p class="editor-courses__empty">{t(lang, "emptyState.courses")}</p>
   )}
-</article>
+</BufferFrame>
 <style lang="scss" is:global>
   @use "@/styles/components/editor-courses";
 </style>

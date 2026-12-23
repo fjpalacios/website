@@ -1,28 +1,14 @@
 @use "../design/tokens" as editor;
 @use "../design/editor-reading";
 @use "../variables" as vars;
-@use "./editor-publications-frame" as frame;
 
 .editor-about {
-  @include frame.frame;
   display: grid;
   gap: 0;
   min-inline-size: 0;
   color: var(--editor-foreground);
   font-family: editor.$font;
   line-height: editor.$body-leading;
-
-  &__breadcrumbs {
-    @include frame.breadcrumbs;
-
-    a {
-      text-underline-offset: 3px;
-    }
-
-    span:last-child {
-      overflow-wrap: anywhere;
-    }
-  }
 
   > h1,
   h2,
@@ -96,10 +82,6 @@
     &__breadcrumbs,
     > h1 {
       grid-column: 1 / -1;
-    }
-
-    &__breadcrumbs {
-      line-height: 1.5;
     }
 
     &__section {

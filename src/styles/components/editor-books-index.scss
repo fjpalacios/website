@@ -1,14 +1,9 @@
 @use "../mixins" as mixins;
 @use "../variables" as vars;
-@use "./editor-books-frame" as books-frame;
+@use "../design/editor-reading" as editor-reading;
 
 .editor-books-index {
-  @include books-frame.frame;
   color: var(--editor-foreground);
-
-  &__breadcrumbs {
-    @include books-frame.breadcrumbs;
-  }
 
   &__header {
     position: relative;
@@ -16,7 +11,7 @@
   }
 
   h1 {
-    @include books-frame.page-heading;
+    @include editor-reading.page-heading;
   }
 
   &__aux {

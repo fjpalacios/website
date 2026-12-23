@@ -1,5 +1,6 @@
 ---
 import ConsentBanner from "@components/ConsentBanner.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import { buildArticleAlternates, buildSiteHead } from "@components/shell/editorHead";
 import { getAlternateLang } from "@config/languages";
 import EditorShell from "@layouts/EditorShell.astro";
@@ -56,7 +57,7 @@ const updatedDate = getPublicationDateDisplay(new Date(lastUpdated), lang);
   hasTargetContent={true}
   inlineConsentInPage={true}
 >
-  <article class="editor-publication-article editor-privacy">
+  <BufferFrame as="article" className="editor-publication-article editor-privacy">
     <header class="editor-publication-masthead">
       <div class="editor-publication-masthead__title-measure">
         <h1>{title}</h1>
@@ -106,7 +107,7 @@ const updatedDate = getPublicationDateDisplay(new Date(lastUpdated), lang);
         .
       </p>
     </div>
-  </article>
+  </BufferFrame>
 </EditorShell>
 
 <style lang="scss" is:global>

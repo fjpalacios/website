@@ -1,4 +1,5 @@
 ---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TaxonomyListGrouped from "@components/TaxonomyListGrouped.astro";
 import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
@@ -15,13 +16,15 @@ const homeLabel = t(lang, "pages.home");
 const title = t(lang, "pages.categories");
 ---
 
-<div class="editor-categories-index" data-editor-categories-index>
-  <nav class="editor-categories-index__breadcrumbs" aria-label={t(lang, "breadcrumbs.ariaLabel")} data-pagefind-ignore>
-    <a href={`/${lang}`}>{homeLabel}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{title}</span>
-  </nav>
-
+<BufferFrame
+  className="editor-categories-index"
+  attributes={{ "data-editor-categories-index": true }}
+  breadcrumbs={{
+    items: [{ label: homeLabel, url: `/${lang}` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+    pagefindIgnore: true,
+  }}
+>
   <header class="editor-categories-index__header">
     <h1>{title}</h1>
     <p class="editor-categories-index__intro" data-pagefind-ignore data-editor-categories-intro>
@@ -38,4 +41,4 @@ const title = t(lang, "pages.categories");
       slugField="category_slug"
     />
   </section>
-</div>
+</BufferFrame>
