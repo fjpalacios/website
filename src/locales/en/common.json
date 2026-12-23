@@ -1,6 +1,5 @@
 {
   "title": "Francisco Javier Palacios Pérez",
-  "titleAbbreviated": "Fco. Javier Palacios Pérez",
   "subtitle": "Software Developer",
   "metaData": {
     "url": "https://fjp.es",
@@ -325,9 +324,6 @@
     "watchOnYouTube": "Watch on YouTube"
   },
   "footer": {
-    "navigation": "Site navigation",
-    "allRightsReserved": "All rights reserved",
-    "builtWith": "Built with",
     "privacy": "Privacy policy"
   },
   "privacy": {

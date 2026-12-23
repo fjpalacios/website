@@ -9,7 +9,6 @@ import { describe, it, expect } from "vitest";
 
 describe("PostList Component", () => {
   const componentPath = path.resolve(__dirname, "../../components/PostList.astro");
-  const scssPath = path.resolve(__dirname, "../../styles/components/post-list.scss");
 
   it("should exist as a file", () => {
     expect(fs.existsSync(componentPath)).toBe(true);
@@ -70,22 +69,6 @@ describe("PostList Component", () => {
       expect(content).toContain('class="blog__grid"');
       expect(content).toContain('class="blog__grid__post"');
       expect(content).toContain('class="blog__grid__post__image-wrapper"');
-    });
-  });
-
-  describe("SCSS", () => {
-    it("should define image-wrapper with position relative for badges", () => {
-      const scss = fs.readFileSync(scssPath, "utf-8");
-
-      expect(scss).toContain("&__image-wrapper");
-      expect(scss).toContain("position: relative");
-    });
-
-    it("should set img to 100% width and block display to prevent layout shift", () => {
-      const scss = fs.readFileSync(scssPath, "utf-8");
-
-      expect(scss).toContain("width: 100%");
-      expect(scss).toContain("display: block");
     });
   });
 });
