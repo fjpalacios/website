@@ -4,7 +4,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const NOT_FOUND_PATH = path.resolve(__dirname, "../../pages/404.astro");
-const SCSS_PATH = path.resolve(__dirname, "../../styles/components/editor-not-found.scss");
+const TEMPLATE_PATH = path.resolve(__dirname, "../../templates/not-found/NotFound.astro");
+const CSS_PATH = path.resolve(__dirname, "../../templates/not-found/not-found.css");
 const SPANISH_LOCALE_PATH = path.resolve(__dirname, "../../locales/es/common.json");
 const ENGLISH_LOCALE_PATH = path.resolve(__dirname, "../../locales/en/common.json");
 
@@ -15,7 +16,8 @@ describe("404 editor shell contract", () => {
     expect(source).toContain('import EditorShell from "@/layouts/EditorShell.astro"');
     expect(source).not.toContain('import Layout from "@layouts/Layout.astro"');
     expect(source).toContain('activeFile="404.md"');
-    expect(source).toContain("data-editor-not-found");
+    expect(source).toContain("NotFound");
+    expect(fs.readFileSync(TEMPLATE_PATH, "utf8")).toContain("data-editor-not-found");
   });
 
   it("publishes a noindex head without hreflang alternates", () => {
@@ -26,7 +28,7 @@ describe("404 editor shell contract", () => {
   });
 
   it("keeps the countdown cancellable and off under reduced motion", () => {
-    const source = fs.readFileSync(NOT_FOUND_PATH, "utf8");
+    const source = fs.readFileSync(TEMPLATE_PATH, "utf8");
 
     expect(source).toContain('t(lang, "notFound.cancelRedirect")');
     expect(source).toContain("prefers-reduced-motion");
@@ -34,12 +36,20 @@ describe("404 editor shell contract", () => {
   });
 
   it("styles the buffer with editor tokens only", () => {
-    const scss = fs.readFileSync(SCSS_PATH, "utf8");
+    const css = fs.readFileSync(CSS_PATH, "utf8");
 
-    expect(scss).toContain("var(--editor-");
-    expect(scss).not.toContain("!important");
-    expect(scss).not.toContain("var(--color-");
-    expect(scss).not.toContain("linear-gradient");
+    expect(css).toContain("var(--editor-");
+    expect(css).not.toContain("!important");
+    expect(css).not.toContain("var(--color-");
+    expect(css).not.toContain("linear-gradient");
+  });
+
+  it("composes the buffer from the heading, link, button and badge atoms", () => {
+    const source = fs.readFileSync(TEMPLATE_PATH, "utf8");
+
+    for (const atom of ["heading/Heading", "link/Link", "button/Button", "badge/Badge"]) {
+      expect(source).toContain(`@components/atoms/${atom}.astro`);
+    }
   });
 
   it("localizes the cancel action in both languages", () => {

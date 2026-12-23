@@ -245,7 +245,6 @@ const ALLOWED_LEGACY_STYLE_IMPORTS: string[] = [
   "src/pages-templates/static/AboutPage.astro -> src/styles/components/editor-about.scss",
   "src/pages-templates/static/FeedsPage.astro -> src/styles/components/editor-feeds.scss",
   "src/pages-templates/static/PrivacyPage.astro -> src/styles/components/privacy.scss",
-  "src/pages/404.astro -> src/styles/components/editor-not-found.scss",
 ];
 
 describe("stylelint guardrails", () => {

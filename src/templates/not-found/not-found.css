@@ -1,0 +1,103 @@
+@layer templates {
+  .not-found {
+    max-inline-size: var(--measure-frame);
+    margin-inline: auto;
+    padding-block: var(--space-24) var(--space-56);
+    padding-inline: var(--space-32);
+    color: var(--editor-foreground);
+    font-size: var(--text-14);
+    line-height: var(--leading-relaxed);
+  }
+
+  @media (max-width: 767px) {
+    .not-found {
+      padding-block: var(--space-16) var(--space-72);
+      padding-inline: var(--space-16);
+    }
+  }
+
+  .not-found__breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    margin-block-end: var(--space-8);
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+  }
+
+  .not-found__subtitle {
+    margin-block: var(--space-12) 0;
+    font-size: var(--text-20);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+  }
+
+  /* The missing file reads as one diagnostic block: code, path and the
+     plain-language explanation together, at reading measure instead of
+     stretched across the whole frame. */
+  .not-found__diagnostic {
+    max-inline-size: var(--measure-narrow);
+    margin-block-start: var(--space-32);
+    padding-block: var(--space-16);
+    padding-inline: var(--space-20);
+    border: var(--border-width) solid var(--editor-rule);
+    border-inline-start: var(--border-width-strong) solid var(--editor-accent);
+    background: var(--editor-surface);
+  }
+
+  .not-found__error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+  }
+
+  .not-found__path {
+    color: var(--editor-accent);
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .not-found__message {
+    margin-block: var(--space-12) 0;
+  }
+
+  .not-found__actions {
+    margin-block: var(--space-24) 0;
+  }
+
+  .not-found__redirect {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-16);
+    margin-block: var(--space-16) 0;
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+  }
+
+  .not-found__redirect[hidden] {
+    display: none;
+  }
+
+  .not-found__prompt {
+    margin-inline-end: var(--space-8);
+    color: var(--editor-accent);
+    font-weight: var(--weight-bold);
+  }
+
+  /* Tildes past the end of the buffer, as Vim draws them. */
+  .not-found__eof {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-start: var(--space-40);
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+    line-height: var(--leading-snug);
+    user-select: none;
+  }
+}
