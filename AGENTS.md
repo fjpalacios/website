@@ -158,6 +158,16 @@ templates;` is declared once, in `tokens.css`. Every component
 - Unit tests live in `src/__tests__/`, mirroring `src/` structure.
 - E2E specs in `e2e/`. Two projects in `playwright.config.ts`: `chromium` runs every spec except the visual-regression, bookshelf and dev-server-routing specs; `visual-regression` runs `visual-regression.spec.ts` and `bookshelf.spec.ts`. `dev-server-routing.spec.ts` only runs against `astro dev`, through `playwright.dev-server.config.ts` (`bun run test:e2e:dev-server`).
 - There is no per-device project matrix — responsive assertions live inside individual specs that set their own viewport (for example `shell.spec.ts` at 320px and 1440px, `accessibility.spec.ts` at 375x667).
+- Visual snapshots are only comparable when fonts and browser match the ones that produced them, so CI runs the `visual-regression` project in the official Playwright image pinned to the `@playwright/test` version (`mcr.microsoft.com/playwright:v1.66.1-noble`); bump the image and the package together. Regenerate snapshots in that image, never on the host, where font drift bakes into the PNGs:
+
+  ```bash
+  docker run --rm --ipc=host -v "$PWD":/work -v "$HOME/.bun/bin/bun":/usr/local/bin/bun:ro -w /work -e CI=1 \
+    mcr.microsoft.com/playwright:v1.66.1-noble \
+    bash -lc "bun install --frozen-lockfile && bun run build && bun x playwright test --project=visual-regression --update-snapshots"
+  ```
+
+  Look at every regenerated PNG before committing it: updating snapshots blesses the current render, broken or not. On the host the visual project may fail on font differences alone; that is expected and not a reason to update snapshots there.
+
 - `astro:content` is mocked via `src/__mocks__/astro-content.ts` — check it before writing content-related tests.
 - Test environment: `happy-dom` (configured in `vitest.config.ts`).
 
