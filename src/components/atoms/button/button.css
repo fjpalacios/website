@@ -1,4 +1,7 @@
 @layer atoms {
+  /* One button system: primary carries the accent fill, secondary the
+     ruled surface, ghost no fill at all. Every variant keeps the same
+     target, padding and focus ring, so dialog actions line up. */
   .button {
     display: inline-flex;
     min-block-size: var(--target-min);
@@ -8,6 +11,7 @@
     padding-block: var(--space-8);
     padding-inline: var(--space-12);
     border: var(--border-width) solid var(--editor-rule);
+    border-radius: var(--radius-none);
     background: var(--editor-surface);
     color: var(--editor-foreground);
     font: inherit;
@@ -20,6 +24,34 @@
   .button:hover {
     background: var(--editor-tint);
     color: var(--editor-accent);
+  }
+
+  .button--primary {
+    border-color: var(--editor-accent);
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+    font-weight: var(--weight-bold);
+  }
+
+  .button--primary:hover {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  .button--secondary {
+    background: var(--editor-surface);
+    color: var(--editor-foreground);
+  }
+
+  .button--ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--editor-muted);
+  }
+
+  .button--ghost:hover {
+    background: var(--editor-tint);
+    color: var(--editor-foreground);
   }
 
   .button:focus-visible {

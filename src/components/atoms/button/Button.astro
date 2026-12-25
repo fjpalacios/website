@@ -2,16 +2,42 @@
 import "./button.css";
 
 interface Props {
+  variant?: "primary" | "secondary" | "ghost";
   type?: "button" | "submit";
   id?: string;
   hidden?: boolean;
+  disabled?: boolean;
+  autofocus?: boolean;
   ariaLabel?: string;
+  ariaLabelledby?: string;
+  ariaPressed?: boolean;
   className?: string;
 }
 
-const { type = "button", id, hidden = false, ariaLabel, className } = Astro.props;
+const {
+  variant = "secondary",
+  type = "button",
+  id,
+  hidden = false,
+  disabled = false,
+  autofocus = false,
+  ariaLabel,
+  ariaLabelledby,
+  ariaPressed,
+  className,
+} = Astro.props;
 ---
 
-<button class:list={["button", className]} {type} {id} {hidden} aria-label={ariaLabel}>
+<button
+  class:list={["button", `button--${variant}`, className]}
+  {type}
+  {id}
+  {hidden}
+  {disabled}
+  {autofocus}
+  aria-label={ariaLabel}
+  aria-labelledby={ariaLabelledby}
+  aria-pressed={ariaPressed}
+>
   <slot />
 </button>

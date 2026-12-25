@@ -1,0 +1,86 @@
+@layer molecules {
+  /* The one editor dialog language: accent-ruled surface, title and
+     ghost close in the header. Owners
+     place and size the frame; everything inside it reads the same. */
+  .editor-dialog {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-20);
+    border: var(--border-width) solid var(--editor-accent);
+    border-radius: var(--radius-none);
+    background: var(--editor-surface);
+    color: var(--editor-foreground);
+    box-shadow: none;
+    font-family: var(--editor-font);
+    font-size: var(--text-14);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-relaxed);
+    color-scheme: var(--editor-color-scheme);
+    scrollbar-width: thin;
+    scrollbar-color: var(--editor-accent) var(--editor-surface);
+  }
+
+  /* The flex frame above would otherwise show a closed native dialog. */
+  .editor-dialog--native {
+    display: none;
+  }
+
+  .editor-dialog--native[open] {
+    display: flex;
+  }
+
+  /* A dialog is screen chrome; it never prints over the page. */
+  @media print {
+    .editor-dialog,
+    .editor-dialog--native[open] {
+      display: none;
+    }
+  }
+
+  .editor-dialog::backdrop {
+    background: var(--editor-backdrop);
+  }
+
+  .editor-dialog::-webkit-scrollbar {
+    inline-size: var(--space-8);
+  }
+
+  .editor-dialog::-webkit-scrollbar-track {
+    background: var(--editor-surface);
+  }
+
+  .editor-dialog::-webkit-scrollbar-thumb {
+    background: var(--editor-accent);
+  }
+
+  .editor-dialog__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    margin-block-end: var(--space-12);
+  }
+
+  .editor-dialog__title {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-relaxed);
+  }
+
+  .editor-dialog__close-form {
+    display: flex;
+    flex: none;
+    margin: 0;
+  }
+
+  .editor-dialog__close {
+    flex: none;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+    padding: 0;
+  }
+}
