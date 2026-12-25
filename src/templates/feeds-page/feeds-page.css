@@ -1,0 +1,120 @@
+@layer templates {
+  .feeds-page {
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    line-height: var(--leading-prose);
+  }
+
+  .feeds-page__title {
+    margin: 0 0 var(--space-8);
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  /* The marker sits at 68% of the 18px section scale, as every
+     editor heading marker does. */
+  .feeds-page__title::before {
+    content: "# " / "";
+    color: var(--editor-accent);
+    font-family: inherit;
+    font-size: calc(var(--text-18) * 0.68);
+    font-weight: var(--weight-bold);
+    line-height: calc(var(--text-18) * 0.68 * 1.1);
+    vertical-align: baseline;
+  }
+
+  .feeds-page__list {
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-20);
+  }
+
+  .feeds-page__item {
+    padding-block: var(--space-12);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .feeds-page__item:first-child {
+    padding-block-start: var(--space-36);
+  }
+
+  .feeds-page__item-title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .feeds-page__item-title::before {
+    content: "## " / "";
+    color: var(--editor-accent);
+    font-family: inherit;
+    font-size: calc(var(--text-18) * 0.68);
+    font-weight: var(--weight-bold);
+    line-height: calc(var(--text-18) * 0.68 * 1.1);
+    vertical-align: baseline;
+  }
+
+  .feeds-page__item-description {
+    margin: 0 0 var(--space-8);
+    color: var(--editor-muted);
+    line-height: var(--leading-prose);
+  }
+
+  .feeds-page__item-link {
+    display: inline-flex;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+    border: var(--border-width) solid var(--editor-rule);
+    background: transparent;
+    color: var(--editor-accent);
+    text-decoration-line: none;
+  }
+
+  .feeds-page__item-link:hover {
+    background-color: var(--editor-tint);
+  }
+
+  .feeds-page__item-link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .feeds-page__item-icon {
+    inline-size: var(--space-14);
+    block-size: var(--space-14);
+  }
+
+  .feeds-page__information {
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-28);
+    padding-block-start: var(--space-16);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .feeds-page__information-title {
+    margin: 0 0 var(--space-8);
+    font-size: var(--text-16);
+    line-height: var(--leading-normal);
+  }
+
+  .feeds-page__information-title::before {
+    content: "## " / "";
+    color: var(--editor-accent);
+    font-family: inherit;
+    font-size: calc(var(--text-18) * 0.68);
+    font-weight: var(--weight-bold);
+    line-height: calc(var(--text-18) * 0.68 * 1.1);
+    vertical-align: baseline;
+  }
+
+  /* Rendered prose paragraphs carry no margin of their own. */
+  .feeds-page > div p,
+  .feeds-page__information p {
+    margin: 0;
+  }
+}

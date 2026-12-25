@@ -10,8 +10,8 @@ const read = (path: string): string => readFileSync(join(process.cwd(), path), "
 describe("books page locale sources", () => {
   it("uses existing localized accessibility and description strings on index pages", () => {
     const index = read("src/components/organisms/editor-books-index/EditorBooksIndex.astro");
-    const list = read("src/pages-templates/books/BooksListPage.astro");
-    const pagination = read("src/pages-templates/books/BooksPaginationPage.astro");
+    const list = read("src/templates/books-list-page/BooksListPage.astro");
+    const pagination = read("src/templates/books-pagination-page/BooksPaginationPage.astro");
 
     expect(index).toContain('ariaLabel: t(lang, "breadcrumbs.ariaLabel")');
     expect(index).toContain('aria-label={t(lang, "editorBooks.auxAria")}');
@@ -24,7 +24,7 @@ describe("books page locale sources", () => {
   });
 
   it("sources all book detail labels and review date phrasing from locale keys", () => {
-    const detail = read("src/pages-templates/books/BooksDetailPage.astro");
+    const detail = read("src/templates/books-detail-page/BooksDetailPage.astro");
     for (const key of ["authorMale", "authorFemale", "review", "metadata", "serie", "editions", "reviewPublishedOn"]) {
       expect(detail).toContain(`"bookDetail.${key}"`);
     }

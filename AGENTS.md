@@ -46,12 +46,11 @@ src/
 │   ├── organisms/
 │   ├── blog/ shell/     # Legacy component groups
 │   └── *.astro          # Legacy root components
-├── templates/           # Page templates (same colocation rule)
+├── templates/           # Page templates, one kebab folder each (same colocation rule)
 ├── content/             # MDX collections: books, authors, posts, tutorials…
 │   └── config.ts        # Zod schemas for all collections
 ├── layouts/             # Page layouts (EditorLayout owns the document)
 ├── pages/               # Routes — [lang]/[...route].astro (dynamic bilingual)
-├── pages-templates/     # Legacy page templates
 ├── styles/
 │   ├── tokens.css       # Design tokens (pure CSS) + the @layer order
 │   ├── base.css         # Document base (reset, font, shell document)

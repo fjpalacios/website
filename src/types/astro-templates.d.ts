@@ -1,124 +1,124 @@
-declare module "@/pages-templates/authors/AuthorsDetailPage.astro" {
+declare module "@/templates/authors-detail-page/AuthorsDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/authors/AuthorsListPage.astro" {
+declare module "@/templates/authors-list-page/AuthorsListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/books/BooksDetailPage.astro" {
+declare module "@/templates/books-detail-page/BooksDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/books/BooksListPage.astro" {
+declare module "@/templates/books-list-page/BooksListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/books/BooksPaginationPage.astro" {
+declare module "@/templates/books-pagination-page/BooksPaginationPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/categories/CategoriesDetailPage.astro" {
+declare module "@/templates/categories-detail-page/CategoriesDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/categories/CategoriesListPage.astro" {
+declare module "@/templates/categories-list-page/CategoriesListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/challenges/ChallengesDetailPage.astro" {
+declare module "@/templates/challenges-detail-page/ChallengesDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/challenges/ChallengesListPage.astro" {
+declare module "@/templates/challenges-list-page/ChallengesListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/courses/CoursesDetailPage.astro" {
+declare module "@/templates/courses-detail-page/CoursesDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/courses/CoursesListPage.astro" {
+declare module "@/templates/courses-list-page/CoursesListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/genres/GenresDetailPage.astro" {
+declare module "@/templates/genres-detail-page/GenresDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/genres/GenresListPage.astro" {
+declare module "@/templates/genres-list-page/GenresListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/posts/PostsDetailPage.astro" {
+declare module "@/templates/posts-detail-page/PostsDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/posts/PostsListPage.astro" {
+declare module "@/templates/posts-list-page/PostsListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/posts/PostsPaginationPage.astro" {
+declare module "@/templates/posts-pagination-page/PostsPaginationPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/publishers/PublishersDetailPage.astro" {
+declare module "@/templates/publishers-detail-page/PublishersDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/publishers/PublishersListPage.astro" {
+declare module "@/templates/publishers-list-page/PublishersListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/series/SeriesDetailPage.astro" {
+declare module "@/templates/series-detail-page/SeriesDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/series/SeriesListPage.astro" {
+declare module "@/templates/series-list-page/SeriesListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/static/AboutPage.astro" {
+declare module "@/templates/about-page/AboutPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/static/FeedsPage.astro" {
+declare module "@/templates/feeds-page/FeedsPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/tutorials/TutorialsDetailPage.astro" {
+declare module "@/templates/tutorials-detail-page/TutorialsDetailPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/tutorials/TutorialsListPage.astro" {
+declare module "@/templates/tutorials-list-page/TutorialsListPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }
 
-declare module "@/pages-templates/tutorials/TutorialsPaginationPage.astro" {
+declare module "@/templates/tutorials-pagination-page/TutorialsPaginationPage.astro" {
   const component: import("astro").AstroComponentFactory;
   export default component;
 }

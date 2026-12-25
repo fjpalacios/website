@@ -26,7 +26,7 @@ async function frontmatterTotals(page: Page): Promise<number[]> {
 }
 
 async function sectionCounts(page: Page): Promise<number[]> {
-  const headings = await page.locator(".editor-book-shelf__section-heading").allTextContents();
+  const headings = await page.locator(".book-shelf-page__section-heading").allTextContents();
   return headings.map((heading) => {
     const match = heading.match(/\((\d+)\)/);
     if (!match) throw new Error(`Section heading without count: ${heading}`);
@@ -137,7 +137,7 @@ test.describe("bookshelf EN", () => {
   });
 
   test("other-language reviews fold, carry ES text badges and link to Spanish reviews", async ({ page }) => {
-    const fold = page.locator("details.editor-book-shelf__fold");
+    const fold = page.locator("details.book-shelf-page__fold");
     await expect(fold).toHaveCount(1);
     expect(await fold.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
 
@@ -185,7 +185,7 @@ test.describe("bookshelf alignment and overflow", () => {
   test("desktop: title, author, series and badge columns share the same x in every row", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(EN_URL);
-    await page.locator("details.editor-book-shelf__fold summary").click();
+    await page.locator("details.book-shelf-page__fold summary").click();
 
     const geometry = await page.evaluate(() => {
       const rows = [...document.querySelectorAll(".shelf-book-row__book")];
@@ -229,7 +229,7 @@ test.describe("bookshelf alignment and overflow", () => {
 
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(EN_URL);
-    await page.locator("details.editor-book-shelf__fold summary").click();
+    await page.locator("details.book-shelf-page__fold summary").click();
     const geometry = await page.evaluate(() => {
       const rows = [...document.querySelectorAll(".shelf-book-row__book")];
       return rows.map((row) => ({

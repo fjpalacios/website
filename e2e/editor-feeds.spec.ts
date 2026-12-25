@@ -43,7 +43,7 @@ for (const pageSpec of pages) {
     await expect(page.locator("main.editor-shell__buffer h1")).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const [desktopFrame, bufferFrame] = await Promise.all([
-      page.locator(".editor-feeds").boundingBox(),
+      page.locator(".feeds-page").boundingBox(),
       page.locator(".editor-shell__buffer").boundingBox(),
     ]);
     expect(desktopFrame?.width).toBeLessThanOrEqual(1000);
@@ -56,15 +56,15 @@ for (const pageSpec of pages) {
     ).toBeLessThanOrEqual(1);
     if (captures) await page.screenshot({ path: `${captures}/${pageSpec.lang}-1440-dark.png`, fullPage: true });
     await expect(page.locator("main.editor-shell__buffer h2")).toHaveCount(4);
-    const feedItems = page.locator(".feed-item");
+    const feedItems = page.locator(".feeds-page__item");
     await expect(feedItems).toHaveCount(3);
     await expect(feedItems.first()).toHaveCSS("border-block-start-width", "1px");
-    const intro = page.locator(".editor-feeds > .text-area");
+    const intro = page.locator(".feeds-page > .text-area");
     const introBounds = await intro.boundingBox();
     const firstRuleBounds = await feedItems.first().boundingBox();
-    const firstHeadingBounds = await feedItems.first().locator(".feed-item__title").boundingBox();
-    const lastButtonBounds = await feedItems.last().locator(".feed-item__link").boundingBox();
-    const informationRuleBounds = await page.locator(".editor-feeds__information").boundingBox();
+    const firstHeadingBounds = await feedItems.first().locator(".feeds-page__item-title").boundingBox();
+    const lastButtonBounds = await feedItems.last().locator(".feeds-page__item-link").boundingBox();
+    const informationRuleBounds = await page.locator(".feeds-page__information").boundingBox();
     expect(introBounds).not.toBeNull();
     expect(firstRuleBounds).not.toBeNull();
     expect(firstHeadingBounds).not.toBeNull();
@@ -83,18 +83,18 @@ for (const pageSpec of pages) {
     expect(Math.abs(lastButtonToInformationGap - 40)).toBeLessThanOrEqual(2);
     await expect(feedItems.first()).toHaveCSS("padding-block-start", "36px");
     for (const [index, feedItem] of (await feedItems.all()).entries()) {
-      await expect.soft(feedItem.locator(".feed-item__header svg")).toHaveCount(0);
+      await expect.soft(feedItem.locator(".feeds-page__item-header svg")).toHaveCount(0);
       if (index > 0) await expect.soft(feedItem).toHaveCSS("padding-block-start", "12px");
       await expect.soft(feedItem).toHaveCSS("border-block-start-width", "1px");
-      await expect.soft(feedItem.locator(".feed-item__link svg.feed-item__icon-rss")).toHaveCount(1);
+      await expect.soft(feedItem.locator(".feeds-page__item-link svg.feeds-page__item-icon")).toHaveCount(1);
     }
     await expect.soft(feedItems.last()).toHaveCSS("border-block-end-width", "0px");
-    await expect.soft(page.locator(".editor-feeds__information")).toHaveCSS("border-block-start-width", "1px");
+    await expect.soft(page.locator(".feeds-page__information")).toHaveCSS("border-block-start-width", "1px");
     await expect(page.locator(".editor-statusline__status-file:visible")).toHaveText(pageSpec.filename);
     const switcher = page.locator(".editor-shell__language a");
     const translatedPath = pageSpec.lang === "es" ? "/en/feeds" : "/es/feeds";
     await expect(switcher).toHaveAttribute("href", translatedPath);
-    const feedLinks = page.locator("main.editor-shell__buffer .feed-item__link");
+    const feedLinks = page.locator("main.editor-shell__buffer .feeds-page__item-link");
     await expect(feedLinks).toHaveCount(pageSpec.links.length);
     for (const [index, [href, type, label]] of pageSpec.links.entries()) {
       const link = feedLinks.nth(index);
@@ -138,11 +138,11 @@ for (const pageSpec of pages) {
     await expect(page.locator("[data-editor-toolbar]")).toHaveAttribute("data-pagefind-ignore", "");
     await expect(page.locator(".editor-shell__rail")).toHaveAttribute("data-pagefind-ignore", "");
     await expect(page.locator(".editor-shell__buffer")).toHaveAttribute("data-pagefind-body", "");
-    await expect(page.locator(".editor-shell__buffer .feed-item__link")).toHaveCount(3);
+    await expect(page.locator(".editor-shell__buffer .feeds-page__item-link")).toHaveCount(3);
     await expect(page.locator(".editor-shell__buffer")).toContainText(
       pageSpec.lang === "es" ? "¿Qué es RSS?" : "What is RSS?",
     );
-    await expect(page.locator(".editor-feeds__information p")).toHaveText(
+    await expect(page.locator(".feeds-page__information p")).toHaveText(
       pageSpec.lang === "es"
         ? "RSS te permite seguir las novedades de un sitio desde un lector de feeds. Para suscribirte, copia el enlace del feed que te interese y añádelo a tu lector."
         : "RSS lets you follow a site's updates in a feed reader. To subscribe, copy the link to the feed you want and add it to your reader.",
@@ -150,9 +150,9 @@ for (const pageSpec of pages) {
     await page.setViewportSize({ width: 320, height: 844 });
     const mobileIntro = await intro.boundingBox();
     const mobileFirstRule = await feedItems.first().boundingBox();
-    const mobileFirstHeading = await feedItems.first().locator(".feed-item__title").boundingBox();
-    const mobileLastButton = await feedItems.last().locator(".feed-item__link").boundingBox();
-    const mobileInformationRule = await page.locator(".editor-feeds__information").boundingBox();
+    const mobileFirstHeading = await feedItems.first().locator(".feeds-page__item-title").boundingBox();
+    const mobileLastButton = await feedItems.last().locator(".feeds-page__item-link").boundingBox();
+    const mobileInformationRule = await page.locator(".feeds-page__information").boundingBox();
     const mobileIntroToFeedGap = (mobileFirstRule?.y ?? 0) - ((mobileIntro?.y ?? 0) + (mobileIntro?.height ?? 0));
     const mobileRuleToHeadingGap =
       (mobileFirstHeading?.y ?? 0) - ((mobileFirstRule?.y ?? 0) + (mobileFirstRule?.height ? 1 : 0));

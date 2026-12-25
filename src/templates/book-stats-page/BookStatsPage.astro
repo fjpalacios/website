@@ -1,0 +1,95 @@
+---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import EditorBookStats from "@components/organisms/editor-book-stats/EditorBookStats.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import { getCollection } from "astro:content";
+
+import { buildSiteHead } from "@/components/shell/editorHead";
+import { getAlternateLang, type LanguageKey } from "@/config/languages";
+import { t } from "@/locales";
+import { generateBreadcrumbSchema } from "@/utils/breadcrumb";
+import { getContact } from "@/utils/content/contact";
+import { buildIndexUrl } from "@/utils/routes";
+
+import "./book-stats-page.css";
+
+interface Props {
+  lang: LanguageKey;
+}
+
+const { lang } = Astro.props;
+const contact = getContact(lang);
+const title = t(lang, "bookStats.title");
+const metaTitle = `${title} - ${t(lang, "title")}`;
+const description = t(lang, "bookStats.description");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname}`;
+
+// The language selector and hreflang only make sense when the other
+// language actually has books; today every book is in Spanish.
+const allBooks = await getCollection("books");
+const hasBooks = allBooks.some((book) => book.data.language === lang);
+const alternateLang = getAlternateLang(lang);
+const hasAlternateContent = allBooks.some((book) => book.data.language === alternateLang);
+const alternateRoute = lang === "es" ? "books/stats" : "libros/estadisticas";
+const alternateUrl = `${siteUrl}/${alternateLang}/${alternateRoute}/`;
+
+const baseHead = buildSiteHead(lang);
+const head = {
+  ...baseHead,
+  title: metaTitle,
+  description,
+  canonical,
+  robots: hasBooks ? undefined : "noindex, follow",
+  // No hreflang at all until both languages have books: a one-sided
+  // pair is ignored by search engines and contradicts the noindex
+  // empty state, same as the disabled language selector.
+  alternates:
+    hasBooks && hasAlternateContent
+      ? [
+          { hreflang: lang, href: canonical },
+          { hreflang: alternateLang, href: alternateUrl },
+        ]
+      : [],
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: metaTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+
+const breadcrumbs = [
+  { label: t(lang, "pages.home"), url: `/${lang}/` },
+  { label: t(lang, "pages.books"), url: buildIndexUrl("books", lang) },
+  { label: title },
+];
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
+---
+
+<EditorShell
+  {lang}
+  {contact}
+  {head}
+  extraJsonLd={breadcrumbSchema}
+  activeRoute="books"
+  activeFile={lang === "es" ? "estadisticas.md" : "stats.md"}
+  hasTargetContent={hasAlternateContent}
+>
+  <BufferFrame
+    as="article"
+    className="book-stats-page"
+    attributes={{ "data-editor-book-stats": true }}
+    breadcrumbs={{ items: breadcrumbs, ariaLabel: t(lang, "breadcrumbs.ariaLabel") }}
+  >
+    <h1 class="book-stats-page__title">
+      <span class="book-stats-page__marker" aria-hidden="true" data-pagefind-ignore>
+        #
+      </span>{" "}
+      {title}
+    </h1>
+    <EditorBookStats {lang} />
+  </BufferFrame>
+</EditorShell>

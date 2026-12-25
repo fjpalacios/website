@@ -180,7 +180,7 @@ test.describe("Authors editor", () => {
       ).resolves.toBe("none");
       await expect(detail.locator("h2").first()).toHaveText("Biografía");
       await expect(detail.locator("h2").nth(1)).toHaveText("Reseñas");
-      await expect(detail.locator(".editor-author-detail__header p")).toHaveCount(0);
+      await expect(detail.locator(".authors-detail-page__header p")).toHaveCount(0);
       const biography = detail.locator("[data-author-biography]");
       const reviews = detail.locator("[data-author-reviews]");
       await expect(biography).toBeVisible();
@@ -365,7 +365,7 @@ test.describe("Authors editor", () => {
     expect(desktopSpacing.visibleGap).toBeGreaterThanOrEqual(19);
     expect(desktopSpacing.firstLineInset).toBeGreaterThanOrEqual(-5);
     expect(desktopSpacing.firstLineInset).toBeLessThanOrEqual(-3);
-    const desktop = await page.locator(".editor-author-detail__columns").evaluate((element) => {
+    const desktop = await page.locator(".authors-detail-page__columns").evaluate((element) => {
       const biography = element.querySelector("[data-author-biography]")!.getBoundingClientRect();
       const reviews = element.querySelector("[data-author-reviews]")!.getBoundingClientRect();
       return {
@@ -387,7 +387,7 @@ test.describe("Authors editor", () => {
     expect(narrowSpacing.firstLineInset).toBeGreaterThanOrEqual(-5);
     expect(narrowSpacing.firstLineInset).toBeLessThanOrEqual(-3);
     const tablet = await page
-      .locator("[data-editor-author-detail] .editor-author-detail__columns")
+      .locator("[data-editor-author-detail] .authors-detail-page__columns")
       .evaluate((element) => {
         const biography = element.querySelector("[data-author-biography]")!.getBoundingClientRect();
         const reviews = element.querySelector("[data-author-reviews]")!.getBoundingClientRect();

@@ -1,0 +1,57 @@
+---
+import EditorAuthorsIndex from "@components/organisms/editor-authors-index/EditorAuthorsIndex.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import { getAlternateLang, getUrlSegment } from "@config/languages";
+import { t } from "@locales";
+import type { CollectionEntry } from "astro:content";
+
+import type { ContactItem } from "@/types/content";
+import type { Language } from "@/utils/routes";
+
+interface Props {
+  lang: Language;
+  itemsWithContent: Array<{ item: CollectionEntry<"authors">; count: number }>;
+  contact: ContactItem[];
+  hasTargetContent: boolean;
+}
+
+const { lang, itemsWithContent, contact, hasTargetContent } = Astro.props;
+const pageTitle = t(lang, "pages.authors");
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
+const description = t(lang, "allAuthors");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const head = {
+  title: fullTitle,
+  description,
+  canonical,
+  alternates: [
+    { hreflang: lang, href: canonical },
+    {
+      hreflang: alternateLang,
+      href: `${siteUrl}/${alternateLang}/${getUrlSegment(alternateLang, "authors")}/`,
+    },
+  ],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="authors"
+  activeFile={lang === "es" ? "autores.md" : "authors.md"}
+  hasTargetContent={hasTargetContent}
+>
+  <EditorAuthorsIndex itemsWithContent={itemsWithContent} lang={lang} />
+</EditorShell>

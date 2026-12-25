@@ -42,7 +42,7 @@ for (const spec of pages) {
     const response = await page.goto(spec.route);
     expect(response?.status()).toBe(200);
 
-    const paragraphs = page.locator(".editor-privacy__body p");
+    const paragraphs = page.locator(".privacy-page__body p");
     await expect(paragraphs.filter({ hasText: "Cloudflare Pages" })).toHaveText(
       spec.lang === "es"
         ? "La web está alojada en Cloudflare Pages y usa Cloudflare Web Analytics para medir las visitas y el rendimiento."
@@ -57,7 +57,7 @@ for (const spec of pages) {
     await expect(aepd).toHaveAttribute("href", "https://www.aepd.es/");
     await expect(aepd).toHaveAttribute("target", "_blank");
     await expect(aepd).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(page.locator(".editor-privacy__body a[href^='mailto:javi@fjp.es']")).toHaveCount(1);
+    await expect(page.locator(".privacy-page__body a[href^='mailto:javi@fjp.es']")).toHaveCount(1);
   });
 }
 
@@ -100,9 +100,9 @@ test("matches publication reading styles", async ({ page }, testInfo) => {
       await page.goto("/es/privacidad/");
       await page.evaluate((selectedTheme) => document.documentElement.setAttribute("data-theme", selectedTheme), theme);
       const actual = await page.evaluate(() => {
-        const title = document.querySelector<HTMLElement>(".editor-privacy h1");
+        const title = document.querySelector<HTMLElement>(".privacy-page h1");
         const date = document.querySelector<HTMLElement>(".editor-publication-masthead__date-row time");
-        const body = document.querySelector<HTMLElement>(".editor-privacy__body");
+        const body = document.querySelector<HTMLElement>(".privacy-page__body");
         const heading = body?.querySelector<HTMLElement>(":scope > h2");
         if (!title || !date || !body || !heading) throw new Error("Privacy reading view is incomplete");
         const computed = (element: HTMLElement) => {
@@ -142,8 +142,8 @@ test("matches publication reading styles", async ({ page }, testInfo) => {
         textAlign: reference.heading.textAlign,
         markerColor: reference.heading.markerColor,
       });
-      expect(actual.title.markerContent).toBe('"# " / ""');
-      expect(actual.title.markerColor).toBe(reference.heading.markerColor);
+      expect(actual.title.markerContent).toBe("none");
+      await expect(page.locator(".privacy-page h1 .heading__marker")).toHaveText("#");
       expect(actual.heading.markerContent).toBe('"## " / ""');
       await page.screenshot({ path: testInfo.outputPath(`privacy-${width}-${theme}.png`), fullPage: true });
     }
@@ -355,9 +355,9 @@ test.describe("Privacy EditorShell migration", () => {
       await expect(page.locator(".editor-shell")).toHaveCount(1);
       await expect(page.locator(".editor-shell")).not.toHaveAttribute("data-editor-route", /.+/);
       await expect(page.locator(".editor-shell__buffer")).toHaveAttribute("data-pagefind-body", "");
-      await expect(page.locator("main h1")).toHaveText(spec.title);
+      await expect(page.locator("main h1")).toHaveText(`# ${spec.title}`);
       await expect(page.locator(".editor-shell__buffer time[datetime='2026-03-02']")).toHaveText(spec.date);
-      await expect(page.locator(".editor-shell__buffer .editor-privacy__body > h2")).toHaveText(spec.headings);
+      await expect(page.locator(".editor-shell__buffer .privacy-page__body > h2")).toHaveText(spec.headings);
       await expect(page.locator("[data-consent-banner]")).toHaveAttribute("data-pagefind-ignore", "");
       const contactLink = page.locator(`.editor-shell__buffer a[href^="mailto:${spec.email}"]`);
       await expect(contactLink).toHaveAttribute("href", `mailto:${spec.email}?subject=${spec.emailSubject}`);
@@ -456,7 +456,7 @@ test.describe("Privacy EditorShell migration", () => {
 
       const geometry = await page.locator(".editor-shell__buffer").evaluate((buffer) => {
         const body =
-          buffer.querySelector(".privacy__content, .editor-privacy") ?? buffer.querySelector("article") ?? buffer;
+          buffer.querySelector(".privacy__content, .privacy-page") ?? buffer.querySelector("article") ?? buffer;
         const bounds = body.getBoundingClientRect();
         const bufferBounds = buffer.getBoundingClientRect();
         const style = getComputedStyle(buffer);

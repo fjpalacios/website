@@ -154,7 +154,7 @@ describe("component architecture boundary", () => {
   it("has no unreachable component, layout or template", () => {
     const candidates = astroFiles
       .map((file) => file.path)
-      .filter((path) => /^src\/(components|layouts|pages-templates|templates)\//.test(path));
+      .filter((path) => /^src\/(components|layouts|templates)\//.test(path));
     const roots = [
       ...astroFiles.map((file) => file.path).filter((path) => path.startsWith("src/pages/")),
       ...srcFiles.map((file) => file.path).filter((path) => /^src\/pages\/.*\.ts$/.test(path)),
@@ -184,6 +184,18 @@ describe("component architecture boundary", () => {
 
   it("no component or template imports another component's stylesheet", () => {
     expect(crossCssImportViolations(srcFiles)).toEqual([]);
+  });
+
+  it("page templates live in their own kebab-case folder under src/templates", () => {
+    const templates = astroFiles.map((file) => file.path).filter((path) => path.startsWith("src/templates/"));
+    expect(templates.length).toBeGreaterThan(0);
+    for (const path of templates) {
+      const match = path.match(/^src\/templates\/([a-z][a-z0-9-]*)\/([A-Z][A-Za-z0-9]*)\.astro$/);
+      expect(match, path).not.toBeNull();
+      const kebab = (match?.[2] ?? "").replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+      expect(kebab, path).toBe(match?.[1]);
+    }
+    expect(astroFiles.some((file) => file.path.startsWith("src/pages-templates/"))).toBe(false);
   });
 });
 
@@ -222,7 +234,12 @@ describe("legacy stylesheet allowances", () => {
       if (/^src\/(?:components\/(?:atoms|molecules|organisms)|templates)\//.test(file.path)) continue;
       for (const specifier of extractImports(file)) {
         const resolved = resolveImport(specifier, file.path, known);
-        if (resolved && resolved !== TOKENS_PATH && /\.(css|scss)$/.test(resolved)) {
+        if (
+          resolved &&
+          resolved !== TOKENS_PATH &&
+          resolved !== "src/styles/base.css" &&
+          /\.(css|scss)$/.test(resolved)
+        ) {
           imports.push(`${file.path} -> ${resolved}`);
         }
       }
@@ -231,19 +248,12 @@ describe("legacy stylesheet allowances", () => {
   });
 });
 
-/** Every stylesheet import outside colocated component CSS. */
-const ALLOWED_LEGACY_STYLE_IMPORTS: string[] = [
-  "src/components/OptimizedImage.astro -> src/styles/components/optimized-image.scss",
-  "src/components/blog/YouTubeEmbed.astro -> src/styles/components/youtube-embed.scss",
-  "src/layouts/EditorLayout.astro -> src/styles/base.css",
-  "src/layouts/EditorLayout.astro -> src/styles/pages/editor.scss",
-  "src/pages-templates/books/BookShelfPage.astro -> src/styles/components/editor-book-shelf.scss",
-  "src/pages-templates/books/BookStatsPage.astro -> src/styles/components/editor-book-stats.scss",
-  "src/pages-templates/categories/CategoriesDetailPage.astro -> src/styles/components/editor-categories.scss",
-  "src/pages-templates/static/AboutPage.astro -> src/styles/components/editor-about.scss",
-  "src/pages-templates/static/FeedsPage.astro -> src/styles/components/editor-feeds.scss",
-  "src/pages-templates/static/PrivacyPage.astro -> src/styles/components/privacy.scss",
-];
+/**
+ * Every stylesheet import outside colocated component CSS. The
+ * document entries (tokens.css, base.css) are exempt above; what
+ * remains is the legacy prose entry EditorLayout still loads.
+ */
+const ALLOWED_LEGACY_STYLE_IMPORTS: string[] = ["src/layouts/EditorLayout.astro -> src/styles/pages/editor.scss"];
 
 describe("stylelint guardrails", () => {
   async function lint(code: string, codeFilename: string): Promise<string[]> {

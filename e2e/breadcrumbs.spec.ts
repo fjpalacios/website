@@ -198,7 +198,7 @@ test.describe("Breadcrumbs", () => {
           top: textRect.top,
           lineHeight: style.lineHeight,
           bodyLeadingRatio: (() => {
-            const about = document.querySelector(".editor-about");
+            const about = document.querySelector(".about-page");
             if (!about) return null;
             const bodyStyle = getComputedStyle(about);
             return Number.parseFloat(bodyStyle.lineHeight) / Number.parseFloat(bodyStyle.fontSize);

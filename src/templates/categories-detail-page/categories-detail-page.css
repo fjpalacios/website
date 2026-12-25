@@ -1,0 +1,34 @@
+@layer templates {
+  .categories-detail-page {
+    min-inline-size: 0;
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    line-height: var(--leading-body);
+  }
+
+  @media (min-width: 992px) {
+    .categories-detail-page {
+      line-height: var(--leading-relaxed);
+    }
+  }
+
+  .categories-detail-page__header {
+    margin-block-end: var(--space-24);
+  }
+
+  .categories-detail-page__title {
+    margin: 0;
+    color: var(--editor-foreground);
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .categories-detail-page__description {
+    max-inline-size: var(--measure-reading);
+    margin: 0 0 var(--space-24);
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+    line-height: var(--leading-about);
+  }
+}

@@ -7,7 +7,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const MOLECULE_CSS = path.resolve(__dirname, "../../components/molecules/author-info/author-info.css");
-const PAGE_STYLES = ["../../styles/components/editor-book.scss", "../../styles/components/editor-author-detail.scss"];
+const PAGE_STYLES = [
+  "../../styles/components/editor-book.scss",
+  "../../templates/authors-detail-page/authors-detail-page.css",
+];
 
 describe("AuthorInfo molecule", () => {
   it("aligns the biography text on the shared photo column token", () => {

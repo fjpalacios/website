@@ -1,0 +1,80 @@
+---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import BufferText from "@components/organisms/buffer-text/BufferText.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import { buildArticleAlternates, buildSiteHead } from "@components/shell/editorHead";
+import { getAlternateLang } from "@config/languages";
+import { t } from "@locales";
+import type { ContactItem } from "@types/contact";
+import type { Language } from "@types/i18n";
+import { getLocalizedRoute } from "@utils/routes";
+
+import "./about-page.css";
+
+interface Props {
+  lang: Language;
+  contact: ContactItem[];
+  aboutContent: {
+    me: string;
+    internet: string;
+  };
+}
+
+const { lang, contact, aboutContent } = Astro.props;
+const title = t(lang, "pages.about");
+const description = t(lang, "metaData.description");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname}`;
+const alternateLang = getAlternateLang(lang);
+const pageTitle = `${title} - ${t(lang, "title")}`;
+const baseHead = buildSiteHead(lang);
+const head = {
+  ...baseHead,
+  title: pageTitle,
+  description,
+  canonical,
+  alternates: buildArticleAlternates(
+    lang,
+    canonical,
+    `${siteUrl}/${alternateLang}/${getLocalizedRoute("about", alternateLang)}/`,
+  ),
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: pageTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="about"
+  activeFile={lang === "es" ? "sobre-mi.md" : "about.md"}
+  hasTargetContent={true}
+>
+  <BufferFrame
+    as="article"
+    className="about-page"
+    breadcrumbs={{
+      items: [{ label: t(lang, "pages.home"), url: `/${lang}` }, { label: title }],
+      ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+      pagefindIgnore: true,
+      className: "about-page__breadcrumbs",
+    }}
+  >
+    <h1 class="about-page__title">{title}</h1>
+    <section class="about-page__section">
+      <h2 class="about-page__section-title">{t(lang, "about.me")}</h2>
+      <BufferText text={aboutContent.me} />
+    </section>
+    <section class="about-page__section">
+      <h2 class="about-page__section-title">{t(lang, "about.internet")}</h2>
+      <BufferText text={aboutContent.internet} />
+    </section>
+  </BufferFrame>
+</EditorShell>

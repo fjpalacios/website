@@ -1,0 +1,17 @@
+@layer organisms {
+  /* Rendered prose paragraphs sit tight, with accent links; a
+     template that wants airier prose overrides from its own layer. */
+  .buffer-text p {
+    margin: 0;
+  }
+
+  .buffer-text p + p {
+    margin-block-start: var(--space-8);
+  }
+
+  .buffer-text a {
+    color: var(--editor-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--space-2);
+  }
+}

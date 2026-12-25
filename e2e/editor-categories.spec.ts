@@ -357,7 +357,7 @@ for (const locale of locales) {
       const shell = page.locator(".editor-shell");
       await expect(shell).toHaveAttribute("data-editor-route", "categories");
       const detail = page.locator("[data-editor-category-detail]");
-      await expect(detail.locator("h1 .editor-category-detail__name")).toHaveText(locale.category);
+      await expect(detail.locator("h1 .categories-detail-page__name")).toHaveText(locale.category);
       await expect(detail.locator("h1")).toHaveAccessibleName(
         locale.language === "es" ? `Categoría: ${locale.category}` : `Category: ${locale.category}`,
       );
@@ -605,7 +605,7 @@ test("single-item categories keep singular metadata and no paginator in both lan
     const entries = page.locator("[data-editor-category-detail] [data-category-entry]");
     await expect(entries).toHaveCount(1);
     await expect(entries.locator("h2 a")).toHaveText(title);
-    await expect(page.locator(".editor-category-detail__pagination .paginator")).toHaveCount(0);
+    await expect(page.locator(".categories-detail-page__pagination .paginator")).toHaveCount(0);
   }
 });
 

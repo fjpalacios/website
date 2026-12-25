@@ -1,0 +1,66 @@
+---
+/**
+ * Publishers List Page Template
+ * Phase 3: Unified i18n Routing System
+ *
+ * Displays all publishers with book counts, sorted alphabetically.
+ * Used by the unified router for both EN and ES variants.
+ */
+
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import EditorTaxonomyDirectory from "@components/organisms/editor-taxonomy-directory/EditorTaxonomyDirectory.astro";
+import { getAlternateLang, getUrlSegment } from "@config/languages";
+import { t } from "@locales";
+import type { CollectionEntry } from "astro:content";
+
+import type { ContactItem } from "@/types/content";
+import type { Language } from "@/utils/routes";
+
+interface Props {
+  lang: Language;
+  itemsWithContent: Array<{
+    item: CollectionEntry<"publishers">;
+    count: number;
+  }>;
+  contact: ContactItem[];
+  hasTargetContent: boolean;
+}
+
+const { lang, itemsWithContent, contact, hasTargetContent } = Astro.props;
+
+const pageTitle = t(lang, "pages.publishers");
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
+const pageDescription = t(lang, "allPublishers");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const head = {
+  title: fullTitle,
+  description: pageDescription,
+  canonical,
+  alternates: [
+    { hreflang: lang, href: canonical },
+    { hreflang: alternateLang, href: `${siteUrl}/${alternateLang}/${getUrlSegment(alternateLang, "publishers")}/` },
+  ],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description: pageDescription,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="publishers"
+  activeFile={lang === "es" ? "editoriales.md" : "publishers.md"}
+  hasTargetContent={hasTargetContent}
+>
+  <EditorTaxonomyDirectory kind="publishers" itemsWithContent={itemsWithContent} lang={lang} />
+</EditorShell>

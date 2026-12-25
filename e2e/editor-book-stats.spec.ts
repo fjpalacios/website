@@ -12,7 +12,7 @@ const EN_URL = "/en/books/stats/";
 
 async function rowGeometry(page: Page, listIndex: number) {
   return page.evaluate((index) => {
-    const list = document.querySelectorAll(".ebs__rows")[index];
+    const list = document.querySelectorAll(".editor-book-stats__rows")[index];
     const rows = [...list.querySelectorAll(".stat-row")];
     return rows.map((row) => {
       const bar = row.querySelector(".stat-row__bar")!.getBoundingClientRect();
@@ -34,17 +34,23 @@ test.describe("book statistics ES", () => {
     const frontmatter = page.locator(".frontmatter");
     await expect(frontmatter).toContainText("143");
     await expect(frontmatter).toContainText("100");
-    expect(await page.locator(".ebs__section").count()).toBeGreaterThanOrEqual(6);
+    expect(await page.locator(".editor-book-stats__section").count()).toBeGreaterThanOrEqual(6);
     expect(await page.locator(".stat-row").count()).toBeGreaterThan(20);
   });
 
   test("score distribution sums to the total and bars are decorative", async ({ page }) => {
-    const counts = await page.locator(".ebs__section").first().locator(".stat-row__count-value").allTextContents();
+    const counts = await page
+      .locator(".editor-book-stats__section")
+      .first()
+      .locator(".stat-row__count-value")
+      .allTextContents();
     expect(counts.map(Number)).toEqual([37, 35, 34, 27, 7, 3]);
     expect(counts.reduce((sum, value) => sum + Number(value), 0)).toBe(143);
     expect(await page.locator('[role="progressbar"]').count()).toBe(0);
-    const bars = page.locator(".stat-row__bar, .ebs__bar");
-    const hiddenBars = await page.locator('.stat-row__bar[aria-hidden="true"], .ebs__bar[aria-hidden="true"]').count();
+    const bars = page.locator(".stat-row__bar, .editor-book-stats__bar");
+    const hiddenBars = await page
+      .locator('.stat-row__bar[aria-hidden="true"], .editor-book-stats__bar[aria-hidden="true"]')
+      .count();
     expect(hiddenBars).toBe(await bars.count());
   });
 
@@ -74,7 +80,7 @@ test.describe("book statistics ES", () => {
       expect(overflow).toBeLessThanOrEqual(0);
       const minBar = await page.evaluate(() =>
         Math.min(
-          ...[...document.querySelectorAll(".stat-row__bar, .ebs__bar")].map(
+          ...[...document.querySelectorAll(".stat-row__bar, .editor-book-stats__bar")].map(
             (bar) => bar.getBoundingClientRect().width,
           ),
         ),
@@ -87,8 +93,8 @@ test.describe("book statistics ES", () => {
 test.describe("book statistics EN", () => {
   test("empty state, noindex, disabled selector, no hreflang", async ({ page }) => {
     await page.goto(EN_URL);
-    await expect(page.locator(".ebs__empty")).toBeVisible();
-    await expect(page.locator('.ebs__empty a[href="/es/libros/estadisticas/"]')).toBeVisible();
+    await expect(page.locator(".editor-book-stats__empty")).toBeVisible();
+    await expect(page.locator('.editor-book-stats__empty a[href="/es/libros/estadisticas/"]')).toBeVisible();
     const robots = await page.locator('meta[name="robots"]').getAttribute("content");
     expect(robots).toContain("noindex");
     expect(await page.locator('link[rel="alternate"][hreflang]').count()).toBe(0);

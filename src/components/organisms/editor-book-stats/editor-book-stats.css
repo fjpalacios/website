@@ -1,0 +1,157 @@
+@layer organisms {
+  /* Section links inherit the foreground; the aux and book-list
+     links below carry their own accent treatment. Scoping to the
+     sections keeps the breadcrumb link out of both rules. */
+  .editor-book-stats__section a,
+  .editor-book-stats__empty a {
+    color: inherit;
+  }
+
+  .editor-book-stats__section a:focus-visible,
+  .editor-book-stats__empty a:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .editor-book-stats__section {
+    margin-block-start: var(--space-32);
+  }
+
+  .editor-book-stats__rows {
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor-book-stats__bar {
+    display: block;
+    block-size: var(--row-bar-block);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-canvas);
+  }
+
+  .editor-book-stats__bar-fill {
+    display: block;
+    inline-size: var(--editor-book-stats-fill, 0%);
+    block-size: 100%;
+    background: var(--editor-accent);
+    transition: inline-size var(--motion-base) var(--ease-standard);
+  }
+
+  .editor-book-stats__columns {
+    display: grid;
+    gap: var(--space-24);
+    margin-block-start: var(--space-12);
+  }
+
+  /* Two columns only from large desktop: between 768px and 1199px
+     each half-column left the bar 20-24px wide, too narrow to read. */
+  @media (min-width: 1200px) {
+    .editor-book-stats__columns {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .editor-book-stats__column-title {
+    margin: 0;
+    font-size: var(--text-14);
+    line-height: var(--leading-normal);
+  }
+
+  .editor-book-stats__column-meta {
+    margin: var(--space-2) 0 var(--space-8);
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+  }
+
+  .editor-book-stats__column-meta svg {
+    margin-inline-start: var(--space-4);
+    vertical-align: -2px;
+    color: var(--editor-accent);
+  }
+
+  /* Action links share the RSS feed button language: bordered,
+     accent, tint hover. */
+  .editor-book-stats__aux {
+    margin-block-start: var(--space-20);
+    font-size: var(--text-13);
+  }
+
+  .editor-book-stats__aux a {
+    display: inline-flex;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+    border: var(--border-width) solid var(--editor-rule);
+    background: transparent;
+    color: var(--editor-accent);
+    text-decoration: none;
+  }
+
+  .editor-book-stats__aux a:hover {
+    background: var(--editor-tint);
+  }
+
+  .editor-book-stats__aux a:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .editor-book-stats__gender {
+    margin-block-start: var(--space-12);
+    padding: var(--space-16);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+  }
+
+  .editor-book-stats__gender-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-16);
+    margin: 0 0 var(--space-8);
+  }
+
+  .editor-book-stats__gender-vs {
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+    text-transform: uppercase;
+  }
+
+  .editor-book-stats__bar--split {
+    margin-block-end: var(--space-16);
+  }
+
+  .editor-book-stats__bar--split:last-child {
+    margin-block-end: 0;
+  }
+
+  .editor-book-stats__book-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor-book-stats__book-list li {
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-book-stats__book-list a {
+    display: flex;
+    min-block-size: var(--target-min);
+    align-items: center;
+    padding-inline: var(--space-12);
+    text-decoration: none;
+  }
+
+  .editor-book-stats__book-list a:hover {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  .editor-book-stats__empty {
+    margin-block-start: var(--space-24);
+    color: var(--editor-muted);
+  }
+}

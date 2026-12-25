@@ -1,0 +1,21 @@
+---
+import "./taxonomy-detail-header.css";
+
+interface Props {
+  name: string;
+  pageTitle: string;
+  description: string;
+}
+
+const { name, pageTitle, description } = Astro.props;
+---
+
+<span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+  {pageTitle}
+</span>
+<header class="taxonomy-detail-header">
+  <h1 class="taxonomy-detail-header__title">{name}</h1>
+</header>
+<p class="sr-only" aria-hidden="true">
+  {description}
+</p>

@@ -553,7 +553,7 @@ for (const lang of ["es", "en"] as const) {
       const aboutPagefindBody = page.locator("main[data-pagefind-body]");
       await expect(aboutPagefindBody).toHaveCount(1);
       await expect(page.locator("main")).toHaveCount(1);
-      await expect(aboutPagefindBody.locator(".editor-about")).toHaveCount(1);
+      await expect(aboutPagefindBody.locator(".about-page")).toHaveCount(1);
       expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(768);
       await context.close();
     });
@@ -870,7 +870,7 @@ for (const lang of ["es", "en"] as const) {
           })(),
           about: (() => {
             const section = document.querySelector(".home-summary-buffer > .buffer-doc__section:last-child");
-            const prose = section?.querySelector(".buffer-doc__text");
+            const prose = section?.querySelector(".buffer-text");
             const decoration = section?.querySelector(".buffer-doc__vim-eof");
             return {
               sectionFound: section !== null,

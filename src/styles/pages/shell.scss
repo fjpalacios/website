@@ -93,22 +93,6 @@
     gap: 12px;
   }
 
-  &__text {
-    p {
-      margin: 0;
-    }
-
-    p + p {
-      margin-block-start: 8px;
-    }
-
-    a {
-      color: var(--editor-accent);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-  }
-
   &.home-summary-buffer #home-experience-summary .cv-experience__timeline:has(+ .cv-experience__previous) {
     border-block-end: 0;
   }
@@ -321,4 +305,12 @@
     font-size: 0.68em;
     vertical-align: 0.15em;
   }
+}
+
+// Privacy prose headings stay on the article scale, not the shell's.
+// A layered template rule cannot outrank this unlayered sheet, so the
+// override lives here while the unlayered shell rule exists.
+.editor-shell main .privacy-page .editor-publication-article__body h2 {
+  font-size: 16px;
+  line-height: 1.4;
 }

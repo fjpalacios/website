@@ -1,14 +1,12 @@
 // Legacy stylesheet entry for the prose and detail templates that
 // EditorLayout renders. Chrome, indexes, search, consent and the CV
 // carry colocated CSS; what remains here is document prose, the home
-// buffer document and detail headers.
+// buffer document and the detail mastheads.
 
 @use "../design/tokens";
 @use "../mixins";
 @use "../components/editor-blockquote";
 @use "./shell" as shell-buffer;
 @use "./editor-book" as editor-book-page;
-@use "../components/editor-author-detail";
-@use "../components/editor-taxonomy-detail";
 @use "../components/editor-publication-article";
 @use "../components/editor-tutorial-reading";

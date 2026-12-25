@@ -25,13 +25,13 @@ for (const pageCase of pages) {
     await page.goto(pageCase.route);
     await page.emulateMedia({ media: "print" });
 
-    const title = page.locator(".editor-about > h1");
+    const title = page.locator(".about-page > h1");
     await expect(title).toHaveText(pageCase.title);
     await expect(title).toBeVisible();
     for (const section of pageCase.sections) {
       await expect(page.getByRole("heading", { level: 2, name: section, exact: true })).toBeVisible();
     }
-    const paragraphs = page.locator(".editor-about__section .buffer-doc__text p");
+    const paragraphs = page.locator(".about-page__section .buffer-text p");
     expect(await paragraphs.count()).toBeGreaterThan(0);
     await expect(paragraphs.first()).toBeVisible();
     const printText = await paragraphs.first().evaluate((element) => {
@@ -104,7 +104,8 @@ for (const pageCase of pages) {
         const h2Style = getComputedStyle(h2);
         const h2Marker = getComputedStyle(h2, "::before");
         const h1Style = getComputedStyle(h1);
-        const h1Marker = getComputedStyle(h1, "::before");
+        const h1MarkerSpan = h1.querySelector<HTMLElement>(".heading__marker");
+        const h1Marker = h1MarkerSpan ? getComputedStyle(h1MarkerSpan) : getComputedStyle(h1, "::before");
         return {
           x: rect.x,
           width: rect.width,
@@ -114,7 +115,7 @@ for (const pageCase of pages) {
             fontWeight: h1Style.fontWeight,
             lineHeight: h1Style.lineHeight,
             markerColor: h1Marker.color,
-            markerContent: h1Marker.content,
+            markerContent: h1MarkerSpan?.textContent?.trim() ?? h1Marker.content,
           },
           h2: {
             fontSize: h2Style.fontSize,
@@ -171,7 +172,7 @@ for (const pageCase of pages) {
         await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(pageCase.title);
         await expect(breadcrumb.locator('a[aria-current="page"]')).toHaveCount(0);
       }
-      const aboutFrame = await page.locator(".editor-about").evaluate((node) => {
+      const aboutFrame = await page.locator(".about-page").evaluate((node) => {
         const rect = node.getBoundingClientRect();
         return { x: rect.x, width: rect.width };
       });
@@ -180,7 +181,7 @@ for (const pageCase of pages) {
       expect(aboutFrame.x + aboutFrame.width / 2).toBeCloseTo(reference.x + reference.width / 2, 0);
       expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(width);
 
-      const aboutH1 = await page.locator(".editor-about > h1").evaluate((node) => {
+      const aboutH1 = await page.locator(".about-page > h1").evaluate((node) => {
         const style = getComputedStyle(node);
         const marker = getComputedStyle(node, "::before");
         return {
@@ -189,12 +190,12 @@ for (const pageCase of pages) {
           fontWeight: style.fontWeight,
           lineHeight: style.lineHeight,
           markerColor: marker.color,
-          markerContent: marker.content,
+          markerContent: marker.content.includes("#") ? "#" : marker.content,
         };
       });
       expect(aboutH1).toEqual(reference.h1);
 
-      const aboutH2 = page.locator(".editor-about h2").first();
+      const aboutH2 = page.locator(".about-page h2").first();
       const aboutHeadingStyle = await aboutH2.evaluate((node) => {
         const style = getComputedStyle(node);
         const marker = getComputedStyle(node, "::before");
@@ -213,7 +214,7 @@ for (const pageCase of pages) {
       expect(aboutHeadingStyle.color).not.toBe(aboutHeadingStyle.markerColor);
       expect(aboutHeadingStyle.markerContent).toContain("##");
       if (process.env.CAPTURE_DIR && width === 1920) {
-        const aboutClip = await page.locator(".editor-about").evaluate((node) => {
+        const aboutClip = await page.locator(".about-page").evaluate((node) => {
           const rect = node.getBoundingClientRect();
           const heading = node.querySelector(":scope > h1");
           if (!heading) throw new Error("Expected About H1");
@@ -237,7 +238,7 @@ for (const pageCase of pages) {
       });
       expect(lightHeadingStyle.color).toBe(referenceLight.color);
       expect(lightHeadingStyle.markerColor).toBe(referenceLight.markerColor);
-      const lightAboutFrame = await page.locator(".editor-about").evaluate((node) => {
+      const lightAboutFrame = await page.locator(".about-page").evaluate((node) => {
         const rect = node.getBoundingClientRect();
         return { x: rect.x, width: rect.width };
       });
@@ -246,7 +247,7 @@ for (const pageCase of pages) {
       expect(lightHeadingStyle.color).not.toBe(lightHeadingStyle.markerColor);
       expect(lightHeadingStyle.markerContent).toContain("##");
       if (process.env.CAPTURE_DIR && width === 320) {
-        const aboutClip = await page.locator(".editor-about").evaluate((node) => {
+        const aboutClip = await page.locator(".about-page").evaluate((node) => {
           const rect = node.getBoundingClientRect();
           const heading = node.querySelector(":scope > h1");
           if (!heading) throw new Error("Expected About H1");
@@ -288,8 +289,8 @@ for (const pageCase of pages) {
       return { fontSize: style.fontSize, lineHeight: style.lineHeight };
     });
     await page.goto(pageCase.route);
-    const aboutHeading = page.locator(".editor-about > h1");
-    const sections = page.locator(".editor-about__section");
+    const aboutHeading = page.locator(".about-page > h1");
+    const sections = page.locator(".about-page__section");
     expect(
       await aboutHeading.evaluate((heading) => {
         const style = getComputedStyle(heading);
@@ -313,7 +314,7 @@ for (const pageCase of pages) {
     expect(columns[0].y).toBe(columns[1].y);
     const paragraphTops = await sections.evaluateAll((nodes) =>
       nodes.map((section) => {
-        const paragraph = section.querySelector(".buffer-doc__text p");
+        const paragraph = section.querySelector(".buffer-text p");
         if (!paragraph) throw new Error("Expected each About section to contain a first paragraph");
         return paragraph.getBoundingClientRect().top;
       }),
@@ -361,8 +362,8 @@ for (const pageCase of pages) {
     const shell = page.locator(".editor-shell");
     await expect(shell).toHaveAttribute("data-editor-route", "about");
     await expect(page.locator("main.editor-shell__buffer h1")).toHaveCount(1);
-    await expect(page.locator(".editor-about > h1")).toHaveText(pageCase.title);
-    await expect(page.locator('.editor-about [data-pagefind-meta="title"]')).toHaveCount(0);
+    await expect(page.locator(".about-page > h1")).toHaveText(pageCase.title);
+    await expect(page.locator('.about-page [data-pagefind-meta="title"]')).toHaveCount(0);
     await expect(page.locator("main.editor-shell__buffer h2")).toHaveText([...pageCase.sections]);
     for (const section of pageCase.sections) {
       await expect(page.getByRole("heading", { level: 2, name: section, exact: true })).toBeVisible();
@@ -372,7 +373,7 @@ for (const pageCase of pages) {
         `.editor-shell__rail [data-visual-filename="${pageCase.lang === "es" ? "sobre-mi.md" : "about.md"}"][aria-current="page"]`,
       ),
     ).toHaveCount(1);
-    await expect(page.locator(".editor-shell__buffer .buffer-doc__text")).toHaveCount(2);
+    await expect(page.locator(".editor-shell__buffer .buffer-text")).toHaveCount(2);
     await expect(page.locator("main.editor-shell__buffer main")).toHaveCount(0);
     const canonical = `https://fjp.es${pageCase.route}`;
     const title = `${pageCase.title} - Francisco Javier Palacios Pérez`;
@@ -451,8 +452,8 @@ for (const pageCase of pages) {
     await expect(page.locator('link[type="application/rss+xml"]')).toHaveCount(pageCase.lang === "es" ? 3 : 2);
     await expect(page.locator("main.editor-shell__buffer")).toHaveAttribute("data-pagefind-body");
     await expect(page.locator(".editor-shell__rail[data-pagefind-ignore]")).toHaveCount(1);
-    await expect(page.locator(".editor-about[data-pagefind-ignore]")).toHaveCount(0);
-    await expect(page.locator(".editor-about")).toContainText(
+    await expect(page.locator(".about-page[data-pagefind-ignore]")).toHaveCount(0);
+    await expect(page.locator(".about-page")).toContainText(
       pageCase.lang === "es" ? "Mi nombre es Francisco Javier" : "My name is Francisco Javier",
     );
     await expect(page.locator(".editor-shell__buffer .text-area")).toHaveCount(0);
@@ -503,6 +504,6 @@ for (const pageCase of pages) {
     await expect(switcher).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(new RegExp(pageCase.lang === "es" ? "/en/about/?$" : "/es/acerca-de/?$"));
-    await expect(page.locator(".editor-about > h1")).toHaveText(pageCase.lang === "es" ? "About me" : "Sobre mí");
+    await expect(page.locator(".about-page > h1")).toHaveText(pageCase.lang === "es" ? "About me" : "Sobre mí");
   });
 }

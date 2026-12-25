@@ -77,9 +77,9 @@ describe("Breadcrumbs", () => {
       items: trail,
       ariaLabel: "migas de pan",
       pagefindIgnore: true,
-      className: "editor-about__breadcrumbs",
+      className: "about-page__breadcrumbs",
     });
-    const nav = document.querySelector("nav.breadcrumbs.editor-about__breadcrumbs");
+    const nav = document.querySelector("nav.breadcrumbs.about-page__breadcrumbs");
     expect(nav?.getAttribute("data-pagefind-ignore")).toBe("");
   });
 });
@@ -90,13 +90,13 @@ describe("BufferFrame", () => {
       BufferFrame,
       {
         as: "article",
-        className: "editor-book-shelf",
+        className: "book-shelf-page",
         attributes: { "data-editor-book-shelf": true },
         breadcrumbs: { items: trail, ariaLabel: "migas de pan" },
       },
       "<h1>Mi estantería</h1>",
     );
-    const frame = document.querySelector("article.buffer-frame.editor-book-shelf");
+    const frame = document.querySelector("article.buffer-frame.book-shelf-page");
     expect(frame).not.toBeNull();
     expect(frame?.hasAttribute("data-editor-book-shelf")).toBe(true);
     expect(frame?.querySelector("nav.breadcrumbs")).not.toBeNull();
