@@ -714,7 +714,7 @@ for (const lang of ["es", "en"] as const) {
             const hasLegacyBackground =
               style.backgroundColor !== "rgba(0, 0, 0, 0)" &&
               element.closest("figure, pre, code") === null &&
-              !element.matches(".cv__job--current");
+              !element.matches(".timeline-row--current");
             return hasLegacyBorder || hasLegacyBackground;
           }).length,
           titleSizes: titles.map((title) => getComputedStyle(title).fontSize),
@@ -781,20 +781,22 @@ for (const lang of ["es", "en"] as const) {
         const doc = document.querySelector(".buffer-doc")!.getBoundingClientRect();
         const sections = [...document.querySelectorAll(".home-summary-buffer > .buffer-doc__section")];
         const timelines = [...document.querySelectorAll("main .home-summary-buffer ol.cv__timeline")];
-        const highlights = [...document.querySelectorAll(".home-summary-buffer .cv__job--current")].map((entry) => {
-          const timeline = entry.closest("ol.cv__timeline")!;
-          const timelineRect = timeline.getBoundingClientRect();
-          const border = parseFloat(getComputedStyle(timeline).borderInlineStartWidth);
-          const row = entry.getBoundingClientRect();
-          return {
-            firstOfList: entry.previousElementSibling === null,
-            left: row.left,
-            expectedLeft: timelineRect.left + border,
-            right: row.right,
-            timelineRight: timelineRect.right,
-            border,
-          };
-        });
+        const highlights = [...document.querySelectorAll(".home-summary-buffer .timeline-row--current")].map(
+          (entry) => {
+            const timeline = entry.closest("ol.cv__timeline")!;
+            const timelineRect = timeline.getBoundingClientRect();
+            const border = parseFloat(getComputedStyle(timeline).borderInlineStartWidth);
+            const row = entry.getBoundingClientRect();
+            return {
+              firstOfList: entry.previousElementSibling === null,
+              left: row.left,
+              expectedLeft: timelineRect.left + border,
+              right: row.right,
+              timelineRight: timelineRect.right,
+              border,
+            };
+          },
+        );
         const activityRows = [...document.querySelectorAll(".buffer-doc__section ol.cv__timeline > li")];
         const experienceRows = [
           ...document.querySelectorAll(".home-summary-buffer .cv__section-title + .cv__timeline > li"),
@@ -809,7 +811,7 @@ for (const lang of ["es", "en"] as const) {
           highlights,
           timelines: timelines.map((list) => ({
             rows: list.querySelectorAll(":scope > li").length,
-            numbers: [...list.querySelectorAll(":scope > li .cv__line-number")].map((number) =>
+            numbers: [...list.querySelectorAll(":scope > li .timeline-row__number")].map((number) =>
               number.textContent?.trim(),
             ),
             ordered: list.tagName === "OL",

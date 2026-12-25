@@ -310,7 +310,7 @@ test.describe("Pagination - Edge Cases", () => {
     test("keeps the Authors directory unpaginated as in the baseline", async ({ page }) => {
       await page.goto("/es/autores/");
 
-      await expect(page.locator("[data-editor-authors-index] .taxonomy-item__name").first()).toBeVisible();
+      await expect(page.locator("[data-editor-authors-index] .taxonomy-row__name").first()).toBeVisible();
       await expect(page.locator("[data-editor-authors-index] .paginator")).toHaveCount(0);
       await expect(page.locator(".shell__buffer")).toBeVisible();
     });

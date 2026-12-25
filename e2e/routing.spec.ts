@@ -139,10 +139,10 @@ test.describe("Taxonomy Routes - Authors", () => {
     await expect(page.locator('.shell[data-editor-route="authors"]')).toBeVisible();
     await expect(page.locator("[data-editor-authors-index] h1")).toHaveText("Autores");
     const stephenKing = page
-      .locator("[data-editor-authors-index] .taxonomy-item")
+      .locator("[data-editor-authors-index] .taxonomy-row")
       .filter({ has: page.locator("a[href='/es/autores/stephen-king']") });
-    await expect(stephenKing.locator(".taxonomy-item__name")).toHaveText("Stephen King");
-    await expect(stephenKing.locator(".taxonomy-item__count")).toHaveText("(10 reseñas)");
+    await expect(stephenKing.locator(".taxonomy-row__name")).toHaveText("Stephen King");
+    await expect(stephenKing.locator(".taxonomy-row__count")).toHaveText("(10 reseñas)");
   });
 
   test("should render Stephen King's visible heading, biography, and real review links", async ({ page }) => {
@@ -250,7 +250,7 @@ test.describe("Taxonomy Routes - Genres", () => {
     await expect(page).toHaveTitle(/Terror/);
 
     // The Genre detail uses the shared Books rows and retains native book destinations.
-    const firstBook = page.locator("[data-editor-genre-detail] [data-book-row] .editor-books-index__row-link").first();
+    const firstBook = page.locator("[data-editor-genre-detail] [data-book-row] .book-index-row__link").first();
     await expect(firstBook).toBeVisible();
     await expect(firstBook).toHaveAttribute("href", "/es/libros/frankenstein-de-mary-shelley");
   });

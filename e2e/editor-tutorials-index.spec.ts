@@ -25,8 +25,8 @@ for (const [route, label] of [
       await expect(card.locator("a")).toHaveCount(1);
       await expect(card.locator("img")).toBeVisible();
       await expect(card.locator("time")).toHaveCount(1);
-      await expect(card.locator(".editor-publication-card__title")).toBeVisible();
-      await expect(card.locator(".editor-publication-card__excerpt")).toBeVisible();
+      await expect(card.locator(".publication-card__title")).toBeVisible();
+      await expect(card.locator(".publication-card__excerpt")).toBeVisible();
       await expect(card.locator("[data-publication-kind]")).toBeVisible();
     }
     await expect(page.locator(".editor-publications-index__grid")).toHaveCSS("display", "grid");
@@ -131,7 +131,7 @@ test("tutorial index pagination and content links retain native history and rest
   await expect(page.locator(".paginator__button--prev")).toHaveAttribute("href", "/es/tutoriales/");
   await page.locator(".paginator__button--last").click();
   await expect(page).toHaveURL(/\/es\/tutoriales\/pagina\/10\/?$/);
-  await expect(page.locator(".paginator__button--next")).toHaveCount(0);
+  await expect(page.locator("a.paginator__button--next")).toHaveCount(0);
   await expect(page.locator(".paginator__button--last")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
   await page.goBack();
@@ -140,7 +140,7 @@ test("tutorial index pagination and content links retain native history and rest
   await page.evaluate(
     () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
   );
-  const firstLink = page.locator(".editor-publication-card__link").first();
+  const firstLink = page.locator(".publication-card__link").first();
   const destination = await firstLink.getAttribute("href");
   await firstLink.focus();
   await buffer.evaluate((element) => {

@@ -13,11 +13,11 @@ const EN_URL = "/en/books/stats/";
 async function rowGeometry(page: Page, listIndex: number) {
   return page.evaluate((index) => {
     const list = document.querySelectorAll(".ebs__rows")[index];
-    const rows = [...list.querySelectorAll(".ebs__row")];
+    const rows = [...list.querySelectorAll(".stat-row")];
     return rows.map((row) => {
-      const bar = row.querySelector(".ebs__bar")!.getBoundingClientRect();
-      const count = row.querySelector(".ebs__row-count")!.getBoundingClientRect();
-      const pct = row.querySelector(".ebs__count-pct")!.getBoundingClientRect();
+      const bar = row.querySelector(".stat-row__bar")!.getBoundingClientRect();
+      const count = row.querySelector(".stat-row__count")!.getBoundingClientRect();
+      const pct = row.querySelector(".stat-row__count-pct")!.getBoundingClientRect();
       return { barX: bar.x, barWidth: bar.width, countX: count.x, pctRight: pct.right };
     });
   }, listIndex);
@@ -35,16 +35,17 @@ test.describe("book statistics ES", () => {
     await expect(frontmatter).toContainText("143");
     await expect(frontmatter).toContainText("100");
     expect(await page.locator(".ebs__section").count()).toBeGreaterThanOrEqual(6);
-    expect(await page.locator(".ebs__row").count()).toBeGreaterThan(20);
+    expect(await page.locator(".stat-row").count()).toBeGreaterThan(20);
   });
 
   test("score distribution sums to the total and bars are decorative", async ({ page }) => {
-    const counts = await page.locator(".ebs__section").first().locator(".ebs__count-value").allTextContents();
+    const counts = await page.locator(".ebs__section").first().locator(".stat-row__count-value").allTextContents();
     expect(counts.map(Number)).toEqual([37, 35, 34, 27, 7, 3]);
     expect(counts.reduce((sum, value) => sum + Number(value), 0)).toBe(143);
     expect(await page.locator('[role="progressbar"]').count()).toBe(0);
-    const hiddenBars = await page.locator('.ebs__bar[aria-hidden="true"]').count();
-    expect(hiddenBars).toBe(await page.locator(".ebs__bar").count());
+    const bars = page.locator(".stat-row__bar, .ebs__bar");
+    const hiddenBars = await page.locator('.stat-row__bar[aria-hidden="true"], .ebs__bar[aria-hidden="true"]').count();
+    expect(hiddenBars).toBe(await bars.count());
   });
 
   test("rows are aligned: same bar x/width and figure x per section", async ({ page }) => {
@@ -72,7 +73,11 @@ test.describe("book statistics ES", () => {
       );
       expect(overflow).toBeLessThanOrEqual(0);
       const minBar = await page.evaluate(() =>
-        Math.min(...[...document.querySelectorAll(".ebs__bar")].map((bar) => bar.getBoundingClientRect().width)),
+        Math.min(
+          ...[...document.querySelectorAll(".stat-row__bar, .ebs__bar")].map(
+            (bar) => bar.getBoundingClientRect().width,
+          ),
+        ),
       );
       expect(minBar).toBeGreaterThan(40);
     }

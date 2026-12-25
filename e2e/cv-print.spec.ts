@@ -245,7 +245,9 @@ for (const {
     });
 
     test("uses the same job and project descriptions on the CV and home page", async ({ page }) => {
-      const job = page.locator(".cv__job").filter({ has: page.getByRole("heading", { name: "Avantio", exact: true }) });
+      const job = page
+        .locator(".timeline-row")
+        .filter({ has: page.getByRole("heading", { name: "Avantio", exact: true }) });
       const project = page
         .locator(".cv__work-list li")
         .filter({ has: page.getByRole("heading", { name: "fjp.es", exact: true }) });
@@ -1147,7 +1149,7 @@ for (const {
       for (const includeSampleRole of [false, true]) {
         if (includeSampleRole) {
           await page
-            .locator(".cv__job")
+            .locator(".timeline-row")
             .nth(1)
             .evaluate((role) => {
               const sample = role.cloneNode(true) as HTMLElement;

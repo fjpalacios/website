@@ -9,9 +9,9 @@ test.describe("Genres editor", () => {
     const directory = page.locator("[data-editor-taxonomy-index='genres']");
     await expect(directory.locator("h1")).toHaveText("Géneros");
     await expect(directory.locator("header p")).toHaveText("Géneros con reseñas de libros publicadas.");
-    await expect(directory.locator(".taxonomy-item")).not.toHaveCount(0);
+    await expect(directory.locator(".taxonomy-row")).not.toHaveCount(0);
     await expect(directory.locator("a[href='/es/generos/terror']")).toBeVisible();
-    await expect(directory.locator(".taxonomy-item__count").first()).toHaveText(/\(\d+ libros?\)/);
+    await expect(directory.locator(".taxonomy-row__count").first()).toHaveText(/\(\d+ libros?\)/);
     await expect(directory.locator(".editor-taxonomy-directory")).toHaveAttribute("data-pagefind-ignore", "all");
     await expect(page.locator('.shell[data-editor-route="genres"]')).toBeVisible();
     await expect(page.locator('.shell__rail a[href="/es/generos"][aria-current="page"]')).toBeVisible();
@@ -31,7 +31,7 @@ test.describe("Genres editor", () => {
     await page.goto("/en/genres/");
     const directory = page.locator("[data-editor-taxonomy-index='genres']");
     await expect(directory.locator("h1")).toHaveText("Genres");
-    const links = directory.locator(".taxonomy-item__name");
+    const links = directory.locator(".taxonomy-row__name");
     if ((await links.count()) === 0) {
       await expect(directory.locator("[data-editor-taxonomy-empty='genres']")).toBeVisible();
       await expect(directory.locator("[data-editor-taxonomy-empty='genres'] p")).toHaveText(
@@ -68,7 +68,7 @@ test.describe("Genres editor", () => {
         return {
           list: style(".taxonomy-list-grouped"),
           section: style(".letter-section__items"),
-          link: style(".taxonomy-item__name"),
+          link: style(".taxonomy-row__name"),
         };
       });
       await page.goto("/es/generos/");
@@ -83,7 +83,7 @@ test.describe("Genres editor", () => {
         return {
           list: style(".taxonomy-list-grouped"),
           section: style(".letter-section__items"),
-          link: style(".taxonomy-item__name"),
+          link: style(".taxonomy-row__name"),
         };
       });
       expect(genres).toEqual(publishers);
@@ -92,8 +92,8 @@ test.describe("Genres editor", () => {
       await page.locator("#theme-toggle").click();
       if (captures) await page.screenshot({ path: `${captures}/genres-${width}-light.png`, fullPage: true });
       await page.locator("#theme-toggle").click();
-      if ((await directory.locator(".taxonomy-item__name").count()) > 0) {
-        const firstLink = directory.locator(".taxonomy-item__name").first();
+      if ((await directory.locator(".taxonomy-row__name").count()) > 0) {
+        const firstLink = directory.locator(".taxonomy-row__name").first();
         let firstLinkFocused = false;
         for (let index = 0; index < 64 && !firstLinkFocused; index += 1) {
           await page.keyboard.press("Tab");

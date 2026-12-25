@@ -89,7 +89,7 @@ test.describe("Editor book detail", () => {
     const detailOrder = await page.locator(".editor-book").evaluate((article) => {
       const review = article.querySelector(".editor-book__review");
       const metadata = article.querySelector(".editor-book__metadata");
-      const share = article.querySelector(".editor-book__share");
+      const share = article.querySelector(".share");
       return Boolean(
         review &&
         metadata &&
@@ -99,7 +99,7 @@ test.describe("Editor book detail", () => {
       );
     });
     expect(detailOrder).toBe(true);
-    for (const selector of [".editor-book__author", ".editor-book__metadata", ".editor-book__share"]) {
+    for (const selector of [".editor-book__author", ".editor-book__metadata", ".share"]) {
       expect(await page.locator(selector).evaluate((element) => element.hasAttribute("data-pagefind-ignore"))).toBe(
         true,
       );
@@ -167,7 +167,7 @@ test.describe("Editor book detail", () => {
     expect(schemas.some((schema) => schema.includes('"@type":"Book"') && schema.includes("El amante japonés"))).toBe(
       true,
     );
-    await expect(page.locator(".editor-book__share")).toBeVisible();
+    await expect(page.locator(".share")).toBeVisible();
 
     const mastheadActions = await page.locator(".editor-book__facts a[rel~='nofollow']").evaluateAll((links) =>
       links.map((link) => ({
@@ -399,9 +399,7 @@ test.describe("Editor book detail", () => {
         ),
       ).toBe(true);
       expect(resting[0]?.color).toBe(accent);
-      const bookFactLinks = page.locator(
-        ".editor-book__facts a[href], .editor-book__metadata a[href], .editor-book__share a[href]",
-      );
+      const bookFactLinks = page.locator(".editor-book__facts a[href], .editor-book__metadata a[href], .share a[href]");
       const bookFactStyles = await bookFactLinks.evaluateAll((links) =>
         links.map((link) => {
           const style = getComputedStyle(link);
@@ -623,12 +621,12 @@ test.describe("Editor book detail", () => {
         await page.goto("/es/libros/harry-potter-y-la-orden-del-fenix-de-j-k-rowling/");
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 
-        const share = page.locator(".editor-book__share");
+        const share = page.locator(".share");
         const shareTitle = share.locator("h2");
-        const shareProse = share.locator(".text-area");
+        const shareProse = share.locator(".share__body");
         const alignment = await share.evaluate((section) => {
           const title = section.querySelector("h2");
-          const prose = section.querySelector(".text-area");
+          const prose = section.querySelector(".share__body");
           if (!title || !prose) return null;
           return {
             titleLeft: title.getBoundingClientRect().left,
@@ -691,7 +689,7 @@ test.describe("Editor book detail", () => {
       await page.setViewportSize({ width, height: 900 });
       const widths = await page.evaluate(() => {
         const prose = document.querySelector<HTMLElement>(".editor-book__prose");
-        const share = document.querySelector<HTMLElement>(".editor-book__share .text-area");
+        const share = document.querySelector<HTMLElement>(".share .share__body");
         if (!prose || !share) return null;
         const measure84ch = (element: HTMLElement) => {
           const style = getComputedStyle(element);
@@ -713,7 +711,7 @@ test.describe("Editor book detail", () => {
         };
         return {
           proseMax: parseFloat(getComputedStyle(prose).maxInlineSize),
-          shareMax: parseFloat(getComputedStyle(share).maxInlineSize),
+          shareMax: parseFloat(getComputedStyle(share.parentElement!).maxInlineSize),
           prose84ch: measure84ch(prose),
           share84ch: measure84ch(share),
           proseWidth: prose.getBoundingClientRect().width,
@@ -727,9 +725,7 @@ test.describe("Editor book detail", () => {
       expect(widths!.shareWidth).toBeCloseTo(widths!.proseWidth, 0);
       expect(widths!.rootWidth).toBeLessThanOrEqual(width);
       console.log(`${width}px Colabora/prose width: ${JSON.stringify(widths)}`);
-      await page
-        .locator(".editor-book__share")
-        .screenshot({ path: testInfo.outputPath(`colabora-width-${width}.png`) });
+      await page.locator(".share").screenshot({ path: testInfo.outputPath(`colabora-width-${width}.png`) });
     }
   });
 
@@ -814,7 +810,7 @@ test.describe("Editor book detail", () => {
     await expect(page.locator(".editor-book__rating")).toBeVisible();
     await expect(page.locator(".editor-book__rating .rating__icon")).toHaveCount(5);
     await expect(page.locator(".editor-book__author img")).toBeVisible();
-    await expect(page.locator(".editor-book__share")).toBeVisible();
+    await expect(page.locator(".share")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });

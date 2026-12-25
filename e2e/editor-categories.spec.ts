@@ -86,7 +86,7 @@ for (const locale of locales) {
         : "Explore the site's articles, tutorials, and book reviews by topic.",
     );
     await expect(index.locator(".editor-categories-index__directory > h2")).toHaveCount(0);
-    const items = index.locator(".taxonomy-item");
+    const items = index.locator(".taxonomy-row");
     await expect(items).toHaveCount(locale.categories.length);
     expect(await items.locator("a").allTextContents()).toEqual(locale.categories.map(([name]) => name));
     expect(await index.locator(".letter-section__header").allTextContents()).toEqual([...locale.initials]);
@@ -103,7 +103,7 @@ for (const locale of locales) {
             : "posts";
       await expect(item.locator("a")).toHaveAttribute("href", /^\/(?:es\/categorias|en\/categories)\/[^/]+$/);
       await expect(item.locator("a")).toHaveText(name);
-      await expect(item.locator(".taxonomy-item__count")).toHaveText(`(${count} ${countNoun})`);
+      await expect(item.locator(".taxonomy-row__count")).toHaveText(`(${count} ${countNoun})`);
       expect(
         (await page.request.get(new URL(await item.locator("a").getAttribute("href")!, page.url()).href)).status(),
       ).toBe(200);
@@ -289,7 +289,7 @@ for (const locale of locales) {
           expect(headingStyle).toEqual(courseHeadingStyle);
 
           const categoryLink = frame
-            .locator(categoryRoute === locale.route ? ".taxonomy-item__name" : ".editor-category-feed__title a")
+            .locator(categoryRoute === locale.route ? ".taxonomy-row__name" : ".publication-row__title-link")
             .first();
           expect(await readLinkStyle(categoryLink)).toEqual(
             categoryRoute === locale.route ? courseGroupLinkStyle : courseLessonLinkStyle,
@@ -587,7 +587,7 @@ for (const locale of locales) {
       if (index === 0) {
         await expect(next).toHaveAttribute("href", /(?:pagina|page)\/3\//);
       } else {
-        await expect(next).toHaveCount(0);
+        await expect(next).toHaveAttribute("aria-disabled", "true");
       }
     }
   });

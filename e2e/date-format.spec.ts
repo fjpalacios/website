@@ -59,7 +59,7 @@ for (const { lang, home, privacy, posts, locale } of locales) {
     );
 
     await page.goto(posts);
-    const postDates = page.locator(".editor-publication-card__date");
+    const postDates = page.locator(".publication-card__date");
     await expect(postDates.first()).toBeVisible();
     for (const time of await postDates.all()) {
       const iso = await time.getAttribute("datetime");

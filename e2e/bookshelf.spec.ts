@@ -51,11 +51,11 @@ test.describe("bookshelf ES", () => {
 
     const counts = await sectionCounts(page);
     expect(counts.reduce((sum, count) => sum + count, 0)).toBe(total);
-    expect(await page.locator(".editor-book-shelf__row").count()).toBe(total);
+    expect(await page.locator(".shelf-book-row").count()).toBe(total);
   });
 
   test("reviewed books link to Spanish reviews, the rest are plain rows", async ({ page }) => {
-    const links = page.locator("a.editor-book-shelf__book--link");
+    const links = page.locator("a.shelf-book-row__book--link");
     const linkCount = await links.count();
     expect(linkCount).toBeGreaterThan(0);
 
@@ -64,12 +64,12 @@ test.describe("bookshelf ES", () => {
       expect(href).toMatch(/^\/es\/libros\/[a-z0-9-]+$/);
     }
 
-    const plainRows = page.locator(".editor-book-shelf__book:not(.editor-book-shelf__book--link)");
+    const plainRows = page.locator(".shelf-book-row__book:not(.shelf-book-row__book--link)");
     expect(await plainRows.count()).toBeGreaterThan(0);
     expect(await plainRows.locator("a").count()).toBe(0);
 
     // No badge when the review is in the page language.
-    expect(await page.locator(".editor-book-shelf__badge").count()).toBe(0);
+    expect(await page.locator(".shelf-book-row__badge").count()).toBe(0);
   });
 
   test("books without a review recede: muted title, reviewed title stands out", async ({ page }) => {
@@ -80,9 +80,9 @@ test.describe("bookshelf ES", () => {
         return getComputedStyle(el).color;
       };
       return {
-        reviewedTitle: colorOf("a.editor-book-shelf__book--link .editor-book-shelf__title"),
-        plainTitle: colorOf(".editor-book-shelf__book:not(.editor-book-shelf__book--link) .editor-book-shelf__title"),
-        plainAuthor: colorOf(".editor-book-shelf__book:not(.editor-book-shelf__book--link) .editor-book-shelf__author"),
+        reviewedTitle: colorOf("a.shelf-book-row__book--link .shelf-book-row__title"),
+        plainTitle: colorOf(".shelf-book-row__book:not(.shelf-book-row__book--link) .shelf-book-row__title"),
+        plainAuthor: colorOf(".shelf-book-row__book:not(.shelf-book-row__book--link) .shelf-book-row__author"),
       };
     });
     // Muted is the same token the author already uses; the reviewed
@@ -92,7 +92,7 @@ test.describe("bookshelf ES", () => {
   });
 
   test("clicking a reviewed book opens its review", async ({ page }) => {
-    const firstLink = page.locator("a.editor-book-shelf__book--link").first();
+    const firstLink = page.locator("a.shelf-book-row__book--link").first();
     const href = await firstLink.getAttribute("href");
     await firstLink.click();
     await expect(page).toHaveURL(new RegExp(`${href}/?$`));
@@ -146,7 +146,7 @@ test.describe("bookshelf EN", () => {
     const summaryBox = await summary.boundingBox();
     expect(summaryBox?.height).toBeGreaterThanOrEqual(44);
 
-    const badges = fold.locator(".editor-book-shelf__badge");
+    const badges = fold.locator(".shelf-book-row__badge");
     const badgeCount = await badges.count();
     expect(badgeCount).toBeGreaterThan(0);
     for (const text of await badges.locator('span[aria-hidden="true"]').allTextContents()) {
@@ -154,7 +154,7 @@ test.describe("bookshelf EN", () => {
     }
     await expect(badges.first()).toContainText("Review language: ES");
 
-    const links = fold.locator("a.editor-book-shelf__book--link");
+    const links = fold.locator("a.shelf-book-row__book--link");
     expect(await links.count()).toBe(badgeCount);
     const hrefs = await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
     for (const href of hrefs) {
@@ -188,13 +188,13 @@ test.describe("bookshelf alignment and overflow", () => {
     await page.locator("details.editor-book-shelf__fold summary").click();
 
     const geometry = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll(".editor-book-shelf__book")];
+      const rows = [...document.querySelectorAll(".shelf-book-row__book")];
       const cell = (row: Element, selector: string) => row.querySelector(selector)?.getBoundingClientRect();
       return rows.map((row) => ({
-        titleX: cell(row, ".editor-book-shelf__title")?.x,
-        authorX: cell(row, ".editor-book-shelf__author")?.x,
-        seriesX: cell(row, ".editor-book-shelf__series")?.x,
-        badgeRight: cell(row, ".editor-book-shelf__badge")?.right,
+        titleX: cell(row, ".shelf-book-row__title")?.x,
+        authorX: cell(row, ".shelf-book-row__author")?.x,
+        seriesX: cell(row, ".shelf-book-row__series")?.x,
+        badgeRight: cell(row, ".shelf-book-row__badge")?.right,
       }));
     });
     expect(geometry.length).toBeGreaterThan(10);
@@ -231,11 +231,11 @@ test.describe("bookshelf alignment and overflow", () => {
     await page.goto(EN_URL);
     await page.locator("details.editor-book-shelf__fold summary").click();
     const geometry = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll(".editor-book-shelf__book")];
+      const rows = [...document.querySelectorAll(".shelf-book-row__book")];
       return rows.map((row) => ({
-        titleX: row.querySelector(".editor-book-shelf__title")?.getBoundingClientRect().x,
-        authorX: row.querySelector(".editor-book-shelf__author")?.getBoundingClientRect().x,
-        badgeRight: row.querySelector(".editor-book-shelf__badge")?.getBoundingClientRect().right,
+        titleX: row.querySelector(".shelf-book-row__title")?.getBoundingClientRect().x,
+        authorX: row.querySelector(".shelf-book-row__author")?.getBoundingClientRect().x,
+        badgeRight: row.querySelector(".shelf-book-row__badge")?.getBoundingClientRect().right,
       }));
     });
     for (const row of geometry) {

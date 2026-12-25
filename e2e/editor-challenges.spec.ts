@@ -55,7 +55,7 @@ test.describe("Challenges editor", () => {
       await expect(directory.locator("h1")).toHaveText("Retos");
       await expect(directory.locator("header p")).toHaveText("Retos con reseñas de libros publicadas.");
       await expect(directory.locator(".taxonomy-list-grouped .letter-section").first()).toBeVisible();
-      const links = directory.locator(".taxonomy-item__name");
+      const links = directory.locator(".taxonomy-row__name");
       await expect(links).not.toHaveCount(0);
       expect(await links.allTextContents()).toEqual(
         [...(await links.allTextContents())].sort((a, b) => a.localeCompare(b, "es")),
@@ -105,7 +105,7 @@ test.describe("Challenges editor", () => {
     await expect(directory.locator("[data-editor-taxonomy-empty='challenges'] p")).toHaveText(
       "No challenges available at the moment.",
     );
-    await expect(directory.locator(".taxonomy-item")).toHaveCount(0);
+    await expect(directory.locator(".taxonomy-row")).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://fjp.es/en/challenges/");
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
       "href",
@@ -131,9 +131,9 @@ test.describe("Challenges editor", () => {
         await expect(detail.locator("nav.breadcrumbs")).toHaveAttribute("data-pagefind-ignore", "");
         const rows = detail.locator("[data-book-row]");
         await expect(rows).not.toHaveCount(0);
-        await expect(rows.first().locator(".editor-books-index__cover")).toBeVisible();
-        await expect(rows.first().locator(".editor-books-index__title")).not.toBeEmpty();
-        await expect(rows.first().locator(".editor-books-index__author")).not.toBeEmpty();
+        await expect(rows.first().locator(".book-index-row__cover")).toBeVisible();
+        await expect(rows.first().locator(".book-index-row__title")).not.toBeEmpty();
+        await expect(rows.first().locator(".book-index-row__author")).not.toBeEmpty();
         await expect(rows.first().locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T/);
         expect(
           await rows
@@ -141,7 +141,7 @@ test.describe("Challenges editor", () => {
             .locator("img")
             .evaluate((image) => (image as HTMLImageElement).naturalWidth > 0),
         ).toBe(true);
-        const firstBookLink = rows.first().locator(".editor-books-index__row-link");
+        const firstBookLink = rows.first().locator(".book-index-row__link");
         await expect(firstBookLink).toHaveAttribute("href", /^\/es\/libros\//);
         const firstBookLinkBox = await firstBookLink.boundingBox();
         expect(firstBookLinkBox?.height).toBeGreaterThanOrEqual(44);
@@ -158,7 +158,7 @@ test.describe("Challenges editor", () => {
           | undefined;
         expect(schemaList?.itemListElement).toBeTruthy();
         const rowHrefs = await rows.evaluateAll((elements) =>
-          elements.map((row) => row.querySelector(".editor-books-index__row-link")?.getAttribute("href")),
+          elements.map((row) => row.querySelector(".book-index-row__link")?.getAttribute("href")),
         );
         expect(schemaList?.itemListElement.map((item) => item.position)).toEqual(
           schemaList?.itemListElement.map((_, index) => index + 1),
@@ -172,7 +172,7 @@ test.describe("Challenges editor", () => {
         expect(schemas.some((schema) => schema["@type"] === "BreadcrumbList")).toBe(true);
         expect(webPage?.name).toBe(await page.title());
         expect(webPage?.description).toBe(await page.locator("meta[name='description']").getAttribute("content"));
-        await expect(detail.locator(".editor-books-index__series-order")).toHaveCount(0);
+        await expect(detail.locator(".book-index-row__series-order")).toHaveCount(0);
         await expect(detail.locator(".editor-books-index__rows")).toHaveAttribute("data-pagefind-ignore", "all");
         await expect(detail.locator(".editor-books-index")).not.toHaveAttribute("data-pagefind-ignore");
         await expect(detail.locator(".paginator [aria-current='page']")).toBeVisible();

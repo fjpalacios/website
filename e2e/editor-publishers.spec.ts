@@ -11,12 +11,12 @@ test.describe("Publishers editor", () => {
     await expect(directory.locator("h1")).toHaveText("Editoriales");
     await expect(directory.locator("header p")).toHaveText("Editoriales con reseñas de libros publicadas.");
     await expect(directory.locator(".taxonomy-list-grouped .letter-section").first()).toBeVisible();
-    await expect(directory.locator(".taxonomy-item")).not.toHaveCount(0);
+    await expect(directory.locator(".taxonomy-row")).not.toHaveCount(0);
     await expect(page.locator("main[data-pagefind-body]")).toHaveCount(1);
     await expect(directory.locator(".editor-publishers__directory")).toHaveAttribute("data-pagefind-ignore", "all");
-    const publisherNames = await directory.locator(".taxonomy-item__name").allTextContents();
+    const publisherNames = await directory.locator(".taxonomy-row__name").allTextContents();
     expect(publisherNames).toEqual([...publisherNames].sort((a, b) => a.localeCompare(b, "es")));
-    for (const count of await directory.locator(".taxonomy-item__count").allTextContents()) {
+    for (const count of await directory.locator(".taxonomy-row__count").allTextContents()) {
       expect(count).toMatch(/^\(\d+ libros?\)$/);
     }
     await expect(directory.locator("a[href='/es/editoriales/minotauro']")).toBeVisible();
@@ -30,7 +30,7 @@ test.describe("Publishers editor", () => {
       "href",
       "https://fjp.es/en/publishers/",
     );
-    const firstPublisher = directory.locator(".taxonomy-item__name").first();
+    const firstPublisher = directory.locator(".taxonomy-row__name").first();
     let firstPublisherFocused = false;
     for (let index = 0; index < 64 && !firstPublisherFocused; index += 1) {
       await page.keyboard.press("Tab");
@@ -45,7 +45,7 @@ test.describe("Publishers editor", () => {
 
     await page.setViewportSize({ width: 320, height: 844 });
     expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
-    await expect(directory.locator(".taxonomy-item__name").first()).toHaveCSS("min-height", "44px");
+    await expect(directory.locator(".taxonomy-row__name").first()).toHaveCSS("min-height", "44px");
     if (captures) await page.screenshot({ path: `${captures}/publishers-es-320-dark.png`, fullPage: true });
     await page.locator("#theme-toggle").click();
     if (captures) await page.screenshot({ path: `${captures}/publishers-es-320-light.png`, fullPage: true });
@@ -59,7 +59,7 @@ test.describe("Publishers editor", () => {
     await expect(directory.locator("h1")).toHaveText("Publishers");
     await expect(directory.locator("header p")).toHaveCount(0);
     await expect(directory.locator("[data-editor-publishers-empty]")).toBeVisible();
-    await expect(directory.locator(".taxonomy-item, a[href*='/en/publishers/']")).toHaveCount(0);
+    await expect(directory.locator(".taxonomy-row, a[href*='/en/publishers/']")).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://fjp.es/en/publishers/");
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
       "href",
@@ -99,12 +99,12 @@ test.describe("Publishers editor", () => {
           section: style(section),
           header: style(section?.querySelector(".letter-section__header") ?? null),
           items: style(section?.querySelector(".letter-section__items") ?? null),
-          item: style(root.querySelector(".taxonomy-item")),
-          link: style(root.querySelector(".taxonomy-item__name")),
-          count: style(root.querySelector(".taxonomy-item__count")),
+          item: style(root.querySelector(".taxonomy-row")),
+          link: style(root.querySelector(".taxonomy-row__name")),
+          count: style(root.querySelector(".taxonomy-row__count")),
         };
       });
-      const link = directory.locator(".taxonomy-item__name").first();
+      const link = directory.locator(".taxonomy-row__name").first();
       await link.hover();
       const hover = await link.evaluate((element) => {
         const css = getComputedStyle(element);
@@ -238,11 +238,11 @@ test.describe("Publishers editor", () => {
     await expect(detail.locator(".sr-only").last()).toHaveText(
       await page.locator("meta[name='description']").getAttribute("content"),
     );
-    await expect(detail.locator("[data-book-row] .editor-books-index__cover").first()).toBeVisible();
+    await expect(detail.locator("[data-book-row] .book-index-row__cover").first()).toBeVisible();
     const targetBookHref = "/es/libros/oscuro-de-teo-rodriguez";
     const publisherRow = detail.locator(`[data-book-row] a[href='${targetBookHref}']`);
-    await expect(publisherRow.locator(".editor-books-index__title")).toHaveText("Oscuro");
-    await expect(publisherRow.locator(".editor-books-index__author")).toHaveText("Teo Rodríguez");
+    await expect(publisherRow.locator(".book-index-row__title")).toHaveText("Oscuro");
+    await expect(publisherRow.locator(".book-index-row__author")).toHaveText("Teo Rodríguez");
     await expect(publisherRow).toHaveAttribute("href", targetBookHref);
     await expect(detail.locator("[data-book-row] img").first()).toHaveJSProperty("complete", true);
     expect(
@@ -282,8 +282,8 @@ test.describe("Publishers editor", () => {
       await page.goto(new URL(nextHref, page.url()).href);
       booksRow = page.locator(`.editor-books-index__rows [data-book-row] a[href='${targetBookHref}']`);
     }
-    await expect(booksRow.locator(".editor-books-index__title")).toHaveText("Oscuro");
-    await expect(booksRow.locator(".editor-books-index__author")).toHaveText("Teo Rodríguez");
+    await expect(booksRow.locator(".book-index-row__title")).toHaveText("Oscuro");
+    await expect(booksRow.locator(".book-index-row__author")).toHaveText("Teo Rodríguez");
 
     await page.goto("/es/editoriales/minotauro/");
     const detailAfterParity = page.locator("[data-editor-publisher-detail]");

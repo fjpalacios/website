@@ -75,11 +75,11 @@ for (const langRoute of ["es/publicaciones", "en/posts"]) {
     for (const card of await cards.all()) {
       const semanticOrder = await card.locator("a").evaluate((link) => {
         const selectors = [
-          ".editor-publication-card__image",
-          ".editor-publication-card__title",
-          ".editor-publication-card__date",
-          ".editor-publication-card__excerpt",
-          ".editor-publication-card__footer",
+          ".publication-card__image",
+          ".publication-card__title",
+          ".publication-card__date",
+          ".publication-card__excerpt",
+          ".publication-card__footer",
         ];
         const elements = selectors.map((selector) => link.querySelector(selector));
         return {
@@ -156,11 +156,11 @@ for (const [langRoute, pagePath] of [
       for (const card of await cards.all()) {
         const result = await card.locator("a").evaluate((link) => {
           const selectors = [
-            ".editor-publication-card__image",
-            ".editor-publication-card__title",
-            ".editor-publication-card__date",
-            ".editor-publication-card__excerpt",
-            ".editor-publication-card__footer",
+            ".publication-card__image",
+            ".publication-card__title",
+            ".publication-card__date",
+            ".publication-card__excerpt",
+            ".publication-card__footer",
           ];
           const elements = selectors.map((selector) => link.querySelector(selector));
           const rects = elements.map((element) => element?.getBoundingClientRect());
@@ -206,7 +206,7 @@ for (const [langRoute, pagePath] of [
     await page.goto(`/${langRoute}/${pagePath}/`);
     const contrastFailures: string[] = [];
     const breadcrumb = page.locator(".breadcrumbs a").first();
-    const cardLink = page.locator(".editor-publication-card__link").first();
+    const cardLink = page.locator(".publication-card__link").first();
     const pagerLink = page.locator(".paginator__button--prev").first();
     const checkChrome = async (width: number, theme: "dark" | "light"): Promise<void> => {
       await recordTextContrast(contrastFailures, breadcrumb, `${langRoute} ${width}px ${theme} breadcrumb`, true);
@@ -374,7 +374,7 @@ test("English page 11 uses the English pager and retains real card content", asy
     )
     .toBe(true);
   await expect(page.locator(".paginator__button--prev")).toHaveAttribute("href", "/en/posts/page/10/");
-  await expect(page.locator(".paginator__button--next")).toHaveCount(0);
+  await expect(page.locator("a.paginator__button--next")).toHaveCount(0);
   expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
   if (captures) await page.screenshot({ path: `${captures}/en-page-11-320-dark.png`, fullPage: true });
   await page.locator("#theme-toggle").click();
@@ -395,7 +395,7 @@ test("last Spanish page has real bounds and no next link", async ({ page }) => {
   const cardCount = await page.locator("[data-publication-card]").count();
   expect(cardCount).toBeGreaterThan(0);
   expect(cardCount).toBeLessThanOrEqual(12);
-  await expect(page.locator(".paginator__button--next")).toHaveCount(0);
+  await expect(page.locator("a.paginator__button--next")).toHaveCount(0);
 });
 
 test("card links activate with Enter, Back restores the index route, and the index works without JavaScript", async ({

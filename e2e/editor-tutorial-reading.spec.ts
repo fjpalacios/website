@@ -419,7 +419,7 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
       intro: width(document.querySelector(".editor-tutorial-masthead__intro")),
       navigation: width(document.querySelector("[data-tutorial-navigation]")),
       metadata: width(document.querySelector("[data-tutorial-metadata]")),
-      share: width(document.querySelector(".editor-book__share .text-area")),
+      share: width(document.querySelector(".share .share__body")),
     };
   });
   for (const key of ["intro", "navigation", "metadata", "share"] as const) {
@@ -806,7 +806,7 @@ test("tutorial masthead, date rule, and Share rule align to the Books reading me
       masthead: width(".editor-tutorial-masthead"),
       title: width(".editor-tutorial-masthead h1"),
       dateRule: width(".editor-tutorial-masthead__metadata"),
-      shareRule: width(".editor-book__share"),
+      shareRule: width(".share"),
       prose: prose.getBoundingClientRect().width,
     };
   });

@@ -488,7 +488,7 @@ for (const [route, title, translatedRoute] of [
     await expect(article.locator(".editor-publication-article__categories")).not.toHaveAttribute(
       "data-pagefind-ignore",
     );
-    await expect(article.locator(".share")).not.toHaveAttribute("data-pagefind-ignore");
+    await expect(article.locator(".share")).toHaveAttribute("data-pagefind-ignore", "");
     const languageSwitch = page.locator(".shell__language a");
     await expect(languageSwitch).toHaveAttribute("href", translatedRoute);
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", `https://fjp.es${route}`);
@@ -557,12 +557,12 @@ for (const [route, title, translatedRoute] of [
       const categoryHeading = element.querySelector<HTMLElement>(".editor-publication-article__categories h2")!;
       const share = element.querySelector<HTMLElement>(".share")!;
       const shareHeading = share.querySelector<HTMLElement>("h2")!;
-      const shareTitle = share.querySelector<HTMLElement>(".title")!;
+      const shareTitle = share.querySelector<HTMLElement>(".share__title")!;
       const shareTitleStyle = getComputedStyle(shareTitle);
       return {
         categoryMarker: getComputedStyle(categoryHeading, "::before").content,
         categoryRule: getComputedStyle(categoryHeading.parentElement!).borderBlockStartWidth,
-        shareMarker: getComputedStyle(shareHeading, "::before").content,
+        shareMarker: shareHeading.querySelector(".share__marker")?.textContent?.trim(),
         shareHeadingDisplay: getComputedStyle(shareHeading).display,
         shareRule: getComputedStyle(share).borderBlockStartWidth,
         shareTitleTransform: shareTitleStyle.textTransform,
@@ -573,7 +573,7 @@ for (const [route, title, translatedRoute] of [
     expect(footerTreatment).toEqual({
       categoryMarker: '"## "',
       categoryRule: "1px",
-      shareMarker: '"## "',
+      shareMarker: "##",
       shareHeadingDisplay: "block",
       shareRule: "1px",
       shareTitleTransform: "none",

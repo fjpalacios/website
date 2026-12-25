@@ -6,7 +6,7 @@ import { readJsonLdSchemas } from "./helpers/json-ld";
 const captures = process.env.CAPTURE_DIR;
 
 async function getSpanishReviewCount(authorItem: Locator): Promise<number> {
-  const countText = await authorItem.locator(".taxonomy-item__count").innerText();
+  const countText = await authorItem.locator(".taxonomy-row__count").innerText();
   const match = /^\((\d+) (reseña|reseñas)\)$/.exec(countText);
   expect(match).not.toBeNull();
   const count = Number(match![1]);
@@ -18,8 +18,8 @@ async function expectCompactBiography(page: Page, minTextWidth: number): Promise
   const metrics = await page.locator("[data-author-biography] .author-info--border").evaluate((info) => {
     const imageWrapper = info.querySelector(".author-info__image");
     const image = info.querySelector(".author-info__image img");
-    const frame = info.querySelector(".author-info__image__border");
-    const text = info.querySelector(".author-info__text .text-area");
+    const frame = info.querySelector(".author-info__image");
+    const text = info.querySelector(".author-info__text");
     const css = (element: Element | null): CSSStyleDeclaration | null => (element ? getComputedStyle(element) : null);
     const frameStyle = css(frame);
     const infoStyle = getComputedStyle(info);
@@ -61,7 +61,7 @@ async function expectFullWidthMobileBiography(page: Page): Promise<void> {
   const metrics = await page.locator("[data-author-biography] .author-info--border").evaluate((info) => {
     const imageWrapper = info.querySelector(".author-info__image");
     const image = imageWrapper?.querySelector("img");
-    const text = info.querySelector(".author-info__text .text-area");
+    const text = info.querySelector(".author-info__text");
     const infoBox = info.getBoundingClientRect();
     const imageBox = imageWrapper?.getBoundingClientRect();
     const textBox = text?.getBoundingClientRect();
@@ -80,9 +80,7 @@ async function expectFullWidthMobileBiography(page: Page): Promise<void> {
       imageHeight: image?.getBoundingClientRect().height ?? 0,
       wrapperWidth: imageBox?.width ?? 0,
       wrapperHeight: imageBox?.height ?? 0,
-      frameTransform: imageWrapper
-        ? getComputedStyle(imageWrapper.querySelector(".author-info__image__border")!).transform
-        : "none",
+      frameTransform: imageWrapper ? getComputedStyle(imageWrapper).transform : "none",
     };
   });
 
@@ -128,16 +126,16 @@ test.describe("Authors editor", () => {
     );
     await expect(directory.locator("h2")).toHaveAttribute("data-pagefind-ignore", "all");
     const stephenKing = directory
-      .locator(".taxonomy-item")
+      .locator(".taxonomy-row")
       .filter({ has: page.locator("a[href='/es/autores/stephen-king']") });
     const neilGaiman = directory
-      .locator(".taxonomy-item")
+      .locator(".taxonomy-row")
       .filter({ has: page.locator("a[href='/es/autores/neil-gaiman']") });
-    const counts = await Promise.all((await directory.locator(".taxonomy-item").all()).map(getSpanishReviewCount));
+    const counts = await Promise.all((await directory.locator(".taxonomy-row").all()).map(getSpanishReviewCount));
     expect(counts).toContain(1);
     expect(counts.some((count) => count > 1)).toBe(true);
-    await expect(stephenKing.locator(".taxonomy-item__name")).toHaveText("Stephen King");
-    await expect(neilGaiman.locator(".taxonomy-item__name")).toHaveText("Neil Gaiman");
+    await expect(stephenKing.locator(".taxonomy-row__name")).toHaveText("Stephen King");
+    await expect(neilGaiman.locator(".taxonomy-row__name")).toHaveText("Neil Gaiman");
     await expect(page.locator('.cv__tabs a[href="/es/autores"]')).toHaveCount(0);
     await expect(page.locator('.shell__rail a[href="/es/autores"][aria-current="page"]')).toBeVisible();
     await expect(
@@ -167,7 +165,7 @@ test.describe("Authors editor", () => {
       await page.goto("/es/autores/");
       const directory = page.locator("[data-editor-authors-index]");
       const authorItem = directory
-        .locator(".taxonomy-item")
+        .locator(".taxonomy-row")
         .filter({ has: page.locator(`a[href='/es/autores/${author.slug}']`) });
       const directoryCount = await getSpanishReviewCount(authorItem);
       await page.setViewportSize({ width: 1440, height: 1000 });
@@ -326,7 +324,7 @@ test.describe("Authors editor", () => {
     if (captures) await page.screenshot({ path: `${captures}/detail-isabel-allende-1440.png`, fullPage: true });
     const authorTreatment = await authorPortrait.evaluate((image) => {
       const wrapper = image.closest(".author-info__image")!;
-      const frame = wrapper.querySelector(".author-info__image__border")!;
+      const frame = wrapper;
       return {
         image: [image.getBoundingClientRect().width, image.getBoundingClientRect().height],
         frame: getComputedStyle(frame).transform,
@@ -346,7 +344,7 @@ test.describe("Authors editor", () => {
     const measurePortraitSpacing = async () =>
       biographySpacing.evaluate((info) => {
         const image = info.querySelector(".author-info__image")!;
-        const text = info.querySelector(".author-info__text .text-area")!;
+        const text = info.querySelector(".author-info__text")!;
         const firstParagraph = text.querySelector("p")!;
         const firstLine = document.createRange();
         firstLine.selectNodeContents(firstParagraph);
@@ -407,7 +405,7 @@ test.describe("Authors editor", () => {
   test("uses the existing no-photo biography treatment for AA. VV.", async ({ page }) => {
     await page.goto("/es/autores/");
     const authorItem = page
-      .locator("[data-editor-authors-index] .taxonomy-item")
+      .locator("[data-editor-authors-index] .taxonomy-row")
       .filter({ has: page.locator("a[href='/es/autores/aa-vv']") });
     const directoryCount = await getSpanishReviewCount(authorItem);
     await page.goto("/es/autores/aa-vv/");
@@ -416,7 +414,7 @@ test.describe("Authors editor", () => {
     const reviews = page.locator("[data-author-reviews]");
     await expect(page.locator("[data-editor-author-detail] h1")).toHaveText("AA. VV.");
     await expect(biography.locator("img")).toHaveCount(0);
-    const noPhotoTextWidth = await biography.locator(".author-info__text .text-area").evaluate((text) => {
+    const noPhotoTextWidth = await biography.locator(".author-info__text").evaluate((text) => {
       const style = getComputedStyle(text);
       return { width: text.getBoundingClientRect().width, padding: style.paddingLeft };
     });
@@ -424,7 +422,7 @@ test.describe("Authors editor", () => {
     expect(noPhotoTextWidth.padding).toBe("0px");
     await page.setViewportSize({ width: 320, height: 844 });
     const mobileNoPhoto = await biography.locator(".author-info--border").evaluate((info) => {
-      const text = info.querySelector(".author-info__text .text-area");
+      const text = info.querySelector(".author-info__text");
       const infoBox = info.getBoundingClientRect();
       const textBox = text?.getBoundingClientRect();
       return {
@@ -444,7 +442,7 @@ test.describe("Authors editor", () => {
   test("keeps default grouped taxonomy labels for Publishers", async ({ page }) => {
     await page.goto("/es/editoriales/");
 
-    const publisher = page.locator(".taxonomy-item").filter({ has: page.getByRole("link", { name: "Acantilado" }) });
+    const publisher = page.locator(".taxonomy-row").filter({ has: page.getByRole("link", { name: "Acantilado" }) });
     await expect(publisher).toContainText("(2 libros)");
     await expect(page.locator(".taxonomy-list-grouped h3.letter-section__header").first()).toBeVisible();
   });

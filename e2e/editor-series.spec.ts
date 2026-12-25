@@ -12,7 +12,7 @@ test.describe("Series editor", () => {
       await expect(directory.locator("h1")).toHaveText("Series");
       await expect(directory.locator("header p")).toHaveText("Series con reseñas de libros publicadas.");
       await expect(directory.locator(".taxonomy-list-grouped .letter-section").first()).toBeVisible();
-      const links = directory.locator(".taxonomy-item__name");
+      const links = directory.locator(".taxonomy-row__name");
       await expect(links).not.toHaveCount(0);
       const names = await links.allTextContents();
       expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "es")));
@@ -58,7 +58,7 @@ test.describe("Series editor", () => {
     const directory = page.locator("[data-editor-taxonomy-index='series']");
     await expect(page.locator('.shell[data-editor-route="series"]')).toBeVisible();
     await expect(directory.locator("h1")).toHaveText("Series");
-    const links = directory.locator(".taxonomy-item__name");
+    const links = directory.locator(".taxonomy-row__name");
     if ((await links.count()) === 0) {
       await expect(directory.locator("header p")).toHaveCount(0);
       await expect(directory.locator("[data-editor-taxonomy-empty='series'] p")).toHaveText(
@@ -94,15 +94,15 @@ test.describe("Series editor", () => {
       await expect(breadcrumbParts).toHaveText(["Inicio", "/", "Series", "/", "Fjällbacka"]);
       await expect(detail.locator("nav [aria-current='page']")).toHaveText("Fjällbacka");
       await expect(detail.locator("[data-book-row]")).not.toHaveCount(0);
-      await expect(detail.locator("[data-book-row] .editor-books-index__cover").first()).toBeVisible();
-      await expect(detail.locator("[data-book-row] .editor-books-index__title").first()).not.toBeEmpty();
-      await expect(detail.locator("[data-book-row] .editor-books-index__author").first()).toBeVisible();
+      await expect(detail.locator("[data-book-row] .book-index-row__cover").first()).toBeVisible();
+      await expect(detail.locator("[data-book-row] .book-index-row__title").first()).not.toBeEmpty();
+      await expect(detail.locator("[data-book-row] .book-index-row__author").first()).toBeVisible();
       await expect(detail.locator("[data-book-row] time").first()).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T/);
-      await expect(detail.locator("[data-book-row] .editor-books-index__row-link").first()).toHaveAttribute(
+      await expect(detail.locator("[data-book-row] .book-index-row__link").first()).toHaveAttribute(
         "href",
         /^\/es\/libros\//,
       );
-      await expect(detail.locator("[data-book-row] .editor-books-index__series-order").first()).toHaveAttribute(
+      await expect(detail.locator("[data-book-row] .book-index-row__series-order").first()).toHaveAttribute(
         "data-series-order",
         /^\d+$/,
       );
@@ -130,8 +130,8 @@ test.describe("Series editor", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/es/series/cancion-de-hielo-y-fuego/");
       const juegoDeTronos = page.locator("[data-book-row]").filter({ hasText: "Juego de tronos" });
-      await expect(juegoDeTronos.locator(".editor-books-index__title")).toHaveText("Juego de tronos");
-      await expect(juegoDeTronos.locator(".editor-books-index__author")).toHaveText("George R. R. Martin");
+      await expect(juegoDeTronos.locator(".book-index-row__title")).toHaveText("Juego de tronos");
+      await expect(juegoDeTronos.locator(".book-index-row__author")).toHaveText("George R. R. Martin");
       for (const theme of ["light", "dark"] as const) {
         const root = page.locator("html");
         if ((await root.getAttribute("data-theme")) !== theme) await page.locator("#theme-toggle").click();

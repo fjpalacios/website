@@ -12,11 +12,11 @@ test.describe("Genre editor details", () => {
     await expect(detail.locator("nav[aria-label]")).toContainText("Inicio");
     await expect(detail.locator("nav [aria-current='page']")).toHaveText("Autoayuda");
     await expect(detail.locator("[data-book-row]")).toHaveCount(1);
-    await expect(detail.locator(".editor-books-index__title")).toHaveText("Ponte en forma en 9 semanas y media");
-    await expect(detail.locator(".editor-books-index__author")).toHaveText("Juan Rallo");
-    await expect(detail.locator(".editor-books-index__cover")).toBeVisible();
+    await expect(detail.locator(".book-index-row__title")).toHaveText("Ponte en forma en 9 semanas y media");
+    await expect(detail.locator(".book-index-row__author")).toHaveText("Juan Rallo");
+    await expect(detail.locator(".book-index-row__cover")).toBeVisible();
     await expect(detail.locator("time")).toHaveAttribute("datetime", /^2013-/);
-    await expect(detail.locator(".editor-books-index__row-link").first()).toHaveAttribute(
+    await expect(detail.locator(".book-index-row__link").first()).toHaveAttribute(
       "href",
       "/es/libros/ponte-en-forma-en-9-semanas-y-media-de-juan-rallo",
     );
@@ -41,11 +41,11 @@ test.describe("Genre editor details", () => {
       const genreStyle = await genreRow.evaluate((row) => {
         const selectors = [
           "",
-          " .editor-books-index__row-link",
-          " .editor-books-index__cover",
-          " .editor-books-index__title",
-          " .editor-books-index__author",
-          " .editor-books-index__date",
+          " .book-index-row__link",
+          " .book-index-row__cover",
+          " .book-index-row__title",
+          " .book-index-row__author",
+          " .book-index-row__date",
         ];
         return selectors.map((suffix) => {
           const element = suffix ? row.querySelector(suffix.trim()) : row;
@@ -68,11 +68,11 @@ test.describe("Genre editor details", () => {
       const publisherStyle = await publisherRow.evaluate((row) => {
         const selectors = [
           "",
-          " .editor-books-index__row-link",
-          " .editor-books-index__cover",
-          " .editor-books-index__title",
-          " .editor-books-index__author",
-          " .editor-books-index__date",
+          " .book-index-row__link",
+          " .book-index-row__cover",
+          " .book-index-row__title",
+          " .book-index-row__author",
+          " .book-index-row__date",
         ];
         return selectors.map((suffix) => {
           const element = suffix ? row.querySelector(suffix.trim()) : row;
@@ -182,7 +182,7 @@ test.describe("Genre editor details", () => {
     const paginator = detail.locator("nav.paginator");
 
     await expect(detail.locator("h1")).toHaveText("Terror");
-    const firstBookLink = detail.locator("[data-book-row] .editor-books-index__row-link").first();
+    const firstBookLink = detail.locator("[data-book-row] .book-index-row__link").first();
     await expect(firstBookLink).toBeVisible();
     await expect(paginator).toBeVisible();
     await expect(paginator.locator("[aria-current='page']")).toHaveText("2");
@@ -194,7 +194,7 @@ test.describe("Genre editor details", () => {
     await expect(detail.locator(".editor-books-index__rows")).toHaveAttribute("data-pagefind-ignore", "all");
     await expect(paginator).not.toHaveAttribute("data-pagefind-ignore");
     await expect(paginator.locator("xpath=ancestor::*[@data-pagefind-ignore='all']")).toHaveCount(0);
-    await expect(detail.locator("[data-book-row]").first().locator(".editor-books-index__row-link")).toHaveAttribute(
+    await expect(detail.locator("[data-book-row]").first().locator(".book-index-row__link")).toHaveAttribute(
       "href",
       /^\/es\/libros\//,
     );
@@ -242,7 +242,7 @@ test.describe("Genre editor details", () => {
   test("does not fabricate English Genre detail routes while the English directory is empty", async ({ page }) => {
     await page.goto("/en/genres/");
     const directory = page.locator("[data-editor-taxonomy-index='genres']");
-    const englishLinks = directory.locator(".taxonomy-item__name");
+    const englishLinks = directory.locator(".taxonomy-row__name");
     if ((await englishLinks.count()) > 0) test.skip(true, "English Genre details are now available");
     await expect(directory.locator("[data-editor-taxonomy-empty='genres']")).toBeVisible();
 

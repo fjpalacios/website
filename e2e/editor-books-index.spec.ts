@@ -215,7 +215,7 @@ test.describe("editor books index buffer", () => {
 
   test("shows title without a separately repeated matching author while preserving source data", async ({ page }) => {
     await page.goto(indexPath);
-    expect(await page.locator(".editor-books-index__title").allTextContents()).toEqual([
+    expect(await page.locator(".book-index-row__title").allTextContents()).toEqual([
       "El amante japonés",
       "La princesa de hielo",
       "Los ritos del agua",
@@ -229,7 +229,7 @@ test.describe("editor books index buffer", () => {
       "Cuentos de Navidad",
       "El señor de las moscas",
     ]);
-    await expect(page.locator(".editor-books-index__author").first()).toHaveText("Isabel Allende");
+    await expect(page.locator(".book-index-row__author").first()).toHaveText("Isabel Allende");
     const itemList = await page
       .locator("script[type='application/ld+json']")
       .evaluateAll((scripts) =>
@@ -254,7 +254,7 @@ test.describe("editor books index buffer", () => {
       "/es/libros/el-amante-japones-de-isabel-allende",
     );
     await expect(rowNames(page).first().locator(":scope > a")).toContainText("El amante japonés");
-    expect(await page.locator(".editor-books-index__title").allTextContents()).toEqual([
+    expect(await page.locator(".book-index-row__title").allTextContents()).toEqual([
       "El amante japonés",
       "La princesa de hielo",
       "Los ritos del agua",
