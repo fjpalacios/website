@@ -101,6 +101,7 @@
     font-family: var(--font-courier);
     font-size: var(--text-9);
     font-weight: inherit;
+    line-height: inherit;
     white-space: nowrap;
     cursor: pointer;
   }
