@@ -5,9 +5,18 @@ import { describe, expect, it } from "vitest";
 
 const AUTHORS_LIST_PATH = path.resolve(__dirname, "../../pages-templates/authors/AuthorsListPage.astro");
 const AUTHORS_DETAIL_PATH = path.resolve(__dirname, "../../pages-templates/authors/AuthorsDetailPage.astro");
-const TAXONOMY_LIST_PATH = path.resolve(__dirname, "../../components/TaxonomyListGrouped.astro");
-const AUTHORS_INDEX_PATH = path.resolve(__dirname, "../../components/shell/EditorAuthorsIndex.astro");
-const AUTHORS_REVIEWS_PATH = path.resolve(__dirname, "../../components/shell/EditorAuthorReviews.astro");
+const TAXONOMY_LIST_PATH = path.resolve(
+  __dirname,
+  "../../components/organisms/taxonomy-list-grouped/TaxonomyListGrouped.astro",
+);
+const AUTHORS_INDEX_PATH = path.resolve(
+  __dirname,
+  "../../components/organisms/editor-authors-index/EditorAuthorsIndex.astro",
+);
+const AUTHORS_REVIEWS_PATH = path.resolve(
+  __dirname,
+  "../../components/organisms/editor-author-reviews/EditorAuthorReviews.astro",
+);
 const SPANISH_LOCALE_PATH = path.resolve(__dirname, "../../locales/es/common.json");
 const ENGLISH_LOCALE_PATH = path.resolve(__dirname, "../../locales/en/common.json");
 
@@ -15,8 +24,10 @@ describe("Authors editor template contracts", () => {
   it("routes the localized authors index through the shared editor shell and existing grouping", () => {
     const source = fs.readFileSync(AUTHORS_LIST_PATH, "utf8");
 
-    expect(source).toContain('import EditorAuthorsIndex from "@components/shell/EditorAuthorsIndex.astro"');
-    expect(source).toContain('import EditorShell from "@layouts/EditorShell.astro"');
+    expect(source).toContain(
+      'import EditorAuthorsIndex from "@components/organisms/editor-authors-index/EditorAuthorsIndex.astro"',
+    );
+    expect(source).toContain('import EditorShell from "@components/organisms/editor-shell/EditorShell.astro"');
     expect(source).toContain('activeRoute="authors"');
     expect(source).toContain("hasTargetContent={hasTargetContent}");
   });
@@ -30,7 +41,9 @@ describe("Authors editor template contracts", () => {
     expect(reviewsSource).toContain("item.date");
 
     expect(source).toContain('import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro"');
-    expect(source).toContain('import EditorAuthorReviews from "@components/shell/EditorAuthorReviews.astro"');
+    expect(source).toContain(
+      'import EditorAuthorReviews from "@components/organisms/editor-author-reviews/EditorAuthorReviews.astro"',
+    );
     expect(source).toContain('import Paginator from "@components/molecules/paginator/Paginator.astro"');
     expect(source).toContain('data-pagefind-ignore="all"');
     expect(source).toContain("currentPage={currentPage}");

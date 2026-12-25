@@ -161,10 +161,13 @@ const STATE_CLASS = /^(?:is|has)-[a-z0-9-]+$/;
 
 export function ownBlockViolations(cssPath: string, css: string): string[] {
   const block = (cssPath.split("/").pop() ?? "").replace(/\.(css|scss)$/, "").replace(/^_/, "");
-  return extractSelectorClasses(css).filter(
-    (name) =>
-      name !== block && !name.startsWith(`${block}__`) && !name.startsWith(`${block}--`) && !STATE_CLASS.test(name),
-  );
+  return extractSelectorClasses(css).filter((name) => {
+    const own = name === block || name.startsWith(`${block}__`) || name.startsWith(`${block}--`);
+    // Pagefind's generated DOM is third-party markup the search modal
+    // must skin; no other foreign block gets this pass.
+    const thirdParty = block === "search-modal" && (name === "pagefind-ui" || name.startsWith("pagefind-ui__"));
+    return !own && !thirdParty && !STATE_CLASS.test(name);
+  });
 }
 
 const COLOCATED_COMPONENT_PATH = /^src\/(?:components\/(?:atoms|molecules|organisms)|templates)\//;

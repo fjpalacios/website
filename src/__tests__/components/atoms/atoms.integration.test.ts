@@ -46,6 +46,9 @@ describe("Heading", () => {
     const heading = document.querySelector("h1.heading--display");
     expect(heading?.textContent).toContain("404");
     expect(heading?.querySelector('.heading__marker[aria-hidden="true"]')?.textContent).toBe("#");
+    // The marker is decoration for the eye only: Pagefind must not index
+    // it into the result title or the excerpt.
+    expect(heading?.querySelector(".heading__marker")?.hasAttribute("data-pagefind-ignore")).toBe(true);
   });
 
   it("defaults a level 2 heading to the section size with a ## marker", async () => {
@@ -104,6 +107,28 @@ describe("Button", () => {
     expect(button?.hasAttribute("hidden")).toBe(false);
   });
 
+  it("renders the primary, secondary and ghost variants of one button system", async () => {
+    for (const variant of ["primary", "secondary", "ghost"] as const) {
+      const document = await render(Button, { variant }, "Cerrar");
+      expect(document.querySelector(`button.button--${variant}`)?.textContent?.trim()).toBe("Cerrar");
+    }
+    const plain = await render(Button, {}, "Cancelar");
+    expect(plain.querySelector("button.button--secondary")).not.toBeNull();
+  });
+
+  it("carries disabled, pressed, labelledby and autofocus for dialog controls", async () => {
+    const document = await render(
+      Button,
+      { variant: "secondary", disabled: true, ariaPressed: true, ariaLabelledby: "title state", autofocus: true },
+      "[ ON ]",
+    );
+    const button = document.querySelector("button.button--secondary");
+    expect(button?.hasAttribute("disabled")).toBe(true);
+    expect(button?.getAttribute("aria-pressed")).toBe("true");
+    expect(button?.getAttribute("aria-labelledby")).toBe("title state");
+    expect(button?.hasAttribute("autofocus")).toBe(true);
+  });
+
   it("keeps id and hidden so a script can reveal and wire it", async () => {
     const document = await render(Button, { id: "cancel-redirect", hidden: true }, "Cancelar la redirección");
     const button = document.querySelector("button#cancel-redirect");
@@ -142,6 +167,16 @@ describe("atom stylesheet contracts", () => {
     expect(atomCss("button")).toContain(":focus-visible");
     expect(atomCss("link")).toContain("var(--editor-focus)");
     expect(atomCss("button")).toContain("var(--editor-focus)");
+  });
+
+  it("gives the primary button the accent fill and the ghost button no fill", () => {
+    expect(atomCss("button")).toMatch(
+      /\.button--primary\s*\{[^}]*background: var\(--editor-accent\)[^}]*color: var\(--editor-accent-contrast\)/s,
+    );
+    expect(atomCss("button")).toMatch(
+      /\.button--ghost\s*\{[^}]*border-color: transparent[^}]*background: transparent[^}]*color: var\(--editor-muted\)/s,
+    );
+    expect(atomCss("button")).toMatch(/\.button--secondary\s*\{[^}]*background: var\(--editor-surface\)/s);
   });
 
   it("hides a hidden button despite its flex display", () => {

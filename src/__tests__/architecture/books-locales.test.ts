@@ -9,7 +9,7 @@ const read = (path: string): string => readFileSync(join(process.cwd(), path), "
 
 describe("books page locale sources", () => {
   it("uses existing localized accessibility and description strings on index pages", () => {
-    const index = read("src/components/shell/EditorBooksIndex.astro");
+    const index = read("src/components/organisms/editor-books-index/EditorBooksIndex.astro");
     const list = read("src/pages-templates/books/BooksListPage.astro");
     const pagination = read("src/pages-templates/books/BooksPaginationPage.astro");
 

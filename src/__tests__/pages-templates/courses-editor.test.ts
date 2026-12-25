@@ -5,8 +5,14 @@ import { describe, expect, it } from "vitest";
 
 const COURSES_TEMPLATE_PATH = path.resolve(__dirname, "../../pages-templates/courses/CoursesListPage.astro");
 const COURSE_DETAIL_TEMPLATE_PATH = path.resolve(__dirname, "../../pages-templates/courses/CoursesDetailPage.astro");
-const COURSES_TIMELINE_COMPONENT_PATH = path.resolve(__dirname, "../../components/shell/EditorCourseTimeline.astro");
-const COURSES_CATALOG_COMPONENT_PATH = path.resolve(__dirname, "../../components/shell/EditorCoursesCatalog.astro");
+const COURSES_TIMELINE_COMPONENT_PATH = path.resolve(
+  __dirname,
+  "../../components/organisms/editor-course-timeline/EditorCourseTimeline.astro",
+);
+const COURSES_CATALOG_COMPONENT_PATH = path.resolve(
+  __dirname,
+  "../../components/organisms/editor-courses-catalog/EditorCoursesCatalog.astro",
+);
 const SPANISH_LOCALE_PATH = path.resolve(__dirname, "../../locales/es/common.json");
 const ENGLISH_LOCALE_PATH = path.resolve(__dirname, "../../locales/en/common.json");
 

@@ -13,7 +13,7 @@ describe("404 editor shell contract", () => {
   it("renders in the editor shell as 404.md, not the legacy Layout", () => {
     const source = fs.readFileSync(NOT_FOUND_PATH, "utf8");
 
-    expect(source).toContain('import EditorShell from "@/layouts/EditorShell.astro"');
+    expect(source).toContain('import EditorShell from "@components/organisms/editor-shell/EditorShell.astro"');
     expect(source).not.toContain('import Layout from "@layouts/Layout.astro"');
     expect(source).toContain('activeFile="404.md"');
     expect(source).toContain("NotFound");

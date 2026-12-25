@@ -8,8 +8,8 @@ import path from "path";
 import { describe, it, expect } from "vitest";
 
 describe("LanguageSwitcher Component", () => {
-  const componentPath = path.resolve(__dirname, "../../components/LanguageSwitcher.astro");
-  const scssPath = path.resolve(__dirname, "../../styles/components/language-switcher.scss");
+  const componentPath = path.resolve(__dirname, "../../components/organisms/language-switcher/LanguageSwitcher.astro");
+  const cssPath = path.resolve(__dirname, "../../components/organisms/language-switcher/language-switcher.css");
 
   it("should exist as a file", () => {
     expect(fs.existsSync(componentPath)).toBe(true);
@@ -62,18 +62,19 @@ describe("LanguageSwitcher Component", () => {
     });
 
     it("should give disabled controls the not-allowed cursor", () => {
-      const scss = fs.readFileSync(scssPath, "utf-8");
+      const css = fs.readFileSync(cssPath, "utf-8");
 
-      expect(scss).toMatch(/&:disabled\s*\{[^}]*cursor:\s*not-allowed/s);
+      expect(css).toMatch(/\.language-switcher:disabled\s*\{[^}]*cursor:\s*not-allowed/s);
     });
   });
 
-  describe("SCSS touch targets", () => {
-    it("should define minimum 44px touch targets on mobile", () => {
-      const scss = fs.readFileSync(scssPath, "utf-8");
+  describe("CSS touch targets", () => {
+    it("should define minimum touch targets from the shared token", () => {
+      const css = fs.readFileSync(cssPath, "utf-8");
 
-      expect(scss).toContain("min-width: 44px");
-      expect(scss).toContain("min-height: 44px");
+      expect(css).toContain("min-inline-size: var(--target-min)");
+      expect(css).toContain("min-block-size: var(--target-min)");
+      expect(css).toContain("@layer organisms {");
     });
   });
 });

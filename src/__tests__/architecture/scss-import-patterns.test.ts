@@ -97,8 +97,8 @@ describe("SCSS Import Patterns", () => {
   describe("RULE: SCSS with :global() selectors must use <style> tags", () => {
     const componentsWithGlobal = componentsWithStyles.filter((info) => info.hasGlobalSelectors);
 
-    it("should find components with :global() selectors", () => {
-      expect(componentsWithGlobal.length).toBeGreaterThan(0);
+    it("no component stylesheet needs :global() selectors any more", () => {
+      expect(componentsWithGlobal).toEqual([]);
     });
 
     componentsWithGlobal.forEach((info) => {
@@ -165,7 +165,7 @@ describe("SCSS Import Patterns", () => {
   });
 
   describe("DOCUMENTATION: Current state", () => {
-    it("should document all components with :global() selectors", () => {
+    it("documents that no component uses :global() selectors", () => {
       const withGlobal = componentsWithStyles
         .filter((info) => info.hasGlobalSelectors)
         .map((info) => ({
@@ -177,7 +177,7 @@ describe("SCSS Import Patterns", () => {
       console.log("\n📊 Components with :global() selectors:");
       console.table(withGlobal);
 
-      expect(withGlobal.length).toBeGreaterThan(0);
+      expect(withGlobal).toEqual([]);
     });
   });
 });

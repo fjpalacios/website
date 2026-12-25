@@ -75,6 +75,16 @@ describe("checkers flag violating fixtures", () => {
     expect(ownBlockViolations("src/components/atoms/rating/rating.css", css)).toEqual(["other-block"]);
   });
 
+  it("allows Pagefind classes only inside the search modal stylesheet", () => {
+    const css = ".search-modal .pagefind-ui__result { color: red; } .other-block { color: red; }";
+    expect(ownBlockViolations("src/components/organisms/search-modal/search-modal.css", css)).toEqual(["other-block"]);
+    expect(ownBlockViolations("src/components/organisms/consent-banner/consent-banner.css", css)).toEqual([
+      "other-block",
+      "pagefind-ui__result",
+      "search-modal",
+    ]);
+  });
+
   it("flags a template importing another component's stylesheet", () => {
     const files: SourceFile[] = [
       {
@@ -178,18 +188,19 @@ describe("component architecture boundary", () => {
 });
 
 /**
- * Existing !important counts, capped per file; the search files
- * override Pagefind's third-party stylesheet.
+ * Existing !important counts, capped per file. The search modal
+ * overrides Pagefind's unlayered third-party stylesheet from its
+ * cascade layer; the document base suppresses theme-swap transitions
+ * over every component layer.
  */
 const ALLOWED_IMPORTANT_COUNTS: Record<string, number> = {
+  "src/components/organisms/search-modal/search-modal.css": 57,
   "src/styles/_mixins.scss": 2,
+  "src/styles/base.css": 1,
   "src/styles/components/_code-block-layout.scss": 1,
   "src/styles/components/editor-book.scss": 6,
-  "src/styles/components/editor-search.scss": 10,
   "src/styles/components/editor-tutorial-reading.scss": 26,
-  "src/styles/components/search.scss": 11,
   "src/styles/design/_editor-reading.scss": 1,
-  "src/styles/pages/editor.scss": 1,
 };
 
 describe("legacy stylesheet allowances", () => {
@@ -222,25 +233,13 @@ describe("legacy stylesheet allowances", () => {
 
 /** Every stylesheet import outside colocated component CSS. */
 const ALLOWED_LEGACY_STYLE_IMPORTS: string[] = [
-  "src/components/ConsentBanner.astro -> src/styles/components/consent-banner.scss",
-  "src/components/LanguageSwitcher.astro -> src/styles/components/language-switcher.scss",
   "src/components/OptimizedImage.astro -> src/styles/components/optimized-image.scss",
-  "src/components/Search.astro -> src/styles/components/search.scss",
   "src/components/blog/YouTubeEmbed.astro -> src/styles/components/youtube-embed.scss",
-  "src/components/cv/CvHeader.astro -> src/styles/components/cv-header.scss",
-  "src/components/shell/EditorAuthorReviews.astro -> src/styles/components/editor-authors.scss",
-  "src/components/shell/EditorAuthorsIndex.astro -> src/styles/components/editor-authors.scss",
-  "src/components/shell/EditorCourseTimeline.astro -> src/styles/components/editor-courses.scss",
-  "src/components/shell/EditorCoursesCatalog.astro -> src/styles/components/editor-courses.scss",
-  "src/components/shell/EditorPublicationsIndex.astro -> src/styles/components/editor-publications-index.scss",
-  "src/components/shell/EditorTaxonomyBooks.astro -> src/styles/components/editor-taxonomy-books.scss",
-  "src/components/shell/EditorTaxonomyDirectory.astro -> src/styles/components/editor-taxonomy-index.scss",
-  "src/layouts/EditorLayout.astro -> src/styles/pages/editor-publication.scss",
+  "src/layouts/EditorLayout.astro -> src/styles/base.css",
   "src/layouts/EditorLayout.astro -> src/styles/pages/editor.scss",
   "src/pages-templates/books/BookShelfPage.astro -> src/styles/components/editor-book-shelf.scss",
   "src/pages-templates/books/BookStatsPage.astro -> src/styles/components/editor-book-stats.scss",
   "src/pages-templates/categories/CategoriesDetailPage.astro -> src/styles/components/editor-categories.scss",
-  "src/pages-templates/categories/CategoriesListPage.astro -> src/styles/components/editor-categories.scss",
   "src/pages-templates/static/AboutPage.astro -> src/styles/components/editor-about.scss",
   "src/pages-templates/static/FeedsPage.astro -> src/styles/components/editor-feeds.scss",
   "src/pages-templates/static/PrivacyPage.astro -> src/styles/components/privacy.scss",

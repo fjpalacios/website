@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import EditorDialog from "@components/molecules/editor-dialog/EditorDialog.astro";
 import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
@@ -29,6 +30,18 @@ async function render(
   slot = "",
 ): Promise<InstanceType<typeof Window>["document"]> {
   const html = await container.renderToString(component, { props, slots: { default: slot } });
+  const testWindow = new Window();
+  testWindow.document.body.innerHTML = html;
+  windows.push(testWindow);
+  return testWindow.document;
+}
+
+async function renderWithSlots(
+  component: Parameters<typeof container.renderToString>[0],
+  props: Record<string, unknown>,
+  slots: Record<string, string>,
+): Promise<InstanceType<typeof Window>["document"]> {
+  const html = await container.renderToString(component, { props, slots });
   const testWindow = new Window();
   testWindow.document.body.innerHTML = html;
   windows.push(testWindow);
@@ -120,6 +133,57 @@ describe("Frontmatter", () => {
   });
 });
 
+describe("EditorDialog", () => {
+  it("renders the shared frame, header and ghost close around the body", async () => {
+    const document = await renderWithSlots(
+      EditorDialog,
+      {
+        title: "Buscar en el sitio",
+        titleId: "search-title",
+        closeLabel: "Cerrar búsqueda",
+        className: "search-modal__content",
+        closeClassName: "search-modal__close",
+        attributes: { role: "dialog", "aria-modal": "true", "aria-labelledby": "search-title" },
+      },
+      { default: '<div id="search"></div>' },
+    );
+    const frame = document.querySelector("div.editor-dialog.search-modal__content");
+    expect(frame?.getAttribute("role")).toBe("dialog");
+    expect(frame?.querySelector("h2#search-title.editor-dialog__title")?.textContent?.trim()).toBe(
+      "Buscar en el sitio",
+    );
+    const close = frame?.querySelector("button.editor-dialog__close.search-modal__close");
+    expect(close?.classList.contains("button--ghost")).toBe(true);
+    expect(close?.getAttribute("aria-label")).toBe("Cerrar búsqueda");
+    expect(close?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(frame?.querySelector("#search")).not.toBeNull();
+    expect(frame?.querySelector(".editor-dialog__close")?.hasAttribute("autofocus")).toBe(false);
+  });
+
+  it("renders a native dialog whose autofocus close submits the dialog form, with header actions", async () => {
+    const document = await renderWithSlots(
+      EditorDialog,
+      {
+        as: "dialog",
+        title: "Atajos de teclado",
+        titleId: "shortcut-help-title-es",
+        closeLabel: "Cerrar",
+        closeForm: true,
+        closeAutofocus: true,
+        className: "editor-statusline__shortcut-dialog",
+        attributes: { "aria-labelledby": "shortcut-help-title-es" },
+      },
+      { default: "<ul></ul>", "header-actions": '<button type="button">[ ON ]</button>' },
+    );
+    const frame = document.querySelector("dialog.editor-dialog.editor-dialog--native");
+    expect(frame).not.toBeNull();
+    const form = frame?.querySelector('form[method="dialog"].editor-dialog__close-form');
+    expect(form?.querySelector("button.editor-dialog__close")?.getAttribute("type")).toBe("submit");
+    expect(form?.querySelector("button.editor-dialog__close")?.hasAttribute("autofocus")).toBe(true);
+    expect(frame?.querySelector(".editor-dialog__header button")?.textContent).toBe("[ ON ]");
+  });
+});
+
 describe("molecule stylesheet contracts", () => {
   it("gives breadcrumb links the shared target size and a visible focus ring", () => {
     const css = moleculeCss("breadcrumbs");
@@ -143,6 +207,18 @@ describe("molecule stylesheet contracts", () => {
     expect(css).toContain("padding-inline: var(--space-32)");
     expect(css).toContain("@media (max-width: 767px)");
     expect(css).toContain("padding-inline: var(--space-16)");
+  });
+
+  it("frames every editor dialog with the accent rule, one header and a thin accent scrollbar", () => {
+    const css = moleculeCss("editor-dialog");
+    expect(css).toMatch(/\.editor-dialog\s*\{[^}]*border: var\(--border-width\) solid var\(--editor-accent\)/s);
+    expect(css).toMatch(/\.editor-dialog\s*\{[^}]*background: var\(--editor-surface\)/s);
+    expect(css).toMatch(/\.editor-dialog\s*\{[^}]*scrollbar-width: thin/s);
+    expect(css).toMatch(/\.editor-dialog\s*\{[^}]*scrollbar-color: var\(--editor-accent\) var\(--editor-surface\)/s);
+    expect(css).toMatch(/\.editor-dialog__close\s*\{[^}]*inline-size: var\(--target-min\)/s);
+    expect(css).toMatch(/\.editor-dialog__close\s*\{[^}]*block-size: var\(--target-min\)/s);
+    // A closed native dialog stays hidden: only the open one becomes flex.
+    expect(css).toMatch(/\.editor-dialog--native\[open\]\s*\{[^}]*display: flex/s);
   });
 
   it("aligns frontmatter values in one tabular column", () => {
