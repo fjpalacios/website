@@ -4,8 +4,8 @@ import path from "path";
 import { describe, it, expect } from "vitest";
 
 describe("YouTubeEmbed consent boundary", () => {
-  const componentPath = path.resolve(__dirname, "../../components/blog/YouTubeEmbed.astro");
-  const scssPath = path.resolve(__dirname, "../../styles/components/youtube-embed.scss");
+  const componentPath = path.resolve(__dirname, "../../components/organisms/youtube-embed/YoutubeEmbed.astro");
+  const cssPath = path.resolve(__dirname, "../../components/organisms/youtube-embed/youtube-embed.css");
   const content = fs.readFileSync(componentPath, "utf-8");
   const consentScript = fs.readFileSync(path.resolve(__dirname, "../../scripts/youtubeConsent.ts"), "utf-8");
   const template = content.split("---")[2] ?? "";
@@ -48,10 +48,11 @@ describe("YouTubeEmbed consent boundary", () => {
   });
 
   it("keeps the embed styles for its local placeholder, controls and player", () => {
-    const scss = fs.readFileSync(scssPath, "utf-8");
-    expect(scss).toContain("&__placeholder");
-    expect(scss).toContain("&__play");
-    expect(scss).toContain("&__iframe");
-    expect(scss).toContain("aspect-ratio: 16 / 9");
+    const css = fs.readFileSync(cssPath, "utf-8");
+    expect(css).toContain(".youtube-embed__placeholder");
+    expect(css).toContain(".youtube-embed__play");
+    expect(css).toContain(".youtube-embed__iframe");
+    expect(css).toContain("aspect-ratio: 16 / 9");
+    expect(css).toContain("@layer organisms");
   });
 });

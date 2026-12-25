@@ -46,7 +46,6 @@
     display: block;
     inline-size: var(--row-cover-inline);
     block-size: var(--row-cover-block);
-    /* Unlayered legacy img height:auto would otherwise win over this layer. */
     aspect-ratio: 19 / 28;
     border: var(--border-width) solid var(--editor-rule);
     background: var(--editor-surface);

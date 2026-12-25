@@ -9,4 +9,4 @@ export { default as SeriesLink } from "./SeriesLink.astro";
 export { default as SkillBar } from "./SkillBar.astro";
 export { default as SkillBarYear } from "./SkillBarYear.astro";
 export { default as Spoiler } from "./Spoiler.astro";
-export { default as YouTubeEmbed } from "./YouTubeEmbed.astro";
+export { default as YouTubeEmbed } from "@components/organisms/youtube-embed/YoutubeEmbed.astro";

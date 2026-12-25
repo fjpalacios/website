@@ -35,7 +35,6 @@
     display: block;
     inline-size: var(--row-author-photo-inline);
     block-size: var(--row-author-photo-block);
-    /* Unlayered legacy img height:auto would otherwise win over this layer. */
     aspect-ratio: 4 / 5;
     margin: 0;
     object-fit: cover;

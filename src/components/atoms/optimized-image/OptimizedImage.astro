@@ -36,7 +36,7 @@
 
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
-import "@styles/components/optimized-image.scss";
+import "./optimized-image.css";
 
 interface Props {
   /**
@@ -164,7 +164,7 @@ if (!isImportedImage && (!width || !height)) {
   alt={alt}
   width={isImportedImage ? width : width!}
   height={isImportedImage ? height : height!}
-  class={className}
+  class:list={["optimized-image", className]}
   loading={loading}
   fetchpriority={fetchpriority}
   format={format}

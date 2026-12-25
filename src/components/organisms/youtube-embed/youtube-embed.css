@@ -1,0 +1,120 @@
+@layer organisms {
+  /* Facade pattern: a thumbnail and play button stand in for the
+     player, and the iframe loads only on an explicit click, so no
+     upfront request to youtube.com penalizes LCP or CLS. Hover state
+     travels through custom properties because the thumbnail and the
+     play glyph are siblings, not descendants of the hovered control. */
+  .youtube-embed {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin: var(--space-32) auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-none);
+    box-shadow: none;
+    background-color: var(--embed-surface);
+  }
+
+  .youtube-embed:hover {
+    --youtube-embed-thumbnail-opacity: 0.85;
+    --youtube-embed-play-background: var(--embed-accent);
+    --youtube-embed-play-opacity: 1;
+  }
+
+  @media (min-width: 768px) {
+    .youtube-embed {
+      max-inline-size: var(--measure-embed);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 var(--space-4) var(--space-6) var(--embed-shadow);
+    }
+  }
+
+  @media (min-width: 992px) {
+    .youtube-embed {
+      max-inline-size: var(--measure-embed-wide);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .youtube-embed {
+      max-inline-size: var(--measure-embed-widest);
+    }
+  }
+
+  .youtube-embed__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-16);
+    text-align: center;
+  }
+
+  .youtube-embed__placeholder[hidden] {
+    display: none;
+  }
+
+  .youtube-embed__placeholder a {
+    display: inline-flex;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-8) var(--space-16);
+    color: var(--embed-foreground);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    background-color: var(--embed-control);
+    border-radius: var(--radius-md);
+  }
+
+  .youtube-embed__placeholder a:focus-visible {
+    outline: var(--border-width-strong) solid var(--embed-foreground);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .youtube-embed__thumbnail {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    opacity: var(--youtube-embed-thumbnail-opacity, 1);
+    transition: opacity var(--motion-slow) var(--ease-standard);
+  }
+
+  /* Injected dynamically when the visitor clicks play. */
+  .youtube-embed__iframe {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+
+  .youtube-embed__play {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .youtube-embed__play-background {
+    fill: var(--youtube-embed-play-background, var(--embed-control));
+    opacity: var(--youtube-embed-play-opacity, 0.8);
+    transition:
+      fill var(--motion-faster) var(--ease-standard),
+      opacity var(--motion-faster) var(--ease-standard);
+  }
+
+  .youtube-embed__play-arrow {
+    fill: var(--embed-foreground);
+  }
+}

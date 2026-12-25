@@ -1,0 +1,8 @@
+@layer atoms {
+  /* Responsive by default; a component that sets its own block size
+     in a later layer wins over the automatic height. */
+  .optimized-image {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+}
