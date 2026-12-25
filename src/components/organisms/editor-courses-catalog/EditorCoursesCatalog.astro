@@ -1,0 +1,67 @@
+---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import EditorCourseLesson from "@components/organisms/editor-courses-catalog/EditorCourseLesson.astro";
+import { t } from "@locales";
+import "./editor-courses-catalog.css";
+import type { CourseLessonGroup } from "@utils/courseLessons";
+import { buildCourseUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/types";
+
+interface Props {
+  groups: CourseLessonGroup[];
+  lang: LanguageKey;
+}
+const { groups, lang } = Astro.props;
+const title = t(lang, "pages.courses");
+---
+
+<BufferFrame
+  as="article"
+  className="editor-courses-catalog"
+  attributes={{ "data-editor-courses-catalog": true }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+    pagefindIgnore: true,
+  }}
+>
+  <header class="editor-courses-catalog__header">
+    <h1 class="editor-courses-catalog__title">{title}</h1>
+    <p class="editor-courses-catalog__intro">{t(lang, "courseEditor.catalogIntro")}</p>
+  </header>
+  {groups.length ? (
+    <div class="editor-courses-catalog__groups" data-pagefind-ignore>
+      {groups.map(({ course, tutorials, tutorialCount }) => (
+        <section
+          class="editor-courses-catalog__group"
+          data-course-group
+          aria-labelledby={`course-${course.data.course_slug}`}
+        >
+          <h2 class="editor-courses-catalog__group-title" id={`course-${course.data.course_slug}`}>
+            <a class="editor-courses-catalog__group-link" href={buildCourseUrl(lang, course.data.course_slug)}>
+              {course.data.name}
+            </a>
+          </h2>
+          <p class="editor-courses-catalog__count">
+            {t(
+              lang,
+              tutorialCount === 1 ? "courseEditor.publishedLessonOne" : "courseEditor.publishedLessonOther",
+            ).replace("{{count}}", String(tutorialCount))}
+          </p>
+          {tutorials.length ? (
+            <ol class="editor-courses-catalog__recent">
+              {tutorials.map((tutorial) => (
+                <EditorCourseLesson tutorial={tutorial} lang={lang} />
+              ))}
+            </ol>
+          ) : (
+            <p class="editor-courses-catalog__empty">{t(lang, "courseEditor.noLessons")}</p>
+          )}
+        </section>
+      ))}
+    </div>
+  ) : (
+    <p class="editor-courses-catalog__empty">{t(lang, "emptyState.courses")}</p>
+  )}
+</BufferFrame>

@@ -1,0 +1,46 @@
+---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import TaxonomyListGrouped from "@components/organisms/taxonomy-list-grouped/TaxonomyListGrouped.astro";
+import { t } from "@locales";
+import "./editor-categories-index.css";
+import type { CollectionEntry } from "astro:content";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  categories: Array<{ item: CollectionEntry<"categories">; count: number }>;
+}
+
+const { lang, categories } = Astro.props;
+const homeLabel = t(lang, "pages.home");
+const title = t(lang, "pages.categories");
+---
+
+<BufferFrame
+  className="editor-categories-index"
+  attributes={{ "data-editor-categories-index": true }}
+  breadcrumbs={{
+    items: [{ label: homeLabel, url: `/${lang}` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+    pagefindIgnore: true,
+  }}
+>
+  <header class="editor-categories-index__header">
+    <h1 class="editor-categories-index__title">{title}</h1>
+    <p class="editor-categories-index__intro" data-pagefind-ignore data-editor-categories-intro>
+      {t(lang, "editorCategories.indexIntro")}
+    </p>
+  </header>
+
+  <section class="editor-categories-index__directory" data-pagefind-ignore="all">
+    <TaxonomyListGrouped
+      items={categories}
+      title={t(lang, "allCategories")}
+      lang={lang}
+      routeKey="categories"
+      slugField="category_slug"
+      variant="category"
+    />
+  </section>
+</BufferFrame>

@@ -1,0 +1,30 @@
+@layer organisms {
+  .editor-author-reviews {
+    min-inline-size: 0;
+  }
+
+  .editor-author-reviews__title {
+    margin: 0 0 var(--space-8);
+    color: var(--editor-foreground);
+    font-size: var(--text-15);
+    line-height: var(--leading-relaxed);
+  }
+
+  .editor-author-reviews__count {
+    margin: 0 0 var(--space-8);
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+  }
+
+  .editor-author-reviews__list {
+    margin: 0;
+    padding: 0;
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    list-style: none;
+  }
+
+  .editor-author-reviews__empty {
+    padding-block: var(--space-20);
+    color: var(--editor-muted);
+  }
+}

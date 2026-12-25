@@ -1,0 +1,60 @@
+@layer organisms {
+  .editor-books-index {
+    color: var(--editor-foreground);
+  }
+
+  .editor-books-index__header {
+    position: relative;
+    padding-block-end: var(--space-16);
+  }
+
+  .editor-books-index__title {
+    margin: 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+  }
+
+  .editor-books-index__aux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-14);
+    margin-block-start: var(--space-10);
+  }
+
+  .editor-books-index__aux-link {
+    display: inline-flex;
+    min-block-size: var(--target-min);
+    align-items: center;
+    gap: var(--space-6);
+    color: var(--editor-muted);
+    text-decoration: none;
+  }
+
+  .editor-books-index__aux-link:hover {
+    color: var(--editor-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--space-3);
+  }
+
+  .editor-books-index__aux-link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .editor-books-index__list-boundary {
+    min-inline-size: 0;
+  }
+
+  .editor-books-index__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor-books-index__empty {
+    padding-block: var(--space-32);
+    padding-inline: var(--space-12);
+    color: var(--editor-muted);
+    text-align: center;
+  }
+}

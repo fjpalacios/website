@@ -1,0 +1,29 @@
+@layer organisms {
+  .editor-authors-index {
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+  }
+
+  .editor-authors-index__header {
+    margin-block-end: var(--space-24);
+  }
+
+  .editor-authors-index__title {
+    margin: 0;
+    color: var(--editor-foreground);
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+  }
+
+  .editor-authors-index__intro {
+    margin-block: var(--space-8) 0;
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+  }
+
+  .editor-authors-index__empty {
+    padding-block: var(--space-20);
+    border-block: var(--border-width) solid var(--editor-rule);
+    color: var(--editor-muted);
+  }
+}

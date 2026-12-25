@@ -1,0 +1,63 @@
+---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import TaxonomyListGrouped from "@components/organisms/taxonomy-list-grouped/TaxonomyListGrouped.astro";
+import { t } from "@locales";
+import "./editor-authors-index.css";
+import type { CollectionEntry } from "astro:content";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  itemsWithContent: Array<{ item: CollectionEntry<"authors">; count: number }>;
+  lang: LanguageKey;
+}
+
+const { itemsWithContent, lang } = Astro.props;
+const title = t(lang, "pages.authors");
+const countLabels = {
+  singular: t(lang, "authorEditor.review"),
+  plural: t(lang, "authorEditor.reviews"),
+};
+---
+
+<BufferFrame
+  as="article"
+  className="editor-authors-index"
+  attributes={{ "data-editor-authors-index": true }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+    pagefindIgnore: true,
+  }}
+>
+  <header class="editor-authors-index__header">
+    <h1 class="editor-authors-index__title">{title}</h1>
+    {itemsWithContent.length > 0 && (
+      <p class="editor-authors-index__intro" data-pagefind-ignore>
+        {t(lang, "authorEditor.indexIntro")}
+      </p>
+    )}
+  </header>
+
+  {itemsWithContent.length > 0 ? (
+    <section aria-labelledby="editor-authors-directory-heading">
+      <h2 class="sr-only" id="editor-authors-directory-heading" data-pagefind-ignore="all">
+        {t(lang, "authorEditor.directoryLabel")}
+      </h2>
+      <div class="editor-authors-index__directory">
+        <TaxonomyListGrouped
+          items={itemsWithContent}
+          title={title}
+          lang={lang}
+          routeKey="authors"
+          slugField="author_slug"
+          countLabels={countLabels}
+        />
+      </div>
+    </section>
+  ) : (
+    <div class="editor-authors-index__empty" data-pagefind-ignore="all" data-editor-authors-empty>
+      <p>{t(lang, "emptyState.authors")}</p>
+    </div>
+  )}
+</BufferFrame>
