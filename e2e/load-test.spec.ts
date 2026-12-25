@@ -432,7 +432,7 @@ test.describe("Load Testing - Search Performance", () => {
       const startTime = Date.now();
 
       // Open search
-      const searchButton = page.locator(".search-button");
+      const searchButton = page.locator("#search-toggle");
       await searchButton.click();
 
       // Wait for modal

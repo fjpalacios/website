@@ -16,24 +16,24 @@ test.describe("Print Styles", () => {
     await page.goto(TEST_URL);
 
     await expect(page.locator("[data-editor-toolbar]")).toBeVisible();
-    await expect(page.locator(".cv__actions")).toBeVisible();
-    await expect(page.locator(".shell__rail .cv__explorer")).toBeVisible();
+    await expect(page.locator(".editor-toolbar__actions")).toBeVisible();
+    await expect(page.locator(".editor-shell__rail .editor-explorer")).toBeVisible();
     await expect(page.locator("footer[data-editor-statusline]")).toBeVisible();
-    await expect(page.locator("main.shell__buffer")).toBeVisible();
+    await expect(page.locator("main.editor-shell__buffer")).toBeVisible();
   });
 
   test("print mode drops the chrome and keeps the document", async ({ page }) => {
     await page.goto(TEST_URL);
     await page.emulateMedia({ media: "print" });
 
-    await expect(page.locator(".shell__skip")).toBeHidden();
-    await expect(page.locator(".cv__actions")).toBeHidden();
-    await expect(page.locator(".shell__rail .cv__explorer")).toBeHidden();
+    await expect(page.locator(".editor-shell__skip")).toBeHidden();
+    await expect(page.locator(".editor-toolbar__actions")).toBeHidden();
+    await expect(page.locator(".editor-shell__rail .editor-explorer")).toBeHidden();
     await expect(page.locator("footer[data-editor-statusline]")).toBeHidden();
-    await expect(page.locator(".cv__shortcut-dialog")).toBeHidden();
+    await expect(page.locator(".editor-statusline__shortcut-dialog")).toBeHidden();
     await expect(page.locator("[data-consent-banner]")).toBeHidden();
 
-    await expect(page.locator("main.shell__buffer")).toBeVisible();
+    await expect(page.locator("main.editor-shell__buffer")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
@@ -41,17 +41,17 @@ test.describe("Print Styles", () => {
     await page.goto(TEST_URL);
 
     // On screen the print-only contact rows stay out of the rail.
-    await expect(page.locator(".shell__rail .shell__contact--mail")).toBeHidden();
-    await expect(page.locator(".shell__rail .shell__contact--phone")).toBeHidden();
-    await expect(page.locator(".shell__rail .shell__contact--globe")).toBeHidden();
-    await expect(page.locator(".shell__rail .shell__contact--x")).toBeVisible();
+    await expect(page.locator(".editor-shell__rail .editor-contacts__item--mail")).toBeHidden();
+    await expect(page.locator(".editor-shell__rail .editor-contacts__item--phone")).toBeHidden();
+    await expect(page.locator(".editor-shell__rail .editor-contacts__item--globe")).toBeHidden();
+    await expect(page.locator(".editor-shell__rail .editor-contacts__item--x")).toBeVisible();
 
     await page.emulateMedia({ media: "print" });
 
-    await expect(page.locator(".shell__rail .shell__contact--mail")).toBeVisible();
-    await expect(page.locator(".shell__rail .shell__contact--phone")).toBeVisible();
-    await expect(page.locator(".shell__rail .shell__contact--globe")).toBeVisible();
-    await expect(page.locator(".shell__rail .shell__contact--x")).toBeHidden();
+    await expect(page.locator(".editor-shell__rail .editor-contacts__item--mail")).toBeVisible();
+    await expect(page.locator(".editor-shell__rail .editor-contacts__item--phone")).toBeVisible();
+    await expect(page.locator(".editor-shell__rail .editor-contacts__item--globe")).toBeVisible();
+    await expect(page.locator(".editor-shell__rail .editor-contacts__item--x")).toBeHidden();
   });
 
   test("print mode uses the light paper palette", async ({ page }) => {
@@ -60,6 +60,6 @@ test.describe("Print Styles", () => {
 
     const scheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
     expect(scheme).toBe("light");
-    await expect(page.locator("main.shell__buffer")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(page.locator("main.editor-shell__buffer")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 });

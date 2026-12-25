@@ -81,7 +81,7 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
 
   test("ES tutorial article body overrides legacy padding on direct and client navigation", async ({ page }) => {
     const verifyLegacyCascade = async (): Promise<void> => {
-      const articleTitle = page.locator(".shell main h1");
+      const articleTitle = page.locator(".editor-shell main h1");
       await expect(articleTitle).toHaveCount(1);
       await expect(articleTitle).toContainText("Llamar a otros servicios");
 
@@ -94,7 +94,7 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
         document.head.append(legacyStyle);
 
         const paragraphRect = paragraph.getBoundingClientRect();
-        const titleRect = document.querySelector(".shell main h1")!.getBoundingClientRect();
+        const titleRect = document.querySelector(".editor-shell main h1")!.getBoundingClientRect();
         const style = getComputedStyle(body);
 
         return {
@@ -136,7 +136,7 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
 
   test("ES publication article body overrides legacy padding on direct and client navigation", async ({ page }) => {
     const verifyLegacyCascade = async (): Promise<void> => {
-      const articleTitle = page.locator(".shell main h1");
+      const articleTitle = page.locator(".editor-shell main h1");
       await expect(articleTitle).toHaveCount(1);
       await expect(articleTitle).toContainText("Presentación del curso Node.js");
 

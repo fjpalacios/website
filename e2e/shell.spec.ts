@@ -40,32 +40,32 @@ for (const lang of ["es", "en"] as const) {
         await page.reload();
         await page.setViewportSize({ width: 320, height: 800 });
         const status = page.locator("footer[data-editor-statusline]");
-        const filename = status.locator(".cv__status-file:visible");
+        const filename = status.locator(".editor-statusline__status-file:visible");
         const borderStart = (locator: typeof filename): Promise<string> =>
           locator.evaluate((element) => getComputedStyle(element).borderInlineStartWidth);
 
-        await expect(status.locator(".cv__branch")).toBeHidden();
+        await expect(status.locator(".editor-statusline__branch")).toBeHidden();
         await expect(filename).toHaveCount(1);
         expect(await borderStart(filename)).toBe("0px");
-        expect(await borderStart(status.locator(".cv__shortcut-help"))).toBe("1px");
-        expect(await borderStart(status.locator(".shell__language"))).toBe("1px");
+        expect(await borderStart(status.locator(".editor-statusline__shortcut-help"))).toBe("1px");
+        expect(await borderStart(status.locator(".editor-shell__language"))).toBe("1px");
 
-        await page.locator(".shell__experience-tab").click();
+        await page.locator(".editor-toolbar__tab--experience").click();
         await expect(filename).toHaveCount(1);
         expect(await borderStart(filename)).toBe("0px");
 
         await page.setViewportSize({ width: 1440, height: 900 });
-        await expect(status.locator(".cv__branch")).toBeVisible();
+        await expect(status.locator(".editor-statusline__branch")).toBeVisible();
         expect(await borderStart(filename)).toBe("1px");
-        expect(await borderStart(status.locator(".cv__shortcut-help"))).toBe("1px");
-        expect(await borderStart(status.locator(".shell__language"))).toBe("1px");
+        expect(await borderStart(status.locator(".editor-statusline__shortcut-help"))).toBe("1px");
+        expect(await borderStart(status.locator(".editor-shell__language"))).toBe("1px");
       }
     });
 
     test("truncates the active home filename inside its text box on narrow screens", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       const statusline = page.locator("footer[data-editor-statusline]");
-      const activeFilename = statusline.locator(".cv__status-file:visible");
+      const activeFilename = statusline.locator(".editor-statusline__status-file:visible");
       const text = activeFilename.locator("span");
       await expect(activeFilename).toHaveCount(1);
       const summaryFilename = lang === "es" ? "inicio.md" : "home.md";
@@ -84,32 +84,32 @@ for (const lang of ["es", "en"] as const) {
         element.textContent = filename;
       }, summaryFilename);
 
-      await page.locator(".shell__experience-tab").click();
-      await expect(statusline.locator(".cv__status-file:visible")).toHaveCount(1);
-      await expect(statusline.locator(".cv__status-file--detail")).toHaveText(
+      await page.locator(".editor-toolbar__tab--experience").click();
+      await expect(statusline.locator(".editor-statusline__status-file:visible")).toHaveCount(1);
+      await expect(statusline.locator(".editor-statusline__status-file--detail")).toHaveText(
         lang === "es" ? "experiencia.md" : "experience.md",
       );
-      await page.addStyleTag({ content: ".cv__statusline, .cv__statusline * { font-size: 20px; }" });
+      await page.addStyleTag({ content: ".editor-statusline, .editor-statusline * { font-size: 20px; }" });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-      await page.locator(".shell__home-tab").click();
-      await expect(statusline.locator(".cv__status-file:visible")).toHaveCount(1);
-      await expect(statusline.locator(".cv__status-file--summary")).toHaveText(summaryFilename);
+      await page.locator(".editor-toolbar__tab--home").click();
+      await expect(statusline.locator(".editor-statusline__status-file:visible")).toHaveCount(1);
+      await expect(statusline.locator(".editor-statusline__status-file--summary")).toHaveText(summaryFilename);
     });
 
     test("opens the four-job summary and links to the complete CV experience buffer", async ({ page }) => {
       const summary = page.locator("#home-experience-summary");
       const detail = page.locator("#home-experience-buffer");
       await expect(summary).toBeVisible();
-      await expect(summary.locator(".cv__timeline > li")).toHaveCount(4);
-      await expect(summary.locator(".cv__previous")).toBeVisible();
-      await expect(detail.locator(".cv__timeline > li")).toHaveCount(7);
+      await expect(summary.locator(".cv-experience__timeline > li")).toHaveCount(4);
+      await expect(summary.locator(".cv-experience__previous")).toBeVisible();
+      await expect(detail.locator(".cv-experience__timeline > li")).toHaveCount(7);
       await expect(detail).toBeHidden();
       await expect(page.locator("main [id]")).toHaveCount(
         await page.locator("main [id]").evaluateAll((ids) => new Set(ids.map((element) => element.id)).size),
       );
       await expect(page.locator("main")).toHaveCount(1);
-      const experienceTab = page.locator(".shell__experience-tab");
-      const summaryTab = page.locator(".shell__home-tab");
+      const experienceTab = page.locator(".editor-toolbar__tab--experience");
+      const summaryTab = page.locator(".editor-toolbar__tab--home");
       await expect(experienceTab).toBeVisible();
       await page.evaluate(() => {
         (window as Window & { shellDocumentMarker?: string }).shellDocumentMarker = "same-document";
@@ -119,39 +119,39 @@ for (const lang of ["es", "en"] as const) {
       await expect(detail).toBeVisible();
       await expect(experienceTab).toHaveAttribute("aria-current", "location");
       await expect(summaryTab).not.toHaveAttribute("aria-current", /.+/);
-      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
+      await expect(page.locator(".editor-toolbar__tab[aria-current]")).toHaveCount(1);
       await summaryTab.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/#home-summary-buffer$/);
       await expect(page.locator(".home-summary-buffer")).toBeVisible();
       await expect(summaryTab).toHaveAttribute("aria-current", "location");
       await expect(experienceTab).not.toHaveAttribute("aria-current", /.+/);
-      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
+      await expect(page.locator(".editor-toolbar__tab[aria-current]")).toHaveCount(1);
       expect(await page.evaluate(() => (window as Window & { shellDocumentMarker?: string }).shellDocumentMarker)).toBe(
         "same-document",
       );
       await experienceTab.click();
       await expect(page).toHaveURL(/#home-experience-buffer$/);
       await expect(experienceTab).toHaveAttribute("aria-current", "location");
-      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
+      await expect(page.locator(".editor-toolbar__tab[aria-current]")).toHaveCount(1);
       await page.goBack();
       await expect(page).not.toHaveURL(/#home-experience-buffer$/);
       await expect(page.locator(".home-summary-buffer")).toBeVisible();
       await expect(summaryTab).toHaveAttribute("aria-current", "location");
-      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
+      await expect(page.locator(".editor-toolbar__tab[aria-current]")).toHaveCount(1);
       await page.goForward();
       await expect(page).toHaveURL(/#home-experience-buffer$/);
       await expect(detail).toBeVisible();
       await expect(experienceTab).toHaveAttribute("aria-current", "location");
-      await expect(page.locator(".cv__tab[aria-current]")).toHaveCount(1);
+      await expect(page.locator(".editor-toolbar__tab[aria-current]")).toHaveCount(1);
       expect(await page.evaluate(() => (window as Window & { shellDocumentMarker?: string }).shellDocumentMarker)).toBe(
         "same-document",
       );
-      await expect(page.locator(".cv__status-file--detail")).toHaveText(
+      await expect(page.locator(".editor-statusline__status-file--detail")).toHaveText(
         lang === "es" ? "experiencia.md" : "experience.md",
       );
       const detailPath = new URL(page.url()).pathname;
-      await page.locator(".shell__home-tab").click();
+      await page.locator(".editor-toolbar__tab--home").click();
       await expect(page).toHaveURL(/#home-summary-buffer$/);
       expect(new URL(page.url()).pathname).toBe(detailPath);
       await expect(page.locator(".home-summary-buffer")).toBeVisible();
@@ -169,17 +169,41 @@ for (const lang of ["es", "en"] as const) {
         "client-navigation",
       );
       await page.goto(`/${lang}/cv/`);
-      await expect(page.locator(".cv__tab--buffer")).not.toHaveAttribute("data-astro-reload", /.*/);
-      await expect(page.locator(".cv__tab--buffer")).toHaveAttribute("href", /#cv-/);
+      await expect(page.locator(".editor-toolbar__tab--buffer")).not.toHaveAttribute("data-astro-reload", /.*/);
+      await expect(page.locator(".editor-toolbar__tab--buffer")).toHaveAttribute("href", /#cv-/);
+    });
+
+    test("keeps every toolbar tab free of the whole-buffer pane ring", async ({ page }) => {
+      const buffer = page.locator(".editor-shell__buffer");
+      await expect(buffer).toHaveCSS("outline-style", "none");
+      await page.locator(".editor-toolbar__tab--experience").click();
+      await expect(page.locator("#home-experience-buffer")).toBeVisible();
+      await expect(page.locator("#home-experience-buffer")).not.toBeFocused();
+      await expect(buffer).toHaveCSS("outline-style", "none");
+      await page.locator(".editor-toolbar__tab--home").click();
+      await expect(page.locator("#home-summary-buffer")).toBeVisible();
+      await expect(buffer).toHaveCSS("outline-style", "none");
+      for (const href of await page
+        .locator(".editor-toolbar__tab:not(.editor-toolbar__tab--home):not(.editor-toolbar__tab--experience)")
+        .evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute("href")))) {
+        await page.goto(href!);
+        await expect(page.locator(".editor-shell__buffer")).toHaveCSS("outline-style", "none");
+      }
+      await page.goto(`${HOME[lang]}#home-experience-buffer`);
+      await expect(page.locator("#home-experience-buffer")).toBeVisible();
+      await expect(page.locator("#home-experience-buffer")).not.toBeFocused();
+      await expect(page.locator(".editor-shell__buffer")).toHaveCSS("outline-style", "none");
     });
 
     test("restores the experience buffer when returning from publications", async ({ page }) => {
-      const summaryTab = page.locator(".shell__home-tab");
-      const experienceTab = page.locator(".shell__experience-tab");
+      const summaryTab = page.locator(".editor-toolbar__tab--home");
+      const experienceTab = page.locator(".editor-toolbar__tab--experience");
       const summary = page.locator(".home-summary-buffer");
       const experience = page.locator("#home-experience-buffer");
-      const activeTabs = page.locator(".cv__tabs a[aria-current]");
-      const publicationsTab = page.locator(`.cv__tabs a[href*="/${lang === "es" ? "publicaciones" : "posts"}"]`);
+      const activeTabs = page.locator(".editor-toolbar__tabs a[aria-current]");
+      const publicationsTab = page.locator(
+        `.editor-toolbar__tabs a[href*="/${lang === "es" ? "publicaciones" : "posts"}"]`,
+      );
       const experienceUrl = new URL((await experienceTab.getAttribute("href")) ?? "", page.url()).href;
 
       await expect(summary).toBeVisible();
@@ -194,8 +218,8 @@ for (const lang of ["es", "en"] as const) {
       await publicationsTab.click();
       await expect(page).toHaveURL(new RegExp(`/${lang}/${lang === "es" ? "publicaciones" : "posts"}/?$`));
       await expect(page.locator("main h1")).toBeVisible();
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
-      await expect(page.locator('.cv__tabs a[aria-current="page"]')).toHaveCount(1);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(1);
 
       await page.goBack();
       await expect(page).toHaveURL(experienceUrl);
@@ -207,14 +231,14 @@ for (const lang of ["es", "en"] as const) {
       await page.goForward();
       await expect(page).toHaveURL(new RegExp(`/${lang}/${lang === "es" ? "publicaciones" : "posts"}/?$`));
       await expect(page.locator("main h1")).toBeVisible();
-      await expect(page.locator('.cv__tabs a[aria-current="page"]')).toHaveCount(1);
+      await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(1);
       await expect(activeTabs).toHaveCount(1);
     });
 
     test("keeps the masthead anchored when switching buffers at mobile and desktop widths", async ({ page }) => {
       for (const viewport of [
-        { width: 320, height: 740, scroller: ".shell__workspace" },
-        { width: 1440, height: 900, scroller: ".shell__buffer" },
+        { width: 320, height: 740, scroller: ".editor-shell__workspace" },
+        { width: 1440, height: 900, scroller: ".editor-shell__buffer" },
       ]) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         await page.goto(HOME[lang]);
@@ -222,11 +246,11 @@ for (const lang of ["es", "en"] as const) {
         const measure = () =>
           page.evaluate((scrollerSelector) => {
             const scroller = document.querySelector<HTMLElement>(scrollerSelector)!;
-            // `.cv__header-name` is the document h1 in the primary buffer and a div in the embedded detail copy.
-            const heading = [...document.querySelectorAll<HTMLElement>("main .cv__header-name")].find(
+            // `.cv-header__name` is the document h1 in the primary buffer and a div in the embedded detail copy.
+            const heading = [...document.querySelectorAll<HTMLElement>("main .cv-header__name")].find(
               (element) => element.getClientRects().length > 0,
             )!;
-            const rail = document.querySelector<HTMLElement>(".shell__rail")!;
+            const rail = document.querySelector<HTMLElement>(".editor-shell__rail")!;
             const main = document.querySelector<HTMLElement>("main")!;
             return {
               scrollTop: scroller.scrollTop,
@@ -244,7 +268,7 @@ for (const lang of ["es", "en"] as const) {
         expect(Math.abs(detail.headingTop - before.headingTop)).toBeLessThanOrEqual(2);
         expect(Math.abs(detail.railTop - before.railTop)).toBeLessThanOrEqual(2);
         expect(Math.abs(detail.mainTop - before.mainTop)).toBeLessThanOrEqual(2);
-        await page.locator(".shell__home-tab").click();
+        await page.locator(".editor-toolbar__tab--home").click();
         await expect(page).toHaveURL(/#home-summary-buffer$/);
         const returned = await measure();
         expect(returned.scrollTop).toBe(0);
@@ -262,12 +286,12 @@ for (const lang of ["es", "en"] as const) {
       await page.goto(`${HOME[lang]}#home-experience-buffer`);
       await expect(page.locator("#home-experience-buffer")).toBeVisible();
       await expect(page.locator(".home-summary-buffer")).toBeHidden();
-      await expect(page.locator("button.cv__shortcut-help")).toBeHidden();
+      await expect(page.locator("button.editor-statusline__shortcut-help")).toBeHidden();
       await page.goto(HOME[lang]);
       await page.getByRole("link", { name: lang === "es" ? "experiencia.md" : "experience.md" }).click();
       await expect(page).toHaveURL(/#home-experience-buffer$/);
       await expect(page.locator("#home-experience-buffer")).toBeVisible();
-      await page.locator(".shell__home-tab").click();
+      await page.locator(".editor-toolbar__tab--home").click();
       await expect(page).toHaveURL(/#home-summary-buffer$/);
       await expect(page.locator(".home-summary-buffer")).toBeVisible();
       await expect(page.locator("#home-experience-buffer")).toBeHidden();
@@ -278,31 +302,31 @@ for (const lang of ["es", "en"] as const) {
       const experience = (selector: string) =>
         page
           .locator(selector)
-          .locator(".cv__timeline > li")
+          .locator(".cv-experience__timeline > li")
           .evaluateAll((rows) =>
             rows.map((row) => ({
               text: row.textContent?.replace(/\s+/g, " ").trim(),
-              link: row.querySelector(".cv__job-company a")?.getAttribute("href") ?? null,
-              stack: row.querySelector(".cv__stack")?.textContent?.trim() ?? null,
+              link: row.querySelector(".cv-experience__job-company a")?.getAttribute("href") ?? null,
+              stack: row.querySelector(".cv-experience__stack")?.textContent?.trim() ?? null,
             })),
           );
       const home = await experience("#home-experience-buffer");
-      const homeHistory = await page.locator("#home-experience-summary .cv__previous").innerText();
+      const homeHistory = await page.locator("#home-experience-summary .cv-experience__previous").innerText();
       await page.goto(`/${lang}/cv/#cv-experience-buffer`);
       const cv = await experience("#cv-experience-buffer");
       expect(home.filter((job) => job.link)).toHaveLength(cv.filter((job) => job.link).length);
       expect(home.filter((job) => job.link).length).toBeGreaterThan(0);
       expect(home).toEqual(cv);
       expect(home.find((job) => job.text?.includes("Jepsi"))?.stack).toBeNull();
-      expect(homeHistory).toBe(await page.locator(".cv__buffer-summary .cv__previous").innerText());
+      expect(homeHistory).toBe(await page.locator(".cv__buffer-summary .cv-experience__previous").innerText());
     });
 
     test("shows optional buffer tabs only when the locale has matching explorer content", async ({ page }) => {
       const explorerFiles = await page
-        .locator(".shell__rail .cv__file--named")
+        .locator(".editor-shell__rail .editor-explorer__file--named")
         .evaluateAll((files) => files.map((file) => file.getAttribute("data-visual-filename")));
       const tabFiles = await page
-        .locator(".cv__tabs .cv__tab")
+        .locator(".editor-toolbar__tabs .editor-toolbar__tab")
         .evaluateAll((tabs) => tabs.map((tab) => tab.textContent?.trim() ?? ""));
       const optionalFiles =
         lang === "es" ? ["publicaciones.md", "libros.md", "tutoriales.md"] : ["posts.md", "books.md", "tutorials.md"];
@@ -356,12 +380,12 @@ for (const lang of ["es", "en"] as const) {
       await switcher.click();
       await expect(page).toHaveURL(new RegExp(`/${otherLang}/?\\?from=t7#home-experience-buffer$`));
       await expect(page.locator("#home-experience-buffer")).toBeVisible();
-      await expect(page.locator(".cv__status-file--detail")).toHaveText(
+      await expect(page.locator(".editor-statusline__status-file--detail")).toHaveText(
         otherLang === "es" ? "experiencia.md" : "experience.md",
       );
       await page.locator(".language-switcher").click();
       await expect(page).toHaveURL(new RegExp(`/${lang}/?\\?from=t7#home-experience-buffer$`));
-      await expect(page.locator(".shell__experience-tab")).toHaveAttribute("aria-current", "location");
+      await expect(page.locator(".editor-toolbar__tab--experience")).toHaveAttribute("aria-current", "location");
     });
 
     test("hides the language switcher with statusline chrome in print", async ({ page }) => {
@@ -372,7 +396,7 @@ for (const lang of ["es", "en"] as const) {
 
     test("uses a native language link on About", async ({ page }) => {
       await page.goto(`/${lang}/${lang === "es" ? "acerca-de" : "about"}`);
-      const switcher = page.locator(".shell__language a");
+      const switcher = page.locator(".editor-shell__language a");
       await expect(switcher).toHaveAttribute("href", lang === "es" ? "/en/about" : "/es/acerca-de");
       await expect(switcher).toHaveAttribute("data-lang-url");
     });
@@ -381,8 +405,8 @@ for (const lang of ["es", "en"] as const) {
       await page.goto(`${HOME[lang]}#home-experience-buffer`);
       const detail = page.locator("#home-experience-buffer");
       await expect(detail).toBeVisible();
-      await expect(page.locator(".shell__experience-tab")).toHaveAttribute("aria-current", "location");
-      await expect(page.locator(".cv__status-file--detail")).toHaveText(
+      await expect(page.locator(".editor-toolbar__tab--experience")).toHaveAttribute("aria-current", "location");
+      await expect(page.locator(".editor-statusline__status-file--detail")).toHaveText(
         lang === "es" ? "experiencia.md" : "experience.md",
       );
       const switcher = page.locator(".language-switcher");
@@ -390,8 +414,8 @@ for (const lang of ["es", "en"] as const) {
       await switcher.click();
       const otherLang = lang === "es" ? "en" : "es";
       await expect(page).toHaveURL(new RegExp(`/${otherLang}/?#home-experience-buffer$`));
-      await expect(page.locator(".shell__experience-tab")).toHaveAttribute("aria-current", "location");
-      await expect(page.locator(".cv__status-file--detail")).toHaveText(
+      await expect(page.locator(".editor-toolbar__tab--experience")).toHaveAttribute("aria-current", "location");
+      await expect(page.locator(".editor-statusline__status-file--detail")).toHaveText(
         otherLang === "es" ? "experiencia.md" : "experience.md",
       );
       const help = page.getByRole("button", { name: otherLang === "es" ? "?: Ayuda" : "?: Help", exact: true });
@@ -400,7 +424,7 @@ for (const lang of ["es", "en"] as const) {
         .getByRole("dialog", {
           name: otherLang === "es" ? "Atajos de teclado" : "Keyboard shortcuts",
         })
-        .locator(".cv__shortcuts");
+        .locator(".editor-statusline__shortcuts");
       await expect(shortcut).toHaveAttribute("aria-pressed", "true");
       await page.keyboard.press("Escape");
       const detailUrl = page.url();
@@ -463,10 +487,10 @@ for (const lang of ["es", "en"] as const) {
       const links = mobileExplorer.locator("nav a[href]");
       await expect(links).toHaveCount(expectedHrefs.length);
       for (const link of await links.all()) await expect(link).toBeHidden();
-      const contacts = mobileExplorer.locator(".shell__contacts a");
+      const contacts = mobileExplorer.locator(".editor-contacts a");
       await expect(contacts).toHaveCount(7);
       for (const link of await contacts.all()) await expect(link).toBeHidden();
-      await expect(page.locator(".shell__rail")).toBeHidden();
+      await expect(page.locator(".editor-shell__rail")).toBeHidden();
       await expect(page.getByRole("navigation", { name: explorerLabel, exact: true })).toHaveCount(0);
       await summary.focus();
       await page.keyboard.press("Tab");
@@ -487,19 +511,19 @@ for (const lang of ["es", "en"] as const) {
         if (expectedContactHrefs.includes((await link.getAttribute("href")) ?? "")) await expect(link).toBeVisible();
         else await expect(link).toBeHidden();
       }
-      await expect(page.locator(".shell__rail")).toBeHidden();
+      await expect(page.locator(".editor-shell__rail")).toBeHidden();
       await expect(links.first()).toHaveAttribute("aria-current", "page");
       await expect(page.locator("main[data-pagefind-body]")).toHaveCount(1);
       expect(await mobileExplorer.evaluate((element) => element.closest("[data-pagefind-ignore]") !== null)).toBe(true);
       const mobileLayout = await page.evaluate(() => {
-        const workspace = document.querySelector<HTMLElement>(".shell__workspace")!;
+        const workspace = document.querySelector<HTMLElement>(".editor-shell__workspace")!;
         return {
           documentWidth: document.documentElement.scrollWidth,
           bodyWidth: document.body.scrollWidth,
           workspaceOverflow: getComputedStyle(workspace).overflowY,
           disclosureWidth: document.querySelector<HTMLElement>("[data-editor-mobile-explorer]")!.clientWidth,
           disclosureScrollWidth: document.querySelector<HTMLElement>("[data-editor-mobile-explorer]")!.scrollWidth,
-          contactScrollWidth: document.querySelector<HTMLElement>("[data-editor-mobile-explorer] .shell__contacts")!
+          contactScrollWidth: document.querySelector<HTMLElement>("[data-editor-mobile-explorer] .editor-contacts")!
             .scrollWidth,
           windowScrollY: window.scrollY,
         };
@@ -522,7 +546,7 @@ for (const lang of ["es", "en"] as const) {
       await expect(mobileExplorer).toHaveAttribute("open", "");
       for (const link of await links.all()) await expect(link).toBeVisible();
       await expect(page.getByRole("navigation", { name: explorerLabel, exact: true })).toHaveCount(1);
-      await expect(page.locator(".shell__rail")).toBeHidden();
+      await expect(page.locator(".editor-shell__rail")).toBeHidden();
       await links.nth(1).click();
       await expect(page).toHaveURL(new RegExp(`/${lang}/${lang === "es" ? "acerca-de" : "about"}/?$`));
       await expect(page.locator("main")).toHaveCount(1);
@@ -603,8 +627,8 @@ for (const lang of ["es", "en"] as const) {
           await page.evaluate(() => document.fonts.ready);
           return page.evaluate(() => {
             const main = document.querySelector("main")!;
-            // `.cv__header-name` is the document h1 here and a div in the embedded detail copy.
-            const h1 = [...main.querySelectorAll<HTMLElement>(".cv__header-name")].find(
+            // `.cv-header__name` is the document h1 here and a div in the embedded detail copy.
+            const h1 = [...main.querySelectorAll<HTMLElement>(".cv-header__name")].find(
               (heading) => heading.getClientRects().length > 0,
             )!;
             const masthead = h1.closest("header")!;
@@ -664,16 +688,18 @@ for (const lang of ["es", "en"] as const) {
       await page.evaluate(() => document.fonts.ready);
       const reference = await page.evaluate(() => {
         const rail = document.querySelector(".cv__sidebar") as HTMLElement;
-        const title = document.querySelector(".cv__section-title") as HTMLElement;
-        const secondaryTitle = document.querySelector(".cv__work .cv__section-title") as HTMLElement;
+        const title = document.querySelector(".cv-experience__section-title") as HTMLElement;
+        const secondaryTitle = document.querySelector(".cv__work .cv-work-list__section-title") as HTMLElement;
         const aboutTitle = document.querySelector(".cv__about-section .cv__section-title") as HTMLElement;
         return {
           rail: rail.offsetWidth,
           titleSize: getComputedStyle(title).fontSize,
           secondaryTitleSize: getComputedStyle(secondaryTitle).fontSize,
           aboutTitleSize: getComputedStyle(aboutTitle).fontSize,
-          shortcuts: [...document.querySelectorAll(".cv__shortcut-dialog kbd")].map((key) => key.textContent?.trim()),
-          tabs: document.querySelectorAll(".cv__tabs a").length,
+          shortcuts: [...document.querySelectorAll(".editor-statusline__shortcut-dialog kbd")].map((key) =>
+            key.textContent?.trim(),
+          ),
+          tabs: document.querySelectorAll(".editor-toolbar__tabs a").length,
         };
       });
       expect(reference.shortcuts.length).toBeGreaterThanOrEqual(5);
@@ -686,17 +712,20 @@ for (const lang of ["es", "en"] as const) {
         const explorer = document.querySelector('nav[aria-label*="xplor" i]') as HTMLElement;
         const titles = [
           document.querySelector("main .buffer-doc__section:not(.buffer-doc__section--compact) > h2"),
-          document.querySelector("main .buffer-doc > section > .cv__section-title"),
+          document.querySelector("main .buffer-doc > section > .cv-experience__section-title"),
         ].filter((heading): heading is HTMLElement => heading instanceof HTMLElement);
         const compactTitles = [
-          ...document.querySelectorAll("main .buffer-doc__section--compact > h2, main .cv__work .cv__section-title"),
+          ...document.querySelectorAll(
+            "main .buffer-doc__section--compact > h2, main .buffer-doc__columns--work .cv-work-list__section-title",
+          ),
         ] as HTMLElement[];
         const tabs = document.querySelector('nav[aria-label*="fer" i]');
         return {
           rail: rail.offsetWidth,
           explorer: explorer.offsetWidth,
           row: Math.round(
-            (document.querySelector("[data-shell-rail] .cv__file") as HTMLElement).getBoundingClientRect().height,
+            (document.querySelector("[data-shell-rail] .editor-explorer__file") as HTMLElement).getBoundingClientRect()
+              .height,
           ),
           headings: [...document.querySelectorAll("main .home-summary-buffer h2")].map((heading) => {
             const style = getComputedStyle(heading);
@@ -722,7 +751,9 @@ for (const lang of ["es", "en"] as const) {
           aboutTitleSize: getComputedStyle(
             document.querySelector("main .buffer-doc > .buffer-doc__section:last-child > h2")!,
           ).fontSize,
-          shortcuts: [...document.querySelectorAll(".cv__shortcut-dialog kbd")].map((key) => key.textContent?.trim()),
+          shortcuts: [...document.querySelectorAll(".editor-statusline__shortcut-dialog kbd")].map((key) =>
+            key.textContent?.trim(),
+          ),
           tabs: tabs ? tabs.querySelectorAll("a").length : 0,
           currentTabs: tabs ? tabs.querySelectorAll("a[aria-current]").length : 0,
         };
@@ -780,10 +811,14 @@ for (const lang of ["es", "en"] as const) {
       const documentLayout = await page.evaluate(() => {
         const doc = document.querySelector(".buffer-doc")!.getBoundingClientRect();
         const sections = [...document.querySelectorAll(".home-summary-buffer > .buffer-doc__section")];
-        const timelines = [...document.querySelectorAll("main .home-summary-buffer ol.cv__timeline")];
+        const timelines = [
+          ...document.querySelectorAll(
+            "main .home-summary-buffer ol.cv-experience__timeline, main .home-summary-buffer ol.buffer-doc__timeline",
+          ),
+        ];
         const highlights = [...document.querySelectorAll(".home-summary-buffer .timeline-row--current")].map(
           (entry) => {
-            const timeline = entry.closest("ol.cv__timeline")!;
+            const timeline = entry.closest("ol.cv-experience__timeline, ol.buffer-doc__timeline")!;
             const timelineRect = timeline.getBoundingClientRect();
             const border = parseFloat(getComputedStyle(timeline).borderInlineStartWidth);
             const row = entry.getBoundingClientRect();
@@ -797,14 +832,18 @@ for (const lang of ["es", "en"] as const) {
             };
           },
         );
-        const activityRows = [...document.querySelectorAll(".buffer-doc__section ol.cv__timeline > li")];
+        const activityRows = [...document.querySelectorAll(".buffer-doc__section ol.buffer-doc__timeline > li")];
         const experienceRows = [
-          ...document.querySelectorAll(".home-summary-buffer .cv__section-title + .cv__timeline > li"),
+          ...document.querySelectorAll(
+            ".home-summary-buffer .cv-experience__section-title + .cv-experience__timeline > li",
+          ),
         ];
         const title = sections[0].querySelector("h3")!.getBoundingClientRect();
         const date = sections[0].querySelector("time")!.getBoundingClientRect();
         const appendix = [
-          ...document.querySelectorAll("main .home-summary-buffer .buffer-doc__columns:not(.cv__work) > section"),
+          ...document.querySelectorAll(
+            "main .home-summary-buffer .buffer-doc__columns:not(.buffer-doc__columns--work) > section",
+          ),
         ].map((section) => section.getBoundingClientRect().toJSON());
         return {
           doc: doc.toJSON(),
@@ -844,10 +883,10 @@ for (const lang of ["es", "en"] as const) {
           })(),
           experienceRows: experienceRows.map((row) => ({
             heading: row.querySelector("h3")?.textContent?.trim(),
-            date: row.querySelector(".cv__job-dates")?.textContent?.trim(),
-            role: row.querySelector(".cv__job-role")?.textContent?.trim(),
-            description: row.querySelector(".cv__job-desc")?.textContent?.trim(),
-            stack: row.querySelector(".cv__stack")?.textContent?.trim(),
+            date: row.querySelector(".cv-experience__job-dates")?.textContent?.trim(),
+            role: row.querySelector(".cv-experience__job-role")?.textContent?.trim(),
+            description: row.querySelector(".cv-experience__job-desc")?.textContent?.trim(),
+            stack: row.querySelector(".cv-experience__stack")?.textContent?.trim(),
           })),
           timelineEdges: timelines.map((timeline) => {
             const rect = timeline.getBoundingClientRect();
@@ -855,7 +894,7 @@ for (const lang of ["es", "en"] as const) {
           }),
           appendix,
           pairBoundary: (() => {
-            const pair = document.querySelector<HTMLElement>(".buffer-doc__columns.cv__work")!;
+            const pair = document.querySelector<HTMLElement>(".buffer-doc__columns--work")!;
             const previous = pair.previousElementSibling as HTMLElement;
             const style = getComputedStyle(pair);
             return {
@@ -956,7 +995,7 @@ for (const lang of ["es", "en"] as const) {
       await page.setViewportSize({ width: 320, height: 740 });
       await expect(page.locator(".home-summary-buffer .buffer-doc__vim-eof")).toBeVisible();
       const mobileAppendix = await page
-        .locator(".buffer-doc__columns:not(.cv__work) > section")
+        .locator(".buffer-doc__columns:not(.buffer-doc__columns--work) > section")
         .evaluateAll((sections) => sections.map((section) => section.getBoundingClientRect().toJSON()));
       expect(mobileAppendix[1].top).toBeGreaterThan(mobileAppendix[0].bottom);
       expect(mobileAppendix[1].left).toBe(mobileAppendix[0].left);
@@ -1069,9 +1108,9 @@ for (const lang of ["es", "en"] as const) {
       };
 
       for (const [cvSelector, homeSelector] of [
-        [".cv__job-company a", ".cv__job-company a"],
-        [".cv__work-name a", ".cv__work-name a"],
-        [".cv__job-company a", ".buffer-doc__entry-name a"],
+        [".cv-experience__job-company a", ".cv-experience__job-company a"],
+        [".cv-work-list__name a", ".cv-work-list__name a"],
+        [".cv-experience__job-company a", ".buffer-doc__entry-name a"],
       ]) {
         const cv = await linkStates(`/${lang}/cv/`, cvSelector);
         const home = await linkStates(HOME[lang], homeSelector);
@@ -1104,8 +1143,8 @@ for (const lang of ["es", "en"] as const) {
       expect(cvBuffer).toEqual({ color: "rgba(239, 187, 53, 0.65)", style: "solid", width: "2px", offset: "-2px" });
       expect(cvRail).toEqual(cvBuffer);
 
-      const homeBuffer = await focusRing(HOME[lang], ".shell__buffer", "a");
-      const homeRail = await focusRing(HOME[lang], ".shell__rail", "a");
+      const homeBuffer = await focusRing(HOME[lang], ".editor-shell__buffer", "a");
+      const homeRail = await focusRing(HOME[lang], ".editor-shell__rail", "a");
       expect(homeBuffer).toEqual(cvBuffer);
       expect(homeRail).toEqual(cvRail);
     });
@@ -1115,7 +1154,7 @@ for (const lang of ["es", "en"] as const) {
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       const rail = page.locator("[data-shell-rail]");
-      const root = rail.locator(".cv__root");
+      const root = rail.locator(".editor-explorer__root");
       await expect(root).toHaveCount(1);
       await expect(root).toContainText("~/fjp.es");
       await expect(rail.getByRole("link", { name: "fjp.es", exact: true })).toHaveCount(0);
@@ -1124,7 +1163,7 @@ for (const lang of ["es", "en"] as const) {
           const { rowGap: gap, fontSize: font, lineHeight: line } = getComputedStyle(contact);
           return { gap, font, line };
         });
-      const homeContact = await contactRhythm(".shell__rail .shell__contacts");
+      const homeContact = await contactRhythm(".editor-shell__rail .editor-contacts");
       await page.goto(`/${lang}/cv/`);
       expect(homeContact).toEqual(await contactRhythm(".cv__sidebar .cv__contact"));
     });
@@ -1143,10 +1182,12 @@ for (const lang of ["es", "en"] as const) {
       const privacyRoute = lang === "es" ? "/es/privacidad" : "/en/privacy";
       await expect(rail.locator(`a[href="${privacyRoute}"]`)).toBeVisible();
       const status = page.locator("footer[data-editor-statusline]");
-      await expect(status.locator(".cv__branch svg")).toHaveCount(1);
+      await expect(status.locator(".editor-statusline__branch svg")).toHaveCount(1);
       await expect(status).toContainText("Markdown · UTF-8");
       expect(
-        await status.locator(".cv__branch").evaluate((branch) => getComputedStyle(branch).borderInlineStartWidth),
+        await status
+          .locator(".editor-statusline__branch")
+          .evaluate((branch) => getComputedStyle(branch).borderInlineStartWidth),
       ).toBe("0px");
     });
 
@@ -1167,7 +1208,7 @@ for (const lang of ["es", "en"] as const) {
       try {
         await page.goto(HOME[lang], { waitUntil: "commit" });
         const footer = page.locator("footer[data-editor-statusline]");
-        const help = footer.locator("button.cv__shortcut-help");
+        const help = footer.locator("button.editor-statusline__shortcut-help");
         await expect(footer).toBeAttached();
         await expect(help).toBeAttached();
         await expect(help).toBeDisabled();
@@ -1176,7 +1217,7 @@ for (const lang of ["es", "en"] as const) {
         const before = await page.evaluate(() => {
           const footer = document.querySelector("footer[data-editor-statusline]")!.getBoundingClientRect();
           const button = document
-            .querySelector("footer[data-editor-statusline] .cv__shortcut-help")!
+            .querySelector("footer[data-editor-statusline] .editor-statusline__shortcut-help")!
             .getBoundingClientRect();
           return {
             footer: { y: footer.y, height: footer.height },
@@ -1188,7 +1229,7 @@ for (const lang of ["es", "en"] as const) {
         const after = await page.evaluate(() => {
           const footer = document.querySelector("footer[data-editor-statusline]")!.getBoundingClientRect();
           const button = document
-            .querySelector("footer[data-editor-statusline] .cv__shortcut-help")!
+            .querySelector("footer[data-editor-statusline] .editor-statusline__shortcut-help")!
             .getBoundingClientRect();
           return {
             footer: { y: footer.y, height: footer.height },
@@ -1223,16 +1264,18 @@ for (const lang of ["es", "en"] as const) {
 
       try {
         await page.goto(`/${lang}/cv/`, { waitUntil: "commit" });
-        const footer = page.locator("footer[data-editor-statusline], .cv__statusline").first();
-        const help = footer.locator("button.cv__shortcut-help");
+        const footer = page.locator("footer[data-editor-statusline], .editor-statusline").first();
+        const help = footer.locator("button.editor-statusline__shortcut-help");
         await expect(footer).toBeAttached();
         await expect(help).toBeAttached();
         await expect(help).toBeDisabled();
         await expect(help).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         const before = await page.evaluate(() => {
-          const footer = document.querySelector(".cv__statusline")!.getBoundingClientRect();
-          const button = document.querySelector(".cv__statusline .cv__shortcut-help")!.getBoundingClientRect();
+          const footer = document.querySelector(".editor-statusline")!.getBoundingClientRect();
+          const button = document
+            .querySelector(".editor-statusline .editor-statusline__shortcut-help")!
+            .getBoundingClientRect();
           return {
             footer: { y: footer.y, height: footer.height },
             button: { width: button.width, height: button.height },
@@ -1241,8 +1284,10 @@ for (const lang of ["es", "en"] as const) {
         releaseGate();
         await expect(help).toBeEnabled();
         const after = await page.evaluate(() => {
-          const footer = document.querySelector(".cv__statusline")!.getBoundingClientRect();
-          const button = document.querySelector(".cv__statusline .cv__shortcut-help")!.getBoundingClientRect();
+          const footer = document.querySelector(".editor-statusline")!.getBoundingClientRect();
+          const button = document
+            .querySelector(".editor-statusline .editor-statusline__shortcut-help")!
+            .getBoundingClientRect();
           return {
             footer: { y: footer.y, height: footer.height },
             button: { width: button.width, height: button.height },
@@ -1269,7 +1314,7 @@ for (const lang of ["es", "en"] as const) {
         return page.getByRole("dialog", { name: dialogName });
       };
       let dialog = await openHelp();
-      const toggle = dialog.locator(".cv__shortcuts");
+      const toggle = dialog.locator(".editor-statusline__shortcuts");
       const title = dialog.getByRole("heading", { name: dialogName, exact: true });
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
       await expect(toggle).toHaveAccessibleName(`${dialogName} [ ON ]`);
@@ -1301,13 +1346,13 @@ for (const lang of ["es", "en"] as const) {
       await expect(dialog).toBeHidden();
 
       dialog = await openHelp();
-      const disabledToggle = dialog.locator(".cv__shortcuts");
+      const disabledToggle = dialog.locator(".editor-statusline__shortcuts");
       await expect(disabledToggle).toHaveAttribute("aria-pressed", "false");
       await page.keyboard.press("Escape");
       await page.reload();
       await expect(page.getByRole("button", { name: helpName, exact: true })).toBeVisible();
       dialog = await openHelp();
-      await expect(dialog.locator(".cv__shortcuts")).toHaveAttribute("aria-pressed", "false");
+      await expect(dialog.locator(".editor-statusline__shortcuts")).toHaveAttribute("aria-pressed", "false");
       await page.keyboard.press("Escape");
       await page.goto(`/${lang === "es" ? "en" : "es"}/cv/`);
       const cvLang = lang === "es" ? "en" : "es";
@@ -1320,7 +1365,7 @@ for (const lang of ["es", "en"] as const) {
       const cvDialog = page.getByRole("dialog", {
         name: cvLang === "es" ? "Atajos de teclado" : "Keyboard shortcuts",
       });
-      const cvToggle = cvDialog.locator(".cv__shortcuts");
+      const cvToggle = cvDialog.locator(".editor-statusline__shortcuts");
       await expect(cvToggle).toHaveAttribute("aria-pressed", "false");
       await cvToggle.focus();
       await page.keyboard.press("Space");
@@ -1331,7 +1376,7 @@ for (const lang of ["es", "en"] as const) {
       await expect(
         page
           .getByRole("dialog", { name: cvLang === "es" ? "Atajos de teclado" : "Keyboard shortcuts" })
-          .locator(".cv__shortcuts"),
+          .locator(".editor-statusline__shortcuts"),
       ).toHaveAttribute("aria-pressed", "true");
       await page.keyboard.press("Escape");
 
@@ -1350,7 +1395,7 @@ for (const lang of ["es", "en"] as const) {
       const narrowTitle = narrowDialog.getByRole("heading", {
         name: cvLang === "es" ? "Atajos de teclado" : "Keyboard shortcuts",
       });
-      const narrowToggle = narrowDialog.locator(".cv__shortcuts");
+      const narrowToggle = narrowDialog.locator(".editor-statusline__shortcuts");
       await expect(narrowToggle).toBeVisible();
       const [titleBounds, toggleBounds] = await Promise.all([narrowTitle.boundingBox(), narrowToggle.boundingBox()]);
       expect(titleBounds).not.toBeNull();
@@ -1373,7 +1418,7 @@ for (const lang of ["es", "en"] as const) {
       const help = page.getByRole("button", { name: lang === "es" ? "?: Ayuda" : "?: Help", exact: true });
       await help.click();
       const dialog = page.getByRole("dialog", { name: lang === "es" ? "Atajos de teclado" : "Keyboard shortcuts" });
-      const toggle = dialog.locator(".cv__shortcuts");
+      const toggle = dialog.locator(".editor-statusline__shortcuts");
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
@@ -1420,7 +1465,7 @@ for (const lang of ["es", "en"] as const) {
       const homeLanguageControl = page.getByRole("link", { name: new RegExp(`^${lang === "es" ? "EN" : "ES"} —`) });
       await expect(help).toHaveCount(1);
       await expect(homeLanguageControl).toBeVisible();
-      await expect(status.locator(".cv__shortcuts")).toHaveCount(1);
+      await expect(status.locator(".editor-statusline__shortcuts")).toHaveCount(1);
       const padding = await help.evaluate((button) => {
         const style = getComputedStyle(button);
         return [parseFloat(style.paddingInlineStart), parseFloat(style.paddingInlineEnd)];
@@ -1432,7 +1477,7 @@ for (const lang of ["es", "en"] as const) {
       await help.click();
       const dialog = page.getByRole("dialog", { name: dialogName });
       await expect(dialog).toBeVisible();
-      const toggle = dialog.locator(".cv__shortcuts");
+      const toggle = dialog.locator(".editor-statusline__shortcuts");
       await expect(toggle).toHaveCount(1);
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
       const onBounds = await toggle.boundingBox();
@@ -1518,7 +1563,7 @@ for (const lang of ["es", "en"] as const) {
         await expect(dialog).toBeVisible();
         const close = dialog.getByRole("button", { name: lang === "es" ? "Cerrar" : "Close" });
         await expect(close).toBeFocused();
-        const toggle = dialog.locator(".cv__shortcuts");
+        const toggle = dialog.locator(".editor-statusline__shortcuts");
         await expect(toggle).toBeVisible();
         await expect(toggle).toHaveAttribute("aria-pressed", "true");
         expect((await toggle.boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -1588,7 +1633,7 @@ for (const lang of ["es", "en"] as const) {
             expect(rect.left).toBeGreaterThanOrEqual(row.keyRight);
           }
         }
-        const workspace = page.locator(".shell__workspace");
+        const workspace = page.locator(".editor-shell__workspace");
         const before = await workspace.evaluate((element) => element.scrollTop);
         await expect(close).toBeVisible();
         await expect(close).toBeFocused();
@@ -1626,7 +1671,7 @@ for (const lang of ["es", "en"] as const) {
         name: lang === "es" ? "Atajos de teclado" : "Keyboard shortcuts",
       });
       await help.click();
-      const toggle = dialog.locator(".cv__shortcuts");
+      const toggle = dialog.locator(".editor-statusline__shortcuts");
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
       await page.keyboard.press("Escape");
@@ -1672,7 +1717,7 @@ for (const lang of ["es", "en"] as const) {
       expect(await page.evaluate(() => Reflect.get(window, "__editorTransitionProbe"))).toBe(true);
       await page.goBack({ waitUntil: "commit" });
       await expect(page.locator(".home-summary-buffer")).toBeVisible();
-      const homeHelp = page.locator("[data-editor-statusline] .cv__shortcut-help");
+      const homeHelp = page.locator("[data-editor-statusline] .editor-statusline__shortcut-help");
       await expect(homeHelp).toBeEnabled();
       expect(await page.evaluate(() => Reflect.get(window, "__editorTransitionProbe"))).toBe(true);
       const buffer = page.locator("main");
@@ -1691,7 +1736,7 @@ for (const lang of ["es", "en"] as const) {
       const aboutHref = lang === "es" ? "/es/acerca-de" : "/en/about";
       expect(hrefs[1]).toBe(aboutHref);
       const buffer = page.locator("main");
-      const workspace = page.locator(".shell__workspace");
+      const workspace = page.locator(".editor-shell__workspace");
       const before = await Promise.all([
         buffer.evaluate((pane) => pane.scrollTop),
         workspace.evaluate((pane) => pane.scrollTop),
@@ -1738,7 +1783,7 @@ for (const lang of ["es", "en"] as const) {
               ["rss.md", "RSS", "/en/feeds"],
             ];
       for (const [filename, naturalName, href] of expected) {
-        const link = page.locator(`.shell__rail a[href="${href}"]`);
+        const link = page.locator(`.editor-shell__rail a[href="${href}"]`);
         await expect(link).toHaveText(naturalName);
         await expect(link).toHaveAttribute("aria-label", `${filename} ${naturalName}`);
         await expect(link).toHaveAccessibleName(`${filename} ${naturalName}`);
@@ -1746,7 +1791,7 @@ for (const lang of ["es", "en"] as const) {
       }
 
       const feedsHref = `/${lang}/feeds`;
-      const feedsLink = page.locator(`.shell__rail a[href="${feedsHref}"]`);
+      const feedsLink = page.locator(`.editor-shell__rail a[href="${feedsHref}"]`);
       await expect(feedsLink).toHaveAttribute("href", feedsHref);
       await feedsLink.click();
       await expect(page).toHaveURL(new RegExp(`${feedsHref}/?$`));
@@ -1754,7 +1799,7 @@ for (const lang of ["es", "en"] as const) {
       await page.goto(HOME[lang]);
       const aboutHref = lang === "es" ? "/es/acerca-de" : "/en/about";
       const aboutName = lang === "es" ? "Sobre mí" : "About me";
-      await page.locator(`.shell__rail a[href="${aboutHref}"]`).click();
+      await page.locator(`.editor-shell__rail a[href="${aboutHref}"]`).click();
       const normalizePath = (path: string): string => path.replace(/\/$/, "") || "/";
       await expect(page).toHaveURL((url) => normalizePath(url.pathname) === normalizePath(aboutHref));
       await expect(page.getByRole("heading", { level: 1, name: aboutName, exact: true })).toBeAttached();
@@ -1782,17 +1827,19 @@ for (const lang of ["es", "en"] as const) {
           .locator("a:visible")
           .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
       const assertHome = async () => {
-        await expect(page.locator(".shell__rail .shell__contacts a")).toHaveCount(7);
-        expect(await visibleHrefs(".shell__rail .shell__contacts")).toEqual(expectedScreen);
+        await expect(page.locator(".editor-shell__rail .editor-contacts a")).toHaveCount(7);
+        expect(await visibleHrefs(".editor-shell__rail .editor-contacts")).toEqual(expectedScreen);
         await page.emulateMedia({ media: "print" });
-        expect(await visibleHrefs(".shell__rail .shell__contacts")).toEqual(expectedPrint);
-        await expect(page.locator('.shell__rail .shell__contacts a[href="https://x.com/fjpalacios"]')).toBeHidden();
+        expect(await visibleHrefs(".editor-shell__rail .editor-contacts")).toEqual(expectedPrint);
+        await expect(
+          page.locator('.editor-shell__rail .editor-contacts a[href="https://x.com/fjpalacios"]'),
+        ).toBeHidden();
         await expect(page.getByRole("navigation", { name: EXPLORER })).toBeHidden();
         await expect(page.getByRole("contentinfo", { name: STATUSLINE })).toBeHidden();
         await page.emulateMedia({ media: "screen" });
       };
       await assertHome();
-      await page.locator(".shell__experience-tab").click();
+      await page.locator(".editor-toolbar__tab--experience").click();
       await assertHome();
 
       await page.goto(`/${lang}/cv/`);
@@ -1843,20 +1890,20 @@ for (const lang of ["es", "en"] as const) {
         const measure = async (headingSelector: string) => {
           const heading = page.locator(headingSelector);
           await expect(heading).toBeVisible();
-          const timeline = heading.locator("xpath=..").locator(".cv__timeline").first();
+          const timeline = heading.locator("xpath=..").locator(".cv-experience__timeline").first();
           await expect(heading).toBeVisible();
           await expect(timeline).toBeVisible();
           return heading.evaluate((element) => {
-            const next = element.parentElement?.querySelector<HTMLElement>(".cv__timeline");
+            const next = element.parentElement?.querySelector<HTMLElement>(".cv-experience__timeline");
             return next ? next.getBoundingClientRect().top - element.getBoundingClientRect().bottom : null;
           });
         };
         await page.goto(HOME[lang]);
         await expect(page.locator("#home-experience-summary")).toBeVisible();
-        const summaryGap = await measure("#home-experience-summary .cv__section-title");
-        await page.locator(".shell__experience-tab").click();
+        const summaryGap = await measure("#home-experience-summary .cv-experience__section-title");
+        await page.locator(".editor-toolbar__tab--experience").click();
         await expect(page.locator("#home-experience-buffer")).toBeVisible();
-        const detailGap = await measure("#home-experience-buffer .cv__section-title");
+        const detailGap = await measure("#home-experience-buffer .cv-experience__section-title");
         await page.goto(`/${lang}/cv/`);
         const cvHeading = page.locator("#cv-exp-title");
         await expect(cvHeading).toBeVisible();
@@ -1873,11 +1920,11 @@ for (const lang of ["es", "en"] as const) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
-      const main = page.locator("main[data-editor-pane], main.shell__buffer, main");
+      const main = page.locator("main[data-editor-pane], main.editor-shell__buffer, main");
       const rail = page.locator("[data-shell-rail]");
       await expect(main).toBeVisible();
       const initial = await page.evaluate(() => {
-        const pane = document.querySelector<HTMLElement>("main[data-editor-pane], main.shell__buffer, main")!;
+        const pane = document.querySelector<HTMLElement>("main[data-editor-pane], main.editor-shell__buffer, main")!;
         const rail = document.querySelector<HTMLElement>("[data-shell-rail]")!;
         return {
           overflowY: getComputedStyle(pane).overflowY,

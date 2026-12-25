@@ -38,16 +38,16 @@ for (const [route, label, courseHref, alternateCourseHref] of [
 
     const catalog = page.locator("[data-editor-courses-catalog]");
     await expect(catalog).toBeVisible();
-    await expect(page.locator('.shell[data-editor-route="courses"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="courses"]')).toBeVisible();
     await expect(page.locator("[data-editor-statusline]")).toContainText(
       route.startsWith("es/") ? "cursos.md" : "courses.md",
     );
-    await expect(page.locator("main.shell__buffer[data-pagefind-body]")).toBeVisible();
-    await expect(page.locator(".shell__rail[data-pagefind-ignore]")).toBeVisible();
+    await expect(page.locator("main.editor-shell__buffer[data-pagefind-body]")).toBeVisible();
+    await expect(page.locator(".editor-shell__rail[data-pagefind-ignore]")).toBeVisible();
     await expect(page.locator("[data-editor-statusline][data-pagefind-ignore]")).toBeVisible();
     const alternateIndexHref = route.startsWith("es/") ? "/en/courses" : "/es/cursos";
     await expect(page.locator(".language-switcher")).toHaveAttribute("href", alternateIndexHref);
-    await expect(page.locator('.cv__tabs a[aria-current="page"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(0);
     const selectedCourseFiles = page.locator('[data-editor-explorer] a[aria-current="page"]');
     await expect(selectedCourseFiles).toHaveCount(2);
     expect(await selectedCourseFiles.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([
@@ -55,20 +55,20 @@ for (const [route, label, courseHref, alternateCourseHref] of [
       route.startsWith("es/") ? "/es/cursos" : "/en/courses",
     ]);
     await expect(selectedCourseFiles).toHaveText([label, label]);
-    await expect(page.locator(".shell__rail [aria-current='page']")).toHaveCount(1);
+    await expect(page.locator(".editor-shell__rail [aria-current='page']")).toHaveCount(1);
     await expect(page.locator("details[data-editor-mobile-explorer] [aria-current='page']")).toHaveCount(1);
     await expect(catalog.locator("h1")).toHaveText(label);
     const group = catalog.locator(`[data-course-group]`).filter({ has: page.locator(`a[href="${courseHref}"]`) });
     const language = route.startsWith("es/") ? "es" : "en";
     const expectedLessons = courseLessons(language);
-    await expect(group.locator(".editor-courses__count")).toHaveText(
+    await expect(group.locator(".editor-courses-catalog__count")).toHaveText(
       language === "es"
         ? `${expectedLessons.length} lecciones publicadas`
         : `${expectedLessons.length} published lessons`,
     );
     await expect(group.locator("[data-course-tutorial]")).toHaveCount(3);
     const twoLessonGroup = catalog.locator("[data-course-group]").filter({ hasText: "SQL" });
-    await expect(twoLessonGroup.locator(".editor-courses__count")).toHaveText(
+    await expect(twoLessonGroup.locator(".editor-courses-catalog__count")).toHaveText(
       route.startsWith("es/") ? "2 lecciones publicadas" : "2 published lessons",
     );
     const newestCourseLessons = [...expectedLessons].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
@@ -100,11 +100,12 @@ for (const [route, label, courseHref, alternateCourseHref] of [
       "content",
       route.startsWith("es/") ? "Todos los cursos" : "All courses",
     );
-    await expect(catalog.locator(".editor-courses__groups [data-course-tutorial]")).not.toHaveCount(0);
+    await expect(catalog.locator(".editor-courses-catalog__groups [data-course-tutorial]")).not.toHaveCount(0);
     await expect(catalog.locator(".breadcrumbs[data-pagefind-ignore]")).toBeVisible();
     expect(
       await group.evaluate(
-        (element) => element.closest("[data-pagefind-ignore]")?.classList.contains("editor-courses__groups") ?? false,
+        (element) =>
+          element.closest("[data-pagefind-ignore]")?.classList.contains("editor-courses-catalog__groups") ?? false,
       ),
     ).toBe(true);
     expect(
@@ -112,7 +113,8 @@ for (const [route, label, courseHref, alternateCourseHref] of [
         .locator("[data-course-tutorial]")
         .first()
         .evaluate(
-          (element) => element.closest("[data-pagefind-ignore]")?.classList.contains("editor-courses__groups") ?? false,
+          (element) =>
+            element.closest("[data-pagefind-ignore]")?.classList.contains("editor-courses-catalog__groups") ?? false,
         ),
     ).toBe(true);
     expect(
@@ -153,11 +155,11 @@ for (const [route, label, courseHref, alternateCourseHref] of [
     await page.goto(courseHref);
     const timeline = page.locator("[data-editor-course-timeline]");
     await expect(timeline).toBeVisible();
-    await expect(page.locator('.shell[data-editor-route="courses"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="courses"]')).toBeVisible();
     await expect(page.locator("[data-editor-statusline]")).toContainText(
       route.startsWith("es/") ? "nodejs-para-desarrolladores-backend.md" : "nodejs-for-backend-developers.md",
     );
-    await expect(page.locator('.cv__tabs a[aria-current="page"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(0);
     const selectedCourseDetailFiles = page.locator('[data-editor-explorer] a[aria-current="page"]');
     await expect(selectedCourseDetailFiles).toHaveCount(2);
     expect(
@@ -167,7 +169,7 @@ for (const [route, label, courseHref, alternateCourseHref] of [
       route.startsWith("es/") ? "/es/cursos" : "/en/courses",
     ]);
     await expect(selectedCourseDetailFiles).toHaveText([label, label]);
-    await expect(page.locator(".shell__rail [aria-current='page']")).toHaveCount(1);
+    await expect(page.locator(".editor-shell__rail [aria-current='page']")).toHaveCount(1);
     await expect(page.locator("details[data-editor-mobile-explorer] [aria-current='page']")).toHaveCount(1);
     await expect(page.locator(".language-switcher")).toHaveAttribute("href", alternateCourseHref);
     const detailCanonical = `https://fjp.es${courseHref}/`;
@@ -309,8 +311,8 @@ for (const [route, label, courseHref, alternateCourseHref] of [
 
     const pageTwoHref = `${courseHref}/${route.startsWith("es/") ? "pagina" : "page"}/2/`;
     await page.goto(pageTwoHref);
-    await expect(page.locator('.shell[data-editor-route="courses"]')).toBeVisible();
-    await expect(page.locator('.cv__tabs a[aria-current="page"]')).toHaveCount(0);
+    await expect(page.locator('.editor-shell[data-editor-route="courses"]')).toBeVisible();
+    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(0);
     const selectedHistoricalCourseFiles = page.locator('[data-editor-explorer] a[aria-current="page"]');
     await expect(selectedHistoricalCourseFiles).toHaveCount(2);
     expect(
@@ -394,7 +396,7 @@ for (const [lang, detailHref] of [
       if (message.type() === "error") browserErrors.push(message.text());
     });
     await page.goto(detailHref);
-    const main = page.locator("main.shell__buffer[data-pagefind-body]");
+    const main = page.locator("main.editor-shell__buffer[data-pagefind-body]");
     const timeline = main.locator("[data-editor-course-timeline]");
     const breadcrumb = timeline.locator("nav.breadcrumbs[data-pagefind-ignore]");
     const heading = timeline.locator("header h1");

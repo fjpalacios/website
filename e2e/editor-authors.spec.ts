@@ -103,14 +103,14 @@ test.describe("Authors editor", () => {
     await page.goto("/es/autores/");
     if (captures) await page.screenshot({ path: `${captures}/index-es-1440-dark.png`, fullPage: true });
 
-    const shell = page.locator('.shell[data-editor-route="authors"]');
+    const shell = page.locator('.editor-shell[data-editor-route="authors"]');
     const directory = page.locator("[data-editor-authors-index]");
     await expect(shell).toBeVisible();
     await expect(directory.locator("h1")).toHaveText("Autores");
     await expect(
       directory.locator("h1").evaluate((heading) => getComputedStyle(heading, "::before").content),
     ).resolves.toBe("none");
-    await expect(directory.locator(".editor-authors__header p")).toHaveText(
+    await expect(directory.locator(".editor-authors-index__header p")).toHaveText(
       "Autores con reseñas de libros publicadas.",
     );
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
@@ -136,13 +136,13 @@ test.describe("Authors editor", () => {
     expect(counts.some((count) => count > 1)).toBe(true);
     await expect(stephenKing.locator(".taxonomy-row__name")).toHaveText("Stephen King");
     await expect(neilGaiman.locator(".taxonomy-row__name")).toHaveText("Neil Gaiman");
-    await expect(page.locator('.cv__tabs a[href="/es/autores"]')).toHaveCount(0);
-    await expect(page.locator('.shell__rail a[href="/es/autores"][aria-current="page"]')).toBeVisible();
+    await expect(page.locator('.editor-toolbar__tabs a[href="/es/autores"]')).toHaveCount(0);
+    await expect(page.locator('.editor-shell__rail a[href="/es/autores"][aria-current="page"]')).toBeVisible();
     await expect(
       page.locator('details[data-editor-mobile-explorer] a[href="/es/autores"][aria-current="page"]'),
     ).toBeAttached();
 
-    const groupHeadings = await directory.locator(".letter-section__header").allTextContents();
+    const groupHeadings = await directory.locator(".taxonomy-list-grouped__section-header").allTextContents();
     expect(groupHeadings).toEqual([...groupHeadings].sort((a, b) => a.localeCompare(b, "es")));
     expect(
       await directory
@@ -173,7 +173,7 @@ test.describe("Authors editor", () => {
       if (captures) await page.screenshot({ path: `${captures}/detail-${author.slug}-1440-dark.png`, fullPage: true });
 
       const detail = page.locator("[data-editor-author-detail]");
-      await expect(page.locator('.shell[data-editor-route="authors"]')).toBeVisible();
+      await expect(page.locator('.editor-shell[data-editor-route="authors"]')).toBeVisible();
       await expect(detail.locator("h1")).toContainText(author.name);
       await expect(
         detail.locator("h1").evaluate((heading) => getComputedStyle(heading, "::before").content),
@@ -253,8 +253,8 @@ test.describe("Authors editor", () => {
       await expect(biography).toHaveAttribute("data-pagefind-ignore", "all");
       await expect(reviews).toHaveAttribute("data-pagefind-ignore", "all");
       await expect(page.locator(".language-switcher")).toBeDisabled();
-      await expect(page.locator('.cv__tabs a[href^="/es/autores"]')).toHaveCount(0);
-      await expect(page.locator('.shell__rail a[href="/es/autores"][aria-current="page"]')).toBeVisible();
+      await expect(page.locator('.editor-toolbar__tabs a[href^="/es/autores"]')).toHaveCount(0);
+      await expect(page.locator('.editor-shell__rail a[href="/es/autores"][aria-current="page"]')).toBeVisible();
 
       const biographyBox = await biography.boundingBox();
       const reviewsBox = await reviews.boundingBox();
@@ -296,7 +296,7 @@ test.describe("Authors editor", () => {
           }).length,
       );
       expect(scrollAreas).toBe(0);
-      const workspace = page.locator(".shell__workspace");
+      const workspace = page.locator(".editor-shell__workspace");
       expect(await workspace.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
       await workspace.evaluate((element) => {
         element.scrollTop = element.scrollHeight;
@@ -444,7 +444,7 @@ test.describe("Authors editor", () => {
 
     const publisher = page.locator(".taxonomy-row").filter({ has: page.getByRole("link", { name: "Acantilado" }) });
     await expect(publisher).toContainText("(2 libros)");
-    await expect(page.locator(".taxonomy-list-grouped h3.letter-section__header").first()).toBeVisible();
+    await expect(page.locator(".taxonomy-list-grouped h3.taxonomy-list-grouped__section-header").first()).toBeVisible();
   });
 
   test("English index preserves its real empty state and does not invent English author routes", async ({ page }) => {
@@ -453,7 +453,7 @@ test.describe("Authors editor", () => {
     if (captures) await page.screenshot({ path: `${captures}/index-en-1440-dark.png`, fullPage: true });
 
     await expect(page.locator("[data-editor-authors-index]")).toBeVisible();
-    await expect(page.locator(".editor-authors__header p")).toHaveCount(0);
+    await expect(page.locator(".editor-authors-index__header p")).toHaveCount(0);
     await expect(page.locator("[data-editor-authors-empty]")).toContainText("No authors available at the moment.");
     await expect(page.locator("[data-editor-authors-index] a[href*='/en/authors/']")).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://fjp.es/en/authors/");

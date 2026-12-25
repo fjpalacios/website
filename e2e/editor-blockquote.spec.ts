@@ -45,7 +45,7 @@ for (const route of routes) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(route);
-    const shell = page.locator(".shell");
+    const shell = page.locator(".editor-shell");
     const label = route.includes("/libros/") ? "book" : route.includes("/tutoriales/") ? "tutorial" : "publication";
     const body = route.includes("/libros/")
       ? page.locator(".editor-book__prose").last()

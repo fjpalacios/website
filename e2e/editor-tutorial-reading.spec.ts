@@ -34,16 +34,16 @@ for (const lesson of lessons) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(lesson.route);
 
-    const shell = page.locator('.shell[data-editor-route="tutorials"]');
+    const shell = page.locator('.editor-shell[data-editor-route="tutorials"]');
     const article = page.locator("[data-editor-tutorial-reading]");
     await expect(shell).toBeVisible();
     await expect(article).toBeVisible();
     await expect(article.locator("h1")).toHaveCount(1);
     await expect(article.locator("h1")).toHaveText(lesson.title);
-    await expect(shell.locator(".cv__tabs .cv__tab[aria-current='page']")).toContainText(
+    await expect(shell.locator(".editor-toolbar__tabs .editor-toolbar__tab[aria-current='page']")).toContainText(
       lesson.route.startsWith("/es/") ? "tutoriales.md" : "tutorials.md",
     );
-    await expect(shell.locator(".cv__statusline")).toContainText(lesson.filename);
+    await expect(shell.locator(".editor-statusline")).toContainText(lesson.filename);
     await expect(article.locator("[data-pagefind-meta='title']")).toHaveText(lesson.title);
     await expect(article.locator("[data-pagefind-ignore] a").first()).toHaveAttribute(
       "href",
@@ -129,7 +129,7 @@ for (const lesson of lessons) {
       );
     }
 
-    const languageSwitch = shell.locator(".shell__language a");
+    const languageSwitch = shell.locator(".editor-shell__language a");
     await expect(languageSwitch).toHaveAttribute(
       "href",
       lesson.route.startsWith("/es/")
@@ -166,13 +166,13 @@ for (const lesson of lessons) {
       const prefix = lesson.route.startsWith("/es/") ? "es-reading" : "en-reading";
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
       await page.setViewportSize({ width: 1440, height: 1000 });
-      await page.locator(".shell__buffer").evaluate((buffer) => (buffer.scrollTop = 0));
+      await page.locator(".editor-shell__buffer").evaluate((buffer) => (buffer.scrollTop = 0));
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-reading.png`, fullPage: true });
       await page.locator(".editor-publication-article__body pre").first().scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-code.png`, fullPage: true });
       await page.locator("[data-tutorial-metadata]").scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-bottom.png`, fullPage: true });
-      await page.locator(".shell__buffer").evaluate((buffer) => (buffer.scrollTop = 0));
+      await page.locator(".editor-shell__buffer").evaluate((buffer) => (buffer.scrollTop = 0));
       await page.locator("#theme-toggle").click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
       await page.waitForFunction(() =>
@@ -553,7 +553,7 @@ test("tutorial breadcrumb text and frame align with Books without overflowing in
       const range = document.createRange();
       range.selectNodeContents(link);
       const text = range.getBoundingClientRect();
-      const pane = element.closest(".shell__buffer")!;
+      const pane = element.closest(".editor-shell__buffer")!;
       return {
         x: rect.x,
         y: rect.y,
@@ -916,7 +916,7 @@ test("no-JavaScript lesson links remain native and render the real reading page"
     await expect(lessonLink).toHaveAttribute("href", "/es/tutoriales/el-event-loop-el-modelo-mental");
     await lessonLink.click();
     await expect(page).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/?$/);
-    await expect(page.locator('.shell[data-editor-route="tutorials"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="tutorials"]')).toBeVisible();
     await expect(page.locator("[data-editor-tutorial-reading] h1")).toHaveText(
       "El event loop: el modelo mental que lo cambia todo",
     );
@@ -950,13 +950,13 @@ test("tutorial H1 uses the same decorative marker as Markdown H2", async ({ page
 test("tutorial selected-pane focus border remains visible across the sticky code toolbar", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-  const buffer = page.locator(".shell__buffer");
+  const buffer = page.locator(".editor-shell__buffer");
   const article = page.locator("[data-editor-tutorial-reading]");
   await article.locator(".editor-publication-article__body pre").first().scrollIntoViewIfNeeded();
   await buffer.focus();
   await expect(buffer).toBeFocused();
   const evidence = await page.evaluate(() => {
-    const pane = document.querySelector<HTMLElement>(".shell__buffer")!;
+    const pane = document.querySelector<HTMLElement>(".editor-shell__buffer")!;
     const toolbar = document.querySelector<HTMLElement>(".editor-publication-article__body .code-toolbar")!;
     pane.scrollTop = 226;
     let paneRect = pane.getBoundingClientRect();

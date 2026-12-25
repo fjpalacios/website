@@ -456,7 +456,7 @@ for (const [route, title, translatedRoute] of [
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(route);
 
-    await expect(page.locator(".shell__buffer")).toBeVisible();
+    await expect(page.locator(".editor-shell__buffer")).toBeVisible();
     const article = page.locator("[data-editor-publication-article]");
     await expect(article).toBeVisible();
     const categorySection = article.locator(".editor-publication-article__categories");
@@ -470,7 +470,9 @@ for (const [route, title, translatedRoute] of [
       isEnglish ? /^\/en\/categories\// : /^\/es\/categorias\//,
     );
     expect(
-      await page.locator(".shell").evaluate((shell) => shell.matches(".shell:has([data-editor-publication-article])")),
+      await page
+        .locator(".editor-shell")
+        .evaluate((shell) => shell.matches(".editor-shell:has([data-editor-publication-article])")),
     ).toBe(true);
     await expect(article.locator("h1")).toHaveCount(1);
     await expect(article.locator("h1")).toHaveText(title);
@@ -489,7 +491,7 @@ for (const [route, title, translatedRoute] of [
       "data-pagefind-ignore",
     );
     await expect(article.locator(".share")).toHaveAttribute("data-pagefind-ignore", "");
-    const languageSwitch = page.locator(".shell__language a");
+    const languageSwitch = page.locator(".editor-shell__language a");
     await expect(languageSwitch).toHaveAttribute("href", translatedRoute);
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", `https://fjp.es${route}`);
     await expect(page.locator("link[rel='alternate'][hreflang]")).toHaveCount(2);
@@ -501,8 +503,8 @@ for (const [route, title, translatedRoute] of [
     await expect(page.locator("link[rel='preload'][as='image']")).toHaveCount(0);
     const routedSlug = route.split("/").filter(Boolean).at(-1);
     expect(routedSlug).toBeTruthy();
-    await expect(page.locator(".cv__statusline")).toContainText(`${routedSlug}.md`);
-    await expect(page.locator(".cv__statusline")).not.toContainText("undefined.md");
+    await expect(page.locator(".editor-statusline")).toContainText(`${routedSlug}.md`);
+    await expect(page.locator(".editor-statusline")).not.toContainText("undefined.md");
     const schemas = await page.locator("script[type='application/ld+json']").allTextContents();
     expect(schemas.some((schema) => JSON.parse(schema)["@type"] === "BlogPosting")).toBe(true);
     await expect(article.locator(".editor-publication-article__body h3").first()).toHaveAttribute("id", /.+/);
@@ -586,9 +588,9 @@ for (const [route, title, translatedRoute] of [
       .find((schema) => schema["@type"] === "BlogPosting");
     expect(articleSchema.image).toBeTruthy();
     const routeName = route.split("/").filter(Boolean).slice(0, 2).join("-");
-    const currentTab = page.locator(".cv__tabs .cv__tab[aria-current='page']");
-    const desktopRailLabel = page.locator(".shell__rail .cv__file--named").first();
-    const desktopContact = page.locator(".shell__contacts a").first();
+    const currentTab = page.locator(".editor-toolbar__tabs .editor-toolbar__tab[aria-current='page']");
+    const desktopRailLabel = page.locator(".editor-shell__rail .editor-explorer__file--named").first();
+    const desktopContact = page.locator(".editor-contacts a").first();
     const breadcrumbs = page.locator(".breadcrumbs a").first();
     for (const chromeLink of [currentTab, desktopRailLabel, desktopContact, breadcrumbs]) {
       await expect(chromeLink).toHaveCSS("transition-property", "none");
@@ -618,9 +620,9 @@ for (const [route, title, translatedRoute] of [
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
-    const mobileExplorer = page.locator(".shell__mobile-explorer");
+    const mobileExplorer = page.locator(".editor-mobile-explorer");
     await mobileExplorer.locator("summary").click();
-    const mobileRailLabel = mobileExplorer.locator(".cv__file--named").first();
+    const mobileRailLabel = mobileExplorer.locator(".editor-explorer__file--named").first();
     await recordTextContrast(contrastFailures, mobileRailLabel, "mobile explorer filename in light theme");
     await recordTextContrast(contrastFailures, currentTab, "mobile active tab in light theme");
     await recordTextContrast(contrastFailures, breadcrumbs, "mobile breadcrumb in light theme");
@@ -765,14 +767,14 @@ test("article prose and closure links retain AAA contrast throughout theme trans
 test("article pane scroll survives Back and Forward through toolbar and full-page navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
-  const buffer = page.locator(".shell__buffer");
+  const buffer = page.locator(".editor-shell__buffer");
   await buffer.evaluate((pane) => {
     pane.scrollTop = 480;
   });
   const articleScroll = await buffer.evaluate((pane) => pane.scrollTop);
   expect(articleScroll).toBeGreaterThan(0);
 
-  const publicationsTab = page.locator('.cv__tabs .cv__tab[href="/es/publicaciones"]');
+  const publicationsTab = page.locator('.editor-toolbar__tabs .editor-toolbar__tab[href="/es/publicaciones"]');
   await expect(publicationsTab).toBeVisible();
   // The shell links omit the trailing slash while direct visits keep it, and the
   // site runs with Astro's trailingSlash "ignore", so compare the bare pathname.
@@ -790,7 +792,7 @@ test("article pane scroll survives Back and Forward through toolbar and full-pag
   await expect.poll(() => buffer.evaluate((pane) => pane.scrollTop)).toBe(articleScroll);
 
   await page.goto("/es/cv/");
-  await expect(page.locator(".cv-page")).toBeVisible();
+  await expect(page.locator(".cv__page")).toBeVisible();
   await page.goBack();
   await expect.poll(pathname).toBe("/es/publicaciones/historia-de-la-informatica-1");
   await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("Historia de la informática (I)");
@@ -799,7 +801,7 @@ test("article pane scroll survives Back and Forward through toolbar and full-pag
 
 test("an untranslated Spanish post retains the legacy language-switch availability", async ({ page, browser }) => {
   await page.goto("/es/publicaciones/libros-leidos-durante-2012/");
-  const switcher = page.locator(".shell__language");
+  const switcher = page.locator(".editor-shell__language");
   await expect(switcher).toBeVisible();
   await expect(switcher.locator("button")).toHaveCount(1);
   await expect(switcher.locator("button")).toBeDisabled();

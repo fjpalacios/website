@@ -38,7 +38,7 @@ test.describe("Help launcher reload geometry", () => {
       await page.setViewportSize({ width: 1920, height: 870 });
       const routePath = `/${lang}${path}`;
       const statusline = page.getByRole("contentinfo");
-      const help = statusline.locator("button.cv__shortcut-help");
+      const help = statusline.locator("button.editor-statusline__shortcut-help");
 
       await page.goto(routePath);
       await expect(help).toHaveCount(1);

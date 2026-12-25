@@ -62,6 +62,8 @@ for (const pageCase of pages) {
     await page.route("**/pagefind/**", (route) => {
       const pathname = new URL(route.request().url()).pathname;
       if (/pagefind-ui\.(css|js)$/.test(pathname)) return route.continue();
+      if (/pagefind-entry\.json$/.test(pathname)) return route.continue();
+      if (/\.pf_meta$/.test(pathname)) return route.continue();
       return route.abort();
     });
     await page.addInitScript(() => localStorage.setItem("theme", "dark"));
@@ -270,6 +272,8 @@ for (const pageCase of pages) {
     await page.route("**/pagefind/**", (route) => {
       const pathname = new URL(route.request().url()).pathname;
       if (/pagefind-ui\.(css|js)$/.test(pathname)) return route.continue();
+      if (/pagefind-entry\.json$/.test(pathname)) return route.continue();
+      if (/\.pf_meta$/.test(pathname)) return route.continue();
       return route.abort();
     });
     await page.goto(pageCase.route);
@@ -347,27 +351,29 @@ for (const pageCase of pages) {
     await page.route("**/pagefind/**", (route) => {
       const pathname = new URL(route.request().url()).pathname;
       if (/pagefind-ui\.(css|js)$/.test(pathname)) return route.continue();
+      if (/pagefind-entry\.json$/.test(pathname)) return route.continue();
+      if (/\.pf_meta$/.test(pathname)) return route.continue();
       return route.abort();
     });
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(pageCase.route);
 
-    const shell = page.locator(".shell");
+    const shell = page.locator(".editor-shell");
     await expect(shell).toHaveAttribute("data-editor-route", "about");
-    await expect(page.locator("main.shell__buffer h1")).toHaveCount(1);
+    await expect(page.locator("main.editor-shell__buffer h1")).toHaveCount(1);
     await expect(page.locator(".editor-about > h1")).toHaveText(pageCase.title);
     await expect(page.locator('.editor-about [data-pagefind-meta="title"]')).toHaveCount(0);
-    await expect(page.locator("main.shell__buffer h2")).toHaveText([...pageCase.sections]);
+    await expect(page.locator("main.editor-shell__buffer h2")).toHaveText([...pageCase.sections]);
     for (const section of pageCase.sections) {
       await expect(page.getByRole("heading", { level: 2, name: section, exact: true })).toBeVisible();
     }
     await expect(
       page.locator(
-        `.shell__rail [data-visual-filename="${pageCase.lang === "es" ? "sobre-mi.md" : "about.md"}"][aria-current="page"]`,
+        `.editor-shell__rail [data-visual-filename="${pageCase.lang === "es" ? "sobre-mi.md" : "about.md"}"][aria-current="page"]`,
       ),
     ).toHaveCount(1);
-    await expect(page.locator(".shell__buffer .buffer-doc__text")).toHaveCount(2);
-    await expect(page.locator("main.shell__buffer main")).toHaveCount(0);
+    await expect(page.locator(".editor-shell__buffer .buffer-doc__text")).toHaveCount(2);
+    await expect(page.locator("main.editor-shell__buffer main")).toHaveCount(0);
     const canonical = `https://fjp.es${pageCase.route}`;
     const title = `${pageCase.title} - Francisco Javier Palacios Pérez`;
     const description = await page.locator('meta[name="description"]').getAttribute("content");
@@ -443,14 +449,14 @@ for (const pageCase of pages) {
       address: { "@type": "PostalAddress", addressLocality: "Valencia", addressCountry: "ES" },
     });
     await expect(page.locator('link[type="application/rss+xml"]')).toHaveCount(pageCase.lang === "es" ? 3 : 2);
-    await expect(page.locator("main.shell__buffer")).toHaveAttribute("data-pagefind-body");
-    await expect(page.locator(".shell__rail[data-pagefind-ignore]")).toHaveCount(1);
+    await expect(page.locator("main.editor-shell__buffer")).toHaveAttribute("data-pagefind-body");
+    await expect(page.locator(".editor-shell__rail[data-pagefind-ignore]")).toHaveCount(1);
     await expect(page.locator(".editor-about[data-pagefind-ignore]")).toHaveCount(0);
     await expect(page.locator(".editor-about")).toContainText(
       pageCase.lang === "es" ? "Mi nombre es Francisco Javier" : "My name is Francisco Javier",
     );
-    await expect(page.locator(".shell__buffer .text-area")).toHaveCount(0);
-    await expect(page.locator(".cv__tabs a[aria-current=page]")).toHaveCount(0);
+    await expect(page.locator(".editor-shell__buffer .text-area")).toHaveCount(0);
+    await expect(page.locator(".editor-toolbar__tabs a[aria-current=page]")).toHaveCount(0);
     expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(1440);
     if (process.env.CAPTURE_DIR) {
       await page.screenshot({
@@ -491,7 +497,7 @@ for (const pageCase of pages) {
     }
     await page.setViewportSize({ width: 1440, height: 1000 });
 
-    const switcher = page.locator(".shell__language a");
+    const switcher = page.locator(".editor-shell__language a");
     await expect(switcher).toHaveAttribute("href", pageCase.lang === "es" ? "/en/about" : "/es/acerca-de");
     await switcher.focus();
     await expect(switcher).toBeFocused();

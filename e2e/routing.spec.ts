@@ -23,8 +23,8 @@ test.describe("Content Type Routes - Books", () => {
     await expect(page).toHaveTitle(/Libros/);
 
     // EditorShell renders the editor buffer as the Pagefind body
-    await expect(page.locator(".shell[data-editor-route=books]")).toBeVisible();
-    const buffer = page.locator("main.shell__buffer[data-pagefind-body]");
+    await expect(page.locator(".editor-shell[data-editor-route=books]")).toBeVisible();
+    const buffer = page.locator("main.editor-shell__buffer[data-pagefind-body]");
     await expect(buffer).toHaveCount(1);
     await expect(buffer).toBeVisible();
 
@@ -64,8 +64,8 @@ test.describe("Content Type Routes - Posts", () => {
     await expect(page).toHaveTitle(/Publicaciones/);
 
     // EditorShell renders the editor buffer as the Pagefind body
-    await expect(page.locator(".shell[data-editor-route=posts]")).toBeVisible();
-    const buffer = page.locator("main.shell__buffer[data-pagefind-body]");
+    await expect(page.locator(".editor-shell[data-editor-route=posts]")).toBeVisible();
+    const buffer = page.locator("main.editor-shell__buffer[data-pagefind-body]");
     await expect(buffer).toHaveCount(1);
     await expect(buffer).toBeVisible();
 
@@ -101,8 +101,8 @@ test.describe("Content Type Routes - Tutorials", () => {
     await expect(page).toHaveTitle(/Tutoriales/);
 
     // EditorShell renders the editor buffer as the Pagefind body
-    await expect(page.locator(".shell[data-editor-route=tutorials]")).toBeVisible();
-    const buffer = page.locator("main.shell__buffer[data-pagefind-body]");
+    await expect(page.locator(".editor-shell[data-editor-route=tutorials]")).toBeVisible();
+    const buffer = page.locator("main.editor-shell__buffer[data-pagefind-body]");
     await expect(buffer).toHaveCount(1);
     await expect(buffer).toBeVisible();
 
@@ -136,7 +136,7 @@ test.describe("Taxonomy Routes - Authors", () => {
     await page.goto("/es/autores/");
 
     await expect(page).toHaveTitle(/Autores/);
-    await expect(page.locator('.shell[data-editor-route="authors"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="authors"]')).toBeVisible();
     await expect(page.locator("[data-editor-authors-index] h1")).toHaveText("Autores");
     const stephenKing = page
       .locator("[data-editor-authors-index] .taxonomy-row")
@@ -210,7 +210,7 @@ test.describe("Taxonomy Routes - Challenges", () => {
     page,
   }) => {
     await page.goto("/es/retos/");
-    await expect(page.locator('.shell[data-editor-route="challenges"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="challenges"]')).toBeVisible();
     await expect(page.locator("[data-editor-taxonomy-index='challenges'] h1")).toHaveText("Retos");
 
     for (const route of ["/es/retos/reto-lectura-2016/pagina/2/", "/es/retos/clasicos/pagina/5/"]) {
@@ -225,7 +225,7 @@ test.describe("Taxonomy Routes - Challenges", () => {
 test.describe("Taxonomy Routes - Series", () => {
   test("should render the Spanish Series directory and detail in the editor shell", async ({ page }) => {
     await page.goto("/es/series/");
-    await expect(page.locator('.shell[data-editor-route="series"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="series"]')).toBeVisible();
     await expect(page.locator("[data-editor-taxonomy-index='series'] h1")).toHaveText("Series");
 
     await page.goto("/es/series/fjallbacka/");
@@ -359,35 +359,35 @@ test.describe("404 Error Handling", () => {
     const response = await page.goto("/es/libros/libro-que-no-existe/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
+    await expect(page.locator("main.editor-shell__buffer h1")).toContainText("404");
   });
 
   test("should return 404 for non-existent post", async ({ page }) => {
     const response = await page.goto("/es/publicaciones/post-inexistente/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
+    await expect(page.locator("main.editor-shell__buffer h1")).toContainText("404");
   });
 
   test("should return 404 for non-existent tutorial", async ({ page }) => {
     const response = await page.goto("/es/tutoriales/tutorial-inexistente/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
+    await expect(page.locator("main.editor-shell__buffer h1")).toContainText("404");
   });
 
   test("should return 404 for non-existent author", async ({ page }) => {
     const response = await page.goto("/es/autores/autor-inexistente/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
+    await expect(page.locator("main.editor-shell__buffer h1")).toContainText("404");
   });
 
   test("should return 404 for invalid route", async ({ page }) => {
     const response = await page.goto("/es/ruta-invalida-123/");
 
     expect(response?.status()).toBe(404);
-    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
+    await expect(page.locator("main.editor-shell__buffer h1")).toContainText("404");
   });
 
   test("renders the editor shell buffer with a noindex head", async ({ page }) => {
@@ -395,7 +395,7 @@ test.describe("404 Error Handling", () => {
 
     expect(response?.status()).toBe(404);
     await expect(page.locator("[data-editor-not-found]")).toBeVisible();
-    await expect(page.locator("main.shell__buffer h1")).toContainText("404");
+    await expect(page.locator("main.editor-shell__buffer h1")).toContainText("404");
     await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", "noindex, follow");
     await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(0);
     await expect(page.locator("[data-editor-not-found] a[href='/es/']").last()).toBeVisible();

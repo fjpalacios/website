@@ -17,15 +17,15 @@ const THEME_FRAME_ROUTES = [
     width: 1440,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".shell__home-tab[aria-current]",
-      ".cv__tab:not([aria-current])",
-      ".cv__actions .cv__action",
-      ".shell__rail",
-      ".cv__file[aria-current]",
-      ".cv__file:not([aria-current])",
-      ".shell__buffer",
-      ".shell__buffer a",
+      ".editor-toolbar",
+      ".editor-toolbar__tab--home[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
+      ".editor-toolbar__actions .editor-toolbar__action",
+      ".editor-shell__rail",
+      ".editor-explorer__file[aria-current]",
+      ".editor-explorer__file:not([aria-current])",
+      ".editor-shell__buffer",
+      ".editor-shell__buffer a",
       "footer[data-editor-statusline]",
     ],
   },
@@ -35,15 +35,15 @@ const THEME_FRAME_ROUTES = [
     width: 1440,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".shell__home-tab[aria-current]",
-      ".cv__tab:not([aria-current])",
-      ".cv__actions .cv__action",
-      ".shell__rail",
-      ".cv__file[aria-current]",
-      ".cv__file:not([aria-current])",
-      ".shell__buffer",
-      ".shell__buffer a",
+      ".editor-toolbar",
+      ".editor-toolbar__tab--home[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
+      ".editor-toolbar__actions .editor-toolbar__action",
+      ".editor-shell__rail",
+      ".editor-explorer__file[aria-current]",
+      ".editor-explorer__file:not([aria-current])",
+      ".editor-shell__buffer",
+      ".editor-shell__buffer a",
       "footer[data-editor-statusline]",
     ],
   },
@@ -53,15 +53,15 @@ const THEME_FRAME_ROUTES = [
     width: 1440,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".cv__tab[aria-current]",
-      ".cv__tab:not([aria-current])",
-      ".cv__actions .cv__action",
-      ".shell__rail",
-      ".cv__file[aria-current]",
-      ".cv__file:not([aria-current])",
-      ".shell__buffer",
-      ".shell__buffer a",
+      ".editor-toolbar",
+      ".editor-toolbar__tab[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
+      ".editor-toolbar__actions .editor-toolbar__action",
+      ".editor-shell__rail",
+      ".editor-explorer__file[aria-current]",
+      ".editor-explorer__file:not([aria-current])",
+      ".editor-shell__buffer",
+      ".editor-shell__buffer a",
       "footer[data-editor-statusline]",
     ],
   },
@@ -71,13 +71,13 @@ const THEME_FRAME_ROUTES = [
     width: 320,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".cv__tab[aria-current]",
-      ".cv__tab:not([aria-current])",
-      ".cv__actions .cv__action",
-      ".shell__mobile-explorer",
-      ".shell__buffer",
-      ".shell__buffer a",
+      ".editor-toolbar",
+      ".editor-toolbar__tab[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
+      ".editor-toolbar__actions .editor-toolbar__action",
+      ".editor-mobile-explorer",
+      ".editor-shell__buffer",
+      ".editor-shell__buffer a",
       "footer[data-editor-statusline]",
     ],
   },
@@ -87,15 +87,15 @@ const THEME_FRAME_ROUTES = [
     width: 1440,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".cv__tab[aria-current]",
-      ".cv__tab:not([aria-current])",
-      ".cv__actions .cv__action",
-      ".shell__rail",
-      ".cv__file[aria-current]",
-      ".cv__file:not([aria-current])",
-      ".shell__buffer",
-      ".shell__buffer a",
+      ".editor-toolbar",
+      ".editor-toolbar__tab[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
+      ".editor-toolbar__actions .editor-toolbar__action",
+      ".editor-shell__rail",
+      ".editor-explorer__file[aria-current]",
+      ".editor-explorer__file:not([aria-current])",
+      ".editor-shell__buffer",
+      ".editor-shell__buffer a",
       "footer[data-editor-statusline]",
     ],
   },
@@ -105,15 +105,15 @@ const THEME_FRAME_ROUTES = [
     width: 1440,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".cv__tab[aria-current]",
-      ".cv__tab:not([aria-current])",
-      ".cv__actions .cv__action",
-      ".shell__rail",
-      ".cv__file[aria-current]",
-      ".cv__file:not([aria-current])",
-      ".shell__buffer",
-      ".shell__buffer a",
+      ".editor-toolbar",
+      ".editor-toolbar__tab[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
+      ".editor-toolbar__actions .editor-toolbar__action",
+      ".editor-shell__rail",
+      ".editor-explorer__file[aria-current]",
+      ".editor-explorer__file:not([aria-current])",
+      ".editor-shell__buffer",
+      ".editor-shell__buffer a",
       "footer[data-editor-statusline]",
     ],
   },
@@ -123,16 +123,16 @@ const THEME_FRAME_ROUTES = [
     width: 1440,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".cv__tab[aria-current]",
-      ".cv__tab:not([aria-current])",
+      ".editor-toolbar",
+      ".editor-toolbar__tab[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
       ".cv__sidebar",
-      ".cv__file--buffer",
-      ".cv__file--detail",
+      ".editor-explorer__file--buffer",
+      ".editor-explorer__file--detail",
       ".cv__card",
       ".cv__buffer",
       ".cv__buffer a",
-      ".cv__statusline",
+      ".editor-statusline",
     ],
   },
   {
@@ -141,16 +141,16 @@ const THEME_FRAME_ROUTES = [
     width: 1440,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".cv__tab[aria-current]",
-      ".cv__tab:not([aria-current])",
+      ".editor-toolbar",
+      ".editor-toolbar__tab[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
       ".cv__sidebar",
-      ".cv__file--buffer",
-      ".cv__file--detail",
+      ".editor-explorer__file--buffer",
+      ".editor-explorer__file--detail",
       ".cv__card",
       ".cv__buffer",
       ".cv__buffer a",
-      ".cv__statusline",
+      ".editor-statusline",
     ],
   },
   {
@@ -159,14 +159,14 @@ const THEME_FRAME_ROUTES = [
     width: 320,
     selectors: [
       "body",
-      ".cv__editor-bar",
-      ".cv__tab[aria-current]",
-      ".cv__tab:not([aria-current])",
-      ".cv__explorer",
-      ".cv__file--buffer",
+      ".editor-toolbar",
+      ".editor-toolbar__tab[aria-current]",
+      ".editor-toolbar__tab:not([aria-current])",
+      ".editor-explorer",
+      ".editor-explorer__file--buffer",
       ".cv__card",
       ".cv__buffer",
-      ".cv__statusline",
+      ".editor-statusline",
     ],
   },
 ] as const;
@@ -270,7 +270,7 @@ test("theme palette reaches every rendered editor region in the first frame in b
         settled,
         settled,
       ]);
-      const surfaceSelector = route.selectors.includes(".shell__buffer") ? ".shell__buffer" : ".cv__card";
+      const surfaceSelector = route.selectors.includes(".editor-shell__buffer") ? ".editor-shell__buffer" : ".cv__card";
       const surfaceIndex = route.selectors.indexOf(surfaceSelector);
       expect(settled[surfaceIndex][1], `${route.name}: destination canvas changes from ${source}`).not.toBe(
         sourcePalette[surfaceIndex][1],
@@ -279,7 +279,7 @@ test("theme palette reaches every rendered editor region in the first frame in b
       await writeFile(testInfo.outputPath(`${route.name}-${destination}.png`), await page.screenshot());
 
       if (route.name === "article mobile") {
-        const explorer = page.locator(".shell__mobile-explorer");
+        const explorer = page.locator(".editor-mobile-explorer");
         const summary = explorer.locator("summary");
         expect(await summary.evaluate((element) => getComputedStyle(element, "::after").transitionDuration)).toBe(
           "0.12s",
@@ -303,15 +303,15 @@ for (const lang of ["es", "en"] as const) {
     await page.goto(ROUTES[lang]);
     await expect(page.locator("#theme-toggle")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.locator(".shell__rail")).toBeVisible();
-    await expect(page.locator(".shell__buffer")).toBeVisible();
+    await expect(page.locator(".editor-shell__rail")).toBeVisible();
+    await expect(page.locator(".editor-shell__buffer")).toBeVisible();
     await expect(page.locator("footer[data-editor-statusline]")).toBeVisible();
 
     const regions = [
       { name: "toolbar", selector: "header[data-editor-toolbar]" },
-      { name: "active tab", selector: ".shell__home-tab[aria-current]" },
-      { name: "buffer", selector: ".shell__buffer" },
-      { name: "explorer", selector: ".shell__rail" },
+      { name: "active tab", selector: ".editor-toolbar__tab--home[aria-current]" },
+      { name: "buffer", selector: ".editor-shell__buffer" },
+      { name: "explorer", selector: ".editor-shell__rail" },
       { name: "statusline", selector: "footer[data-editor-statusline]" },
     ];
     const readColors = async () =>
@@ -373,7 +373,7 @@ for (const lang of ["es", "en"] as const) {
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    const menu = page.locator(".shell__rail");
+    const menu = page.locator(".editor-shell__rail");
     const menuLink = menu.getByRole("link").first();
     await expect(menuLink).toBeVisible();
     const dialogName = lang === "es" ? "Atajos de teclado" : "Keyboard shortcuts";
@@ -401,8 +401,8 @@ for (const lang of ["es", "en"] as const) {
       page.evaluate(() => {
         const selectors = [
           "header[data-editor-toolbar]",
-          ".shell__rail",
-          ".shell__buffer",
+          ".editor-shell__rail",
+          ".editor-shell__buffer",
           "footer[data-editor-statusline]",
         ];
         return selectors.map((selector) => {

@@ -154,7 +154,7 @@ test.describe("shell chrome", () => {
   ] as const) {
     test(name, async ({ page }) => {
       await openPage(page, "/es", viewport, theme);
-      await page.locator(".search-button").click();
+      await page.locator("#search-toggle").click();
       await expect(page.locator(".pagefind-ui__search-input")).toBeVisible();
       // The modal overlays the homepage, whose latest-publications
       // section changes with every new post.

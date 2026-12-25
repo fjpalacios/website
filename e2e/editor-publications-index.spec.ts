@@ -57,11 +57,11 @@ for (const langRoute of ["es/publicaciones", "en/posts"]) {
 
     const index = page.locator("[data-editor-publications-index]");
     await expect(index).toBeVisible();
-    await expect(page.locator(".shell__buffer")).toBeVisible();
-    const helpButton = page.locator(".cv__shortcut-help");
+    await expect(page.locator(".editor-shell__buffer")).toBeVisible();
+    const helpButton = page.locator(".editor-statusline__shortcut-help");
     await expect(helpButton).toBeEnabled();
     await helpButton.click();
-    await expect(page.locator(".cv__shortcut-dialog")).toBeVisible();
+    await expect(page.locator(".editor-statusline__shortcut-dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(index.locator("h1")).toHaveCount(1);
     await expect(index.locator(".editor-publications-index__grid")).toHaveCSS("display", "grid");
@@ -406,7 +406,7 @@ test("card links activate with Enter, Back restores the index route, and the ind
   const firstLink = page.locator("[data-publication-card] a").first();
   const destination = await firstLink.getAttribute("href");
   await firstLink.focus();
-  const buffer = page.locator(".shell__buffer");
+  const buffer = page.locator(".editor-shell__buffer");
   await buffer.evaluate((element) => {
     element.scrollTop = 360;
   });

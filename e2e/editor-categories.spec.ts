@@ -69,9 +69,9 @@ for (const locale of locales) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(locale.route);
 
-    const shell = page.locator(".shell");
+    const shell = page.locator(".editor-shell");
     await expect(shell).toHaveAttribute("data-editor-route", "categories");
-    await expect(page.locator(".shell__rail .cv__file[aria-current=page]")).toHaveAttribute(
+    await expect(page.locator(".editor-shell__rail .editor-explorer__file[aria-current=page]")).toHaveAttribute(
       "data-visual-filename",
       locale.language === "es" ? "categorias.md" : "categories.md",
     );
@@ -89,7 +89,9 @@ for (const locale of locales) {
     const items = index.locator(".taxonomy-row");
     await expect(items).toHaveCount(locale.categories.length);
     expect(await items.locator("a").allTextContents()).toEqual(locale.categories.map(([name]) => name));
-    expect(await index.locator(".letter-section__header").allTextContents()).toEqual([...locale.initials]);
+    expect(await index.locator(".taxonomy-list-grouped__section-header").allTextContents()).toEqual([
+      ...locale.initials,
+    ]);
 
     for (const [position, item] of (await items.all()).entries()) {
       const [name, count] = locale.categories[position];
@@ -114,7 +116,7 @@ for (const locale of locales) {
       locale.detail.replace(/\/$/, ""),
     );
     await expect(index.locator("[data-pagefind-ignore='all']")).toHaveCount(1);
-    await expect(page.locator("main.shell__buffer")).toHaveAttribute("data-pagefind-body");
+    await expect(page.locator("main.editor-shell__buffer")).toHaveAttribute("data-pagefind-body");
     const indexTitle =
       locale.language === "es"
         ? "Categorías - Francisco Javier Palacios Pérez"
@@ -130,7 +132,7 @@ for (const locale of locales) {
       new RegExp(locale.route.replace(/\/$/, "\\/?$")),
     );
     await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(2);
-    await expect(page.locator(".cv__tabs [aria-current=page]")).toHaveCount(0);
+    await expect(page.locator(".editor-toolbar__tabs [aria-current=page]")).toHaveCount(0);
     expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(1440);
     if (captures)
       await page.screenshot({ path: `${captures}/${locale.language}-categories-index-1440-dark.png`, fullPage: true });
@@ -251,7 +253,7 @@ for (const locale of locales) {
         await courseLink.hover();
         await page.waitForTimeout(500);
         const courseGroupHoveredStyle = await readLinkStyle(courseLink);
-        const courseLessonLink = page.locator(".editor-courses__lesson a").first();
+        const courseLessonLink = page.locator(".editor-courses-catalog__lesson a").first();
         const courseLessonLinkStyle = await readLinkStyle(courseLessonLink);
         await courseLessonLink.hover();
         await page.waitForTimeout(500);
@@ -352,7 +354,7 @@ for (const locale of locales) {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(locale.detail);
 
-      const shell = page.locator(".shell");
+      const shell = page.locator(".editor-shell");
       await expect(shell).toHaveAttribute("data-editor-route", "categories");
       const detail = page.locator("[data-editor-category-detail]");
       await expect(detail.locator("h1 .editor-category-detail__name")).toHaveText(locale.category);
@@ -421,7 +423,7 @@ for (const locale of locales) {
       }
 
       await expect(detail.locator("[data-pagefind-ignore='all']")).toHaveCount(1);
-      await expect(page.locator("main.shell__buffer")).toHaveAttribute("data-pagefind-body");
+      await expect(page.locator("main.editor-shell__buffer")).toHaveAttribute("data-pagefind-body");
       const expectedTitle =
         locale.language === "es"
           ? `Categoría: ${locale.category} - Francisco Javier Palacios Pérez`
@@ -573,7 +575,7 @@ for (const locale of locales) {
       expect(pageNodes.some((node) => node["@type"] === "BreadcrumbList" && node.itemListElement.length === 3)).toBe(
         true,
       );
-      await expect(page.locator("main.shell__buffer")).toHaveAttribute("data-pagefind-body");
+      await expect(page.locator("main.editor-shell__buffer")).toHaveAttribute("data-pagefind-body");
       await expect(page.locator("[data-editor-category-detail] [data-pagefind-ignore='all']")).toHaveCount(1);
       const historySchemas = await page
         .locator('script[type="application/ld+json"]')

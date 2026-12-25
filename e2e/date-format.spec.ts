@@ -19,7 +19,7 @@ for (const { lang, home, privacy, posts, locale } of locales) {
       if (message.type() === "error") browserErrors.push(message.text());
     });
     await page.goto(home);
-    const homeDates = page.locator(".cv__job-dates time");
+    const homeDates = page.locator(".buffer-doc__entry-meta time");
     await expect(homeDates.first()).toBeVisible();
     for (const time of await homeDates.all()) {
       const datetime = await time.getAttribute("datetime");

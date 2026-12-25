@@ -454,10 +454,11 @@ test.describe("Performance Budgets - Resource Count", () => {
 
     const sizes = await getResourceSizes(page);
 
-    // Only built assets are budgeted. The home page ships six first-party
+    // Only built assets are budgeted. The home page ships seven first-party
     // entry chunks (ClientRouter, consent banner + consent module, editor
-    // shell, document scripts, theme) plus `pagefind-ui.js`; each is a
-    // single-purpose entry and total JS weight is budgeted separately above.
+    // shell, document scripts, theme); Pagefind loads only when the
+    // search opens. Each chunk is a single-purpose entry and total JS
+    // weight is budgeted separately above.
     // The count is exact so a new chunk fails here and forces the decision.
     // A dev server serves unbundled modules instead, and third-party scripts
     // (analytics) are not ours to bundle, so neither is counted.

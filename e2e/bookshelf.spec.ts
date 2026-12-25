@@ -40,7 +40,7 @@ test.describe("bookshelf ES", () => {
   });
 
   test("editor shell, visible H1, breadcrumbs and frontmatter totals", async ({ page }) => {
-    await expect(page.locator(".shell")).toBeVisible();
+    await expect(page.locator(".editor-shell")).toBeVisible();
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("h1")).toContainText("Mi estantería");
     await expect(page.locator(".breadcrumbs a")).toHaveCount(2);

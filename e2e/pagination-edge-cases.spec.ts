@@ -312,7 +312,7 @@ test.describe("Pagination - Edge Cases", () => {
 
       await expect(page.locator("[data-editor-authors-index] .taxonomy-row__name").first()).toBeVisible();
       await expect(page.locator("[data-editor-authors-index] .paginator")).toHaveCount(0);
-      await expect(page.locator(".shell__buffer")).toBeVisible();
+      await expect(page.locator(".editor-shell__buffer")).toBeVisible();
     });
   });
 

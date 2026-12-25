@@ -26,7 +26,7 @@ import { test, expect, type Page } from "./fixtures";
  * This handles the timing issues with Pagefind initialization
  */
 async function openSearchModal(page: Page): Promise<void> {
-  const searchButton = page.locator(".search-button");
+  const searchButton = page.locator("#search-toggle");
   await searchButton.click();
 
   // Wait for modal to open (check visibility and aria-hidden attribute)
@@ -537,7 +537,7 @@ test.describe("Accessibility Tests", () => {
       await page.waitForLoadState("networkidle");
 
       // Switch to light theme
-      const themeToggle = page.locator(".theme-switcher");
+      const themeToggle = page.locator(".editor-theme-toggle");
       await themeToggle.click();
       await page.waitForTimeout(300); // Wait for theme transition
 
@@ -607,7 +607,7 @@ test.describe("Accessibility Tests", () => {
       await page.waitForLoadState("networkidle");
 
       // Switch to light theme
-      const themeToggle = page.locator(".theme-switcher");
+      const themeToggle = page.locator(".editor-theme-toggle");
       await themeToggle.click();
       await page.waitForTimeout(300);
 
@@ -764,7 +764,7 @@ test.describe("Accessibility Tests", () => {
       await page.waitForLoadState("networkidle");
 
       // Switch to light theme
-      const themeToggle = page.locator(".theme-switcher");
+      const themeToggle = page.locator(".editor-theme-toggle");
       await themeToggle.click();
       await page.waitForTimeout(300);
 
@@ -829,7 +829,7 @@ test.describe("Accessibility Tests", () => {
 
       // Check interactive elements have minimum touch targets
       // Focus on primary interactive elements (buttons and navigation links)
-      const buttons = page.locator("button, nav a, .language-switcher a, .theme-switcher");
+      const buttons = page.locator("button, nav a, .language-switcher a, .editor-theme-toggle");
       const count = await buttons.count();
 
       for (let i = 0; i < Math.min(count, 20); i++) {

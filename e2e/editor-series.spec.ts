@@ -8,24 +8,27 @@ test.describe("Series editor", () => {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto("/es/series/");
       const directory = page.locator("[data-editor-taxonomy-index='series']");
-      await expect(page.locator('.shell[data-editor-route="series"]')).toBeVisible();
+      await expect(page.locator('.editor-shell[data-editor-route="series"]')).toBeVisible();
       await expect(directory.locator("h1")).toHaveText("Series");
       await expect(directory.locator("header p")).toHaveText("Series con reseñas de libros publicadas.");
-      await expect(directory.locator(".taxonomy-list-grouped .letter-section").first()).toBeVisible();
+      await expect(directory.locator(".taxonomy-list-grouped .taxonomy-list-grouped__section").first()).toBeVisible();
       const links = directory.locator(".taxonomy-row__name");
       await expect(links).not.toHaveCount(0);
       const names = await links.allTextContents();
       expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "es")));
       const firstHref = await links.first().getAttribute("href");
       expect(firstHref).toMatch(/^\/es\/series\/[a-z0-9-]+$/);
-      await expect(directory.locator(".editor-taxonomy-directory")).toHaveAttribute("data-pagefind-ignore", "all");
-      const activeSeriesFile = page.locator(".shell__rail a[href='/es/series'][aria-current='page']");
+      await expect(directory.locator(".editor-taxonomy-directory__directory")).toHaveAttribute(
+        "data-pagefind-ignore",
+        "all",
+      );
+      const activeSeriesFile = page.locator(".editor-shell__rail a[href='/es/series'][aria-current='page']");
       if (width === 1440) await expect(activeSeriesFile).toBeVisible();
       else await expect(activeSeriesFile).toBeAttached();
       await expect(
         page.locator('details[data-editor-mobile-explorer] a[href="/es/series"][aria-current="page"]'),
       ).toBeAttached();
-      await expect(page.locator('.cv__tabs a[href*="series"]')).toHaveCount(0);
+      await expect(page.locator('.editor-toolbar__tabs a[href*="series"]')).toHaveCount(0);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://fjp.es/es/series/");
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
         "href",
@@ -56,7 +59,7 @@ test.describe("Series editor", () => {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto("/en/series/");
     const directory = page.locator("[data-editor-taxonomy-index='series']");
-    await expect(page.locator('.shell[data-editor-route="series"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="series"]')).toBeVisible();
     await expect(directory.locator("h1")).toHaveText("Series");
     const links = directory.locator(".taxonomy-row__name");
     if ((await links.count()) === 0) {
@@ -88,7 +91,7 @@ test.describe("Series editor", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/es/series/fjallbacka/");
       const detail = page.locator("[data-editor-series-detail]");
-      await expect(page.locator('.shell[data-editor-route="series"]')).toBeVisible();
+      await expect(page.locator('.editor-shell[data-editor-route="series"]')).toBeVisible();
       await expect(detail.locator("h1")).toHaveText("Fjällbacka");
       const breadcrumbParts = detail.locator("nav[aria-label] a, nav[aria-label] span");
       await expect(breadcrumbParts).toHaveText(["Inicio", "/", "Series", "/", "Fjällbacka"]);
@@ -108,8 +111,8 @@ test.describe("Series editor", () => {
       );
       await expect(detail.locator("[data-pagefind-meta='title']")).toHaveText("Series: Fjällbacka");
       await expect(page).toHaveTitle(/Series: Fjällbacka/);
-      await expect(detail.locator(".editor-books-index__rows")).toHaveAttribute("data-pagefind-ignore", "all");
-      await expect(detail.locator(".editor-books-index")).not.toHaveAttribute("data-pagefind-ignore");
+      await expect(detail.locator(".editor-taxonomy-books__rows")).toHaveAttribute("data-pagefind-ignore", "all");
+      await expect(detail.locator(".editor-taxonomy-books")).not.toHaveAttribute("data-pagefind-ignore");
       await expect(detail.locator(".paginator")).toHaveCount(0);
       await expect(page.locator("link[rel='canonical']")).toHaveAttribute(
         "href",

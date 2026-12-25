@@ -96,7 +96,7 @@ test.describe("View Transitions", () => {
     await expect(page.locator("body")).toHaveClass(/light/);
 
     // Navigate to about with view transition
-    await page.locator(".shell__rail a[href='/es/acerca-de']").click();
+    await page.locator(".editor-shell__rail a[href='/es/acerca-de']").click();
     await page.waitForURL((url) => /^\/es\/acerca-de\/?$/.test(url.pathname));
 
     // Theme should be preserved during transition
@@ -107,7 +107,7 @@ test.describe("View Transitions", () => {
     await page.goto("/es/");
 
     // Navigate to about
-    await page.locator(".shell__rail a[href='/es/acerca-de']").click();
+    await page.locator(".editor-shell__rail a[href='/es/acerca-de']").click();
     await page.waitForURL((url) => /^\/es\/acerca-de\/?$/.test(url.pathname));
 
     // Theme toggle should still work

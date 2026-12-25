@@ -165,14 +165,15 @@ test.describe("Privacy EditorShell migration", () => {
       for (const width of [1440, 320]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(privacyRoute);
-        const toolbarHome = page.locator(".shell__home-tab");
+        const toolbarHome = page.locator(".editor-toolbar__tab--home");
         expect.soft(await toolbarHome.getAttribute("aria-current")).toBeNull();
-        const explorer = width === 320 ? page.locator("[data-editor-mobile-explorer]") : page.locator(".shell__rail");
+        const explorer =
+          width === 320 ? page.locator("[data-editor-mobile-explorer]") : page.locator(".editor-shell__rail");
         if (width === 320) await explorer.locator("summary").click();
         const home = explorer.getByRole("link", { name: homeLabel });
         await expect(home).toHaveAttribute("href", homeHref);
         expect.soft(await home.getAttribute("aria-current")).toBeNull();
-        expect.soft(await page.locator(".shell__experience-tab").getAttribute("aria-current")).toBeNull();
+        expect.soft(await page.locator(".editor-toolbar__tab--experience").getAttribute("aria-current")).toBeNull();
         await expect(explorer.getByRole("link", { name: experienceLabel })).toHaveCount(0);
         await page.screenshot({ path: testInfo.outputPath(`privacy-home-selection-${width}.png`), fullPage: true });
 
@@ -180,7 +181,7 @@ test.describe("Privacy EditorShell migration", () => {
         await expect(page).toHaveURL(new RegExp(`/${lang}/#home-summary-buffer$`));
         await expect(page.locator("#home-summary-buffer")).toBeVisible();
         await page.goto(privacyRoute);
-        await page.locator(".shell__experience-tab").click();
+        await page.locator(".editor-toolbar__tab--experience").click();
         await expect(page).toHaveURL(new RegExp(`/${lang}/#home-experience-buffer$`));
         await expect(page.locator("#home-experience-buffer")).toBeVisible();
       }
@@ -194,8 +195,8 @@ test.describe("Privacy EditorShell migration", () => {
       for (const route of [`/${lang}/`, `/${lang}`]) {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(route);
-        await expect(page.locator(".shell__home-tab")).toHaveAttribute("aria-current", "location");
-        const home = page.locator(".shell__rail").getByRole("link", { name: homeLabel });
+        await expect(page.locator(".editor-toolbar__tab--home")).toHaveAttribute("aria-current", "location");
+        const home = page.locator(".editor-shell__rail").getByRole("link", { name: homeLabel });
         await expect(home).toHaveAttribute("aria-current", "page");
         await expect
           .poll(() => home.evaluate((link) => getComputedStyle(link).backgroundColor))
@@ -213,7 +214,8 @@ test.describe("Privacy EditorShell migration", () => {
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/es/tutoriales/");
-      const explorer = width === 320 ? page.locator("[data-editor-mobile-explorer]") : page.locator(".shell__rail");
+      const explorer =
+        width === 320 ? page.locator("[data-editor-mobile-explorer]") : page.locator(".editor-shell__rail");
       if (width === 320) await explorer.locator("summary").click();
       await expect(explorer.getByRole("link", { name: "tutoriales.md Tutoriales" })).toHaveAttribute(
         "aria-current",
@@ -223,7 +225,9 @@ test.describe("Privacy EditorShell migration", () => {
       await expect(currentHome).not.toHaveAttribute("aria-current", /.+/);
       await expect
         .poll(() =>
-          explorer.locator(".cv__file[aria-current='page']").evaluate((link) => getComputedStyle(link).backgroundColor),
+          explorer
+            .locator(".editor-explorer__file[aria-current='page']")
+            .evaluate((link) => getComputedStyle(link).backgroundColor),
         )
         .not.toBe("rgba(0, 0, 0, 0)");
     }
@@ -234,7 +238,7 @@ test.describe("Privacy EditorShell migration", () => {
 
     for (const spec of pages) {
       await page.goto(spec.route);
-      const body = page.locator(".shell__buffer .text-area");
+      const body = page.locator(".editor-shell__buffer .text-area");
       const text = (await body.innerText()).toLowerCase();
       const expected =
         spec.lang === "es"
@@ -348,28 +352,34 @@ test.describe("Privacy EditorShell migration", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", spec.lang);
       await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
       await expect(page.locator("body")).toHaveClass(/light/);
-      await expect(page.locator(".shell")).toHaveCount(1);
-      await expect(page.locator(".shell")).not.toHaveAttribute("data-editor-route", /.+/);
-      await expect(page.locator(".shell__buffer")).toHaveAttribute("data-pagefind-body", "");
+      await expect(page.locator(".editor-shell")).toHaveCount(1);
+      await expect(page.locator(".editor-shell")).not.toHaveAttribute("data-editor-route", /.+/);
+      await expect(page.locator(".editor-shell__buffer")).toHaveAttribute("data-pagefind-body", "");
       await expect(page.locator("main h1")).toHaveText(spec.title);
-      await expect(page.locator(".shell__buffer time[datetime='2026-03-02']")).toHaveText(spec.date);
-      await expect(page.locator(".shell__buffer .editor-privacy__body > h2")).toHaveText(spec.headings);
+      await expect(page.locator(".editor-shell__buffer time[datetime='2026-03-02']")).toHaveText(spec.date);
+      await expect(page.locator(".editor-shell__buffer .editor-privacy__body > h2")).toHaveText(spec.headings);
       await expect(page.locator("[data-consent-banner]")).toHaveAttribute("data-pagefind-ignore", "");
-      const contactLink = page.locator(`.shell__buffer a[href^="mailto:${spec.email}"]`);
+      const contactLink = page.locator(`.editor-shell__buffer a[href^="mailto:${spec.email}"]`);
       await expect(contactLink).toHaveAttribute("href", `mailto:${spec.email}?subject=${spec.emailSubject}`);
-      await expect(page.locator('.shell__buffer a[href="https://cloud.umami.is"]')).toHaveAttribute("target", "_blank");
-      await expect(page.locator('.shell__buffer a[href="https://cloud.umami.is"]')).toHaveAttribute(
+      await expect(page.locator('.editor-shell__buffer a[href="https://cloud.umami.is"]')).toHaveAttribute(
+        "target",
+        "_blank",
+      );
+      await expect(page.locator('.editor-shell__buffer a[href="https://cloud.umami.is"]')).toHaveAttribute(
         "rel",
         "noopener noreferrer",
       );
-      await expect(page.locator('.shell__buffer a[href="https://i.ytimg.com"]')).toHaveAttribute("target", "_blank");
-      await expect(page.locator('.shell__buffer a[href="https://i.ytimg.com"]')).toHaveAttribute(
+      await expect(page.locator('.editor-shell__buffer a[href="https://i.ytimg.com"]')).toHaveAttribute(
+        "target",
+        "_blank",
+      );
+      await expect(page.locator('.editor-shell__buffer a[href="https://i.ytimg.com"]')).toHaveAttribute(
         "rel",
         "noopener noreferrer",
       );
       await expect(page.locator("#search-toggle")).toBeVisible();
-      await expect(page.locator(".shell__home-tab")).toHaveCount(1);
-      await expect(page.locator(".shell__rail")).toHaveCount(1);
+      await expect(page.locator(".editor-toolbar__tab--home")).toHaveCount(1);
+      await expect(page.locator(".editor-shell__rail")).toHaveCount(1);
       await expect(page.locator(".language-switcher")).toBeVisible();
       await expect(page.locator("a.language-switcher")).toHaveAttribute("href", spec.switchHref);
       const explorer = page.locator("[data-editor-mobile-explorer]");
@@ -381,8 +391,8 @@ test.describe("Privacy EditorShell migration", () => {
       const privacyHref = spec.lang === "es" ? "/es/privacidad" : "/en/privacy";
       await expect(privacyLink).toHaveAttribute("href", privacyHref);
       await expect(privacyLink).toHaveAttribute("aria-current", "page");
-      await expect(page.locator(`.cv__tabs a[href="${privacyHref}"]`)).toHaveCount(0);
-      await expect(page.locator(`.cv__actions a[href="${privacyHref}"]`)).toHaveCount(0);
+      await expect(page.locator(`.editor-toolbar__tabs a[href="${privacyHref}"]`)).toHaveCount(0);
+      await expect(page.locator(`.editor-toolbar__actions a[href="${privacyHref}"]`)).toHaveCount(0);
       await explorer.locator("summary").click();
 
       const seo = await page.evaluate(() => ({
@@ -410,7 +420,7 @@ test.describe("Privacy EditorShell migration", () => {
         ),
         pagefindBodyCount: document.querySelectorAll("[data-pagefind-body]").length,
         ignoredContent: document.querySelectorAll("[data-pagefind-ignore]").length,
-        bodyText: document.querySelector(".shell__buffer")?.textContent,
+        bodyText: document.querySelector(".editor-shell__buffer")?.textContent,
       }));
       expect(seo.title).toBe(spec.pageTitle);
       expect(seo.description).toBe(spec.description);
@@ -444,7 +454,7 @@ test.describe("Privacy EditorShell migration", () => {
         expect(seo.bodyText).toContain(text);
       }
 
-      const geometry = await page.locator(".shell__buffer").evaluate((buffer) => {
+      const geometry = await page.locator(".editor-shell__buffer").evaluate((buffer) => {
         const body =
           buffer.querySelector(".privacy__content, .editor-privacy") ?? buffer.querySelector("article") ?? buffer;
         const bounds = body.getBoundingClientRect();

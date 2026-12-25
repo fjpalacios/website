@@ -10,17 +10,6 @@ declare global {
 }
 
 /**
- * Helper function to wait for Pagefind to be ready and indexed
- */
-async function waitForPagefindReady(page: Page) {
-  // Wait for Pagefind library to load
-  await page.waitForFunction(() => typeof window.PagefindUI !== "undefined", { timeout: 10000 });
-
-  // Additional wait for index to be ready
-  await page.waitForTimeout(1500);
-}
-
-/**
  * Helper to check if a page exists
  */
 async function _pageExists(page: Page, url: string): Promise<boolean> {
@@ -56,8 +45,8 @@ test.describe("Search Functionality", () => {
           await page.setViewportSize({ width: 320, height: 720 });
           await page.goto(`/${lang}/`);
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-          await page.locator(".cv__shortcut-help").click();
-          const helpChrome = await page.locator(".cv__shortcut-dialog").evaluate((element) => {
+          await page.locator(".editor-statusline__shortcut-help").click();
+          const helpChrome = await page.locator(".editor-statusline__shortcut-dialog").evaluate((element) => {
             const style = getComputedStyle(element);
             const rect = element.getBoundingClientRect();
             const backdrop = getComputedStyle(element, "::backdrop");
@@ -78,7 +67,35 @@ test.describe("Search Functionality", () => {
               title: { visible: title.getBoundingClientRect().height > 0, fontSize: getComputedStyle(title).fontSize },
             };
           });
-          await page.keyboard.press("Escape");
+          const helpButtons = await page.locator(".editor-statusline__shortcut-dialog").evaluate((element) => {
+            const pick = (selector: string) => {
+              const el = element.querySelector<HTMLElement>(selector)!;
+              const style = getComputedStyle(el);
+              const rect = el.getBoundingClientRect();
+              return {
+                background: style.backgroundColor,
+                color: style.color,
+                width: rect.width,
+                height: rect.height,
+                fontSize: style.fontSize,
+              };
+            };
+            return {
+              headerClose: pick(".editor-dialog__close"),
+              toggle: pick(".editor-statusline__shortcuts"),
+              keyColor: getComputedStyle(element.querySelector<HTMLElement>("kbd")!).color,
+            };
+          });
+          const accent = theme === "dark" ? "rgb(239, 187, 53)" : "rgb(103, 78, 15)";
+          const surface = theme === "dark" ? "rgb(17, 21, 28)" : "rgb(240, 242, 245)";
+          expect(helpButtons.headerClose.width).toBe(44);
+          expect(helpButtons.headerClose.height).toBe(44);
+          expect(helpButtons.headerClose.background).toBe("rgba(0, 0, 0, 0)");
+          expect(helpButtons.toggle.background).toBe(surface);
+          expect(helpButtons.toggle.height).toBeGreaterThanOrEqual(44);
+          expect(helpButtons.keyColor).toBe(accent);
+          await page.locator(".editor-statusline__shortcut-dialog .editor-dialog__close").click();
+          await expect(page.locator(".editor-statusline__shortcut-dialog")).not.toHaveAttribute("open", "");
           await openSearchWithShortcut(page);
           const modal = page.locator("#searchModal");
           await expect(modal).toHaveAttribute("aria-hidden", "false");
@@ -160,8 +177,8 @@ test.describe("Search Functionality", () => {
           expect(metrics.radius).toBe("0px");
           expect(metrics.font).toContain("Noto Sans Mono");
           expect(Number.parseFloat(metrics.fontSize)).toBeGreaterThanOrEqual(16);
-          expect(metrics.close[0]).toBeGreaterThanOrEqual(44);
-          expect(metrics.close[1]).toBeGreaterThanOrEqual(44);
+          expect(metrics.close[0]).toBe(44);
+          expect(metrics.close[1]).toBe(44);
           expect(metrics.dialog[0]).toBeGreaterThanOrEqual(0);
           expect(metrics.dialog[1]).toBeLessThanOrEqual(320);
           expect(metrics.input.x).toBeGreaterThanOrEqual(metrics.dialog[0]);
@@ -194,6 +211,21 @@ test.describe("Search Functionality", () => {
             expect(item.left).toBeGreaterThanOrEqual(resultGeometry.viewport.left);
             expect(item.right).toBeLessThanOrEqual(resultGeometry.viewport.right);
           }
+          const resultTitles = await page
+            .locator(".pagefind-ui__result-title")
+            .evaluateAll((elements) => elements.map((element) => element.textContent?.trim() ?? ""));
+          expect(resultTitles.length).toBeGreaterThan(0);
+          for (const title of resultTitles) {
+            expect(title.startsWith("#")).toBe(false);
+          }
+          const rail = await page.evaluate(() =>
+            [...document.querySelectorAll<HTMLElement>(".pagefind-ui__result")].map((element) => ({
+              innerX: element.querySelector<HTMLElement>(".pagefind-ui__result-inner")!.getBoundingClientRect().x,
+              counterWidth: getComputedStyle(element, "::before").width,
+            })),
+          );
+          expect(new Set(rail.map((row) => row.innerX)).size).toBe(1);
+          expect(new Set(rail.map((row) => row.counterWidth))).toEqual(new Set(["24px"]));
           const clear = page.locator(".pagefind-ui__search-clear");
           const clearBox = await clear.boundingBox();
           expect(clearBox?.width).toBeGreaterThanOrEqual(44);
@@ -243,7 +275,7 @@ test.describe("Search Functionality", () => {
           if (lang === "es") {
             expect(interactionMetrics.scrollHeight).toBeGreaterThan(interactionMetrics.clientHeight);
           }
-          await close.focus();
+          await close.evaluate((element) => (element as HTMLElement).focus({ focusVisible: true }));
           await expect(close).toBeFocused();
           await expect(close).toHaveCSS("outline-style", "solid");
           await page.setViewportSize({ width: 1440, height: 900 });
@@ -254,6 +286,59 @@ test.describe("Search Functionality", () => {
         });
       }
     }
+
+    test("load-more is primary, clear is ghost and result titles carry no marker", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto("/es/");
+      await openSearchWithShortcut(page);
+      const input = page.locator(".pagefind-ui__search-input");
+      await input.fill("orwell");
+      await expect(page.locator(".pagefind-ui__result").first()).toBeVisible({ timeout: 10000 });
+      const loadMore = page.locator(".pagefind-ui__button");
+      await expect(loadMore).toBeVisible();
+      const chrome = await page.evaluate(() => {
+        const pick = (selector: string) => {
+          const el = document.querySelector<HTMLElement>(selector)!;
+          const style = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return {
+            background: style.backgroundColor,
+            color: style.color,
+            height: rect.height,
+            fontSize: style.fontSize,
+            fontWeight: style.fontWeight,
+          };
+        };
+        return {
+          loadMore: pick(".pagefind-ui__button"),
+          clear: pick(".pagefind-ui__search-clear"),
+          count: pick(".pagefind-ui__message"),
+          excerpt: pick(".pagefind-ui__result-excerpt"),
+          mark: pick(".pagefind-ui__result mark"),
+        };
+      });
+      expect(chrome.loadMore).toEqual({
+        background: "rgb(239, 187, 53)",
+        color: "rgb(17, 21, 28)",
+        height: 44,
+        fontSize: "14px",
+        fontWeight: "700",
+      });
+      expect(chrome.clear.background).toBe("rgba(0, 0, 0, 0)");
+      expect(chrome.clear.color).toBe("rgb(226, 232, 240)");
+      expect(chrome.clear.height).toBe(44);
+      expect(chrome.clear.fontSize).toBe("12px");
+      expect(chrome.count.color).toBe("rgb(226, 232, 240)");
+      expect(chrome.count.fontSize).toBe("12px");
+      expect(chrome.excerpt.color).toBe("rgb(226, 232, 240)");
+      expect(chrome.excerpt.fontSize).toBe("13px");
+      expect(chrome.mark.background).toBe("rgb(239, 187, 53)");
+      expect(chrome.mark.color).toBe("rgb(17, 21, 28)");
+      await input.fill("estadísticas de libros");
+      await expect(page.locator(".pagefind-ui__result-title").first()).toHaveText("Estadísticas de libros", {
+        timeout: 10000,
+      });
+    });
 
     test("Estantería uses the editor search surface", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 720 });
@@ -267,9 +352,6 @@ test.describe("Search Functionality", () => {
   test.describe("Search Modal", () => {
     test("should open search modal with keyboard shortcut (Cmd+K)", async ({ page }) => {
       await page.goto("/es/libros");
-
-      // Wait for Pagefind to be ready
-      await waitForPagefindReady(page);
 
       // Modal should be hidden initially
       const modal = page.locator("#searchModal");
@@ -308,6 +390,17 @@ test.describe("Search Functionality", () => {
       // Search input should be visible
       const searchInput = page.locator(".pagefind-ui__search-input");
       await expect(searchInput).toBeVisible();
+    });
+
+    test("explains a stale Pagefind index instead of searching forever", async ({ page }) => {
+      await page.route("**/*.pf_meta", (route) => route.fulfill({ status: 404, body: "not found" }));
+      await page.goto("/es/");
+      await page.locator("#search-toggle").click();
+      const unavailable = page.locator(".search-modal__unavailable");
+      await expect(unavailable).toBeVisible();
+      await expect(unavailable).toContainText("La búsqueda no está disponible");
+      await expect(page.locator("#searchModal")).not.toContainText("Buscando...");
+      await expect(page.locator(".pagefind-ui__search-input")).toHaveCount(0);
     });
 
     test("should close search modal with ESC key", async ({ page }) => {
@@ -363,9 +456,6 @@ test.describe("Search Functionality", () => {
     test("should show search results when typing in Spanish page", async ({ page }) => {
       await page.goto("/es/libros");
 
-      // Wait for Pagefind to be ready
-      await waitForPagefindReady(page);
-
       // Open search
       await openSearchWithShortcut(page);
 
@@ -399,9 +489,6 @@ test.describe("Search Functionality", () => {
     test("should show zero results message for non-existent query", async ({ page }) => {
       await page.goto("/es/libros");
 
-      // Wait for Pagefind to be ready
-      await waitForPagefindReady(page);
-
       // Open search
       await openSearchWithShortcut(page);
 
@@ -426,9 +513,6 @@ test.describe("Search Functionality", () => {
 
     test("should navigate to result when clicking on it", async ({ page }) => {
       await page.goto("/es/libros");
-
-      // Wait for Pagefind to be ready
-      await waitForPagefindReady(page);
 
       // Open search
       await openSearchWithShortcut(page);
@@ -508,7 +592,7 @@ test.describe("Search Functionality", () => {
       await expect(searchButton).toBeVisible();
 
       // Should have SVG icon
-      const icon = searchButton.locator(".search-button__icon");
+      const icon = searchButton.locator("svg");
       await expect(icon).toBeVisible();
       // Verify it's an SVG element (not emoji)
       await expect(icon).toHaveAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -530,31 +614,24 @@ test.describe("Search Functionality", () => {
   });
 
   test.describe("Pagefind Assets Loading", () => {
-    test("should load Pagefind CSS", async ({ page }) => {
-      await page.goto("/es/libros");
-
-      // Pagefind injects its stylesheet client-side, so wait for the tag.
-      const pagefindCSS = page.locator('link[rel="stylesheet"][href*="/pagefind/pagefind-ui.css"]');
-      await expect(pagefindCSS).toHaveCount(1);
-      await expect(pagefindCSS).toHaveAttribute("href", /\/pagefind\/pagefind-ui\.css$/);
-    });
-
-    test("should load Pagefind JS", async ({ page }) => {
-      await page.goto("/es/libros");
-
-      // Pagefind injects its script client-side, so wait for the tag.
-      const pagefindJS = page.locator('script[src*="/pagefind/pagefind-ui.js"]');
-      await expect(pagefindJS).toHaveCount(1);
-      await expect(pagefindJS).toHaveAttribute("src", /\/pagefind\/pagefind-ui\.js$/);
-    });
-
-    test("should have PagefindUI available in window", async ({ page }) => {
-      await page.goto("/es/libros");
-
-      // Wait for script to load
+    test("does not request Pagefind assets until the search opens", async ({ page }) => {
+      const assetRequests: string[] = [];
+      page.on("request", (request) => {
+        if (/\/pagefind\/pagefind-ui\.(css|js)$/.test(new URL(request.url()).pathname)) {
+          assetRequests.push(request.url());
+        }
+      });
+      await page.goto("/es/tutoriales/");
       await page.waitForTimeout(1000);
-
-      // Check if PagefindUI is available
+      expect(assetRequests).toEqual([]);
+      await expect(page.locator('link[href*="/pagefind/pagefind-ui.css"]')).toHaveCount(0);
+      await expect(page.locator('script[src*="/pagefind/pagefind-ui.js"]')).toHaveCount(0);
+      await openSearchWithShortcut(page);
+      await expect(page.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10000 });
+      expect(assetRequests.some((url) => url.endsWith("pagefind-ui.css"))).toBe(true);
+      expect(assetRequests.some((url) => url.endsWith("pagefind-ui.js"))).toBe(true);
+      await expect(page.locator('link[rel="stylesheet"][href*="/pagefind/pagefind-ui.css"]')).toHaveCount(1);
+      await expect(page.locator('script[src*="/pagefind/pagefind-ui.js"]')).toHaveCount(1);
       const hasPagefindUI = await page.evaluate(() => typeof window.PagefindUI !== "undefined");
       expect(hasPagefindUI).toBe(true);
     });
@@ -578,11 +655,11 @@ test.describe("Search Functionality", () => {
       test(`${lang} indexes authored content but excludes editor chrome`, async ({ page }) => {
         await page.goto(route);
         await expect(page.locator("main h1")).toHaveText(title);
-        await expect(page.locator(".cv__tab", { hasText: tab })).toBeVisible();
-        const explorerRoot = page.locator(".shell__rail .cv__root");
+        await expect(page.locator(".editor-toolbar__tab", { hasText: tab })).toBeVisible();
+        const explorerRoot = page.locator(".editor-shell__rail .editor-explorer__root");
         await expect(explorerRoot).toBeVisible();
         await expect(explorerRoot).toContainText("~/fjp.es");
-        const encoding = page.locator(".cv__encoding");
+        const encoding = page.locator(".editor-statusline__encoding");
         await expect(encoding).toBeVisible();
         await expect(encoding).toHaveText("Markdown · UTF-8");
 
@@ -628,9 +705,6 @@ test.describe("Search Functionality", () => {
     }
     test("should NOT show index/listing pages in search results", async ({ page }) => {
       await page.goto("/es/libros");
-
-      // Wait for Pagefind to be ready
-      await waitForPagefindReady(page);
 
       // Open search
       await openSearchWithShortcut(page);
@@ -690,9 +764,6 @@ test.describe("Search Functionality", () => {
     }) => {
       await page.goto("/es/libros");
 
-      // Wait for Pagefind to be ready
-      await waitForPagefindReady(page);
-
       // Open search
       await openSearchWithShortcut(page);
       await page.waitForTimeout(1000);
@@ -723,9 +794,6 @@ test.describe("Search Functionality", () => {
 
     test("should show correct title metadata for book pages", async ({ page }) => {
       await page.goto("/es/libros");
-
-      // Wait for Pagefind to be ready
-      await waitForPagefindReady(page);
 
       // Open search
       await openSearchWithShortcut(page);
@@ -857,9 +925,6 @@ test.describe("Search Functionality", () => {
   test.describe("Search Persistence & Navigation", () => {
     test("should persist search functionality after view transitions", async ({ page }) => {
       await page.goto("/es/libros");
-
-      // Wait for Pagefind to be ready
-      await waitForPagefindReady(page);
 
       // Open search and perform search
       await openSearchWithShortcut(page);

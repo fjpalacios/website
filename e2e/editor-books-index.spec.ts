@@ -153,13 +153,13 @@ test.describe("editor books index buffer", () => {
       await page.goto(path);
       await expect(page.locator("body")).toBeVisible();
       expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY");
-      const help = page.locator(".cv__shortcut-help");
+      const help = page.locator(".editor-statusline__shortcut-help");
       const enabledAtLoad = await help.isEnabled();
-      const pressedAtLoad = await page.locator(".cv__shortcuts").getAttribute("aria-pressed");
+      const pressedAtLoad = await page.locator(".editor-statusline__shortcuts").getAttribute("aria-pressed");
       await page.keyboard.press("Tab");
       const tabFocus = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.className ?? "");
       const tabDefaultUntouched = await page
-        .locator(".shell__skip")
+        .locator(".editor-shell__skip")
         .evaluate((link) => link === document.activeElement);
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
@@ -197,9 +197,9 @@ test.describe("editor books index buffer", () => {
         enabledAtLoad: true,
         pressedAtLoad: "true",
         afterJ: 64,
-        afterJFocus: "shell__buffer",
+        afterJFocus: "editor-shell__buffer",
         afterK: 0,
-        tabFocus: "shell__skip",
+        tabFocus: "editor-shell__skip",
         tabDefaultUntouched: true,
         explorerFocused: true,
         firstExplorerLinkFocused: true,
@@ -245,7 +245,7 @@ test.describe("editor books index buffer", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(indexPath);
-    await expect(page.locator(".shell")).toBeVisible();
+    await expect(page.locator(".editor-shell")).toBeVisible();
     await expect(page.locator("main[data-pagefind-body]")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(rowNames(page)).toHaveCount(12);
@@ -287,8 +287,8 @@ test.describe("editor books index buffer", () => {
       true,
     );
     await expect(page.locator("[data-editor-books-index] .paginator")).toHaveCount(1);
-    await expect(page.locator(".shell__buffer .paginator")).toBeVisible();
-    await expect(page.locator(".shell__buffer .paginator")).toContainText("Página 1 de 12");
+    await expect(page.locator(".editor-shell__buffer .paginator")).toBeVisible();
+    await expect(page.locator(".editor-shell__buffer .paginator")).toContainText("Página 1 de 12");
     await expect(page.locator("[data-editor-books-index]")).toContainText("12");
     await expect(page.locator('[data-editor-books-aux] a[href="/es/libros/estanteria"]')).toHaveCount(1);
     await expect(page.locator('[data-editor-books-aux] a[href="/es/libros/estadisticas"]')).toHaveCount(1);
@@ -300,19 +300,19 @@ test.describe("editor books index buffer", () => {
       await page.goto(path);
       await expect(rowNames(page)).toHaveCount(count);
       await expect(rowNames(page).first()).toContainText(title);
-      await expect(page.locator(".shell__buffer .paginator")).toContainText(pageLabel);
-      await expect(page.locator(".cv__status-file--summary")).toContainText("libros.md");
+      await expect(page.locator(".editor-shell__buffer .paginator")).toContainText(pageLabel);
+      await expect(page.locator(".editor-statusline__status-file--summary")).toContainText("libros.md");
     }
   });
 
   test("keeps the English collection genuinely empty and preserves localized routes and controls", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/en/books/");
-    await expect(page.locator(".shell")).toBeVisible();
-    await expect(page.locator(".shell__buffer .empty-state")).toBeVisible();
+    await expect(page.locator(".editor-shell")).toBeVisible();
+    await expect(page.locator(".editor-shell__buffer .editor-books-index__empty")).toBeVisible();
     await expect(rowNames(page)).toHaveCount(0);
-    await expect(page.locator(".shell__buffer .paginator")).toHaveCount(0);
-    await expect(page.locator('.cv__tabs .cv__tab[href*="books"]')).toHaveCount(0);
+    await expect(page.locator(".editor-shell__buffer .paginator")).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs .editor-toolbar__tab[href*="books"]')).toHaveCount(0);
     await expect(page.locator("link[rel='alternate'][hreflang='es']")).toHaveCount(1);
     await expect(page.locator("link[rel='alternate'][hreflang='en']")).toHaveCount(1);
     await expect(page.locator("[data-editor-books-aux]")).toContainText("View bookshelf");
@@ -360,8 +360,8 @@ test.describe("editor books index buffer", () => {
       for (const { path, number } of cases) {
         await page.goto(path);
         const freshScroll = await page.evaluate(() => {
-          const buffer = document.querySelector<HTMLElement>(".shell__buffer");
-          const workspace = document.querySelector<HTMLElement>(".shell__workspace");
+          const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+          const workspace = document.querySelector<HTMLElement>(".editor-shell__workspace");
           if (buffer && workspace && getComputedStyle(buffer).overflowY === "auto") return buffer.scrollTop;
           if (workspace && getComputedStyle(workspace).overflowY === "auto") return workspace.scrollTop;
           return window.scrollY;
@@ -374,11 +374,11 @@ test.describe("editor books index buffer", () => {
         const before = await page.evaluate(() => ({
           url: location.href,
           windowY: window.scrollY,
-          workspaceY: document.querySelector<HTMLElement>(".shell__workspace")?.scrollTop ?? -1,
-          bufferY: document.querySelector<HTMLElement>(".shell__buffer")?.scrollTop ?? -1,
+          workspaceY: document.querySelector<HTMLElement>(".editor-shell__workspace")?.scrollTop ?? -1,
+          bufferY: document.querySelector<HTMLElement>(".editor-shell__buffer")?.scrollTop ?? -1,
           activeY: (() => {
-            const buffer = document.querySelector<HTMLElement>(".shell__buffer");
-            const workspace = document.querySelector<HTMLElement>(".shell__workspace");
+            const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+            const workspace = document.querySelector<HTMLElement>(".editor-shell__workspace");
             if (buffer && getComputedStyle(buffer).overflowY === "auto") return buffer.scrollTop;
             if (workspace && getComputedStyle(workspace).overflowY === "auto") return workspace.scrollTop;
             return window.scrollY;
@@ -397,11 +397,11 @@ test.describe("editor books index buffer", () => {
         const after = await page.evaluate(() => ({
           url: location.href,
           windowY: window.scrollY,
-          workspaceY: document.querySelector<HTMLElement>(".shell__workspace")?.scrollTop ?? -1,
-          bufferY: document.querySelector<HTMLElement>(".shell__buffer")?.scrollTop ?? -1,
+          workspaceY: document.querySelector<HTMLElement>(".editor-shell__workspace")?.scrollTop ?? -1,
+          bufferY: document.querySelector<HTMLElement>(".editor-shell__buffer")?.scrollTop ?? -1,
           activeY: (() => {
-            const buffer = document.querySelector<HTMLElement>(".shell__buffer");
-            const workspace = document.querySelector<HTMLElement>(".shell__workspace");
+            const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+            const workspace = document.querySelector<HTMLElement>(".editor-shell__workspace");
             if (buffer && getComputedStyle(buffer).overflowY === "auto") return buffer.scrollTop;
             if (workspace && getComputedStyle(workspace).overflowY === "auto") return workspace.scrollTop;
             return window.scrollY;
@@ -442,7 +442,7 @@ test.describe("editor books index buffer", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(indexPath);
-    await expect(page.locator(".shell")).toBeVisible();
+    await expect(page.locator(".editor-shell")).toBeVisible();
     await expect(rowNames(page)).toHaveCount(12);
     await page.locator(".paginator__page").filter({ hasText: /^2$/ }).click();
     await expect(page).toHaveURL(secondPagePath);
@@ -468,8 +468,8 @@ test.describe("editor books index buffer", () => {
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         const widths = await page.evaluate(() => ({
           document: document.documentElement.scrollWidth,
-          workspace: document.querySelector(".shell__workspace")?.scrollWidth ?? 0,
-          workspaceClient: document.querySelector(".shell__workspace")?.clientWidth ?? 0,
+          workspace: document.querySelector(".editor-shell__workspace")?.scrollWidth ?? 0,
+          workspaceClient: document.querySelector(".editor-shell__workspace")?.clientWidth ?? 0,
         }));
         expect(widths.document).toBeLessThanOrEqual(width);
         expect(widths.workspace).toBeLessThanOrEqual(widths.workspaceClient);

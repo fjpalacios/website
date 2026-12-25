@@ -12,14 +12,17 @@ test.describe("Genres editor", () => {
     await expect(directory.locator(".taxonomy-row")).not.toHaveCount(0);
     await expect(directory.locator("a[href='/es/generos/terror']")).toBeVisible();
     await expect(directory.locator(".taxonomy-row__count").first()).toHaveText(/\(\d+ libros?\)/);
-    await expect(directory.locator(".editor-taxonomy-directory")).toHaveAttribute("data-pagefind-ignore", "all");
-    await expect(page.locator('.shell[data-editor-route="genres"]')).toBeVisible();
-    await expect(page.locator('.shell__rail a[href="/es/generos"][aria-current="page"]')).toBeVisible();
+    await expect(directory.locator(".editor-taxonomy-directory__directory")).toHaveAttribute(
+      "data-pagefind-ignore",
+      "all",
+    );
+    await expect(page.locator('.editor-shell[data-editor-route="genres"]')).toBeVisible();
+    await expect(page.locator('.editor-shell__rail a[href="/es/generos"][aria-current="page"]')).toBeVisible();
     await expect(
       page.locator('details[data-editor-mobile-explorer] a[href="/es/generos"][aria-current="page"]'),
     ).toBeAttached();
     await expect(directory.locator("button")).toHaveCount(0);
-    await expect(page.locator('.cv__tabs a[href*="generos"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[href*="generos"]')).toHaveCount(0);
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", "https://fjp.es/es/generos/");
     await expect(page.locator("link[rel='alternate'][hreflang='en']")).toHaveAttribute(
       "href",
@@ -42,10 +45,10 @@ test.describe("Genres editor", () => {
       await expect(directory.locator("header p")).toHaveText("Genres with published book reviews.");
       await expect(links.first()).toHaveAttribute("href", /^\/en\/genres\//);
     }
-    await expect(page.locator('.shell[data-editor-route="genres"]')).toBeVisible();
-    await expect(page.locator('.shell__rail a[href*="/en/genres"]')).toHaveCount(0);
+    await expect(page.locator('.editor-shell[data-editor-route="genres"]')).toBeVisible();
+    await expect(page.locator('.editor-shell__rail a[href*="/en/genres"]')).toHaveCount(0);
     await expect(page.locator('details[data-editor-mobile-explorer] a[href*="/en/genres"]')).toHaveCount(0);
-    await expect(page.locator('.cv__tabs a[href*="genres"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[href*="genres"]')).toHaveCount(0);
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", "https://fjp.es/en/genres/");
     await expect(page.locator("link[rel='alternate'][hreflang='es']")).toHaveAttribute(
       "href",
@@ -58,7 +61,7 @@ test.describe("Genres editor", () => {
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto("/es/editoriales/");
-      const publishers = await page.locator(".editor-publishers__directory").evaluate((root) => {
+      const publishers = await page.locator(".editor-taxonomy-directory__directory").evaluate((root) => {
         const style = (selector: string) => {
           const element = root.querySelector(selector);
           if (!element) throw new Error(`Missing ${selector}`);
@@ -67,12 +70,12 @@ test.describe("Genres editor", () => {
         };
         return {
           list: style(".taxonomy-list-grouped"),
-          section: style(".letter-section__items"),
+          section: style(".taxonomy-list-grouped__items"),
           link: style(".taxonomy-row__name"),
         };
       });
       await page.goto("/es/generos/");
-      const directory = page.locator("[data-editor-taxonomy-index='genres'] .editor-taxonomy-directory");
+      const directory = page.locator("[data-editor-taxonomy-index='genres']");
       const genres = await directory.evaluate((root) => {
         const style = (selector: string) => {
           const element = root.querySelector(selector);
@@ -82,7 +85,7 @@ test.describe("Genres editor", () => {
         };
         return {
           list: style(".taxonomy-list-grouped"),
-          section: style(".letter-section__items"),
+          section: style(".taxonomy-list-grouped__items"),
           link: style(".taxonomy-row__name"),
         };
       });

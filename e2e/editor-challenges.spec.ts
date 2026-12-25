@@ -51,16 +51,19 @@ test.describe("Challenges editor", () => {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto("/es/retos/");
       const directory = page.locator("[data-editor-taxonomy-index='challenges']");
-      await expect(page.locator('.shell[data-editor-route="challenges"]')).toBeVisible();
+      await expect(page.locator('.editor-shell[data-editor-route="challenges"]')).toBeVisible();
       await expect(directory.locator("h1")).toHaveText("Retos");
       await expect(directory.locator("header p")).toHaveText("Retos con reseñas de libros publicadas.");
-      await expect(directory.locator(".taxonomy-list-grouped .letter-section").first()).toBeVisible();
+      await expect(directory.locator(".taxonomy-list-grouped .taxonomy-list-grouped__section").first()).toBeVisible();
       const links = directory.locator(".taxonomy-row__name");
       await expect(links).not.toHaveCount(0);
       expect(await links.allTextContents()).toEqual(
         [...(await links.allTextContents())].sort((a, b) => a.localeCompare(b, "es")),
       );
-      await expect(directory.locator(".editor-taxonomy-directory")).toHaveAttribute("data-pagefind-ignore", "all");
+      await expect(directory.locator(".editor-taxonomy-directory__directory")).toHaveAttribute(
+        "data-pagefind-ignore",
+        "all",
+      );
       const firstLink = links.first();
       await page.mouse.move(0, 0);
       let firstLinkFocused = false;
@@ -71,13 +74,15 @@ test.describe("Challenges editor", () => {
       expect(firstLinkFocused).toBe(true);
       await expect(firstLink).toHaveCSS("outline-style", "solid");
       await expect(firstLink).toHaveCSS("min-height", "44px");
-      const railLink = page.locator('.shell__rail a[href="/es/retos"][aria-current="page"]');
+      const railLink = page.locator('.editor-shell__rail a[href="/es/retos"][aria-current="page"]');
       if (width === 1440) await expect(railLink).toBeVisible();
       else await expect(railLink).toBeAttached();
       await expect(
         page.locator('details[data-editor-mobile-explorer] a[href="/es/retos"][aria-current="page"]'),
       ).toBeAttached();
-      await expect(page.locator(".cv__tabs a[href*='retos'], .cv__tabs a[href*='challenges']")).toHaveCount(0);
+      await expect(
+        page.locator(".editor-toolbar__tabs a[href*='retos'], .editor-toolbar__tabs a[href*='challenges']"),
+      ).toHaveCount(0);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://fjp.es/es/retos/");
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
         "href",
@@ -99,7 +104,7 @@ test.describe("Challenges editor", () => {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto("/en/challenges/");
     const directory = page.locator("[data-editor-taxonomy-index='challenges']");
-    await expect(page.locator('.shell[data-editor-route="challenges"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="challenges"]')).toBeVisible();
     await expect(directory.locator("h1")).toHaveText("Challenges");
     await expect(directory.locator("header p")).toHaveCount(0);
     await expect(directory.locator("[data-editor-taxonomy-empty='challenges'] p")).toHaveText(
@@ -122,7 +127,7 @@ test.describe("Challenges editor", () => {
         await page.setViewportSize({ width, height: 1000 });
         await page.goto(path);
         const detail = page.locator("[data-editor-challenges-detail]");
-        await expect(page.locator('.shell[data-editor-route="challenges"]')).toBeVisible();
+        await expect(page.locator('.editor-shell[data-editor-route="challenges"]')).toBeVisible();
         await expect(detail.locator("h1")).toBeVisible();
         await expect(detail.locator("h1")).not.toContainText("Reto:");
         await expect(detail.locator("[data-pagefind-meta='title']")).toBeAttached();
@@ -173,8 +178,8 @@ test.describe("Challenges editor", () => {
         expect(webPage?.name).toBe(await page.title());
         expect(webPage?.description).toBe(await page.locator("meta[name='description']").getAttribute("content"));
         await expect(detail.locator(".book-index-row__series-order")).toHaveCount(0);
-        await expect(detail.locator(".editor-books-index__rows")).toHaveAttribute("data-pagefind-ignore", "all");
-        await expect(detail.locator(".editor-books-index")).not.toHaveAttribute("data-pagefind-ignore");
+        await expect(detail.locator(".editor-taxonomy-books__rows")).toHaveAttribute("data-pagefind-ignore", "all");
+        await expect(detail.locator(".editor-taxonomy-books")).not.toHaveAttribute("data-pagefind-ignore");
         await expect(detail.locator(".paginator [aria-current='page']")).toBeVisible();
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://fjp.es${path}`);
         await expect(detail.locator(".sr-only").last()).toHaveText(

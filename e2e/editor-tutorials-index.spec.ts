@@ -12,7 +12,7 @@ for (const [route, label] of [
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`/${route}/`);
 
-    await expect(page.locator(".shell__buffer")).toBeVisible();
+    await expect(page.locator(".editor-shell__buffer")).toBeVisible();
     await expect(page.locator("[data-editor-publications-index]")).toBeVisible();
     await expect(page.locator("[data-editor-statusline]")).toContainText(
       route.startsWith("es/") ? "tutoriales.md" : "tutorials.md",
@@ -34,7 +34,7 @@ for (const [route, label] of [
       route.startsWith("es/") ? "Tutoriales y guías de desarrollo web" : "Web development tutorials and guides",
     );
     await expect(page.locator("[data-editor-route]")).toHaveAttribute("data-editor-route", "tutorials");
-    await expect(page.locator('.shell__rail [aria-current="page"]')).toHaveAttribute("href", `/${route}`);
+    await expect(page.locator('.editor-shell__rail [aria-current="page"]')).toHaveAttribute("href", `/${route}`);
     const firstCardText = await cards.first().locator("[data-publication-kind]").innerText();
     expect(firstCardText).toMatch(route.startsWith("es/") ? /^Lección \d+ · .+/ : /^Lesson \d+ · .+/);
     expect(firstCardText).not.toMatch(/Tutorial · (Lección|Lesson)/);
@@ -90,12 +90,12 @@ test("article scroll state survives traversing through the Publications index", 
   });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
-  const buffer = page.locator(".shell__buffer");
+  const buffer = page.locator(".editor-shell__buffer");
   await buffer.evaluate((pane) => {
     pane.scrollTop = 480;
   });
   const articleRoute = "/es/publicaciones/historia-de-la-informatica-1/";
-  const publicationsTab = page.locator('.cv__tabs .cv__tab[href="/es/publicaciones"]');
+  const publicationsTab = page.locator('.editor-toolbar__tabs .editor-toolbar__tab[href="/es/publicaciones"]');
   await publicationsTab.click();
   await expect(page).toHaveURL(/\/es\/publicaciones\/?$/);
   await expect(page.locator("[data-editor-publications-index]")).toBeVisible();
@@ -124,7 +124,7 @@ test("tutorial index pagination and content links retain native history and rest
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es/tutoriales/");
-  const buffer = page.locator(".shell__buffer");
+  const buffer = page.locator(".editor-shell__buffer");
   await expect(page.locator(".paginator__button--next")).toHaveAttribute("href", "/es/tutoriales/pagina/2/");
   await page.locator(".paginator__button--next").click();
   await expect(page).toHaveURL(/\/es\/tutoriales\/pagina\/2\/?$/);

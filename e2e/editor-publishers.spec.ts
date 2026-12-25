@@ -7,21 +7,24 @@ test.describe("Publishers editor", () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/es/editoriales/");
     const directory = page.locator("[data-editor-publishers-index]");
-    await expect(page.locator('.shell[data-editor-route="publishers"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="publishers"]')).toBeVisible();
     await expect(directory.locator("h1")).toHaveText("Editoriales");
     await expect(directory.locator("header p")).toHaveText("Editoriales con reseñas de libros publicadas.");
-    await expect(directory.locator(".taxonomy-list-grouped .letter-section").first()).toBeVisible();
+    await expect(directory.locator(".taxonomy-list-grouped .taxonomy-list-grouped__section").first()).toBeVisible();
     await expect(directory.locator(".taxonomy-row")).not.toHaveCount(0);
     await expect(page.locator("main[data-pagefind-body]")).toHaveCount(1);
-    await expect(directory.locator(".editor-publishers__directory")).toHaveAttribute("data-pagefind-ignore", "all");
+    await expect(directory.locator(".editor-taxonomy-directory__directory")).toHaveAttribute(
+      "data-pagefind-ignore",
+      "all",
+    );
     const publisherNames = await directory.locator(".taxonomy-row__name").allTextContents();
     expect(publisherNames).toEqual([...publisherNames].sort((a, b) => a.localeCompare(b, "es")));
     for (const count of await directory.locator(".taxonomy-row__count").allTextContents()) {
       expect(count).toMatch(/^\(\d+ libros?\)$/);
     }
     await expect(directory.locator("a[href='/es/editoriales/minotauro']")).toBeVisible();
-    await expect(page.locator('.cv__tabs a[href*="editoriales"]')).toHaveCount(0);
-    await expect(page.locator('.shell__rail a[href="/es/editoriales"][aria-current="page"]')).toBeVisible();
+    await expect(page.locator('.editor-toolbar__tabs a[href*="editoriales"]')).toHaveCount(0);
+    await expect(page.locator('.editor-shell__rail a[href="/es/editoriales"][aria-current="page"]')).toBeVisible();
     await expect(
       page.locator('details[data-editor-mobile-explorer] a[href="/es/editoriales"][aria-current="page"]'),
     ).toBeAttached();
@@ -55,7 +58,7 @@ test.describe("Publishers editor", () => {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto("/en/publishers/");
     const directory = page.locator("[data-editor-publishers-index]");
-    await expect(page.locator('.shell[data-editor-route="publishers"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="publishers"]')).toBeVisible();
     await expect(directory.locator("h1")).toHaveText("Publishers");
     await expect(directory.locator("header p")).toHaveCount(0);
     await expect(directory.locator("[data-editor-publishers-empty]")).toBeVisible();
@@ -93,12 +96,12 @@ test.describe("Publishers editor", () => {
             textUnderlineOffset: css.textUnderlineOffset,
           };
         };
-        const section = root.querySelector(".letter-section");
+        const section = root.querySelector(".taxonomy-list-grouped__section");
         return {
           list: style(root.querySelector(".taxonomy-list-grouped")),
           section: style(section),
-          header: style(section?.querySelector(".letter-section__header") ?? null),
-          items: style(section?.querySelector(".letter-section__items") ?? null),
+          header: style(section?.querySelector(".taxonomy-list-grouped__section-header") ?? null),
+          items: style(section?.querySelector(".taxonomy-list-grouped__items") ?? null),
           item: style(root.querySelector(".taxonomy-row")),
           link: style(root.querySelector(".taxonomy-row__name")),
           count: style(root.querySelector(".taxonomy-row__count")),
@@ -162,9 +165,9 @@ test.describe("Publishers editor", () => {
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto("/es/autores/");
-      const authors = await directoryStyles(".editor-authors__directory");
+      const authors = await directoryStyles(".editor-authors-index__directory");
       await page.goto("/es/editoriales/");
-      const publishers = await directoryStyles(".editor-publishers__directory");
+      const publishers = await directoryStyles(".editor-taxonomy-directory__directory");
       expect(publishers).toEqual(authors);
       const columnCount = publishers.normal.items.gridTemplateColumns.split(" ").length;
       expect(columnCount).toBe(width === 320 ? 1 : 3);
@@ -226,7 +229,7 @@ test.describe("Publishers editor", () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/es/editoriales/minotauro/");
     const detail = page.locator("[data-editor-publisher-detail]");
-    await expect(page.locator('.shell[data-editor-route="publishers"]')).toBeVisible();
+    await expect(page.locator('.editor-shell[data-editor-route="publishers"]')).toBeVisible();
     await expect(detail.locator("h1")).toHaveText("Minotauro");
     await expect(detail.locator("[data-pagefind-meta='title']")).toBeAttached();
     await expect(detail.locator("[data-pagefind-meta='title']")).toHaveText("Editorial: Minotauro");
@@ -253,7 +256,7 @@ test.describe("Publishers editor", () => {
     ).toBe(true);
     const rowAlignment = await detail.evaluate((article) => {
       const heading = article.querySelector("h1")!.getBoundingClientRect();
-      const rows = article.querySelector(".editor-books-index__rows")!.getBoundingClientRect();
+      const rows = article.querySelector(".editor-taxonomy-books__rows")!.getBoundingClientRect();
       return { headingX: heading.x, rowsX: rows.x };
     });
     expect(rowAlignment.rowsX).toBe(rowAlignment.headingX);

@@ -36,13 +36,15 @@ for (const pageSpec of pages) {
     const response = await page.goto(pageSpec.path);
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(new RegExp(pageSpec.title));
-    await expect(page.locator(`.shell[data-editor-route="feeds"]`)).toBeVisible();
-    await expect(page.locator("main.shell__buffer[data-pagefind-body] > article > h1")).toHaveText(pageSpec.heading);
-    await expect(page.locator("main.shell__buffer h1")).toHaveCount(1);
+    await expect(page.locator(`.editor-shell[data-editor-route="feeds"]`)).toBeVisible();
+    await expect(page.locator("main.editor-shell__buffer[data-pagefind-body] > article > h1")).toHaveText(
+      pageSpec.heading,
+    );
+    await expect(page.locator("main.editor-shell__buffer h1")).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const [desktopFrame, bufferFrame] = await Promise.all([
       page.locator(".editor-feeds").boundingBox(),
-      page.locator(".shell__buffer").boundingBox(),
+      page.locator(".editor-shell__buffer").boundingBox(),
     ]);
     expect(desktopFrame?.width).toBeLessThanOrEqual(1000);
     expect(
@@ -53,7 +55,7 @@ for (const pageSpec of pages) {
       ),
     ).toBeLessThanOrEqual(1);
     if (captures) await page.screenshot({ path: `${captures}/${pageSpec.lang}-1440-dark.png`, fullPage: true });
-    await expect(page.locator("main.shell__buffer h2")).toHaveCount(4);
+    await expect(page.locator("main.editor-shell__buffer h2")).toHaveCount(4);
     const feedItems = page.locator(".feed-item");
     await expect(feedItems).toHaveCount(3);
     await expect(feedItems.first()).toHaveCSS("border-block-start-width", "1px");
@@ -88,11 +90,11 @@ for (const pageSpec of pages) {
     }
     await expect.soft(feedItems.last()).toHaveCSS("border-block-end-width", "0px");
     await expect.soft(page.locator(".editor-feeds__information")).toHaveCSS("border-block-start-width", "1px");
-    await expect(page.locator(".cv__status-file:visible")).toHaveText(pageSpec.filename);
-    const switcher = page.locator(".shell__language a");
+    await expect(page.locator(".editor-statusline__status-file:visible")).toHaveText(pageSpec.filename);
+    const switcher = page.locator(".editor-shell__language a");
     const translatedPath = pageSpec.lang === "es" ? "/en/feeds" : "/es/feeds";
     await expect(switcher).toHaveAttribute("href", translatedPath);
-    const feedLinks = page.locator("main.shell__buffer .feed-item__link");
+    const feedLinks = page.locator("main.editor-shell__buffer .feed-item__link");
     await expect(feedLinks).toHaveCount(pageSpec.links.length);
     for (const [index, [href, type, label]] of pageSpec.links.entries()) {
       const link = feedLinks.nth(index);
@@ -131,13 +133,13 @@ for (const pageSpec of pages) {
       await expect(link).toHaveCSS("outline-width", "2px");
       await expect(link).toHaveCSS("border-top-width", "1px");
     }
-    await expect(page.locator('.shell__rail a[href$="/feeds"][aria-current="page"]')).toBeVisible();
-    await expect(page.locator('.shell__mobile-explorer a[href$="/feeds"][aria-current="page"]')).toHaveCount(1);
+    await expect(page.locator('.editor-shell__rail a[href$="/feeds"][aria-current="page"]')).toBeVisible();
+    await expect(page.locator('.editor-mobile-explorer a[href$="/feeds"][aria-current="page"]')).toHaveCount(1);
     await expect(page.locator("[data-editor-toolbar]")).toHaveAttribute("data-pagefind-ignore", "");
-    await expect(page.locator(".shell__rail")).toHaveAttribute("data-pagefind-ignore", "");
-    await expect(page.locator(".shell__buffer")).toHaveAttribute("data-pagefind-body", "");
-    await expect(page.locator(".shell__buffer .feed-item__link")).toHaveCount(3);
-    await expect(page.locator(".shell__buffer")).toContainText(
+    await expect(page.locator(".editor-shell__rail")).toHaveAttribute("data-pagefind-ignore", "");
+    await expect(page.locator(".editor-shell__buffer")).toHaveAttribute("data-pagefind-body", "");
+    await expect(page.locator(".editor-shell__buffer .feed-item__link")).toHaveCount(3);
+    await expect(page.locator(".editor-shell__buffer")).toContainText(
       pageSpec.lang === "es" ? "¿Qué es RSS?" : "What is RSS?",
     );
     await expect(page.locator(".editor-feeds__information p")).toHaveText(

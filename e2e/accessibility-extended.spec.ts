@@ -146,9 +146,9 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
     await page.goto("/es/");
 
     const toolbar = page.locator("[data-editor-toolbar]");
-    const rail = page.locator("aside.shell__rail");
-    const explorer = page.locator(".shell__rail [data-editor-explorer]");
-    const buffer = page.locator("main.shell__buffer");
+    const rail = page.locator("aside.editor-shell__rail");
+    const explorer = page.locator(".editor-shell__rail [data-editor-explorer]");
+    const buffer = page.locator("main.editor-shell__buffer");
 
     await expect(toolbar).toHaveCount(1);
     await expect(rail).toHaveCount(1);
@@ -167,7 +167,7 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
     // explorer rail and the consent notice.
     await expect(page.getByRole("complementary", { name: /explorador/i })).toHaveCount(1);
     await expect(page.getByRole("complementary", { name: /preferencias de privacidad/i })).toHaveCount(1);
-    await expect(page.locator(".shell__skip")).toHaveAttribute("href", "#shell-buffer");
+    await expect(page.locator(".editor-shell__skip")).toHaveAttribute("href", "#shell-buffer");
 
     // Start from body
     await page.locator("body").focus();
@@ -192,9 +192,9 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
           rendered: el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0,
           outlineDrawn: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0,
           inToolbar: Boolean(el.closest("[data-editor-toolbar]")),
-          inExplorer: Boolean(el.closest(".shell__rail [data-editor-explorer]")),
-          isRail: el.matches("aside.shell__rail"),
-          isBuffer: el.matches("main.shell__buffer"),
+          inExplorer: Boolean(el.closest(".editor-shell__rail [data-editor-explorer]")),
+          isRail: el.matches("aside.editor-shell__rail"),
+          isBuffer: el.matches("main.editor-shell__buffer"),
         };
       });
 

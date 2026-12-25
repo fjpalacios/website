@@ -17,11 +17,11 @@ for (const lang of ["es", "en"] as const) {
   test.describe(`${lang} visible editor tabs`, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(`/${lang}/`);
-      await expect(page.locator(".cv__tabs a")).toHaveCount(TABS[lang].length);
+      await expect(page.locator(".editor-toolbar__tabs a")).toHaveCount(TABS[lang].length);
     });
 
     test("exposes the ordered localized home links and their real destinations", async ({ page }) => {
-      const tabs = page.locator(".cv__tabs a");
+      const tabs = page.locator(".editor-toolbar__tabs a");
       const expectedHrefs =
         lang === "es"
           ? ["#home-summary-buffer", "#home-experience-buffer", "/es/publicaciones", "/es/tutoriales", "/es/libros"]
@@ -42,7 +42,7 @@ for (const lang of ["es", "en"] as const) {
     });
 
     test("cycles natively in visible order, wraps, and preserves browser history", async ({ page }) => {
-      const tabs = page.locator(".cv__tabs a");
+      const tabs = page.locator(".editor-toolbar__tabs a");
       const expectHref = async (index: number): Promise<void> => {
         const href = new URL((await tabs.nth(index).getAttribute("href"))!, page.url());
         const expected = `${href.pathname.replace(/\/$/, "")}${href.hash}`;
@@ -53,7 +53,7 @@ for (const lang of ["es", "en"] as const) {
           })
           .toBe(expected);
         await expect
-          .poll(() => page.locator(".shell").getAttribute("data-editor-pathname"))
+          .poll(() => page.locator(".editor-shell").getAttribute("data-editor-pathname"))
           .toBe(new URL(page.url()).pathname);
       };
       await page.keyboard.press("g");
@@ -73,20 +73,26 @@ for (const lang of ["es", "en"] as const) {
     test("wraps backward and forward across the first and final visible tabs", async ({ page }) => {
       const expectInitializedShell = async (): Promise<void> => {
         await expect
-          .poll(() => page.locator(".shell").getAttribute("data-editor-pathname"))
+          .poll(() => page.locator(".editor-shell").getAttribute("data-editor-pathname"))
           .toBe(new URL(page.url()).pathname);
       };
-      const finalUrl = new URL((await page.locator(".cv__tabs a").last().getAttribute("href"))!, page.url());
+      const finalUrl = new URL(
+        (await page.locator(".editor-toolbar__tabs a").last().getAttribute("href"))!,
+        page.url(),
+      );
       await page.keyboard.press("g");
       await page.keyboard.press("Shift+t");
       await expect
         .poll(() => new URL(page.url()).pathname.replace(/\/$/, ""))
         .toBe(finalUrl.pathname.replace(/\/$/, ""));
-      await expect(page.locator(".cv__tabs a").last()).toHaveAttribute("aria-current", "page");
+      await expect(page.locator(".editor-toolbar__tabs a").last()).toHaveAttribute("aria-current", "page");
       await expectInitializedShell();
       await page.keyboard.press("g");
       await page.keyboard.press("t");
-      const firstUrl = new URL((await page.locator(".cv__tabs a").first().getAttribute("href"))!, page.url());
+      const firstUrl = new URL(
+        (await page.locator(".editor-toolbar__tabs a").first().getAttribute("href"))!,
+        page.url(),
+      );
       await expect
         .poll(() => `${new URL(page.url()).pathname.replace(/\/$/, "")}${new URL(page.url()).hash}`)
         .toBe(`${firstUrl.pathname.replace(/\/$/, "")}${firstUrl.hash}`);
@@ -102,7 +108,7 @@ for (const lang of ["es", "en"] as const) {
       await page.goto(`/${lang}/`);
       await page.keyboard.press("g");
       await page.keyboard.press("3");
-      const expected = new URL(await page.locator(".cv__tabs a").nth(2).getAttribute("href")!, page.url());
+      const expected = new URL(await page.locator(".editor-toolbar__tabs a").nth(2).getAttribute("href")!, page.url());
       await expect
         .poll(() => new URL(page.url()).pathname.replace(/\/$/, ""))
         .toBe(expected.pathname.replace(/\/$/, ""));
@@ -116,7 +122,10 @@ for (const lang of ["es", "en"] as const) {
 
     test("selects visible tabs with g-prefix on a narrow viewport", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
-      const destination = new URL((await page.locator(".cv__tabs a").nth(2).getAttribute("href"))!, page.url());
+      const destination = new URL(
+        (await page.locator(".editor-toolbar__tabs a").nth(2).getAttribute("href"))!,
+        page.url(),
+      );
       await page.keyboard.press("g");
       await page.keyboard.press("3");
       await expect
@@ -154,9 +163,9 @@ for (const lang of ["es", "en"] as const) {
     });
 
     test("does not navigate when keyboard shortcuts are opted out", async ({ page }) => {
-      await page.locator(".cv__shortcut-help").click();
-      const dialog = page.locator(".cv__shortcut-dialog");
-      await dialog.locator(".cv__shortcuts").click();
+      await page.locator(".editor-statusline__shortcut-help").click();
+      const dialog = page.locator(".editor-statusline__shortcut-dialog");
+      await dialog.locator(".editor-statusline__shortcuts").click();
       await page.keyboard.press("Escape");
       const url = page.url();
       await page.keyboard.press("g");
@@ -167,22 +176,22 @@ for (const lang of ["es", "en"] as const) {
     test("uses H and L for native browser history", async ({ page }) => {
       await page.route("**/*pagefind*", (route) => route.abort());
       await page.goto(`/${lang}/`);
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", `/${lang}/`);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", `/${lang}/`);
       const privacyPath = `/${lang}/${lang === "es" ? "privacidad" : "privacy"}`;
       const tutorialsPath = `/${lang}/${lang === "es" ? "tutoriales" : "tutorials"}`;
-      await page.locator(`.shell__rail a[href='${privacyPath}']`).click();
+      await page.locator(`.editor-shell__rail a[href='${privacyPath}']`).click();
       await expect(page).toHaveURL(new RegExp(`${privacyPath}/?$`));
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
-      await page.locator(`.shell__rail a[href='${tutorialsPath}']`).click();
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await page.locator(`.editor-shell__rail a[href='${tutorialsPath}']`).click();
       await expect(page).toHaveURL(new RegExp(`${tutorialsPath}/?$`));
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
       await page.goBack();
       await expect(page).toHaveURL(new RegExp(`${privacyPath}/?$`));
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
 
       await page.locator("main").focus();
       await page.keyboard.press("h");
-      await expect(page.locator(".shell__rail")).toBeFocused();
+      await expect(page.locator(".editor-shell__rail")).toBeFocused();
       await page.keyboard.press("l");
       await expect(page.locator("main")).toBeFocused();
 
@@ -193,21 +202,21 @@ for (const lang of ["es", "en"] as const) {
       const homeUrl = new URL(`/${lang}/`, page.url()).href;
       await page.keyboard.press("Shift+H");
       await expect(page).toHaveURL(homeUrl);
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", `/${lang}/`);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", `/${lang}/`);
       await expect.poll(() => observedNavigations).toEqual([homeUrl]);
       await page.keyboard.press("Shift+L");
       await expect(page).toHaveURL(new RegExp(`${privacyPath}/?$`));
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
       await expect.poll(() => observedNavigations).toEqual([homeUrl, page.url()]);
-      await page.locator(".cv__shortcut-help").click();
-      await expect(page.locator(".cv__shortcut-dialog")).toContainText(
+      await page.locator(".editor-statusline__shortcut-help").click();
+      await expect(page.locator(".editor-statusline__shortcut-dialog")).toContainText(
         lang === "es" ? "Atrás / adelante en el historial" : "Back / forward in browser history",
       );
     });
 
     test("uses H and L for same-document Editor navigation", async ({ page }) => {
       await page.goto(`/${lang}/`);
-      const experience = page.locator(".cv__tabs a").nth(1);
+      const experience = page.locator(".editor-toolbar__tabs a").nth(1);
       await experience.click();
       await expect(page).toHaveURL(new RegExp(`/${lang}/#home-experience-buffer$`));
       await page.keyboard.press("Shift+H");
@@ -219,12 +228,12 @@ for (const lang of ["es", "en"] as const) {
 
     test("uses H and L for standalone CV buffer history", async ({ page }) => {
       await page.goto(`/${lang}/cv/#cv-buffer`);
-      const summaryTab = page.locator('.cv__tabs a[href="#cv-buffer"]');
-      const experienceTab = page.locator('.cv__tabs a[href="#cv-experience-buffer"]');
+      const summaryTab = page.locator('.editor-toolbar__tabs a[href="#cv-buffer"]');
+      const experienceTab = page.locator('.editor-toolbar__tabs a[href="#cv-experience-buffer"]');
       const summary = page.locator("#cv-buffer");
       const experience = page.locator("#cv-experience-buffer");
       await expect(summaryTab).toHaveAttribute("aria-current", "location");
-      await page.locator(".cv__tabs a").nth(1).click();
+      await page.locator(".editor-toolbar__tabs a").nth(1).click();
       await expect(page).toHaveURL(/#cv-experience-buffer$/);
       await expect(experienceTab).toHaveAttribute("aria-current", "location");
       await expect(experience).toBeVisible();
@@ -245,19 +254,19 @@ for (const lang of ["es", "en"] as const) {
       await page.goto(`/${lang}/`);
       const privacyPath = `/${lang}/${lang === "es" ? "privacidad" : "privacy"}`;
       const tutorialsPath = `/${lang}/${lang === "es" ? "tutoriales" : "tutorials"}`;
-      await page.locator(`.shell__rail a[href='${privacyPath}']`).click();
-      await page.locator(`.shell__rail a[href='${tutorialsPath}']`).click();
+      await page.locator(`.editor-shell__rail a[href='${privacyPath}']`).click();
+      await page.locator(`.editor-shell__rail a[href='${tutorialsPath}']`).click();
       await expect(page).toHaveURL(new RegExp(`${tutorialsPath}/?$`));
       await page.goBack();
       await expect(page).toHaveURL(new RegExp(`${privacyPath}/?$`));
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
       const url = page.url();
       const observedNavigations: string[] = [];
       page.on("framenavigated", (frame) => {
         if (frame === page.mainFrame()) observedNavigations.push(frame.url());
       });
-      const toggle = page.locator(".cv__shortcuts");
-      const dialog = page.locator(".cv__shortcut-dialog");
+      const toggle = page.locator(".editor-statusline__shortcuts");
+      const dialog = page.locator(".editor-statusline__shortcut-dialog");
       const guardHistory = async (): Promise<void> => {
         for (const key of ["H", "L"] as const) {
           await page.keyboard.press(`Shift+${key}`);
@@ -266,7 +275,7 @@ for (const lang of ["es", "en"] as const) {
         }
       };
 
-      await page.locator(".cv__shortcut-help").click();
+      await page.locator(".editor-statusline__shortcut-help").click();
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
       await page.keyboard.press("Escape");
@@ -274,7 +283,7 @@ for (const lang of ["es", "en"] as const) {
       await guardHistory();
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
-      await page.locator(".cv__shortcut-help").click();
+      await page.locator(".editor-statusline__shortcut-help").click();
       await expect(dialog).toHaveJSProperty("open", true);
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
       await toggle.click();
@@ -303,10 +312,10 @@ for (const lang of ["es", "en"] as const) {
       await expect(input).toBeFocused();
       expect(observedNavigations).toEqual([]);
 
-      await page.locator(".cv__shortcut-help").click();
+      await page.locator(".editor-statusline__shortcut-help").click();
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveJSProperty("open", false);
-      await page.locator(".cv__shortcut-help").click();
+      await page.locator(".editor-statusline__shortcut-help").click();
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
       await page.keyboard.press("Escape");
@@ -320,8 +329,8 @@ for (const lang of ["es", "en"] as const) {
       await page.goto(`/${lang}/`);
       const privacyPath = `/${lang}/${lang === "es" ? "privacidad" : "privacy"}`;
       const tutorialsPath = `/${lang}/${lang === "es" ? "tutoriales" : "tutorials"}`;
-      await page.locator(`.shell__rail a[href='${privacyPath}']`).click();
-      await page.locator(`.shell__rail a[href='${tutorialsPath}']`).click();
+      await page.locator(`.editor-shell__rail a[href='${privacyPath}']`).click();
+      await page.locator(`.editor-shell__rail a[href='${tutorialsPath}']`).click();
       await expect(page).toHaveURL(new RegExp(`${tutorialsPath}/?$`));
       await page.goBack();
       await expect(page).toHaveURL(new RegExp(`${privacyPath}/?$`));
@@ -333,23 +342,23 @@ for (const lang of ["es", "en"] as const) {
       const homeUrl = new URL(`/${lang}/`, page.url()).href;
       await repeatShiftedKey(page, "H");
       await expect(page).toHaveURL(homeUrl);
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", `/${lang}/`);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", `/${lang}/`);
       await expect.poll(() => observedNavigations).toEqual([homeUrl]);
 
       await page.goForward();
       await expect(page).toHaveURL(new RegExp(`${privacyPath}/?$`));
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
       observedNavigations.length = 0;
       const tutorialsUrl = new URL(tutorialsPath, page.url()).href;
       await repeatShiftedKey(page, "L");
       await expect(page).toHaveURL(tutorialsUrl);
-      await expect(page.locator(".shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
+      await expect(page.locator(".editor-shell")).toHaveAttribute("data-editor-pathname", new URL(page.url()).pathname);
       await expect.poll(() => observedNavigations).toEqual([tutorialsUrl]);
     });
 
     test("documents tab cycling and numeric selection but not gb in Help", async ({ page }) => {
-      await page.locator(".cv__shortcut-help").click();
-      const help = page.locator(".cv__shortcut-dialog");
+      await page.locator(".editor-statusline__shortcut-help").click();
+      const help = page.locator(".editor-statusline__shortcut-dialog");
       await expect(help).toContainText("gt");
       await expect(help).toContainText("gT");
       await expect(help).toContainText("g + 1");
@@ -358,8 +367,8 @@ for (const lang of ["es", "en"] as const) {
 
     test("opens compact Help with its heading in view", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 760 });
-      await page.locator(".cv__shortcut-help").click();
-      const help = page.locator(".cv__shortcut-dialog");
+      await page.locator(".editor-statusline__shortcut-help").click();
+      const help = page.locator(".editor-statusline__shortcut-dialog");
       await expect(help.locator("h2")).toBeInViewport();
       await expect.poll(() => help.evaluate((dialog) => dialog.scrollTop)).toBe(0);
       const cycleText = lang === "es" ? "Pestaña siguiente / anterior" : "Next / previous tab";
@@ -373,7 +382,7 @@ for (const lang of ["es", "en"] as const) {
 for (const lang of ["es", "en"] as const) {
   test(`${lang} CV keeps both local buffers reachable by numeric order and gb no-op`, async ({ page }) => {
     await page.goto(`/${lang}/cv/#cv-buffer`);
-    const tabs = page.locator(".cv__tabs a");
+    const tabs = page.locator(".editor-toolbar__tabs a");
     await expect(tabs).toHaveCount(TABS[lang].length);
     await expect(tabs.nth(0)).toHaveAttribute("aria-current", "location");
     const url = page.url();
@@ -396,7 +405,7 @@ for (const lang of ["es", "en"] as const) {
 test("CV toolbar keeps localized shared destinations after its two local buffers", async ({ page }) => {
   for (const lang of ["es", "en"] as const) {
     await page.goto(`/${lang}/cv/`);
-    const tabs = page.locator(".cv__tabs a");
+    const tabs = page.locator(".editor-toolbar__tabs a");
     await expect(tabs).toHaveCount(TABS[lang].length);
     const filenames = await tabs.evaluateAll((links) =>
       links.map((link) => link.textContent?.trim().replace(/^\u25a0\s*/, "")),
@@ -422,7 +431,9 @@ for (const lang of ["es", "en"] as const) {
       const mobile = width < 992;
       if (mobile) await page.locator("[data-editor-mobile-explorer] summary").click();
       const files = page.locator(
-        mobile ? "[data-editor-mobile-explorer] [data-editor-explorer] a" : ".shell__rail [data-editor-explorer] a",
+        mobile
+          ? "[data-editor-mobile-explorer] [data-editor-explorer] a"
+          : ".editor-shell__rail [data-editor-explorer] a",
       );
       await expect(files.last()).toHaveAttribute("href", `/${lang}/cv/`);
       await expect(files.last()).toHaveAttribute("data-visual-filename", "cv.md");
@@ -436,7 +447,7 @@ for (const lang of ["es", "en"] as const) {
 for (const lang of ["es", "en"] as const) {
   test(`${lang} Privacy home-buffer tabs navigate to their rendered localized targets`, async ({ page }) => {
     await page.goto(lang === "es" ? "/es/privacidad/" : "/en/privacy/");
-    const tabs = page.locator(".cv__tabs a");
+    const tabs = page.locator(".editor-toolbar__tabs a");
     const targets = ["home-summary-buffer", "home-experience-buffer"];
 
     for (const [index, targetId] of targets.entries()) {
@@ -449,7 +460,7 @@ for (const lang of ["es", "en"] as const) {
 
   test(`${lang} route tabs keep their order and destinations on non-home pages`, async ({ page }) => {
     await page.goto(lang === "es" ? "/es/tutoriales/" : "/en/tutorials/");
-    const tabs = page.locator(".cv__tabs a");
+    const tabs = page.locator(".editor-toolbar__tabs a");
     await expect(tabs).toHaveCount(TABS[lang].length);
     const names = await tabs.evaluateAll((links) =>
       links.map((link) => link.textContent?.trim().replace(/^\u25a0\s*/, "")),

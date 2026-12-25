@@ -20,8 +20,8 @@ test.describe("Genre editor details", () => {
       "href",
       "/es/libros/ponte-en-forma-en-9-semanas-y-media-de-juan-rallo",
     );
-    await expect(detail.locator(".editor-books-index")).not.toHaveAttribute("data-pagefind-ignore");
-    await expect(detail.locator(".editor-books-index__rows")).toHaveAttribute("data-pagefind-ignore", "all");
+    await expect(detail.locator(".editor-taxonomy-books")).not.toHaveAttribute("data-pagefind-ignore");
+    await expect(detail.locator(".editor-taxonomy-books__rows")).toHaveAttribute("data-pagefind-ignore", "all");
     await expect(page.locator(".language-switcher")).toBeDisabled();
     await expect(detail.locator("[data-pagefind-meta='title']")).toHaveText("Género: Autoayuda");
     await expect(detail.locator(".paginator")).toHaveCount(0);
@@ -190,8 +190,8 @@ test.describe("Genre editor details", () => {
       "href",
       "/es/generos/terror/pagina/3/",
     );
-    await expect(detail.locator(".editor-books-index")).not.toHaveAttribute("data-pagefind-ignore");
-    await expect(detail.locator(".editor-books-index__rows")).toHaveAttribute("data-pagefind-ignore", "all");
+    await expect(detail.locator(".editor-taxonomy-books")).not.toHaveAttribute("data-pagefind-ignore");
+    await expect(detail.locator(".editor-taxonomy-books__rows")).toHaveAttribute("data-pagefind-ignore", "all");
     await expect(paginator).not.toHaveAttribute("data-pagefind-ignore");
     await expect(paginator.locator("xpath=ancestor::*[@data-pagefind-ignore='all']")).toHaveCount(0);
     await expect(detail.locator("[data-book-row]").first().locator(".book-index-row__link")).toHaveAttribute(

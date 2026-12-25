@@ -7,7 +7,7 @@ test.describe("Editor book detail", () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(bookPath);
 
-    await expect(page.locator(".shell")).toBeVisible();
+    await expect(page.locator(".editor-shell")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.locator("main[data-pagefind-body]")).toHaveCount(1);
     await expect(page.locator("main[data-pagefind-body] > article.editor-book")).toHaveCount(1);
@@ -121,16 +121,25 @@ test.describe("Editor book detail", () => {
     await expect(page.locator(".editor-book__metadata")).not.toContainText("Detalles del libro");
     await expect(page.locator(".editor-book__metadata")).not.toContainText("352");
     await expect(page.locator(".editor-book__metadata")).not.toContainText("B00XKDXZJ2");
-    await expect(page.locator(".shell__rail .cv__explorer .cv__file[aria-current='page']")).toHaveCount(1);
     await expect(
-      page.locator("[data-editor-mobile-explorer] .cv__explorer .cv__file[aria-current='page']"),
+      page.locator(".editor-shell__rail .editor-explorer .editor-explorer__file[aria-current='page']"),
     ).toHaveCount(1);
-    await expect(page.locator(".shell__rail .cv__explorer .cv__file[aria-current='page']")).toContainText("Libros");
-    await expect(page.locator(".cv__tabs [aria-current]")).toHaveCount(1);
-    await expect(page.locator(".cv__tab[aria-current='page']")).toContainText("libros.md");
-    await expect(page.locator(".shell__home-tab")).toHaveAttribute("href", "/es/#home-summary-buffer");
-    await expect(page.locator(".shell__experience-tab")).toHaveAttribute("href", "/es/#home-experience-buffer");
-    await expect(page.locator(".cv__status-file--summary")).toContainText("el-amante-japones-de-isabel-allende.md");
+    await expect(
+      page.locator("[data-editor-mobile-explorer] .editor-explorer .editor-explorer__file[aria-current='page']"),
+    ).toHaveCount(1);
+    await expect(
+      page.locator(".editor-shell__rail .editor-explorer .editor-explorer__file[aria-current='page']"),
+    ).toContainText("Libros");
+    await expect(page.locator(".editor-toolbar__tabs [aria-current]")).toHaveCount(1);
+    await expect(page.locator(".editor-toolbar__tab[aria-current='page']")).toContainText("libros.md");
+    await expect(page.locator(".editor-toolbar__tab--home")).toHaveAttribute("href", "/es/#home-summary-buffer");
+    await expect(page.locator(".editor-toolbar__tab--experience")).toHaveAttribute(
+      "href",
+      "/es/#home-experience-buffer",
+    );
+    await expect(page.locator(".editor-statusline__status-file--summary")).toContainText(
+      "el-amante-japones-de-isabel-allende.md",
+    );
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", /el-amante-japones-de-isabel-allende/);
     await expect(page.locator("link[hreflang]")).toHaveCount(1);
     await expect(page.locator("link[rel='alternate'][hreflang='es']")).toHaveAttribute(
@@ -154,10 +163,10 @@ test.describe("Editor book detail", () => {
       await expect(languageSwitcher).toBeDisabled();
       await expect(languageSwitcher).toHaveCSS("cursor", "not-allowed");
       const tabFiles = await page
-        .locator(".cv__tabs .cv__tab")
+        .locator(".editor-toolbar__tabs .editor-toolbar__tab")
         .evaluateAll((tabs) => tabs.map((tab) => tab.textContent?.trim() ?? ""));
       for (const filename of ["publicaciones.md", "libros.md", "tutoriales.md"]) {
-        const explorerHasFile = await page.locator(`.shell__rail [data-visual-filename="${filename}"]`).count();
+        const explorerHasFile = await page.locator(`.editor-shell__rail [data-visual-filename="${filename}"]`).count();
         expect(tabFiles.includes(filename)).toBe(explorerHasFile > 0);
       }
     }
@@ -186,12 +195,12 @@ test.describe("Editor book detail", () => {
       { href: "https://www.amazon.es/dp/B00XKDXZJ2/", target: "_blank", rel: "nofollow" },
     ]);
 
-    await page.locator(".shell__home-tab").click();
+    await page.locator(".editor-toolbar__tab--home").click();
     await expect(page).toHaveURL(/\/es\/#home-summary-buffer$/);
     await expect(page.locator("#home-summary-buffer")).toBeVisible();
-    await expect(page.locator(".cv__tabs [aria-current]")).toHaveCount(1);
-    await expect(page.locator(".shell__home-tab")).toHaveAttribute("aria-current", "location");
-    await page.locator(".shell__experience-tab").click();
+    await expect(page.locator(".editor-toolbar__tabs [aria-current]")).toHaveCount(1);
+    await expect(page.locator(".editor-toolbar__tab--home")).toHaveAttribute("aria-current", "location");
+    await page.locator(".editor-toolbar__tab--experience").click();
     await expect(page).toHaveURL(/\/es\/#home-experience-buffer$/);
     await expect(page.locator("#home-experience-buffer")).toBeVisible();
   });
@@ -806,7 +815,7 @@ test.describe("Editor book detail", () => {
     await page.goto(bookPath);
     await page.evaluate(() => localStorage.setItem("theme", "light"));
     await page.reload();
-    await expect(page.locator(".shell__buffer")).toBeVisible();
+    await expect(page.locator(".editor-shell__buffer")).toBeVisible();
     await expect(page.locator(".editor-book__rating")).toBeVisible();
     await expect(page.locator(".editor-book__rating .rating__icon")).toHaveCount(5);
     await expect(page.locator(".editor-book__author img")).toBeVisible();

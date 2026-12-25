@@ -59,7 +59,7 @@ export async function activateDarkTheme(page: Page): Promise<void> {
  * Clicks search button and waits for modal to be fully rendered
  */
 export async function openSearchModal(page: Page): Promise<void> {
-  const searchButton = page.locator(".search-button");
+  const searchButton = page.locator("#search-toggle");
   await searchButton.click();
 
   // Wait for modal to open

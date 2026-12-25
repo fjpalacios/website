@@ -139,7 +139,7 @@ export async function assertHeaderStructure(page: Page): Promise<void> {
   await expect(menu.locator(".language-switcher")).toBeVisible();
 
   // Search button
-  await expect(menu.locator(".search-button")).toBeVisible();
+  await expect(menu.locator("#search-toggle")).toBeVisible();
 }
 
 /**
