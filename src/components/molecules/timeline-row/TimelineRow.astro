@@ -1,0 +1,19 @@
+---
+import "./timeline-row.css";
+
+interface Props {
+  number: number;
+  current?: boolean;
+}
+
+const { number, current = false } = Astro.props;
+---
+
+<li class:list={["timeline-row", current && "timeline-row--current"]}>
+  <span class:list={["timeline-row__number", current && "timeline-row__number--current"]} aria-hidden="true">
+    {String(number).padStart(2, "0")}
+  </span>
+  <div class="timeline-row__content">
+    <slot />
+  </div>
+</li>

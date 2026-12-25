@@ -1,0 +1,32 @@
+@layer molecules {
+  /* The line-number rail is a shared token, so every entry's content
+     starts at the same x, current or not. */
+  .timeline-row {
+    display: grid;
+    grid-template-columns: var(--row-rail-desktop) minmax(0, 1fr);
+    padding-block: var(--space-7);
+    padding-inline: var(--space-5) var(--space-10);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    break-inside: avoid;
+  }
+
+  .timeline-row--current {
+    box-shadow: inset var(--border-width) 0 var(--editor-accent);
+    background: var(--editor-tint);
+  }
+
+  .timeline-row__number {
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline-row__number--current {
+    color: var(--editor-accent);
+  }
+
+  .timeline-row__content {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}

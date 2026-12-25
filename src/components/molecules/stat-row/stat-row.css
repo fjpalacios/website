@@ -1,0 +1,120 @@
+@layer molecules {
+  /* Fixed label and count columns from shared tokens: every bar in a
+     section starts and ends at the same x, whatever the digits. */
+  .stat-row {
+    display: grid;
+    grid-template-columns: var(--row-stat-label) minmax(0, 1fr) var(--row-stat-count);
+    align-items: center;
+    column-gap: var(--space-8);
+    padding-block: var(--space-6);
+    padding-inline: var(--space-12);
+    border-block-end: var(--border-width) solid var(--editor-rule);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stat-row--link {
+    min-block-size: var(--target-min);
+  }
+
+  .stat-row--link:hover {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  .stat-row--link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  /* Challenge names are longer than genre names: wider label column,
+     and on mobile the bar drops to its own line under label + counts. */
+  .stat-row--challenge {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label count"
+      "bar bar";
+    row-gap: var(--space-6);
+    padding-block: var(--space-10);
+  }
+
+  .stat-row__label {
+    overflow-wrap: anywhere;
+  }
+
+  .stat-row__label--challenge {
+    grid-area: label;
+  }
+
+  .stat-row__bar {
+    display: block;
+    block-size: var(--row-bar-block);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-canvas);
+  }
+
+  .stat-row__bar--challenge {
+    grid-area: bar;
+  }
+
+  .stat-row__bar-fill {
+    display: block;
+    inline-size: var(--stat-row-fill, 0%);
+    block-size: 100%;
+    background: var(--editor-accent);
+    transition: inline-size var(--motion-base) var(--ease-standard);
+  }
+
+  /* Fixed sub-columns: count, separator and % sit at the same x in
+     every row, whatever the digits (16 | 11% vs 8 | 6%). */
+  .stat-row__count {
+    display: grid;
+    grid-template-columns: var(--row-stat-value) var(--row-stat-sep) var(--row-stat-pct);
+    column-gap: var(--row-stat-sep);
+    color: var(--editor-accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stat-row__count--challenge {
+    grid-area: count;
+    grid-template-columns: var(--row-stat-value-wide) var(--row-stat-sep) var(--row-stat-pct-wide);
+  }
+
+  .stat-row__count-value {
+    text-align: end;
+  }
+
+  .stat-row__count-pct {
+    text-align: end;
+  }
+
+  .stat-row__count-sep {
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .stat-row {
+      grid-template-columns: var(--row-stat-label-wide) minmax(0, 1fr) var(--row-stat-count);
+      column-gap: var(--space-12);
+    }
+
+    .stat-row--challenge {
+      grid-template-columns: var(--row-stat-label-widest) minmax(0, 1fr) var(--row-stat-count-wide);
+      grid-template-areas: none;
+      row-gap: 0;
+    }
+
+    .stat-row__label--challenge {
+      grid-area: auto;
+    }
+
+    .stat-row__bar--challenge {
+      grid-area: auto;
+    }
+
+    .stat-row__count--challenge {
+      grid-area: auto;
+    }
+  }
+}

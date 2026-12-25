@@ -1,0 +1,110 @@
+@layer molecules {
+  /* Cover, title block and date columns are shared tokens, so every
+     index row lines up whatever the title or the date digits. */
+  .book-index-row {
+    --book-index-row-title-rule: var(--editor-rule);
+
+    min-inline-size: 0;
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .book-index-row:first-child {
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .book-index-row__link {
+    display: grid;
+    grid-template-columns: var(--row-index) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-12);
+    min-block-size: var(--row-index-block);
+    margin-inline: calc(var(--space-8) * -1);
+    padding-block: var(--space-6);
+    padding-inline: var(--space-8);
+    color: var(--editor-foreground);
+    text-decoration: none;
+    transition: background-color var(--motion-fast) var(--ease-standard);
+  }
+
+  .book-index-row__link:hover {
+    --book-index-row-title-rule: var(--editor-accent);
+
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  .book-index-row__link:focus-visible {
+    --book-index-row-title-rule: var(--editor-accent);
+
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  .book-index-row__cover {
+    display: block;
+    inline-size: var(--row-cover-inline);
+    block-size: var(--row-cover-block);
+    /* Unlayered legacy img height:auto would otherwise win over this layer. */
+    aspect-ratio: 19 / 28;
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    object-fit: cover;
+  }
+
+  .book-index-row__book {
+    display: grid;
+    min-inline-size: 0;
+    row-gap: var(--space-2);
+  }
+
+  .book-index-row__title {
+    overflow-wrap: anywhere;
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-normal);
+    text-decoration: underline;
+    text-decoration-color: var(--book-index-row-title-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  .book-index-row__author {
+    color: var(--editor-muted);
+    font-size: var(--text-10);
+    overflow-wrap: anywhere;
+  }
+
+  .book-index-row__series-order {
+    color: var(--editor-muted);
+    font-size: var(--text-10);
+  }
+
+  .book-index-row__date {
+    color: var(--editor-muted);
+    font-size: var(--text-10);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 767px) {
+    .book-index-row__link {
+      grid-template-columns: var(--row-index-compact) minmax(0, 1fr);
+      column-gap: var(--space-10);
+      min-block-size: var(--row-index-block-compact);
+    }
+
+    .book-index-row__cover {
+      inline-size: var(--row-cover-inline-compact);
+      block-size: var(--row-cover-block-compact);
+      aspect-ratio: 18 / 25;
+    }
+
+    .book-index-row__date {
+      grid-column: 2;
+      margin-block-start: calc(var(--space-8) * -1);
+      white-space: normal;
+      font-size: var(--text-9);
+    }
+  }
+}
