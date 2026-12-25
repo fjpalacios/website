@@ -23,8 +23,11 @@ function ownBlockOnly(primary) {
       for (const match of selector.matchAll(/\.([a-zA-Z][a-zA-Z0-9_-]*)/g)) {
         const name = match[1];
         const own = name === block || name.startsWith(`${block}__`) || name.startsWith(`${block}--`);
+        // Pagefind's generated DOM is third-party markup the search
+        // modal must skin; no other foreign block gets this pass.
+        const thirdParty = block === "search-modal" && (name === "pagefind-ui" || name.startsWith("pagefind-ui__"));
         const state = /^(?:is|has)-[a-z0-9-]+$/.test(name);
-        if (!own && !state) {
+        if (!own && !state && !thirdParty) {
           utils.report({
             message: ownBlockMessages.foreignClass(name, block),
             node: rule,
@@ -35,7 +38,8 @@ function ownBlockOnly(primary) {
       }
     });
     root.walkDecls((decl) => {
-      if (decl.prop.startsWith("--") && !decl.prop.startsWith(`--${block}-`)) {
+      const thirdPartyProperty = block === "search-modal" && decl.prop.startsWith("--pagefind-ui-");
+      if (decl.prop.startsWith("--") && !decl.prop.startsWith(`--${block}-`) && !thirdPartyProperty) {
         utils.report({
           message: ownBlockMessages.foreignProperty(decl.prop, block),
           node: decl,
@@ -64,6 +68,9 @@ function layerRequired(primary) {
     let found = false;
     root.each((node) => {
       if (node.type === "comment") return;
+      // @page is document geometry, not a component rule, and cannot
+      // participate in the cascade layers.
+      if (node.type === "atrule" && node.name === "page") return;
       if (node.type === "atrule" && node.name === "layer") {
         if (node.params.includes(",")) {
           if (!isTokens) {

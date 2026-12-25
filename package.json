@@ -17,7 +17,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --ext .astro,.js,.ts,.jsx,.tsx --fix",
     "lint:check": "eslint . --ext .astro,.js,.ts,.jsx,.tsx",
-    "lint:css": "stylelint --allow-empty-input \"src/styles/tokens.css\" \"src/components/atoms/**/*.css\" \"src/components/molecules/**/*.css\" \"src/components/organisms/**/*.css\" \"src/templates/**/*.css\"",
+    "lint:css": "stylelint --allow-empty-input \"src/styles/tokens.css\" \"src/styles/base.css\" \"src/components/atoms/**/*.css\" \"src/components/molecules/**/*.css\" \"src/components/organisms/**/*.css\" \"src/templates/**/*.css\"",
     "test": "bun run test:unit && bun run test:integration",
     "test:unit": "vitest run src/__tests__",
     "test:integration": "vitest run --config vitest.astro.config.ts src/__tests__/components src/__tests__/utils/taxonomyPages.integration.test.ts",

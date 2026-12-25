@@ -36,11 +36,22 @@
     --editor-tint: rgba(239, 187, 53, 0.15);
     --editor-focus: rgba(239, 187, 53, 0.65);
     --editor-favorite: #ef4444;
+    --editor-backdrop: rgba(0, 0, 0, 0.72);
+
+    /* Colour — paper palette for the printed CV */
+    --print-ink: #1a1a2e;
+    --print-paper: #ffffff;
+    --print-rail: #f0f2f5;
+    --print-muted: #4a5568;
+    --print-rule: #e2e8f0;
+    --print-accent: #8b6914;
+    --print-selection: rgba(239, 187, 53, 0.15);
     --editor-color-scheme: dark;
 
     --font-mono: "Noto Sans Mono", "Courier New", monospace;
     --font-code: "Fira Code", Consolas, Monaco, "Courier New", monospace;
     --font-serif: Georgia, serif;
+    --font-courier: "Courier New", monospace;
     --editor-font: var(--font-mono);
     --text-9: 9px;
     --text-10: 10px;
@@ -66,6 +77,9 @@
     --leading-prose: 1.65;
     --leading-card-title: 1.45;
     --leading-card-excerpt: 1.55;
+    --leading-name: 1.08;
+    --leading-stack: 1.25;
+    --leading-about: 1.6;
     --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
@@ -73,6 +87,7 @@
     --tracking-tight: -0.025em;
     --tracking-wide: 0.05em;
     --tracking-wider: 0.08em;
+    --tracking-lang: 0.5px;
 
     --space-2: 2px;
     --space-3: 3px;
@@ -81,16 +96,27 @@
     --space-6: 6px;
     --space-7: 7px;
     --space-8: 8px;
+    --space-9: 9px;
     --space-10: 10px;
     --space-12: 12px;
+    --space-13: 13px;
     --space-14: 14px;
+    --space-15: 15px;
     --space-16: 16px;
     --space-18: 18px;
     --space-20: 20px;
+    --space-22: 22px;
     --space-24: 24px;
     --space-28: 28px;
+    --space-30: 30px;
     --space-32: 32px;
+    --space-34: 34px;
+    --space-36: 36px;
     --space-40: 40px;
+    --space-42: 42px;
+    --space-45: 45px;
+    --space-48: 48px;
+    --space-52: 52px;
     --space-56: 56px;
     --space-72: 72px;
 
@@ -102,6 +128,10 @@
     --measure-narrow: 76ch;
     --measure-reading: 84ch;
     --measure-wide: 92ch;
+    --measure-cv-job: 80ch;
+    --measure-dialog: 448px;
+    --measure-search: 672px;
+    --measure-consent: 1200px;
 
     /* Dark syntax defines three roles; the rest inherit the
        foreground colour. */
@@ -114,6 +144,7 @@
     --motion-slow: 200ms;
     --motion-slower: 300ms;
     --motion-book: 500ms;
+    --motion-search: 150ms;
     --ease-standard: ease;
     --ease-out: ease-out;
     --ease-book: cubic-bezier(0.25, 0.25, 0.75, 0.75);
@@ -154,6 +185,10 @@
     --row-index-block-compact: 68px;
 
     --rail-width: clamp(208px, 20vw, 248px);
+    --rail-width-compact: 176px;
+    --row-shortcut-key: 128px;
+    --a4-width: 210mm;
+    --print-frame: 296mm;
     --target-min: 44px;
     --border-width: 1px;
     --border-width-strong: 2px;
@@ -220,6 +255,7 @@
       --motion-slow: 0.01ms;
       --motion-slower: 0.01ms;
       --motion-book: 0.01ms;
+      --motion-search: 0.01ms;
     }
   }
 }

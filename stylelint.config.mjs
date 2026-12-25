@@ -51,6 +51,16 @@ export default {
       },
     },
     {
+      files: ["src/styles/base.css"],
+      rules: {
+        "fjp/layer-required": "base",
+        "color-no-hex": true,
+        "at-rule-disallowed-list": ["import"],
+        "block-no-empty": true,
+        "declaration-block-no-duplicate-properties": true,
+      },
+    },
+    {
       files: ["src/components/atoms/**/*.css"],
       rules: {
         ...colocatedComponentRules,
@@ -73,6 +83,18 @@ export default {
       rules: {
         ...colocatedComponentRules,
         "fjp/layer-required": "organisms",
+        "selector-max-specificity": "0,2,2",
+      },
+    },
+    {
+      // Pagefind renders its own DOM with an unlayered stylesheet, so
+      // this one organism may select its classes and use counted
+      // !important declarations; architecture tests cap the count.
+      files: ["src/components/organisms/search-modal/search-modal.css"],
+      rules: {
+        ...colocatedComponentRules,
+        "fjp/layer-required": "organisms",
+        "declaration-no-important": null,
         "selector-max-specificity": "0,2,2",
       },
     },
