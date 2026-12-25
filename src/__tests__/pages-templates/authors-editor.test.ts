@@ -29,10 +29,9 @@ describe("Authors editor template contracts", () => {
     expect(reviewsSource).toContain("date: Date");
     expect(reviewsSource).toContain("item.date");
 
-    expect(source).toContain('import AuthorInfo from "@components/AuthorInfo.astro"');
+    expect(source).toContain('import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro"');
     expect(source).toContain('import EditorAuthorReviews from "@components/shell/EditorAuthorReviews.astro"');
-    expect(source).toContain('import Paginator from "@components/Paginator.astro"');
-    expect(source).toContain("withinMain={true}");
+    expect(source).toContain('import Paginator from "@components/molecules/paginator/Paginator.astro"');
     expect(source).toContain('data-pagefind-ignore="all"');
     expect(source).toContain("currentPage={currentPage}");
     expect(source).toContain("content={content}");

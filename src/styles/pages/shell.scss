@@ -127,11 +127,6 @@
     border-block-end: 1px solid var(--editor-rule);
   }
 
-  .cv__job-content {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
   .cv__job-company a,
   .cv__work-name a {
     color: inherit;

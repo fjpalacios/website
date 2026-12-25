@@ -3,13 +3,12 @@
  * PublishersAndSeries - top publishers and series, with proportional bars.
  */
 import Heading from "@components/atoms/heading/Heading.astro";
+import StatRow from "@components/molecules/stat-row/StatRow.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
 import { percentOf, type PublisherWithCount, type SeriesWithCount } from "@/utils/blog/book-stats";
 import { buildPublisherUrl, buildPublishersIndexUrl, buildSeriesIndexUrl, buildSeriesUrl } from "@/utils/routes";
-
-import StatRow from "./StatRow.astro";
 
 interface Props {
   publishers: PublisherWithCount[];

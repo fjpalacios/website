@@ -8,7 +8,7 @@ const COMPONENT_DIRECTORY = path.resolve(__dirname, "../../components/shell");
 const LIST_TEMPLATE = fs.readFileSync(path.join(TEMPLATE_DIRECTORY, "CategoriesListPage.astro"), "utf8");
 const DETAIL_TEMPLATE = fs.readFileSync(path.join(TEMPLATE_DIRECTORY, "CategoriesDetailPage.astro"), "utf8");
 const INDEX_COMPONENT = fs.readFileSync(path.join(COMPONENT_DIRECTORY, "EditorCategoriesIndex.astro"), "utf8");
-const FEED_COMPONENT = fs.readFileSync(path.join(COMPONENT_DIRECTORY, "EditorCategoryFeed.astro"), "utf8");
+const FEED_COMPONENT = fs.readFileSync(path.join(COMPONENT_DIRECTORY, "EditorCategoryArticleList.astro"), "utf8");
 
 describe("Categories editor templates", () => {
   it("uses the existing grouped taxonomy model inside the Categories Explorer state", () => {
@@ -38,9 +38,9 @@ describe("Categories editor templates", () => {
   it("localizes content types and renders authored excerpts as escaped text in native links", () => {
     expect(FEED_COMPONENT).toContain("t(lang, `editorPublications.kind.${item.type}`)");
     expect(FEED_COMPONENT).toContain("formatPublicationDate(item.date, lang)");
-    expect(FEED_COMPONENT).toContain("datetime={item.date.toISOString().slice(0, 10)}");
-    expect(FEED_COMPONENT.indexOf("data-category-type")).toBeLessThan(FEED_COMPONENT.indexOf("data-category-date"));
-    expect(FEED_COMPONENT).toContain("{item.excerpt}");
+    expect(FEED_COMPONENT).toContain("dateTime={item.date.toISOString().slice(0, 10)}");
+    expect(FEED_COMPONENT).toContain("kind={t(lang, `editorPublications.kind.${item.type}`)}");
+    expect(FEED_COMPONENT).toContain("excerpt={item.excerpt}");
     expect(FEED_COMPONENT).not.toContain("set:html");
     expect(FEED_COMPONENT).toContain("buildBookUrl(item.language, item.slug)");
     expect(FEED_COMPONENT).toContain("buildTutorialUrl(item.language, item.slug)");

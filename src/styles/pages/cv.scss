@@ -274,7 +274,6 @@ html {
   &__skills dd,
   &__school,
   &__contact,
-  &__job-content,
   &__work-name {
     overflow-wrap: anywhere;
   }
@@ -324,7 +323,6 @@ html {
   &__header-title,
   &__stack,
   &__job-dates,
-  &__line-number,
   &__previous {
     font-size: 11px;
   }
@@ -341,22 +339,8 @@ html {
     border-inline-start: 1px solid var(--cv-rule);
   }
 
-  &__job {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    border-block-start: 1px solid var(--cv-rule);
-    padding: 7px 10px 7px 5px;
-    break-inside: avoid;
-  }
-
-  &__job--current {
-    box-shadow: inset 1px 0 var(--editor-accent);
-    background: var(--editor-tint);
-
-    .cv__line-number,
-    .cv__job-dates {
-      color: var(--cv-syntax);
-    }
+  .timeline-row--current .cv__job-dates {
+    color: var(--cv-syntax);
   }
 
   &__job-header {
@@ -385,7 +369,6 @@ html {
 
   &__job-role,
   &__job-dates,
-  &__line-number,
   &__stack,
   &__previous {
     color: var(--cv-cool);

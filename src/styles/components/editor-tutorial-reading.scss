@@ -359,11 +359,6 @@ body.light .editor-publication-article__body.editor-tutorial-reading__body {
   }
 }
 
-.editor-tutorial-reading .editor-book__share {
-  @include editor-reading.measure;
-  @include editor-reading.share-section;
-}
-
 .editor-tutorial-navigation {
   display: flex;
   flex-wrap: wrap;

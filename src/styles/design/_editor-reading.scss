@@ -101,33 +101,3 @@
     }
   }
 }
-
-@mixin share-section {
-  margin-block-start: 28px;
-  padding-block-start: 16px;
-  border: 0;
-  border-block-start: 1px solid var(--editor-rule);
-  background: transparent;
-
-  h2 {
-    margin: 0 0 10px;
-    font-size: 16px;
-    line-height: 1.4;
-
-    &::before {
-      content: "## ";
-      color: var(--editor-accent);
-      font-size: 0.68em;
-    }
-  }
-
-  .text-area {
-    @include measure;
-    padding-inline: 0;
-
-    a {
-      color: var(--editor-accent);
-      text-underline-offset: 3px;
-    }
-  }
-}

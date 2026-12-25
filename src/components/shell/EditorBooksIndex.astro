@@ -1,8 +1,8 @@
 ---
 import Icon from "@components/atoms/icon/Icon.astro";
+import BookIndexRow from "@components/molecules/book-index-row/BookIndexRow.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import Paginator from "@components/Paginator.astro";
-import EditorBookIndexRow from "@components/shell/EditorBookIndexRow.astro";
+import Paginator from "@components/molecules/paginator/Paginator.astro";
 import { t } from "@locales";
 
 import type { LanguageKey } from "@/config/languages";
@@ -51,7 +51,7 @@ const statsLabel = t(lang, "bookStats.viewStats");
         <>
           <ol class="editor-books-index__rows" aria-label={t(lang, "pageDescriptions.books")}>
             {books.map((book, index) => (
-              <EditorBookIndexRow book={book} lang={lang} eager={index === 0} />
+              <BookIndexRow book={book} lang={lang} eager={index === 0} />
             ))}
           </ol>
           <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />

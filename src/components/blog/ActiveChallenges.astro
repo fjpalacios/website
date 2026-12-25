@@ -6,14 +6,13 @@
  * progressbar role is nested inside the link.
  */
 import Heading from "@components/atoms/heading/Heading.astro";
+import StatRow from "@components/molecules/stat-row/StatRow.astro";
 
 import { getChallengeConfig } from "@/config/challenges";
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
 import type { ChallengeProgress } from "@/utils/blog/book-stats";
 import { buildChallengesIndexUrl, buildPostUrl } from "@/utils/routes";
-
-import StatRow from "./StatRow.astro";
 
 interface Props {
   challenges: ChallengeProgress[];

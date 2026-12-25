@@ -1,4 +1,5 @@
 ---
+import PublicationRow from "@components/molecules/publication-row/PublicationRow.astro";
 import { t } from "@locales";
 import { getPublicationDateDisplay } from "@utils/dateFormat";
 import { buildBookUrl } from "@utils/routes";
@@ -28,12 +29,15 @@ const countLabel = t(lang, countKey).replace("{{count}}", String(content.length)
       {content.map((item) => {
         const formattedDate = getPublicationDateDisplay(item.date, lang);
         return (
-          <li class="editor-author-reviews__item" data-author-review>
-            <a href={buildBookUrl(lang, item.slug)}>{item.title}</a>
-            <time datetime={formattedDate.datetime} aria-label={formattedDate.aria}>
-              {formattedDate.visual}
-            </time>
-          </li>
+          <PublicationRow
+            variant="compact"
+            title={item.title}
+            href={buildBookUrl(lang, item.slug)}
+            dateLabel={formattedDate.visual}
+            dateTime={formattedDate.datetime}
+            dateAriaLabel={formattedDate.aria}
+            attributes={{ "data-author-review": true }}
+          />
         );
       })}
     </ul>

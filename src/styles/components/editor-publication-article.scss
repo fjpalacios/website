@@ -17,35 +17,9 @@
     @include editor-reading.metadata-row;
   }
 
-  .share {
-    @include editor-reading.share-section;
-
-    max-inline-size: var(--editor-publication-reading-measure);
-    font-size: 13px;
-
-    .title {
-      margin: 0;
-      padding: 0;
-      background: transparent;
-      color: inherit;
-      line-height: inherit;
-      text-transform: none;
-      transition: none;
-    }
-
-    .title__heading {
-      display: block;
-    }
-
-    .text-area {
-      max-inline-size: var(--editor-publication-reading-measure);
-    }
-  }
-
   @include editor-reading.textual-links;
 
-  &__categories a,
-  .share a {
+  &__categories a {
     transition: none;
   }
 
@@ -275,8 +249,7 @@
     font-size: 12px;
   }
 
-  .editor-publication-article__categories,
-  .editor-publication-article .share {
+  .editor-publication-article__categories {
     font-size: 12px;
   }
 

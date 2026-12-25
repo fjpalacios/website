@@ -1,7 +1,7 @@
 ---
-import AuthorInfo from "@components/AuthorInfo.astro";
+import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import Paginator from "@components/Paginator.astro";
+import Paginator from "@components/molecules/paginator/Paginator.astro";
 import EditorAuthorReviews from "@components/shell/EditorAuthorReviews.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
 import { getAlternateLang } from "@config/languages";
@@ -128,7 +128,7 @@ const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchem
         data-pagefind-ignore="all"
       >
         <h2 id="editor-author-biography-heading">{t(lang, "authorEditor.biography")}</h2>
-        <AuthorInfo author={author} border={true} withinMain={true} />
+        <AuthorInfo author={author} border={true} />
       </section>
       <EditorAuthorReviews content={content} lang={lang} />
     </div>

@@ -1,7 +1,7 @@
 ---
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import Paginator from "@components/Paginator.astro";
-import EditorPublicationCard from "@components/shell/EditorPublicationCard.astro";
+import Paginator from "@components/molecules/paginator/Paginator.astro";
+import PublicationCard from "@components/molecules/publication-card/PublicationCard.astro";
 import { t } from "@locales";
 
 import type { LanguageKey } from "@/config/languages";
@@ -61,7 +61,7 @@ const resolvedDescription = description ?? t(lang, "pageDescriptions.posts");
       <div data-pagefind-ignore>
         <ol class="editor-publications-index__grid" aria-label={resolvedDescription}>
           {publications.map((publication, index) => (
-            <EditorPublicationCard
+            <PublicationCard
               publication={publication}
               lang={lang}
               eager={index === 0}

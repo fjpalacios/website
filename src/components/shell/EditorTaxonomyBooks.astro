@@ -1,6 +1,6 @@
 ---
-import Paginator from "@components/Paginator.astro";
-import EditorBookIndexRow from "@components/shell/EditorBookIndexRow.astro";
+import BookIndexRow from "@components/molecules/book-index-row/BookIndexRow.astro";
+import Paginator from "@components/molecules/paginator/Paginator.astro";
 import { t } from "@locales";
 import { getAllBooksForLanguage } from "@utils/booksPages";
 
@@ -32,7 +32,7 @@ const booksWithAuthors = books.map((book) => ({
     data-pagefind-ignore={indexPagination ? "all" : undefined}
   >
     {booksWithAuthors.map((book, index) => (
-      <EditorBookIndexRow book={book} lang={lang} eager={index === 0} seriesContext={seriesContext} />
+      <BookIndexRow book={book} lang={lang} eager={index === 0} seriesContext={seriesContext} />
     ))}
   </ol>
   <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />

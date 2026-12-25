@@ -7,7 +7,7 @@
  * Features: Breadcrumbs, course relationship, categories, cover image, schema.org
  */
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import Share from "@components/Share.astro";
+import Share from "@components/molecules/share/Share.astro";
 import { buildTutorialArticleHead } from "@components/shell/editorHead";
 import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
 import EditorTutorialMasthead from "@components/shell/EditorTutorialMasthead.astro";
@@ -148,6 +148,6 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
       />
     )}
     <EditorTutorialMetadata lang={lang} order={tutorial.order} course={courseInfo} categories={categoryLinks} />
-    <Share title={tutorial.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} editor />
+    <Share title={tutorial.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
   </BufferFrame>
 </EditorShell>

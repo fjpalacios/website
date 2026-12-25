@@ -4,6 +4,7 @@
  * Displays items grouped alphabetically by first letter in a library-style grid layout
  * Supports sortName field for complex names (like authors with last names)
  */
+import TaxonomyRow from "@components/molecules/taxonomy-row/TaxonomyRow.astro";
 import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
 
@@ -17,9 +18,10 @@ interface Props {
   routeKey: string;
   slugField: string;
   countLabels?: { singular: string; plural: string };
+  variant?: "directory" | "category";
 }
 
-const { items, lang, routeKey, slugField, countLabels } = Astro.props;
+const { items, lang, routeKey, slugField, countLabels, variant = "directory" } = Astro.props;
 
 const itemsWithContent = items.filter(({ count }) => count > 0);
 const basePath = t(lang, `routes.${routeKey}`);
@@ -105,14 +107,12 @@ const sortedLetters = Object.keys(groupedItems).sort();
           const countLabel =
             count === 1 ? (countLabels?.singular ?? countSingular) : (countLabels?.plural ?? countPlural);
           return (
-            <div class="taxonomy-item">
-              <a href={`/${lang}/${basePath}/${slug}`} class="taxonomy-item__name">
-                {item.data.name}
-              </a>
-              <span class="taxonomy-item__count">
-                ({count} {countLabel})
-              </span>
-            </div>
+            <TaxonomyRow
+              name={item.data.name}
+              href={`/${lang}/${basePath}/${slug}`}
+              countLabel={`(${count} ${countLabel})`}
+              variant={variant}
+            />
           );
         })}
       </div>

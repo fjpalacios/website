@@ -226,7 +226,6 @@ const ALLOWED_LEGACY_STYLE_IMPORTS: string[] = [
   "src/components/LanguageSwitcher.astro -> src/styles/components/language-switcher.scss",
   "src/components/OptimizedImage.astro -> src/styles/components/optimized-image.scss",
   "src/components/Search.astro -> src/styles/components/search.scss",
-  "src/components/Title.astro -> src/styles/components/title.scss",
   "src/components/blog/YouTubeEmbed.astro -> src/styles/components/youtube-embed.scss",
   "src/components/cv/CvHeader.astro -> src/styles/components/cv-header.scss",
   "src/components/shell/EditorAuthorReviews.astro -> src/styles/components/editor-authors.scss",

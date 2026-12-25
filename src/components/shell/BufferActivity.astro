@@ -1,6 +1,6 @@
 ---
+import TimelineRow from "@components/molecules/timeline-row/TimelineRow.astro";
 import BufferSection from "@components/shell/BufferSection.astro";
-import EditorTimelineRow from "@components/shell/EditorTimelineRow.astro";
 import { t } from "@locales";
 import type { ContentSummary } from "@utils/blog";
 import { getLatestPosts } from "@utils/content/getLatestPosts";
@@ -37,7 +37,7 @@ const indexUrl = buildIndexUrl("posts", lang);
       {items.map((item, index) => {
         const date = getPublicationDateDisplay(item.date, lang);
         return (
-          <EditorTimelineRow number={index + 1} current={index === 0}>
+          <TimelineRow number={index + 1} current={index === 0}>
             <div class="cv__job-header">
               <h3 class="buffer-doc__entry-name">
                 <a href={contentUrl(item)}>{item.title}</a>
@@ -49,7 +49,7 @@ const indexUrl = buildIndexUrl("posts", lang);
               </p>
             </div>
             <p class="buffer-doc__entry-text">{item.excerpt}</p>
-          </EditorTimelineRow>
+          </TimelineRow>
         );
       })}
     </ol>

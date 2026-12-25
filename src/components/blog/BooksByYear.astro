@@ -3,12 +3,11 @@
  * BooksByYear - books grouped by review year, proportional bars.
  */
 import Heading from "@components/atoms/heading/Heading.astro";
+import StatRow from "@components/molecules/stat-row/StatRow.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
 import { percentOf, type BooksByYear } from "@/utils/blog/book-stats";
-
-import StatRow from "./StatRow.astro";
 
 interface Props {
   byYear: BooksByYear[];

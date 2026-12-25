@@ -1,7 +1,7 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
 import CvHeader from "@components/cv/CvHeader.astro";
-import EditorTimelineRow from "@components/shell/EditorTimelineRow.astro";
+import TimelineRow from "@components/molecules/timeline-row/TimelineRow.astro";
 import { t } from "@locales";
 
 import type { LanguageKey } from "@/config/languages";
@@ -33,7 +33,7 @@ const roleLocation = (job: ResumeExperience): string => (showLocation && job.loc
   </Heading>
   <ol class="cv__timeline">
     {jobs.map((job, index) => (
-      <EditorTimelineRow number={index + 1} current={index === 0}>
+      <TimelineRow number={index + 1} current={index === 0}>
         <div class="cv__job-header">
           <h3 class="cv__job-company">{job.url ? <a href={job.url}>{job.name}</a> : job.name}</h3>
           <p class="cv__job-dates">{job.dates}</p>
@@ -44,7 +44,7 @@ const roleLocation = (job: ResumeExperience): string => (showLocation && job.loc
         </p>
         <p class="cv__job-desc" set:html={bufferId ? (job.extendedDesc ?? job.desc) : job.desc} />
         {job.stack?.length && <p class="cv__stack">{job.stack.join(" \u00B7 ")}</p>}
-      </EditorTimelineRow>
+      </TimelineRow>
     ))}
   </ol>
   {history.length > 0 && (

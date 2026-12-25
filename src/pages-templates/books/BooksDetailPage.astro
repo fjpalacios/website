@@ -3,9 +3,9 @@
  * Book detail in the shared editor shell. The book index and pagination keep
  * their existing templates and layouts.
  */
-import AuthorInfo from "@components/AuthorInfo.astro";
+import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import Share from "@components/Share.astro";
+import Share from "@components/molecules/share/Share.astro";
 import EditorBookMasthead from "@components/shell/EditorBookMasthead.astro";
 import EditorBookMetadata from "@components/shell/EditorBookMetadata.astro";
 import EditorBookRating from "@components/shell/EditorBookRating.astro";
@@ -261,7 +261,7 @@ const activeFile = book.post_slug + ".md";
         >
           <div class="editor-book__author-copy">
             <h2>{authorLabel}</h2>
-            <AuthorInfo author={author} border={false} withinMain />
+            <AuthorInfo author={author} border={false} />
           </div>
         </section>
       )}
@@ -336,6 +336,6 @@ const activeFile = book.post_slug + ".md";
       )}
     </EditorBookMetadata>
 
-    <Share title={book.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} editor />
+    <Share title={book.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
   </BufferFrame>
 </EditorShell>
