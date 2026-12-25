@@ -1,0 +1,53 @@
+---
+import Icon from "@components/atoms/icon/Icon.astro";
+import "./editor-explorer.css";
+
+interface Props {
+  label: string;
+  /** Rail rows are compact; the mobile disclosure needs full targets. */
+  variant?: "rail" | "mobile" | "cv";
+  files: {
+    href: string;
+    label: string;
+    current?: "page";
+    variant?: "buffer" | "detail";
+    screenOnly?: boolean;
+    printOnly?: boolean;
+    visualFilename?: string;
+  }[];
+}
+
+const { label, variant = "rail", files } = Astro.props;
+---
+
+<nav class:list={["editor-explorer", `editor-explorer--${variant}`]} aria-label={label} data-editor-explorer>
+  <p class="editor-explorer__root">
+    <span aria-hidden="true">&#9662;</span> {"~/fjp.es"}
+  </p>
+  <ul class="editor-explorer__files">
+    {files.map((file) => (
+      <li
+        class:list={[
+          "editor-explorer__item",
+          file.screenOnly && "editor-explorer__item--screen-only",
+          file.printOnly && "editor-explorer__item--print-only",
+        ]}
+      >
+        <a
+          class:list={[
+            "editor-explorer__file",
+            file.variant && `editor-explorer__file--${file.variant}`,
+            file.visualFilename && "editor-explorer__file--named",
+          ]}
+          href={file.href}
+          aria-current={file.current}
+          aria-label={file.visualFilename ? `${file.visualFilename} ${file.label}` : undefined}
+          data-visual-filename={file.visualFilename}
+        >
+          <Icon name="file-text" size="xs" />
+          <span class={file.visualFilename ? "editor-explorer__file-description" : undefined}>{file.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

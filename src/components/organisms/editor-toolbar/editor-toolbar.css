@@ -1,0 +1,221 @@
+@layer organisms {
+  /* One editor bar for the shell and the CV: pane label, buffer tabs
+     and actions keep the same geometry in both documents. */
+  .editor-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    flex: none;
+    border-block-end: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    color: var(--editor-chrome-foreground);
+    font-size: var(--text-11);
+    font-weight: var(--weight-bold);
+  }
+
+  .editor-toolbar__pane-label {
+    display: none;
+    align-items: center;
+    padding-inline: var(--space-12);
+    border-inline-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-toolbar__tabs,
+  .editor-toolbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .editor-toolbar__tab,
+  .editor-toolbar__action {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    text-decoration: none;
+  }
+
+  .editor-toolbar__tab:hover,
+  .editor-toolbar__action:hover {
+    background: var(--editor-tint);
+    text-decoration: underline;
+  }
+
+  .editor-toolbar__tab:focus-visible,
+  .editor-toolbar__action:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  :where(.editor-toolbar--cv) .editor-toolbar__tab:focus-visible,
+  :where(.editor-toolbar--cv) .editor-toolbar__action:focus-visible {
+    outline-color: currentColor;
+  }
+
+  .editor-toolbar__tab svg,
+  .editor-toolbar__action svg {
+    flex: none;
+    inline-size: var(--space-12);
+    block-size: var(--space-14);
+  }
+
+  .editor-toolbar__tab {
+    min-block-size: var(--target-min);
+    padding-block: var(--space-8);
+    padding-inline: var(--space-12);
+    border-inline-end: var(--border-width) solid var(--editor-rule);
+    color: inherit;
+  }
+
+  .editor-toolbar__tab[aria-current],
+  .editor-toolbar__tab--buffer {
+    background: var(--editor-selection);
+    color: var(--editor-accent);
+    box-shadow: inset 0 var(--border-width-strong) var(--editor-accent);
+  }
+
+  .editor-toolbar__tab--buffer {
+    background: var(--editor-canvas);
+  }
+
+  /* The detail buffer is a :target state, so the tab pair follows it
+     without script; the shell home pair follows its active buffer. */
+  :where([data-cv]:has([data-cv-buffer-detail]:target)) .editor-toolbar__tab--buffer,
+  :where([data-editor-shell][data-active-buffer="experience"]) .editor-toolbar__tab--home,
+  :where([data-editor-shell]:has(#home-experience-buffer:target)) .editor-toolbar__tab--home {
+    background: transparent;
+    color: inherit;
+    box-shadow: none;
+  }
+
+  :where([data-cv]:has([data-cv-buffer-detail]:target)) .editor-toolbar__tab--detail,
+  :where([data-editor-shell][data-active-buffer="experience"]) .editor-toolbar__tab--experience,
+  :where([data-editor-shell]:has(#home-experience-buffer:target)) .editor-toolbar__tab--experience {
+    background: var(--editor-canvas);
+    color: var(--editor-accent);
+    box-shadow: inset 0 var(--border-width-strong) var(--editor-accent);
+  }
+
+  /* The pane label lights up while its pane holds focus, so the reader
+     can tell which pane the keyboard shortcuts will move. */
+  :where([data-editor-shell]:has([data-shell-rail]:focus-within)) .editor-toolbar__pane-label,
+  :where([data-cv]:has([data-cv-sidebar]:focus-within)) .editor-toolbar__pane-label {
+    background: var(--editor-canvas);
+    color: var(--editor-accent);
+    box-shadow: inset 0 var(--border-width-strong) var(--editor-accent);
+  }
+
+  .editor-toolbar__action {
+    justify-content: center;
+    inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    border: 0;
+    border-inline-start: var(--border-width) solid var(--editor-rule);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .editor-toolbar--shell .editor-toolbar__tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .editor-toolbar--shell .editor-toolbar__tab {
+    flex: none;
+  }
+
+  .editor-toolbar--shell .editor-toolbar__actions {
+    flex-wrap: nowrap;
+  }
+
+  @media screen and (max-width: 767px) {
+    .editor-toolbar--cv .editor-toolbar__tabs,
+    .editor-toolbar--shell .editor-toolbar__tabs {
+      min-inline-size: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .editor-toolbar--cv .editor-toolbar__tabs::-webkit-scrollbar,
+    .editor-toolbar--shell .editor-toolbar__tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .editor-toolbar--cv .editor-toolbar__tab,
+    .editor-toolbar--shell .editor-toolbar__tab {
+      flex: none;
+      padding-inline: var(--space-8);
+      white-space: nowrap;
+    }
+
+    .editor-toolbar--cv .editor-toolbar__actions,
+    .editor-toolbar--shell .editor-toolbar__actions {
+      flex-wrap: nowrap;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .editor-toolbar--cv {
+      grid-template-columns: var(--rail-width-compact) minmax(0, 1fr) auto;
+    }
+
+    .editor-toolbar--cv .editor-toolbar__pane-label {
+      display: flex;
+    }
+
+    .editor-toolbar--cv .editor-toolbar__tab,
+    .editor-toolbar--shell .editor-toolbar__tab {
+      min-block-size: var(--space-34);
+    }
+
+    .editor-toolbar--cv .editor-toolbar__action,
+    .editor-toolbar--shell .editor-toolbar__action {
+      inline-size: var(--space-36);
+      min-block-size: auto;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .editor-toolbar--cv {
+      grid-template-columns: var(--rail-width) minmax(0, 1fr) auto;
+    }
+
+    .editor-toolbar--shell {
+      grid-template-columns: var(--rail-width) minmax(0, 1fr) auto;
+    }
+
+    .editor-toolbar--shell .editor-toolbar__pane-label {
+      display: flex;
+    }
+  }
+
+  @media print {
+    .editor-toolbar {
+      break-inside: avoid;
+    }
+
+    .editor-toolbar--shell {
+      border-block-end: var(--border-width) solid;
+      background: transparent;
+    }
+
+    .editor-toolbar__actions,
+    .editor-toolbar__tab--screen-only {
+      display: none;
+    }
+
+    .editor-toolbar--cv {
+      grid-template-columns: var(--rail-width-compact) minmax(0, 1fr) auto;
+    }
+
+    .editor-toolbar--cv .editor-toolbar__pane-label {
+      display: flex;
+    }
+
+    .editor-toolbar__tab--buffer {
+      background: var(--print-paper);
+      color: var(--editor-foreground);
+    }
+  }
+}

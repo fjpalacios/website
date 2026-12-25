@@ -1,0 +1,100 @@
+---
+import Button from "@components/atoms/button/Button.astro";
+import EditorDialog from "@components/molecules/editor-dialog/EditorDialog.astro";
+import { t } from "@locales";
+import "./editor-statusline.css";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  file: string;
+  detailFile?: string;
+  label?: string;
+  /** Print drops the shell statusline; the CV keeps its folio. */
+  variant?: "shell" | "cv";
+}
+
+const { lang, file, detailFile, label, variant = "cv" } = Astro.props;
+const shortcuts = [
+  ["h/l", t(lang, "shell.help.panes")],
+  ["H/L", t(lang, "shell.help.history")],
+  ["j/k", t(lang, "shell.help.exploreOrScroll")],
+  ["G/gg", t(lang, "shell.help.endStart")],
+  ["gt / gT", t(lang, "shell.help.cycleTabs")],
+  ["g + 1–9", t(lang, "shell.help.selectTab")],
+  [t(lang, "cv.editor.pageKeys"), t(lang, "shell.help.pageScroll")],
+  ["?", t(lang, "shell.help.openHelp")],
+  ["Esc", t(lang, "shell.help.closeHelp")],
+];
+const helpTitleId = `shortcut-help-title-${lang}`;
+const shortcutsStateId = `shortcut-state-${lang}`;
+---
+
+<footer
+  class:list={["editor-statusline", `editor-statusline--${variant}`]}
+  role="contentinfo"
+  aria-label={label}
+  data-editor-statusline
+  data-pagefind-ignore
+>
+  <span class="editor-statusline__mode">NORMAL</span>
+  <span class="editor-statusline__branch">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
+      <circle cx="5" cy="4" r="2" />
+      <circle cx="5" cy="16" r="2" />
+      <circle cx="15" cy="5" r="2" />
+      <path d="M5 6v8m10-7c0 5-10 2-10 7" />
+    </svg>
+    master
+  </span>
+  <span class="editor-statusline__status-file editor-statusline__status-file--summary">
+    <span>{file}</span>
+  </span>
+  {detailFile && (
+    <span class="editor-statusline__status-file editor-statusline__status-file--detail">
+      <span>{detailFile}</span>
+    </span>
+  )}
+  <button class="editor-statusline__shortcut-help editor-statusline__screen-only" type="button" disabled>
+    {t(lang, "shell.shortcutHelp")}
+  </button>
+  <EditorDialog
+    as="dialog"
+    title={t(lang, "shell.shortcutDialogTitle")}
+    titleId={helpTitleId}
+    closeLabel={t(lang, "shell.closeShortcutHelp")}
+    closeForm
+    closeAutofocus
+    className="editor-statusline__shortcut-dialog editor-statusline__screen-only"
+    attributes={{ "aria-labelledby": helpTitleId }}
+  >
+    <ul class="editor-statusline__shortcut-list">
+      {shortcuts.map(([key, description]) => (
+        <li class="editor-statusline__shortcut">
+          <kbd class="editor-statusline__shortcut-key">
+            {key.split(/(?<=[/+])/).map((part) => (
+              <>
+                {part}
+                <wbr />
+              </>
+            ))}
+          </kbd>
+          <span class="editor-statusline__shortcut-description">{description}</span>
+        </li>
+      ))}
+    </ul>
+    <Button
+      slot="header-actions"
+      variant="secondary"
+      className="editor-statusline__shortcuts"
+      ariaLabelledby={`${helpTitleId} ${shortcutsStateId}`}
+      ariaPressed={true}
+      disabled
+    >
+      <span id={shortcutsStateId}>[ ON ]</span>
+    </Button>
+  </EditorDialog>
+  <span class="editor-statusline__encoding">Markdown &middot; UTF-8</span>
+  <slot />
+</footer>
