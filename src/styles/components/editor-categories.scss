@@ -2,7 +2,7 @@
 @use "../variables" as vars;
 @use "../design/editor-reading" as editor-reading;
 
-.editor-categories-index,
+// Category detail template only; the index is an organism.
 .editor-category-detail {
   min-inline-size: 0;
   color: var(--editor-foreground);
@@ -11,23 +11,6 @@
 
   @media (min-width: vars.$breakpoint-medium) {
     line-height: 1.5;
-  }
-}
-
-.editor-categories-index__header {
-  margin-block-end: 24px;
-
-  h1,
-  h2 {
-    @include editor-reading.page-heading;
-
-    color: var(--editor-foreground);
-  }
-
-  p {
-    margin: 8px 0 0;
-    color: var(--editor-muted);
-    font-size: 12px;
   }
 }
 
@@ -42,72 +25,10 @@
   }
 }
 
-.editor-categories-index__directory {
-  min-inline-size: 0;
-}
-
-.editor-categories-index .taxonomy-list-grouped {
-  display: block;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.editor-categories-index .taxonomy-list-grouped .letter-section {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 20px;
-  min-width: 0;
-  margin-top: 0;
-  padding: 20px 0;
-  border-top: 1px solid var(--editor-rule);
-}
-
-.editor-categories-index .taxonomy-list-grouped .letter-section__header {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  color: var(--editor-accent);
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: normal;
-  font-variant-numeric: tabular-nums;
-}
-
-.editor-categories-index .taxonomy-list-grouped .letter-section__items {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 24px;
-  min-width: 0;
-  margin-top: 0;
-}
-
 .editor-category-detail__description {
   max-width: 84ch;
   margin: 0 0 24px;
   color: var(--editor-muted);
   font-size: 12px;
   line-height: 1.6;
-}
-
-.editor-category-article-list {
-  min-width: 0;
-}
-
-@media (max-width: vars.$breakpoint-mobile-max) {
-  .editor-categories-index .taxonomy-list-grouped .letter-section {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .editor-categories-index .taxonomy-list-grouped .letter-section__header {
-    font-size: 24px;
-  }
-
-  .editor-categories-index .taxonomy-list-grouped .letter-section__items {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
 }

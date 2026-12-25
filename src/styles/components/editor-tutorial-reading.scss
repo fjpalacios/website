@@ -351,7 +351,7 @@ body.light .editor-publication-article__body.editor-tutorial-reading__body {
   }
 }
 
-.shell__buffer:has([data-editor-tutorial-reading]) {
+.editor-shell__buffer:has([data-editor-tutorial-reading]) {
   border-block: 2px solid transparent;
 
   &:focus-visible {

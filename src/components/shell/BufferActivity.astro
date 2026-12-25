@@ -33,16 +33,16 @@ const indexUrl = buildIndexUrl("posts", lang);
 
 {items.length > 0 && (
   <BufferSection title={t(lang, "latestBlogPosts")}>
-    <ol class="cv__timeline">
+    <ol class="buffer-doc__timeline">
       {items.map((item, index) => {
         const date = getPublicationDateDisplay(item.date, lang);
         return (
           <TimelineRow number={index + 1} current={index === 0}>
-            <div class="cv__job-header">
+            <div class="buffer-doc__job-header">
               <h3 class="buffer-doc__entry-name">
                 <a href={contentUrl(item)}>{item.title}</a>
               </h3>
-              <p class="cv__job-dates buffer-doc__entry-meta">
+              <p class="buffer-doc__entry-meta">
                 <time datetime={date.datetime} aria-label={date.aria}>
                   {date.visual}
                 </time>

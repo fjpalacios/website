@@ -8,12 +8,12 @@
  */
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Share from "@components/molecules/share/Share.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { buildTutorialArticleHead } from "@components/shell/editorHead";
 import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
 import EditorTutorialMasthead from "@components/shell/EditorTutorialMasthead.astro";
 import EditorTutorialMetadata from "@components/shell/EditorTutorialMetadata.astro";
 import EditorTutorialNavigation from "@components/shell/EditorTutorialNavigation.astro";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { getTutorialCoverImage } from "@utils/imageImports";

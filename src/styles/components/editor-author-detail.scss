@@ -1,39 +1,13 @@
 @use "../design/tokens" as editor;
 @use "../variables" as vars;
 @use "../design/editor-reading" as editor-reading;
-@use "./editor-taxonomy-directory";
 
-.editor-authors,
+// The author detail template owns its columns; the index and
+// reviews are organisms with colocated CSS.
 .editor-author-detail {
   color: var(--editor-foreground);
   font-family: editor.$font;
 
-  &__header {
-    margin-block-end: 24px;
-
-    h1 {
-      @include editor-reading.page-heading;
-
-      color: var(--editor-foreground);
-    }
-
-    p {
-      margin: 8px 0 0;
-      color: var(--editor-muted);
-      font-size: 12px;
-    }
-  }
-}
-
-.editor-authors {
-  &__empty {
-    padding-block: 20px;
-    border-block: 1px solid var(--editor-rule);
-    color: var(--editor-muted);
-  }
-}
-
-.editor-author-detail {
   &__header {
     margin-block-end: 20px;
 
@@ -78,35 +52,6 @@
       margin: 0 0 12px;
       line-height: editor.$body-leading;
     }
-  }
-}
-
-.editor-author-reviews {
-  min-inline-size: 0;
-
-  h2 {
-    margin: 0 0 8px;
-    color: var(--editor-foreground);
-    font-size: 15px;
-    line-height: 1.5;
-  }
-
-  &__count {
-    margin: 0 0 8px;
-    color: var(--editor-muted);
-    font-size: 11px;
-  }
-
-  &__list {
-    margin: 0;
-    padding: 0;
-    border-block-start: 1px solid var(--editor-rule);
-    list-style: none;
-  }
-
-  &__empty {
-    padding-block: 20px;
-    color: var(--editor-muted);
   }
 }
 

@@ -21,7 +21,7 @@ const { as = "div", className, attributes, breadcrumbs } = Astro.props;
 const Tag = as;
 ---
 
-<Tag class:list={["buffer-frame", className]} {...attributes}>
+<Tag class:list={["buffer-frame", className]} data-buffer-frame {...attributes}>
   {breadcrumbs && (
     <Breadcrumbs
       items={breadcrumbs.items}

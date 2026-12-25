@@ -3,12 +3,12 @@ import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
 import ShelfBookRow from "@components/molecules/shelf-book-row/ShelfBookRow.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { getCollection } from "astro:content";
 
 import { buildSiteHead } from "@/components/shell/editorHead";
 import { getAlternateLang, type LanguageKey } from "@/config/languages";
 import { shelf } from "@/content/shelf";
-import EditorShell from "@/layouts/EditorShell.astro";
 import { t } from "@/locales";
 import type { ShelfBook } from "@/types/content";
 import { classifyBooksByReviewLanguage } from "@/utils/bookLinkHelpers";
@@ -204,8 +204,10 @@ const sections: ShelfSection[] = [
           <details class="editor-book-shelf__fold">
             <summary class="editor-book-shelf__summary">
               <span class="editor-book-shelf__section-heading" role="heading" aria-level="2" id={`shelf-${section.id}`}>
-                <span aria-hidden="true">##</span> {section.heading}{" "}
-                <span class="editor-book-shelf__count">({section.books.length})</span>
+                <span aria-hidden="true" data-pagefind-ignore>
+                  ##
+                </span>{" "}
+                {section.heading} <span class="editor-book-shelf__count">({section.books.length})</span>
               </span>
             </summary>
             <ul class="editor-book-shelf__rows" role="list">

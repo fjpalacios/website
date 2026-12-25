@@ -3,10 +3,10 @@
  * Challenge detail pages in the shared editor shell.
  */
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import EditorTaxonomyBooks from "@components/organisms/editor-taxonomy-books/EditorTaxonomyBooks.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
-import EditorTaxonomyBooks from "@components/shell/EditorTaxonomyBooks.astro";
 import { getAlternateLang } from "@config/languages";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildChallengeUrl, buildChallengesIndexUrl } from "@utils/routes";

@@ -1,7 +1,8 @@
 ---
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+
 import { buildSiteHead } from "@/components/shell/editorHead";
 import { getDefaultLanguageCode, isValidLanguage } from "@/config/languages";
-import EditorShell from "@/layouts/EditorShell.astro";
 import { t } from "@/locales";
 import NotFound from "@/templates/not-found/NotFound.astro";
 import { getContact } from "@/utils/content/contact";

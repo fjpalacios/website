@@ -4,9 +4,9 @@ import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
  * Bilingual mixed-content detail for a single category.
  */
 import Paginator from "@components/molecules/paginator/Paginator.astro";
-import EditorCategoryArticleList from "@components/shell/EditorCategoryArticleList.astro";
+import EditorCategoryArticleList from "@components/organisms/editor-category-article-list/EditorCategoryArticleList.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { buildSiteHead } from "@components/shell/editorHead";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { generateItemListSchema } from "@utils/schemas/itemList";

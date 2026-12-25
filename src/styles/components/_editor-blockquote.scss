@@ -1,6 +1,6 @@
 @use "../mixins" as legacy;
 
-.shell :is(.editor-book__prose, .editor-publication-article__body) {
+.editor-shell :is(.editor-book__prose, .editor-publication-article__body) {
   @include legacy.blockquote-style;
 
   blockquote {

@@ -2,9 +2,9 @@
 /**
  * Bilingual Categories index rendered in the shared editor shell.
  */
-import EditorCategoriesIndex from "@components/shell/EditorCategoriesIndex.astro";
+import EditorCategoriesIndex from "@components/organisms/editor-categories-index/EditorCategoriesIndex.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { buildSiteHead } from "@components/shell/editorHead";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
 
@@ -57,7 +57,3 @@ const head = {
 >
   <EditorCategoriesIndex lang={lang} categories={itemsWithContent} />
 </EditorShell>
-
-<style lang="scss" is:global>
-  @use "@/styles/components/editor-categories";
-</style>

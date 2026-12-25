@@ -1,11 +1,11 @@
 ---
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { getCollection } from "astro:content";
 
 import BookStatsContainer from "@/components/blog/BookStatsContainer.astro";
 import { buildSiteHead } from "@/components/shell/editorHead";
 import { getAlternateLang, type LanguageKey } from "@/config/languages";
-import EditorShell from "@/layouts/EditorShell.astro";
 import { t } from "@/locales";
 import { generateBreadcrumbSchema } from "@/utils/breadcrumb";
 import { getContact } from "@/utils/content/contact";
@@ -83,7 +83,10 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
     breadcrumbs={{ items: breadcrumbs, ariaLabel: t(lang, "breadcrumbs.ariaLabel") }}
   >
     <h1>
-      <span aria-hidden="true">#</span> {title}
+      <span aria-hidden="true" data-pagefind-ignore>
+        #
+      </span>{" "}
+      {title}
     </h1>
     <BookStatsContainer {lang} />
   </BufferFrame>

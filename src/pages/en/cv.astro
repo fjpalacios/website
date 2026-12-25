@@ -1,5 +1,5 @@
 ---
-import CvSheet from "@components/cv/CvSheet.astro";
+import Cv from "@components/organisms/cv/Cv.astro";
 import { buildCvHead } from "@components/shell/editorHead";
 import { resume } from "@content/en/resume";
 import EditorLayout from "@layouts/EditorLayout.astro";
@@ -7,6 +7,6 @@ import EditorLayout from "@layouts/EditorLayout.astro";
 const lang = "en";
 ---
 
-<EditorLayout lang={lang} transitions={false} {...buildCvHead(lang)} bodyClass="cv-page">
-  <CvSheet lang={lang} resume={resume} />
+<EditorLayout lang={lang} transitions={false} {...buildCvHead(lang)} bodyClass="cv__page">
+  <Cv lang={lang} resume={resume} />
 </EditorLayout>

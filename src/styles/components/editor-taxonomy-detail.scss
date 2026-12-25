@@ -1,7 +1,8 @@
 @use "../design/tokens" as editor;
 @use "../design/editor-reading" as editor-reading;
-@use "./editor-books-index";
 
+// Taxonomy detail templates (series, genres, challenges, publishers)
+// own their header geometry here.
 .editor-taxonomy-detail {
   color: var(--editor-foreground);
   font-family: editor.$font;

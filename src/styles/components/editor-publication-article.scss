@@ -31,13 +31,13 @@
 }
 
 // Legacy global link transitions otherwise interpolate editor text during a theme swap.
-.shell[data-editor-route="posts"] {
-  :is(.cv__tab, .cv__file, .shell__contacts a) {
+.editor-shell[data-editor-route="posts"] {
+  :is(.editor-toolbar__tab, .editor-explorer__file, .editor-contacts__link) {
     transition: none;
   }
 }
 
-.shell main .editor-publication-article__categories h2 {
+.editor-shell main .editor-publication-article__categories h2 {
   font-size: 16px;
   line-height: 1.4;
 }
@@ -106,7 +106,7 @@
   }
 }
 
-.shell[data-editor-route="posts"] .editor-publication-article__body {
+.editor-shell[data-editor-route="posts"] .editor-publication-article__body {
   padding-inline: 0;
 }
 

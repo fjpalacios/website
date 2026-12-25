@@ -6,12 +6,12 @@
 import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Share from "@components/molecules/share/Share.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import EditorBookMasthead from "@components/shell/EditorBookMasthead.astro";
 import EditorBookMetadata from "@components/shell/EditorBookMetadata.astro";
 import EditorBookRating from "@components/shell/EditorBookRating.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
 import { getAlternateLang, type LanguageKey } from "@config/languages";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { ContactItem } from "@types/content";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";

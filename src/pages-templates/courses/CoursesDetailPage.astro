@@ -11,9 +11,9 @@
  */
 
 import Paginator from "@components/molecules/paginator/Paginator.astro";
-import EditorCourseTimeline from "@components/shell/EditorCourseTimeline.astro";
+import EditorCourseTimeline from "@components/organisms/editor-course-timeline/EditorCourseTimeline.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import type { EditorHead } from "@components/shell/editorHead";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildCourseUrl, buildCoursesIndexUrl } from "@utils/routes";

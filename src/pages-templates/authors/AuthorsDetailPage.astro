@@ -2,10 +2,10 @@
 import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Paginator from "@components/molecules/paginator/Paginator.astro";
-import EditorAuthorReviews from "@components/shell/EditorAuthorReviews.astro";
+import EditorAuthorReviews from "@components/organisms/editor-author-reviews/EditorAuthorReviews.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
 import { getAlternateLang } from "@config/languages";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildAuthorUrl, buildAuthorsIndexUrl } from "@utils/routes";

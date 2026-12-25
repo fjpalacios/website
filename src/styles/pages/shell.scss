@@ -14,20 +14,6 @@
 // hairline between blocks, 12px of breathing room around it, no measure cap on
 // the sections, and the CV's two-column appendix row.
 
-// Screen reader only - visually hidden but accessible. The shell renders its own
-// code-copy status region and buffer landmarks, which no other stylesheet covers.
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
 .buffer-doc {
   --cv-fg: var(--editor-foreground);
   --cv-bg: var(--editor-canvas);
@@ -41,7 +27,14 @@
   display: grid;
   gap: 0;
 
-  :where(h1:not(.cv__header-name), h2:not(.cv__section-title, .heading), h3, p, ol, ul) {
+  :where(
+    h1:not(.cv-header__name),
+    h2:not(.cv-experience__section-title, .cv-work-list__section-title, .heading),
+    h3,
+    p,
+    ol,
+    ul
+  ) {
     margin: 0;
   }
 
@@ -116,19 +109,29 @@
     }
   }
 
-  &.home-summary-buffer #home-experience-summary .cv__timeline:has(+ .cv__previous) {
+  &.home-summary-buffer #home-experience-summary .cv-experience__timeline:has(+ .cv-experience__previous) {
     border-block-end: 0;
   }
 
-  .cv__timeline {
+  .cv-experience__timeline,
+  &__timeline {
     margin: 0;
     padding: 0;
     list-style: none;
     border-block-end: 1px solid var(--editor-rule);
   }
 
-  .cv__job-company a,
-  .cv__work-name a {
+  &__job-header {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 8px;
+  }
+
+  .cv-experience__job-company a,
+  .cv-work-list__name a {
     color: inherit;
     text-decoration: none;
 
@@ -138,18 +141,18 @@
     }
   }
 
-  .cv__work-list {
+  .cv-work-list__list {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .cv__job-location {
+  .cv-experience__job-location {
     color: var(--editor-muted);
     font-size: 11px;
   }
 
-  .cv__timeline + .buffer-doc__more {
+  &__timeline + &__more {
     margin-block-start: 10px;
   }
 
@@ -240,13 +243,17 @@
 
 // Tablet and up: paired sections align with the CV's two-column layout.
 @include mixins.small-and-up {
+  .buffer-doc__job-header {
+    flex-direction: row;
+  }
+
   .buffer-doc__columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     column-gap: 32px;
   }
 
-  .buffer-doc__columns.cv__work {
+  .buffer-doc__columns--work {
     gap: 32px;
 
     > section {
@@ -282,22 +289,36 @@
   }
 }
 
-// Base document rules for editor pages. They used to arrive with main.scss;
-// shell pages own their document, so the reset lives here.
-.shell-doc {
-  block-size: 100%;
-  background: var(--editor-page);
+// The home summary and experience buffers swap in place. This stays in
+// the unlayered document sheet because .buffer-doc is a grid here and
+// a layered display:none would lose to it.
+.editor-shell:where(:has(#home-experience-buffer)) .home-experience-detail {
+  display: none;
 }
 
-.shell-doc body {
-  margin: 0;
-  min-block-size: 100%;
-  color: var(--editor-foreground);
-  // Phones get the 16px base body size small screens need to stay readable
-  // (WCAG 1.4.4). The chrome sets its own size, so it keeps its density.
-  font: 16px/#{editor.$body-leading} editor.$font;
+.editor-shell:has(#home-experience-buffer:target),
+.editor-shell[data-active-buffer="experience"] {
+  .home-summary-buffer {
+    display: none;
+  }
 
-  @include mixins.small-and-up {
-    font-size: editor.$body-size;
+  .home-experience-detail {
+    display: block;
+  }
+}
+
+// Section headings inside the buffer mirror the CV Markdown titles:
+// 18px with the gold marker, no padding or rule. This stays in the
+// unlayered document sheet because prose headings carry their own
+// margins there and the shell rhythm must win over them.
+.editor-shell main h2:not(.heading) {
+  margin: 0 0 7px;
+  font-size: 18px;
+  line-height: 1.1;
+
+  span[aria-hidden="true"] {
+    color: var(--editor-accent);
+    font-size: 0.68em;
+    vertical-align: 0.15em;
   }
 }

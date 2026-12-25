@@ -1,8 +1,8 @@
 ---
 /** Shared editor-shell template for the first page of the books index. */
-import EditorBooksIndex from "@components/shell/EditorBooksIndex.astro";
+import EditorBooksIndex from "@components/organisms/editor-books-index/EditorBooksIndex.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { buildBooksIndexHead } from "@components/shell/editorHead";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { ContactItem } from "@types/content";
 import { buildBooksIndexUrl, buildLocalizedPath } from "@utils/routes";

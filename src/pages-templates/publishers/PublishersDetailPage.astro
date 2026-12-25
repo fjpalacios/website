@@ -10,10 +10,10 @@
  * Used by the unified router for both EN and ES variants.
  */
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import EditorTaxonomyBooks from "@components/organisms/editor-taxonomy-books/EditorTaxonomyBooks.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
-import EditorPublisherBooks from "@components/shell/EditorPublisherBooks.astro";
 import { getAlternateLang } from "@config/languages";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { buildPublisherUrl, buildPublishersIndexUrl } from "@utils/routes";
@@ -135,7 +135,7 @@ const itemListSchema = generateItemListSchema(
     <p class="sr-only" aria-hidden="true">
       {description}
     </p>
-    <EditorPublisherBooks
+    <EditorTaxonomyBooks
       books={content}
       lang={lang}
       currentPage={currentPage}

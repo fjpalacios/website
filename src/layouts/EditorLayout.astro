@@ -8,11 +8,12 @@
  * only the head payload passed as props plus which buffer is open.
  *
  * Tokens load first (`src/styles/tokens.css` declares the cascade
- * layer order); `src/styles/pages/editor.scss` carries the legacy shell
- * and CV styles.
+ * layer order), then the document base; `src/styles/pages/editor.scss`
+ * carries the legacy prose and detail templates.
  */
 import "@/styles/tokens.css";
-import ConsentBanner from "@components/ConsentBanner.astro";
+import "@/styles/base.css";
+import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
 import DocumentScripts from "@components/shell/DocumentScripts.astro";
 import type { EditorHead } from "@components/shell/editorHead";
 import { getOGLocale } from "@config/languages";
@@ -32,7 +33,7 @@ interface Props extends EditorHead {
   transitions?: boolean;
   /** Class applied to `<html>`; the site shell uses `shell-doc`. */
   documentClass?: string;
-  /** Class applied to `<body>`; the CV uses `cv-page`. */
+  /** Class applied to `<body>`; the CV uses `cv__page`. */
   bodyClass?: string;
   /** EditorShell mounts its consent notice inside the flex shell. */
   shellConsent?: boolean;
@@ -104,7 +105,6 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
     {transitions && <ClientRouter />}
     <style is:global lang="scss">
       @use "@/styles/pages/editor";
-      @use "@/styles/pages/editor-publication";
     </style>
     <title>{title}</title>
 

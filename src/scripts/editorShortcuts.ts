@@ -175,13 +175,15 @@ export function bindEditorShortcuts({
         if (key === "H") window.history.back();
         else window.history.forward();
       } else if ((key === "t" || key === "T" || /^[0-9]$/.test(key)) && leadingG) {
-        const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>(".cv__tabs a[href]")).filter((tab) => {
-          if (tab.tabIndex < 0 || tab.getClientRects().length === 0) return false;
-          for (let ancestor: HTMLElement | null = tab; ancestor; ancestor = ancestor.parentElement) {
-            if (ancestor.inert || ancestor.getAttribute("aria-hidden") === "true") return false;
-          }
-          return getComputedStyle(tab).visibility !== "hidden";
-        });
+        const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>(".editor-toolbar__tabs a[href]")).filter(
+          (tab) => {
+            if (tab.tabIndex < 0 || tab.getClientRects().length === 0) return false;
+            for (let ancestor: HTMLElement | null = tab; ancestor; ancestor = ancestor.parentElement) {
+              if (ancestor.inert || ancestor.getAttribute("aria-hidden") === "true") return false;
+            }
+            return getComputedStyle(tab).visibility !== "hidden";
+          },
+        );
         const hashTab = window.location.hash
           ? tabs.findIndex((tab) => new URL(tab.href, window.location.href).hash === window.location.hash)
           : -1;
@@ -211,7 +213,7 @@ export function bindEditorShortcuts({
           target === document.body
             ? buffer
             : (target.closest<HTMLElement>("[data-editor-pane]") ??
-              (target.closest(".cv__tabs") && key === "g" ? buffer : null));
+              (target.closest(".editor-toolbar__tabs") && key === "g" ? buffer : null));
         if (!pane) {
           if (key === "g") pendingG = target;
           return;

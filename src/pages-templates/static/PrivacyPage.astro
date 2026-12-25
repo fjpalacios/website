@@ -1,9 +1,9 @@
 ---
-import ConsentBanner from "@components/ConsentBanner.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { buildArticleAlternates, buildSiteHead } from "@components/shell/editorHead";
 import { getAlternateLang } from "@config/languages";
-import EditorShell from "@layouts/EditorShell.astro";
 import { t } from "@locales";
 import type { ContactItem } from "@types/contact";
 import type { Language } from "@types/i18n";
