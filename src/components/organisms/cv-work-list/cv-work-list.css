@@ -1,0 +1,40 @@
+@layer organisms {
+  .cv-work-list__list {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .cv-work-list__list > li {
+    break-inside: avoid;
+  }
+
+  .cv-work-list__name {
+    font-size: var(--text-12);
+  }
+
+  .cv-work-list__name a {
+    text-decoration: none;
+  }
+
+  .cv-work-list__name a:hover,
+  .cv-work-list__name a:focus-visible {
+    text-decoration: underline;
+  }
+
+  .cv-work-list__stack {
+    margin-block-start: var(--space-2);
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    line-height: var(--leading-stack);
+  }
+
+  @media print {
+    .cv-work-list__section-title {
+      break-after: avoid;
+    }
+
+    .cv-work-list__stack {
+      color: var(--print-muted);
+    }
+  }
+}

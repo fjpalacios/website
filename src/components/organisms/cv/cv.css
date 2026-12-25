@@ -1,0 +1,414 @@
+/* Page geometry cannot live in a cascade layer; the sheet rules below do. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@layer organisms {
+  /* Consent notice and CV card share exactly one viewport: the banner
+     in flow above, the card taking the rest, so the document never
+     scrolls and the title does not shift between buffers. */
+  .cv__page {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+    margin: 0;
+    background: var(--editor-page);
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    font-size: var(--text-14);
+    line-height: var(--leading-body);
+  }
+
+  .cv {
+    flex: 1;
+    inline-size: 100%;
+    min-block-size: 0;
+  }
+
+  :where(.cv) :where(h1, h2, h3, p, dl, dd, ol, ul) {
+    margin: 0;
+  }
+
+  :where(.cv) :where(ul, ol) {
+    padding: 0;
+    list-style: none;
+  }
+
+  :where(.cv) :where(a) {
+    color: inherit;
+    text-underline-offset: var(--space-3);
+  }
+
+  :where(.cv) :focus-visible {
+    outline: var(--border-width-strong) solid currentcolor;
+    outline-offset: var(--focus-offset);
+  }
+
+  :where(.cv) :target {
+    scroll-margin-block-start: var(--space-8);
+  }
+
+  .cv__card {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+    background: var(--editor-canvas);
+    color: var(--editor-foreground);
+  }
+
+  .cv__workspace {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+
+  .cv__sidebar,
+  .cv__buffer {
+    flex: none;
+    min-inline-size: 0;
+    padding-inline: var(--space-20);
+    scrollbar-width: none;
+  }
+
+  /* Chromium and WebKit paint a classic scrollbar that Firefox already
+     overlays and hides; dropping it in both matches the editor while
+     wheel, keyboard and anchors still scroll. */
+  @supports selector(::-webkit-scrollbar) {
+    .cv__workspace::-webkit-scrollbar,
+    .cv__sidebar::-webkit-scrollbar,
+    .cv__buffer::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .cv__sidebar {
+    padding-block: var(--space-16);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+  }
+
+  .cv__sidebar-section {
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-8);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .cv__sidebar-title {
+    margin-block-end: var(--space-6);
+    color: var(--editor-accent);
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+  }
+
+  .cv__skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .cv__skills dt {
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    font-weight: var(--weight-bold);
+  }
+
+  .cv__skills dd,
+  .cv__school,
+  .cv__contact {
+    overflow-wrap: anywhere;
+  }
+
+  .cv__school a {
+    text-decoration: none;
+  }
+
+  .cv__school a:hover,
+  .cv__school a:focus-visible {
+    text-decoration: underline;
+  }
+
+  .cv__stack {
+    margin-block-start: var(--space-2);
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    line-height: var(--leading-stack);
+  }
+
+  .cv__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    font-size: var(--text-11);
+    font-style: normal;
+  }
+
+  .cv__contact-item a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    text-decoration: none;
+  }
+
+  .cv__contact-item a:hover {
+    background: var(--editor-tint);
+    text-decoration: underline;
+  }
+
+  .cv__contact-short {
+    display: none;
+  }
+
+  .cv__buffer {
+    --cv-buffer-padding-block: var(--space-16);
+
+    order: -1;
+    padding-block: var(--cv-buffer-padding-block);
+  }
+
+  .cv__work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+    margin-block-start: var(--space-10);
+    padding-block-start: var(--space-10);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .cv__vim-eof {
+    display: none;
+    margin-block-start: var(--space-12);
+    color: var(--editor-muted);
+    opacity: 0.45;
+  }
+
+  .cv__about-section {
+    grid-column: 1 / -1;
+    padding-block-start: var(--space-10);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .cv__about {
+    line-height: var(--leading-about);
+  }
+
+  .cv__about p + p {
+    margin-block-start: var(--space-8);
+  }
+
+  .cv__print-only {
+    display: none;
+  }
+
+  @media screen {
+    /* The detail buffer replaces the summary in place; the statusline
+       and tab states follow the same fragment in their own sheets. */
+    :where([data-cv]:has([data-cv-buffer-detail]:target)) .cv__buffer-summary {
+      display: none;
+    }
+
+    .cv__sidebar:focus-visible,
+    .cv__buffer:focus-visible,
+    .cv__buffer:focus-within {
+      outline: var(--border-width-strong) solid var(--editor-focus);
+      outline-offset: calc(var(--focus-offset) * -1);
+    }
+  }
+
+  @media screen and (max-width: 767px) {
+    :where(.cv__sidebar > :first-child) + .cv__sidebar-section {
+      border-block-start: 0;
+    }
+
+    .cv__contact {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-8);
+    }
+
+    .cv__contact-label:has(+ .cv__contact-short) {
+      display: none;
+    }
+
+    .cv__contact-short {
+      display: inline;
+    }
+
+    .cv__contact-item a {
+      inline-size: 100%;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* Tablet and A4 share the compact two-column geometry, not the
+     scrolling behavior. */
+  @media (min-width: 768px) {
+    .cv__page {
+      font-size: var(--text-12);
+    }
+
+    .cv__workspace {
+      display: grid;
+      grid-template-columns: var(--rail-width-compact) minmax(0, 1fr);
+      overflow: visible;
+    }
+
+    .cv__sidebar {
+      padding: var(--space-12);
+      overflow: auto;
+      border-block-start: 0;
+      border-inline-end: var(--border-width) solid var(--editor-rule);
+      overscroll-behavior: contain;
+    }
+
+    .cv__buffer {
+      order: 0;
+      padding-inline: var(--space-28) var(--space-20);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .cv__skills {
+      grid-template-columns: none;
+    }
+
+    .cv__work {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+    }
+
+    .cv__contact {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .cv__contact-item a {
+      display: inline;
+      min-block-size: 0;
+    }
+
+    .cv__vim-eof {
+      display: grid;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .cv__page {
+      font-size: var(--text-14);
+      line-height: var(--leading-relaxed);
+    }
+
+    .cv__workspace {
+      grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    }
+
+    .cv__sidebar {
+      padding: var(--space-16);
+    }
+
+    .cv__buffer {
+      --cv-buffer-padding-block: var(--space-24);
+
+      padding-inline: var(--space-32);
+    }
+
+    .cv__work {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-32);
+    }
+  }
+
+  @media print {
+    .cv__page {
+      display: block;
+      block-size: auto;
+      background: var(--print-paper);
+      font-size: var(--text-12);
+      print-color-adjust: exact;
+    }
+
+    .cv {
+      inline-size: var(--a4-width);
+      margin: 0;
+    }
+
+    .cv :focus {
+      outline: none;
+    }
+
+    .cv__card {
+      min-block-size: var(--print-frame);
+      background: var(--print-paper);
+      color: var(--print-ink);
+    }
+
+    .cv__workspace {
+      display: grid;
+      grid-template-columns: var(--rail-width-compact) minmax(0, 1fr);
+      overflow: visible;
+    }
+
+    .cv__sidebar {
+      padding: var(--space-12);
+      border-block-start: 0;
+      border-inline-end: var(--border-width) solid var(--print-rule);
+      background: var(--print-rail);
+    }
+
+    .cv__buffer {
+      order: 0;
+      padding-inline: var(--space-28) var(--space-20);
+    }
+
+    .cv__sidebar-section,
+    .cv__work,
+    .cv__about-section {
+      border-block-start-color: var(--print-rule);
+    }
+
+    .cv__sidebar-title {
+      color: var(--print-accent);
+      break-after: avoid;
+    }
+
+    .cv__section-title {
+      break-after: avoid;
+    }
+
+    .cv__skills {
+      grid-template-columns: none;
+    }
+
+    .cv__skills dt,
+    .cv__stack {
+      color: var(--print-muted);
+    }
+
+    .cv__work {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+    }
+
+    .cv__contact {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .cv__contact-item a {
+      display: inline;
+      min-block-size: 0;
+      text-decoration: underline;
+    }
+
+    .cv__contact-item.cv__print-only {
+      display: inline;
+    }
+
+    .cv__screen-only {
+      display: none;
+    }
+  }
+}
