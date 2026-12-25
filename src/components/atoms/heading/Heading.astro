@@ -15,7 +15,7 @@ const marker = level === 1 ? "#" : "##";
 ---
 
 <Tag class:list={["heading", `heading--${size}`, className]} {id} {tabindex}>
-  <span class:list={["heading__marker", `heading__marker--${size}`]} aria-hidden="true">
+  <span class:list={["heading__marker", `heading__marker--${size}`]} aria-hidden="true" data-pagefind-ignore>
     {marker}
   </span>
   {size !== "display" ? " " : ""}
