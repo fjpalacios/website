@@ -1,0 +1,34 @@
+@layer molecules {
+  /* One share block for book, post and tutorial: the same rule, measure
+     and heading scale wherever the reader finishes the piece. */
+  .share {
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-28);
+    padding-block-start: var(--space-16);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    color: var(--editor-foreground);
+    font-size: var(--text-13);
+    line-height: var(--leading-relaxed);
+  }
+
+  .share__title {
+    margin-block: 0 var(--space-10);
+    font-size: var(--text-16);
+    line-height: var(--leading-normal);
+  }
+
+  .share__marker {
+    color: var(--editor-accent);
+    font-size: 68%;
+  }
+
+  .share__body {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 767px) {
+    .share {
+      font-size: var(--text-12);
+    }
+  }
+}

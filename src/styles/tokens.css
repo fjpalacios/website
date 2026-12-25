@@ -127,6 +127,11 @@
     --row-meta-label: minmax(90px, 150px);
     --row-rail: 44px;
     --row-rail-desktop: 24px;
+    --row-author-photo: 74px;
+    --row-author-photo-inline: 64px;
+    --row-author-photo-block: 80px;
+    --row-author-photo-inline-compact: 48px;
+    --row-author-photo-block-compact: 60px;
 
     --rail-width: clamp(208px, 20vw, 248px);
     --target-min: 44px;

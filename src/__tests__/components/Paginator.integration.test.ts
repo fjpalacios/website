@@ -1,7 +1,7 @@
 // Rendered-behavior tests for the Paginator component.
 // Runs with `vitest.astro.config.ts` (the Astro container seam), not the plain unit config.
 
-import Paginator from "@components/Paginator.astro";
+import Paginator from "@components/molecules/paginator/Paginator.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -149,17 +149,23 @@ describe("Paginator rendered output", () => {
     expect(document.querySelector(".paginator__info")?.textContent?.trim()).toBe("Página 2 de 4");
   });
 
-  it("summarizes the position and omits prev on the first page and next on the last page", async (): Promise<void> => {
+  it("summarizes the position and disables prev on the first page and next on the last page", async (): Promise<void> => {
     const first = await renderPaginator({ currentPage: 1, totalPages: 3, basePath: "/en/books", lang: "en" });
 
-    expect(first.document.querySelector(".paginator__button--prev")).toBeNull();
+    const disabledPrev = first.document.querySelector(".paginator__button--prev");
+    expect(disabledPrev?.tagName).toBe("SPAN");
+    expect(disabledPrev?.getAttribute("aria-disabled")).toBe("true");
+    expect(disabledPrev?.hasAttribute("href")).toBe(false);
     expect(first.document.querySelector(".paginator__button--next")?.getAttribute("href")).toBe("/en/books/page/2/");
     expect(first.document.querySelector(".paginator__info")?.textContent?.trim()).toBe("Page 1 of 3");
 
     const last = await renderPaginator({ currentPage: 3, totalPages: 3, basePath: "/en/books", lang: "en" });
 
     expect(last.document.querySelector(".paginator__button--prev")?.getAttribute("href")).toBe("/en/books/page/2/");
-    expect(last.document.querySelector(".paginator__button--next")).toBeNull();
+    const disabledNext = last.document.querySelector(".paginator__button--next");
+    expect(disabledNext?.tagName).toBe("SPAN");
+    expect(disabledNext?.getAttribute("aria-disabled")).toBe("true");
+    expect(disabledNext?.hasAttribute("href")).toBe(false);
     expect(last.document.querySelector(".paginator__info")?.textContent?.trim()).toBe("Page 3 of 3");
   });
 

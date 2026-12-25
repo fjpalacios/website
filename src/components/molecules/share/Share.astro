@@ -1,0 +1,35 @@
+---
+import { getDefaultLanguageCode, type LanguageKey } from "@/config/languages";
+import shareEn from "@/content/static/share/en";
+import shareEs from "@/content/static/share/es";
+import { t } from "@/locales";
+import { buildShareMessage } from "@/utils/share";
+
+import "./share.css";
+
+interface Props {
+  title: string;
+  url: string;
+  lang: LanguageKey;
+  twitterUsername: string;
+}
+
+const { title, url, lang, twitterUsername } = Astro.props;
+
+const shareContentMap: Record<LanguageKey, string> = {
+  es: shareEs,
+  en: shareEn,
+};
+const shareContent = shareContentMap[lang] ?? shareContentMap[getDefaultLanguageCode()];
+const message = buildShareMessage(shareContent, title, url, twitterUsername);
+---
+
+<section class="share" data-pagefind-ignore>
+  <h2 class="share__title">
+    <span class="share__marker" aria-hidden="true">
+      ##
+    </span>
+    {t(lang, "share.title")}
+  </h2>
+  <div class="share__body" set:html={message} />
+</section>
