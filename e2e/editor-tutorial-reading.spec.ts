@@ -39,7 +39,7 @@ for (const lesson of lessons) {
     await expect(shell).toBeVisible();
     await expect(article).toBeVisible();
     await expect(article.locator("h1")).toHaveCount(1);
-    await expect(article.locator("h1")).toHaveText(lesson.title);
+    await expect(article.locator("h1")).toHaveText(`# ${lesson.title}`);
     await expect(shell.locator(".editor-toolbar__tabs .editor-toolbar__tab[aria-current='page']")).toContainText(
       lesson.route.startsWith("/es/") ? "tutoriales.md" : "tutorials.md",
     );
@@ -886,7 +886,7 @@ test("course navigation respects localized first and last lesson bounds", async 
 test("lessons without course order have no course navigation", async ({ page }) => {
   await page.goto("/es/tutoriales/como-instalar-subsistema-linux-windows-10/");
   await expect(page.locator("[data-editor-tutorial-reading] h1")).toHaveText(
-    "Cómo instalar el subsistema de Linux en Windows 10",
+    "# Cómo instalar el subsistema de Linux en Windows 10",
   );
   await expect(page.locator("[data-tutorial-course], [data-tutorial-course-name]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-order], [data-tutorial-order-metadata]")).toHaveCount(0);
@@ -918,7 +918,7 @@ test("no-JavaScript lesson links remain native and render the real reading page"
     await expect(page).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/?$/);
     await expect(page.locator('.editor-shell[data-editor-route="tutorials"]')).toBeVisible();
     await expect(page.locator("[data-editor-tutorial-reading] h1")).toHaveText(
-      "El event loop: el modelo mental que lo cambia todo",
+      "# El event loop: el modelo mental que lo cambia todo",
     );
     await expect(page.locator("[data-tutorial-outline], .editor-tutorial-outline")).toHaveCount(0);
     await expect(page.locator("[data-tutorial-back-to-index]")).toHaveCount(0);
@@ -933,10 +933,17 @@ test("tutorial H1 uses the same decorative marker as Markdown H2", async ({ page
   await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
   const h1 = page.locator("[data-editor-tutorial-reading] h1");
   const marker = await h1.evaluate((heading) => {
-    const style = getComputedStyle(heading, "::before");
-    return { content: style.content, color: style.color, fontSize: style.fontSize };
+    const span = heading.querySelector<HTMLElement>(".heading__marker");
+    const style = span ? getComputedStyle(span) : null;
+    return {
+      content: span?.textContent?.trim(),
+      color: style?.color,
+      fontSize: style?.fontSize,
+      ignored: span?.hasAttribute("data-pagefind-ignore"),
+    };
   });
-  expect(marker.content).toBe('"# " / ""');
+  expect(marker.content).toBe("#");
+  expect(marker.ignored).toBe(true);
   await expect(page.getByRole("heading", { level: 1, name: lessons[0]!.title })).toBeVisible();
   expect(marker.color).toBe("rgb(239, 187, 53)");
   const headingMetrics = await h1.evaluate((heading) => {
@@ -1243,7 +1250,7 @@ test("modified tutorial links keep their native destination", async ({ page }) =
   const popup = await popupPromise;
   await expect(popup).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/?$/);
   await expect(popup.locator("[data-editor-tutorial-reading] h1")).toHaveText(
-    "El event loop: el modelo mental que lo cambia todo",
+    "# El event loop: el modelo mental que lo cambia todo",
   );
   await expect(page).toHaveURL(/\/es\/tutoriales\/$/);
 });
@@ -1254,7 +1261,7 @@ test("tutorial reading links use native history between the list and course neig
   await expect(lessonLink).toHaveAttribute("href", "/es/tutoriales/el-event-loop-el-modelo-mental");
   await lessonLink.click();
   await expect(page.locator("[data-editor-tutorial-reading] h1")).toHaveText(
-    "El event loop: el modelo mental que lo cambia todo",
+    "# El event loop: el modelo mental que lo cambia todo",
   );
   const nextLesson = page.locator("[data-tutorial-navigation] a").filter({ hasText: "Callbacks y promesas" });
   await expect(nextLesson).toHaveAttribute("href", "/es/tutoriales/callbacks-y-promesas");
@@ -1263,7 +1270,7 @@ test("tutorial reading links use native history between the list and course neig
   await page.goBack();
   await expect(page).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/?$/);
   await expect(page.locator("[data-editor-tutorial-reading] h1")).toHaveText(
-    "El event loop: el modelo mental que lo cambia todo",
+    "# El event loop: el modelo mental que lo cambia todo",
   );
   await page.goBack();
   await expect(page).toHaveURL(/\/es\/tutoriales\/$/);

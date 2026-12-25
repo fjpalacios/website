@@ -11,17 +11,6 @@
     line-height: var(--leading-relaxed);
   }
 
-  .share__title {
-    margin-block: 0 var(--space-10);
-    font-size: var(--text-16);
-    line-height: var(--leading-normal);
-  }
-
-  .share__marker {
-    color: var(--editor-accent);
-    font-size: 68%;
-  }
-
   .share__body {
     overflow-wrap: anywhere;
   }

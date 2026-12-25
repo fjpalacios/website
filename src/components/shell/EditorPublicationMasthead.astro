@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
 import { t } from "@locales";
 import { formatPublicationDate } from "@utils/publicationDates";
@@ -27,8 +28,11 @@ const { title, excerpt, date, lang, readingTime, indexUrl } = Astro.props;
     ariaLabel={t(lang, "editorPublications.breadcrumbLabel")}
     pagefindIgnore
   />
+  <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+    {title}
+  </span>
   <div class="editor-publication-masthead__title-measure">
-    <h1 data-pagefind-meta="title">{title}</h1>
+    <Heading level={1}>{title}</Heading>
   </div>
   {excerpt?.trim() && (
     <p class="editor-publication-masthead__excerpt" data-pagefind-ignore>

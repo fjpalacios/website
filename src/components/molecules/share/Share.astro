@@ -1,4 +1,6 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
+
 import { getDefaultLanguageCode, type LanguageKey } from "@/config/languages";
 import shareEn from "@/content/static/share/en";
 import shareEs from "@/content/static/share/es";
@@ -25,11 +27,6 @@ const message = buildShareMessage(shareContent, title, url, twitterUsername);
 ---
 
 <section class="share" data-pagefind-ignore>
-  <h2 class="share__title">
-    <span class="share__marker" aria-hidden="true">
-      ##
-    </span>
-    {t(lang, "share.title")}
-  </h2>
+  <Heading level={2}>{t(lang, "share.title")}</Heading>
   <div class="share__body" set:html={message} />
 </section>

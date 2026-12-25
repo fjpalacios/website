@@ -960,6 +960,53 @@ test.describe("Editor book detail", () => {
     }
   });
 
+  test("aligns separators, text column and Colabora on one measure in every detail type", async ({ page }) => {
+    const details = [
+      {
+        path: "/es/libros/harry-potter-y-la-orden-del-fenix-de-j-k-rowling/",
+        column: ".editor-book__prose",
+        separators: [".editor-book__masthead", ".editor-book__author", ".editor-book__metadata", ".share"],
+      },
+      {
+        path: "/es/publicaciones/libros-leidos-durante-2017/",
+        column: ".editor-publication-article__body",
+        separators: [".editor-publication-masthead__date-row", ".editor-publication-article__categories", ".share"],
+      },
+      {
+        path: "/es/tutoriales/alias-utiles-oh-my-zsh-git/",
+        column: ".editor-tutorial-reading__body",
+        separators: [".editor-tutorial-masthead__metadata", ".editor-book__metadata", ".share"],
+      },
+    ];
+
+    for (const detail of details) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(detail.path);
+      await page.evaluate(() => document.fonts.ready);
+
+      // The page title carries the Heading atom marker, hidden from
+      // assistive tech and from the search index.
+      const marker = page.locator("h1 .heading__marker");
+      await expect(marker).toHaveText("#");
+      await expect(marker).toHaveAttribute("aria-hidden", "true");
+      await expect(marker).toHaveAttribute("data-pagefind-ignore", "");
+      await expect(page.locator(".share h2")).toHaveText(/## Colabora/);
+
+      const widths = await page.evaluate(
+        ({ column, separators }) => {
+          const widthOf = (selector: string) =>
+            document.querySelector<HTMLElement>(selector)?.getBoundingClientRect().width ?? null;
+          return { column: widthOf(column), separators: separators.map(widthOf) };
+        },
+        { column: detail.column, separators: detail.separators },
+      );
+      expect(widths.column, detail.path).not.toBeNull();
+      for (const separatorWidth of widths.separators) {
+        expect(separatorWidth, detail.path).toBeCloseTo(widths.column!, 0);
+      }
+    }
+  });
+
   test("keeps the book route and landmark usable without JavaScript", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

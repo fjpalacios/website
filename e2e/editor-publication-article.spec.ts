@@ -121,21 +121,22 @@ test("article H1 marker and line measure match the Tutoriales reading title", as
 
     await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
     const articleHeading = page.locator(".editor-publication-masthead h1");
-    await expect(articleHeading).toHaveText("Historia de la informática (I)");
-    await expect(articleHeading).toHaveAttribute("data-pagefind-meta", "title");
+    await expect(articleHeading).toHaveText("# Historia de la informática (I)");
+    await expect(page.locator('[data-pagefind-meta="title"]')).toHaveText("Historia de la informática (I)");
     const articleMetrics = await articleHeading.evaluate((heading) => ({
       width: heading.getBoundingClientRect().width,
-      marker: getComputedStyle(heading, "::before").content,
-      accessibleName: heading.textContent?.trim(),
+      marker: heading.querySelector(".heading__marker")?.textContent?.trim(),
+      markerIgnored: heading.querySelector(".heading__marker")?.hasAttribute("data-pagefind-ignore"),
     }));
     expect(articleMetrics.width).toBeCloseTo(tutorialWidth, 0);
-    expect(articleMetrics.marker).toBe('"# " / ""');
-    expect(articleMetrics.accessibleName).toBe("Historia de la informática (I)");
+    expect(articleMetrics.marker).toBe("#");
+    expect(articleMetrics.markerIgnored).toBe(true);
+    await expect(page.getByRole("heading", { level: 1, name: "Historia de la informática (I)" })).toBeVisible();
     if (captures) await page.screenshot({ path: `${captures}/article-h1-${width}-dark.png` });
   }
 });
 
-test("article prose measure is 92ch only at the desktop breakpoint", async ({ page }) => {
+test("article prose measure is 84ch at every breakpoint", async ({ page }) => {
   for (const width of [320, 991, 992, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
@@ -143,7 +144,7 @@ test("article prose measure is 92ch only at the desktop breakpoint", async ({ pa
     const metrics = await body.evaluate((element) => {
       const style = getComputedStyle(element);
       const probe = document.createElement("span");
-      probe.style.cssText = `position:absolute;visibility:hidden;font:${style.font};inline-size:${innerWidth >= 992 ? "92ch" : "84ch"}`;
+      probe.style.cssText = `position:absolute;visibility:hidden;font:${style.font};inline-size:84ch`;
       document.body.append(probe);
       const expected = probe.getBoundingClientRect().width;
       probe.remove();
@@ -475,7 +476,7 @@ for (const [route, title, translatedRoute] of [
         .evaluate((shell) => shell.matches(".editor-shell:has([data-editor-publication-article])")),
     ).toBe(true);
     await expect(article.locator("h1")).toHaveCount(1);
-    await expect(article.locator("h1")).toHaveText(title);
+    await expect(article.locator("h1")).toHaveText(`# ${title}`);
     await expect(article.locator("time")).toHaveAttribute("datetime", /^2017-10-18T/);
     await expect(article.locator(".editor-publication-masthead__banner")).toHaveCount(0);
     await expect(article.locator(".editor-publication-masthead time")).toHaveAttribute("datetime", /^2017-10-18T/);
@@ -559,12 +560,12 @@ for (const [route, title, translatedRoute] of [
       const categoryHeading = element.querySelector<HTMLElement>(".editor-publication-article__categories h2")!;
       const share = element.querySelector<HTMLElement>(".share")!;
       const shareHeading = share.querySelector<HTMLElement>("h2")!;
-      const shareTitle = share.querySelector<HTMLElement>(".share__title")!;
+      const shareTitle = shareHeading;
       const shareTitleStyle = getComputedStyle(shareTitle);
       return {
         categoryMarker: getComputedStyle(categoryHeading, "::before").content,
         categoryRule: getComputedStyle(categoryHeading.parentElement!).borderBlockStartWidth,
-        shareMarker: shareHeading.querySelector(".share__marker")?.textContent?.trim(),
+        shareMarker: shareHeading.querySelector(".heading__marker")?.textContent?.trim(),
         shareHeadingDisplay: getComputedStyle(shareHeading).display,
         shareRule: getComputedStyle(share).borderBlockStartWidth,
         shareTitleTransform: shareTitleStyle.textTransform,
@@ -783,7 +784,7 @@ test("article pane scroll survives Back and Forward through toolbar and full-pag
   await expect.poll(pathname).toBe("/es/publicaciones");
   await page.goBack();
   await expect.poll(pathname).toBe("/es/publicaciones/historia-de-la-informatica-1");
-  await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("Historia de la informática (I)");
+  await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("# Historia de la informática (I)");
   await expect.poll(() => buffer.evaluate((pane) => pane.scrollTop)).toBe(articleScroll);
   await page.goForward();
   await expect.poll(pathname).toBe("/es/publicaciones");
@@ -795,7 +796,7 @@ test("article pane scroll survives Back and Forward through toolbar and full-pag
   await expect(page.locator(".cv__page")).toBeVisible();
   await page.goBack();
   await expect.poll(pathname).toBe("/es/publicaciones/historia-de-la-informatica-1");
-  await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("Historia de la informática (I)");
+  await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("# Historia de la informática (I)");
   await expect.poll(() => buffer.evaluate((pane) => pane.scrollTop)).toBe(articleScroll);
 });
 
@@ -811,7 +812,7 @@ test("an untranslated Spanish post retains the legacy language-switch availabili
   const noScriptPage = await context.newPage();
   await noScriptPage.goto("/es/publicaciones/historia-de-la-informatica-1/");
   await expect(noScriptPage.locator("[data-editor-publication-article] h1")).toHaveText(
-    "Historia de la informática (I)",
+    "# Historia de la informática (I)",
   );
   await expect(noScriptPage.locator(".editor-publication-article__body #en-aquellos-tiempos")).toBeVisible();
   expect(await noScriptPage.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);

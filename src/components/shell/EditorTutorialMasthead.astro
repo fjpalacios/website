@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
 import { t } from "@locales";
 import { formatPublicationDate } from "@utils/publicationDates";
@@ -32,7 +33,10 @@ const lessonLabel =
 />
 
 <header class="editor-tutorial-masthead">
-  <h1 data-pagefind-meta="title">{title}</h1>
+  <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+    {title}
+  </span>
+  <Heading level={1}>{title}</Heading>
   <p class="editor-tutorial-masthead__intro">{intro}</p>
   <div class="editor-tutorial-masthead__metadata">
     <span class="editor-tutorial-masthead__metadata-item">

@@ -22,13 +22,9 @@
   &__masthead {
     display: grid;
     gap: 8px;
+    max-inline-size: 84ch;
     padding-block-end: 22px;
     border-block-end: 1px solid var(--editor-rule);
-
-    h1 {
-      @include editor-reading.page-heading;
-      overflow-wrap: anywhere;
-    }
   }
 
   &__masthead-row {
@@ -163,6 +159,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+    max-inline-size: 84ch;
     margin-block-start: 24px;
   }
 
@@ -268,6 +265,8 @@
 
   &__metadata {
     @include editor-reading.metadata-section;
+
+    max-inline-size: 84ch;
   }
 
   &__metadata-row {
@@ -283,10 +282,6 @@
 
     &__masthead {
       padding-block-end: 18px;
-
-      h1 {
-        @include editor-reading.page-heading;
-      }
     }
 
     &__masthead-row {

@@ -296,6 +296,7 @@ test.describe("Search Functionality", () => {
       await expect(page.locator(".pagefind-ui__result").first()).toBeVisible({ timeout: 10000 });
       const loadMore = page.locator(".pagefind-ui__button");
       await expect(loadMore).toBeVisible();
+      await expect(page.locator(".pagefind-ui__result mark").first()).toBeVisible();
       const chrome = await page.evaluate(() => {
         const pick = (selector: string) => {
           const el = document.querySelector<HTMLElement>(selector)!;
@@ -654,7 +655,7 @@ test.describe("Search Functionality", () => {
     ]) {
       test(`${lang} indexes authored content but excludes editor chrome`, async ({ page }) => {
         await page.goto(route);
-        await expect(page.locator("main h1")).toHaveText(title);
+        await expect(page.locator("main h1")).toHaveText(`# ${title}`);
         await expect(page.locator(".editor-toolbar__tab", { hasText: tab })).toBeVisible();
         const explorerRoot = page.locator(".editor-shell__rail .editor-explorer__root");
         await expect(explorerRoot).toBeVisible();

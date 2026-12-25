@@ -54,7 +54,8 @@ describe("Share", () => {
     const share = document.querySelector("section.share");
     expect(share).not.toBeNull();
     expect(share?.hasAttribute("data-pagefind-ignore")).toBe(true);
-    expect(share?.querySelector("h2.share__title")?.textContent).toContain("##");
+    expect(share?.querySelector("h2 .heading__marker")?.textContent).toContain("##");
+    expect(share?.querySelector("h2")?.textContent).toContain("## Colabora");
     expect(share?.querySelector(".share__body a")?.getAttribute("href")).toContain("x.com");
     expect(document.querySelector(".editor-book__share")).toBeNull();
     expect(document.querySelector(".text-area")).toBeNull();

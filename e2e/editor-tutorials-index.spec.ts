@@ -101,7 +101,7 @@ test("article scroll state survives traversing through the Publications index", 
   await expect(page.locator("[data-editor-publications-index]")).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(articleRoute);
-  await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("Historia de la informática (I)");
+  await expect(page.locator("[data-editor-publication-article] h1")).toHaveText("# Historia de la informática (I)");
 
   const transition = (await page.evaluate(() =>
     JSON.parse(sessionStorage.getItem("tutorial-index-navigation") ?? "{}"),
