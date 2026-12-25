@@ -44,7 +44,7 @@ src/
 │   ├── atoms/           # Atomic Design
 │   ├── molecules/       #   each piece: PascalCase .astro + colocated kebab-case .css
 │   ├── organisms/
-│   ├── blog/ cv/ shell/ # Legacy component groups
+│   ├── blog/ shell/     # Legacy component groups
 │   └── *.astro          # Legacy root components
 ├── templates/           # Page templates (same colocation rule)
 ├── content/             # MDX collections: books, authors, posts, tutorials…
@@ -54,6 +54,7 @@ src/
 ├── pages-templates/     # Legacy page templates
 ├── styles/
 │   ├── tokens.css       # Design tokens (pure CSS) + the @layer order
+│   ├── base.css         # Document base (reset, font, shell document)
 │   ├── components/      # Legacy per-component SCSS (kebab-case, BEM)
 │   ├── design/          # Legacy compile-time Sass values
 │   ├── _mixins.scss
@@ -131,7 +132,21 @@ templates;` is declared once, in `tokens.css`. Every component
   that component, and selects only its own BEM block
   (`block__element--modifier`, flat; nesting only for states).
   Templates follow the same rule. Scoped `<style>` is not the general
-  pattern: MDX slots and Pagefind do not inherit Astro scope.
+  pattern: MDX slots and Pagefind do not inherit Astro scope. The one
+  exception is `organisms/search-modal/search-modal.css`: Pagefind
+  renders its own DOM with an unlayered stylesheet, so that file may
+  select `pagefind-ui*` classes and carry counted `!important`
+  declarations, capped in the architecture tests. Cross-organism
+  state uses data hooks (`data-editor-shell`, `data-cv`,
+  `data-buffer-frame`), never another block's classes.
+- **Editor dialogs**: search and shortcut help share the
+  `molecules/editor-dialog` frame (header, ghost close, scrollbar)
+  and the `Button` variants (primary/secondary/ghost). Pagefind
+  assets load on first search open, never on page load; in dev the
+  server checks `public/pagefind` first, so a missing index shows
+  the unavailable message instead of 404s. Decorative `#`/`##`
+  heading markers carry `data-pagefind-ignore` so they never enter
+  result titles.
 - **Guardrails**: `bun run lint:css` (Stylelint, component CSS) plus
   `src/__tests__/architecture/architecture.test.ts` (reachability,
   undefined tokens, cross-component CSS imports, layer order, legacy
