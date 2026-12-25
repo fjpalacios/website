@@ -353,7 +353,9 @@
     "authors": "Busca cualquier cosa...",
     "manyResults": "{{count}} resultados",
     "oneResult": "{{count}} resultado",
-    "searching": "Buscando..."
+    "searching": "Buscando...",
+    "unavailable": "La búsqueda no está disponible ahora mismo. Inténtalo de nuevo en unos minutos.",
+    "unavailableDev": "La búsqueda no está disponible en local: el índice de Pagefind falta o está desactualizado. Genera el índice con «bun run build» y reinicia el servidor de desarrollo."
   },
   "paginator": {
     "prev": "« Anterior",

@@ -14,7 +14,7 @@ export const TIMINGS = {
    * a smooth user experience. The 300ms value is based on the
    * common perception threshold for "instant" interactions.
    *
-   * Used in: src/components/Search.astro
+   * Used in: src/components/organisms/search-modal/SearchModal.astro
    *
    * @example
    * ```typescript

@@ -1,0 +1,271 @@
+@layer organisms {
+  /* Pagefind renders its own DOM and loads an unlayered stylesheet, so
+     declarations that must beat it are forced and counted by the
+     architecture tests. Everything else stays layered. The frame,
+     header and close come from the editor-dialog molecule; this file
+     places the dialog and skins Pagefind's results as editor rows:
+     accent number rail, bold title, muted excerpt, accent match. */
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-20);
+    overflow-y: auto;
+  }
+
+  .search-modal[aria-hidden="false"] {
+    display: flex;
+  }
+
+  .search-modal__backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--editor-backdrop);
+  }
+
+  .search-modal__content {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    inline-size: min(var(--measure-search), calc(100vw - var(--space-40)));
+    max-block-size: calc(100dvh - var(--space-40));
+    overflow: hidden;
+    transform: translate(-50%, -50%);
+    animation: search-modal-slide-up var(--motion-slow) var(--ease-out);
+  }
+
+  @keyframes search-modal-slide-up {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + var(--space-16)));
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  .search-modal__container {
+    min-block-size: 0;
+    overflow-y: auto;
+    color: var(--editor-foreground);
+    scrollbar-width: thin;
+    scrollbar-color: var(--editor-accent) var(--editor-surface);
+  }
+
+  .search-modal__unavailable {
+    margin: 0;
+    color: var(--editor-muted);
+  }
+
+  .search-modal__container::-webkit-scrollbar {
+    inline-size: var(--space-8);
+  }
+
+  .search-modal__container::-webkit-scrollbar-track {
+    background: var(--editor-surface);
+  }
+
+  .search-modal__container::-webkit-scrollbar-thumb {
+    background: var(--editor-accent);
+  }
+
+  .search-modal .pagefind-ui {
+    --pagefind-ui-primary: var(--editor-accent) !important;
+    --pagefind-ui-text: var(--editor-foreground) !important;
+    --pagefind-ui-background: var(--editor-surface) !important;
+    --pagefind-ui-border: var(--editor-rule) !important;
+    --pagefind-ui-font: var(--editor-font) !important;
+    --pagefind-ui-border-width: var(--border-width) !important;
+    --pagefind-ui-border-radius: var(--radius-none) !important;
+
+    font-family: var(--editor-font);
+  }
+
+  .search-modal .pagefind-ui__form {
+    position: relative;
+  }
+
+  .search-modal .pagefind-ui__form::before {
+    left: var(--space-12) !important;
+    background-color: var(--editor-muted) !important;
+  }
+
+  .search-modal .pagefind-ui__search-input {
+    inline-size: 100%;
+    min-block-size: var(--space-48);
+    padding: var(--space-12) calc(var(--space-52) + var(--space-16)) var(--space-12) var(--space-42) !important;
+    border: var(--border-width) solid var(--editor-rule) !important;
+    border-radius: var(--radius-none);
+    background: var(--editor-canvas) !important;
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    font-size: var(--text-16) !important;
+    line-height: var(--leading-normal);
+  }
+
+  :where(.search-modal) .pagefind-ui__search-input:focus {
+    border-color: transparent !important;
+    outline: var(--border-width-strong) solid var(--editor-focus) !important;
+    outline-offset: calc(var(--focus-offset) * -1) !important;
+    box-shadow: none;
+  }
+
+  .search-modal .pagefind-ui__search-input::placeholder {
+    color: var(--editor-muted) !important;
+    opacity: 1 !important;
+  }
+
+  /* Ghost button, like the dialog close: no fill until hover. */
+  .search-modal .pagefind-ui__search-clear {
+    display: grid;
+    min-inline-size: var(--target-min);
+    block-size: var(--target-min) !important;
+    min-block-size: var(--target-min);
+    place-items: center;
+    padding-inline: var(--space-8) !important;
+    border-radius: var(--radius-none);
+    background: transparent !important;
+    color: var(--editor-muted) !important;
+    font-family: var(--editor-font);
+    font-size: var(--text-12) !important;
+  }
+
+  :where(.search-modal) .pagefind-ui__search-clear:hover {
+    background: var(--editor-tint) !important;
+    color: var(--editor-foreground) !important;
+  }
+
+  :where(.search-modal) .pagefind-ui__search-clear:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus) !important;
+    outline-offset: calc(var(--focus-offset) * -1) !important;
+  }
+
+  .search-modal .pagefind-ui__results-area {
+    margin-block-start: var(--space-12) !important;
+  }
+
+  .search-modal .pagefind-ui__message,
+  .search-modal .pagefind-ui__results-count {
+    padding-block: var(--space-8) !important;
+    color: var(--editor-muted) !important;
+    font-family: var(--editor-font);
+    font-size: var(--text-12) !important;
+  }
+
+  .search-modal .pagefind-ui__results {
+    counter-reset: search-result !important;
+    padding-block-start: 0;
+  }
+
+  .search-modal .pagefind-ui__result {
+    counter-increment: search-result !important;
+    margin: 0;
+    padding: var(--space-12) 0 !important;
+    overflow: visible;
+    border: 0 !important;
+    border-block-end: var(--border-width) solid var(--editor-rule) !important;
+    border-radius: var(--radius-none);
+    background: transparent;
+    box-shadow: none;
+    column-gap: var(--space-12) !important;
+    transition: background-color var(--motion-search) var(--ease-standard);
+  }
+
+  /* The rail is the shared row token, so every result's text starts
+     at the same x whatever its number. */
+  .search-modal .pagefind-ui__result::before {
+    flex: 0 0 var(--row-rail-desktop);
+    padding-block-start: var(--space-2);
+    color: var(--editor-accent);
+    font-size: var(--text-11);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-relaxed);
+    content: counter(search-result, decimal-leading-zero);
+  }
+
+  :where(.search-modal) .pagefind-ui__result:hover {
+    background: var(--editor-tint) !important;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .search-modal .pagefind-ui__result-inner {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-block-start: 0 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .search-modal .pagefind-ui__result-title {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    font-size: var(--text-14) !important;
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .search-modal .pagefind-ui__result-link {
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+  }
+
+  :where(.search-modal) .pagefind-ui__result-link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus) !important;
+    outline-offset: var(--focus-offset);
+  }
+
+  .search-modal .pagefind-ui__result-excerpt {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--editor-muted) !important;
+    font-family: var(--editor-font);
+    font-size: var(--text-13) !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* Match highlight reads like the editor's search highlight: accent
+     fill, contrast text, in both themes. */
+  .search-modal mark {
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-none);
+    background: var(--editor-accent) !important;
+    color: var(--editor-accent-contrast) !important;
+    font-weight: var(--weight-bold);
+  }
+
+  /* Primary button, full width: Pagefind owns the element, so the
+     atom's primary treatment is restated here. */
+  .search-modal .pagefind-ui__button {
+    block-size: var(--target-min) !important;
+    min-block-size: var(--target-min);
+    margin-block-start: var(--space-16) !important;
+    padding-inline: var(--space-12) !important;
+    border: var(--border-width) solid var(--editor-accent) !important;
+    border-radius: var(--radius-none);
+    background: var(--editor-accent) !important;
+    color: var(--editor-accent-contrast) !important;
+    font-family: var(--editor-font);
+    font-size: var(--text-14) !important;
+    font-weight: var(--weight-bold) !important;
+  }
+
+  :where(.search-modal) .pagefind-ui__button:hover {
+    background: var(--editor-tint) !important;
+    color: var(--editor-accent) !important;
+  }
+
+  :where(.search-modal) .pagefind-ui__button:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus) !important;
+    outline-offset: var(--focus-offset) !important;
+  }
+}

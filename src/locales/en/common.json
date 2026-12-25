@@ -353,7 +353,9 @@
     "authors": "Search anything...",
     "manyResults": "{{count}} results",
     "oneResult": "{{count}} result",
-    "searching": "Searching..."
+    "searching": "Searching...",
+    "unavailable": "Search is not available right now. Please try again in a few minutes.",
+    "unavailableDev": "Search is not available locally: the Pagefind index is missing or stale. Generate the index with \"bun run build\" and restart the dev server."
   },
   "paginator": {
     "prev": "« Previous",

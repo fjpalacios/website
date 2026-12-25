@@ -1,0 +1,471 @@
+---
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import EditorDialog from "@components/molecules/editor-dialog/EditorDialog.astro";
+import { t } from "@locales";
+
+import { getDefaultLanguageCode, type LanguageKey } from "@/config/languages";
+import { TIMINGS } from "@/config/timings";
+import "./search-modal.css";
+
+/**
+ * Search component using Pagefind
+ * Provides instant search with language filtering
+ */
+interface Props {
+  lang: LanguageKey;
+}
+
+const { lang } = Astro.props;
+
+// Prepare translations for inline script
+const searchTranslations = {
+  modalTitle: t(lang, "search.modalTitle"),
+  closeButton: t(lang, "search.closeButton"),
+  placeholder: t(lang, "search.placeholder"),
+  clear: t(lang, "search.clearButton"),
+  loadMore: t(lang, "search.loadMore"),
+  searchLabel: t(lang, "search.label"),
+  filters: t(lang, "search.filters"),
+  noResults: t(lang, "search.noResults"),
+  manyResults: t(lang, "search.manyResults"),
+  oneResult: t(lang, "search.oneResult"),
+  searching: t(lang, "search.searching"),
+  unavailable: t(lang, "search.unavailable"),
+  unavailableDev: t(lang, "search.unavailableDev"),
+};
+
+// Pagefind-specific translations not in common.json
+const pagefindTranslations: Record<LanguageKey, { altSearch: string; searchSuggestion: string }> = {
+  es: {
+    altSearch: "No se encontraron resultados para [SEARCH_TERM]. Mostrando resultados para [DIFFERENT_TERM]",
+    searchSuggestion: "No se encontraron resultados para [SEARCH_TERM]. Intenta una de las siguientes búsquedas:",
+  },
+  en: {
+    altSearch: "No results for [SEARCH_TERM]. Showing results for [DIFFERENT_TERM] instead",
+    searchSuggestion: "No results for [SEARCH_TERM]. Try one of the following searches:",
+  },
+};
+
+const pagefindLabels = pagefindTranslations[lang] ?? pagefindTranslations[getDefaultLanguageCode()];
+
+/**
+ * A dev server without a previous build has no public/pagefind index.
+ * Checking on the server keeps the browser from requesting missing
+ * Pagefind assets on every page load; production generates the index
+ * into dist after the Astro build, so there availability is checked
+ * when the search opens instead.
+ */
+function devPagefindIndexExists(): boolean {
+  try {
+    const pagefindDir = join(process.cwd(), "public", "pagefind");
+    const entry = JSON.parse(readFileSync(join(pagefindDir, "pagefind-entry.json"), "utf8")) as {
+      languages?: Record<string, { hash?: string }>;
+    };
+    const hash = entry.languages?.[lang]?.hash ?? entry.languages?.[getDefaultLanguageCode()]?.hash;
+    return Boolean(
+      hash &&
+      existsSync(join(pagefindDir, `pagefind.${hash}.pf_meta`)) &&
+      existsSync(join(pagefindDir, "pagefind-ui.css")) &&
+      existsSync(join(pagefindDir, "pagefind-ui.js")),
+    );
+  } catch {
+    return false;
+  }
+}
+
+const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
+---
+
+<!-- Search Modal -->
+<div class="search-modal" id="searchModal" aria-hidden="true">
+  <div class="search-modal__backdrop"></div>
+  <EditorDialog
+    title={searchTranslations.modalTitle}
+    titleId="search-title"
+    closeLabel={searchTranslations.closeButton}
+    className="search-modal__content"
+    closeClassName="search-modal__close"
+    attributes={{ role: "dialog", "aria-modal": "true", "aria-labelledby": "search-title" }}
+  >
+    <div class="search-modal__container" id="search"></div>
+  </EditorDialog>
+</div>
+
+<!-- Inject config variables and translations -->
+<script
+  is:inline
+  set:html={`window.__SEARCH_CONFIG__ = ${JSON.stringify({
+    searchInputFocusDelay: TIMINGS.SEARCH_INPUT_FOCUS_MS,
+    translations: searchTranslations,
+    pagefindLabels: pagefindLabels,
+    lang,
+    defaultLang: getDefaultLanguageCode(),
+    indexAvailable,
+  })};`}
+></script>
+<!-- Main search modal script -->
+<script>
+  // This script runs on every page load (including view transitions)
+  interface PagefindUIInstance {
+    new (options: { element: string; bundlePath?: string }): unknown;
+  }
+
+  interface SearchConfig {
+    searchInputFocusDelay?: number;
+    translations?: Record<string, string>;
+    pagefindLabels?: Record<string, string>;
+    lang?: string;
+    defaultLang?: string;
+    indexAvailable?: boolean;
+  }
+
+  interface PagefindEntry {
+    languages?: Record<string, { hash?: string }>;
+  }
+
+  declare const window: Window & {
+    __SEARCH_CONFIG__?: SearchConfig;
+    PagefindUI?: PagefindUIInstance;
+    __PAGEFIND_INITIALIZED__?: boolean;
+    __PAGEFIND_CSS_LOADED__?: boolean;
+    __pagefindUI?: unknown;
+  };
+
+  (function () {
+    const config = window.__SEARCH_CONFIG__ || {};
+    const searchInputFocusDelay = config.searchInputFocusDelay || 300;
+    const translations = config.translations || {};
+    const pagefindLabels = config.pagefindLabels || {};
+
+    // Ensure Pagefind CSS is loaded (global state)
+    function ensurePagefindCSS() {
+      if (window.__PAGEFIND_CSS_LOADED__) return;
+
+      const existingLink = document.querySelector('link[href*="pagefind-ui.css"]');
+      if (existingLink) {
+        window.__PAGEFIND_CSS_LOADED__ = true;
+        return;
+      }
+
+      // If CSS link doesn't exist or failed to load, add it
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "/pagefind/pagefind-ui.css";
+      link.onload = () => {
+        window.__PAGEFIND_CSS_LOADED__ = true;
+      };
+      document.head.appendChild(link);
+    }
+
+    // Load Pagefind JS dynamically
+    async function loadPagefindJS() {
+      if (window.PagefindUI) return; // Already loaded
+
+      return new Promise<void>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "/pagefind/pagefind-ui.js";
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Failed to load Pagefind JS"));
+        document.head.appendChild(script);
+      });
+    }
+
+    function showUnavailable(searchContainer: HTMLElement) {
+      const message = document.createElement("p");
+      message.className = "search-modal__unavailable";
+      message.setAttribute("role", "alert");
+      message.textContent =
+        (import.meta.env.DEV ? translations.unavailableDev : translations.unavailable) ||
+        "Search is not available right now.";
+      searchContainer.replaceChildren(message);
+    }
+
+    // A dev server started before the last build serves the entry file
+    // naming a hashed meta file it does not know yet, and Pagefind then
+    // searches forever instead of failing. Checking the pair up front
+    // turns that silent hang into a message the reader can act on.
+    async function indexIsReachable(): Promise<boolean> {
+      try {
+        const entryResponse = await fetch("/pagefind/pagefind-entry.json", { cache: "no-store" });
+        if (!entryResponse.ok) return false;
+        const entry = (await entryResponse.json()) as PagefindEntry;
+        const languages = entry.languages || {};
+        const hash = languages[config.lang || ""]?.hash || languages[config.defaultLang || ""]?.hash;
+        if (!hash) return false;
+        const metaResponse = await fetch(`/pagefind/pagefind.${hash}.pf_meta`, { cache: "no-store" });
+        return metaResponse.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    async function initializePagefind() {
+      // Use global state to prevent multiple initializations
+      if (window.__PAGEFIND_INITIALIZED__) return;
+      if (window.__pagefindUI) return; // Already initialized
+
+      const searchContainer = document.getElementById("search");
+      if (!searchContainer) return;
+
+      // Clear container to avoid duplicates
+      searchContainer.innerHTML = "";
+
+      if (config.indexAvailable === false) {
+        showUnavailable(searchContainer);
+        return;
+      }
+
+      if (!(await indexIsReachable())) {
+        showUnavailable(searchContainer);
+        return;
+      }
+
+      // Ensure CSS is loaded
+      ensurePagefindCSS();
+
+      // Load Pagefind JS if not already loaded
+      try {
+        await loadPagefindJS();
+      } catch (error) {
+        if (import.meta.env.DEV) {
+          console.error("Failed to load Pagefind JS:", error);
+        }
+        showUnavailable(searchContainer);
+        return;
+      }
+
+      if (!window.PagefindUI) {
+        showUnavailable(searchContainer);
+        return;
+      }
+
+      try {
+        window.__pagefindUI = new window.PagefindUI({
+          element: "#search",
+          showSubResults: false, // Disable sub-results to avoid duplicates
+          showImages: false,
+          excerptLength: 15,
+          translations: {
+            placeholder: translations.placeholder || "Search...",
+            clear_search: translations.clear || "Clear",
+            load_more: translations.loadMore || "Load more",
+            search_label: translations.searchLabel || "Search",
+            filters_label: translations.filters || "Filters",
+            zero_results: `${translations.noResults || "No results for"} [SEARCH_TERM]`,
+            many_results: translations.manyResults
+              ? translations.manyResults.replace("{{count}}", "[COUNT]")
+              : "[COUNT] results",
+            one_result: translations.oneResult
+              ? translations.oneResult.replace("{{count}}", "[COUNT]")
+              : "[COUNT] result",
+            alt_search: pagefindLabels.altSearch,
+            search_suggestion: pagefindLabels.searchSuggestion,
+            searching: translations.searching || "Searching...",
+          },
+        });
+
+        // Mark as initialized
+        window.__PAGEFIND_INITIALIZED__ = true;
+
+        // Assets load on open, so the input may appear after the
+        // open-focus delay has already landed on the close button.
+        const modal = document.getElementById("searchModal");
+        if (modal?.getAttribute("aria-hidden") === "false") {
+          modal.querySelector<HTMLInputElement>(".pagefind-ui__search-input")?.focus();
+        }
+      } catch (error) {
+        if (import.meta.env.DEV) {
+          console.error("Error initializing Pagefind:", error);
+        }
+        showUnavailable(searchContainer);
+      }
+    }
+
+    // Focus trap implementation
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let focusTrapHandler: any = null;
+
+    function setupFocusTrap(modal: HTMLElement) {
+      const focusableSelectors =
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+      function getFocusableElements() {
+        const elements = modal.querySelectorAll(focusableSelectors);
+        return Array.from(elements).filter((el) => {
+          const htmlEl = el as HTMLElement;
+          // Ensure element is visible and not a hidden screen reader element
+          const isVisible = htmlEl.offsetWidth > 0 && htmlEl.offsetHeight > 0;
+          const isInsideModal = modal.contains(htmlEl);
+          return isVisible && isInsideModal;
+        });
+      }
+
+      function handleKeyDown(e: KeyboardEvent) {
+        // Only trap Tab key
+        if (e.key !== "Tab") return;
+
+        // Only trap if modal is open
+        if (modal.getAttribute("aria-hidden") === "true") return;
+
+        const focusableElements = getFocusableElements();
+        if (focusableElements.length === 0) return;
+
+        const firstElement = focusableElements[0] as HTMLElement;
+        const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
+        const activeElement = document.activeElement;
+
+        // Shift+Tab on first element: go to last
+        if (e.shiftKey && activeElement === firstElement) {
+          e.preventDefault();
+          lastElement.focus();
+          return;
+        }
+
+        // Tab on last element: go to first
+        if (!e.shiftKey && activeElement === lastElement) {
+          e.preventDefault();
+          firstElement.focus();
+          return;
+        }
+      }
+
+      // Additional focus guard: if focus escapes modal, bring it back
+      function handleFocusIn(e: FocusEvent) {
+        // Only trap if modal is open
+        if (modal.getAttribute("aria-hidden") === "true") return;
+
+        const target = e.target;
+
+        // If focus is outside modal, redirect to first focusable element
+        if (!modal.contains(target as Node)) {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const focusableElements = getFocusableElements();
+          if (focusableElements.length > 0) {
+            (focusableElements[0] as HTMLElement).focus();
+          }
+        }
+      }
+
+      focusTrapHandler = { keydown: handleKeyDown, focusin: handleFocusIn };
+
+      // Add both listeners
+      document.addEventListener("keydown", focusTrapHandler.keydown, true);
+      document.addEventListener("focusin", focusTrapHandler.focusin, true);
+    }
+
+    function removeFocusTrap(_modal: HTMLElement) {
+      if (focusTrapHandler) {
+        document.removeEventListener("keydown", focusTrapHandler.keydown, true);
+        document.removeEventListener("focusin", focusTrapHandler.focusin, true);
+        focusTrapHandler = null;
+      }
+    }
+
+    // Open modal
+    function openSearch() {
+      const modal = document.getElementById("searchModal");
+      if (modal) {
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+
+        // Setup focus trap IMMEDIATELY (before Pagefind initializes)
+        setupFocusTrap(modal);
+
+        // Initialize Pagefind if not already done
+        initializePagefind();
+
+        // Focus search input after a short delay (from TIMINGS.SEARCH_INPUT_FOCUS_MS)
+        setTimeout(function () {
+          const input = modal.querySelector(".pagefind-ui__search-input") as HTMLInputElement;
+          if (input) {
+            input.focus();
+          } else {
+            // If Pagefind hasn't initialized yet, focus close button
+            const closeButton = modal.querySelector(".search-modal__close") as HTMLButtonElement;
+            if (closeButton) {
+              closeButton.focus();
+            }
+          }
+        }, searchInputFocusDelay);
+      }
+    }
+
+    // Close modal
+    function closeSearch() {
+      const modal = document.getElementById("searchModal");
+      if (modal) {
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+
+        // Remove focus trap
+        removeFocusTrap(modal);
+      }
+    }
+
+    // Keyboard shortcut handler (single instance)
+    function handleKeydown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        openSearch();
+      }
+
+      // ESC to close
+      if (e.key === "Escape") {
+        closeSearch();
+      }
+    }
+
+    // Setup event listeners (only once)
+    function setupSearchListeners() {
+      // Remove existing listeners to avoid duplicates
+      document.removeEventListener("keydown", handleKeydown);
+
+      // Add keyboard shortcut
+      document.addEventListener("keydown", handleKeydown);
+
+      // Button click (from menu)
+      const searchButton = document.getElementById("search-toggle");
+      if (searchButton) {
+        // Remove old listener if exists
+        const newSearchButton = searchButton.cloneNode(true) as HTMLElement;
+        searchButton.parentNode?.replaceChild(newSearchButton, searchButton);
+        newSearchButton.addEventListener("click", openSearch);
+      }
+
+      // Close button
+      const closeButton = document.querySelector(".search-modal__close");
+      if (closeButton) {
+        // Remove old listener if exists
+        const newCloseButton = closeButton.cloneNode(true) as HTMLElement;
+        closeButton.parentNode?.replaceChild(newCloseButton, closeButton);
+        newCloseButton.addEventListener("click", closeSearch);
+      }
+
+      // Click backdrop to close
+      const backdrop = document.querySelector(".search-modal__backdrop");
+      if (backdrop) {
+        // Remove old listener if exists
+        const newBackdrop = backdrop.cloneNode(true) as HTMLElement;
+        backdrop.parentNode?.replaceChild(newBackdrop, backdrop);
+        newBackdrop.addEventListener("click", closeSearch);
+      }
+    }
+
+    // Run on initial page load and after view transitions. Pagefind
+    // assets load only when the search opens and the index exists, so
+    // a dev server without an index stays silent on page load.
+    if (document.addEventListener) {
+      document.addEventListener("astro:page-load", setupSearchListeners);
+    }
+
+    // If astro:page-load already fired or not available, run immediately
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+      setTimeout(setupSearchListeners, 1);
+    }
+  })();
+</script>
