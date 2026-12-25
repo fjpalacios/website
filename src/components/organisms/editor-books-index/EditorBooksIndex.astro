@@ -46,7 +46,7 @@ const statsLabel = t(lang, "bookStats.viewStats");
     </nav>
   </header>
 
-  <article data-editor-books-index>
+  <article data-editor-books-index data-editor-books-pathname={Astro.url.pathname}>
     <div class="editor-books-index__list-boundary" data-pagefind-ignore>
       {books.length > 0 ? (
         <>
@@ -89,7 +89,18 @@ const statsLabel = t(lang, "bookStats.viewStats");
     return state && typeof state === "object" ? (state as EditorBooksIndexHistoryState) : {};
   };
 
-  window.addEventListener("pagehide", () => {
+  const getMountedIndex = (): HTMLElement | null => {
+    const index = document.querySelector<HTMLElement>("[data-editor-books-index]");
+    return index?.dataset.editorBooksPathname === location.pathname ? index : null;
+  };
+
+  const saveIndexScroll = (event?: Event): void => {
+    if (event?.type === "astro:before-preparation") {
+      const navigationType = (event as Event & { navigationType?: string }).navigationType;
+      if (navigationType === "traverse") return;
+    }
+
+    if (!getMountedIndex()) return;
     const target = getScrollTarget();
     if (!target) return;
     history.replaceState(
@@ -99,17 +110,25 @@ const statsLabel = t(lang, "bookStats.viewStats");
       },
       "",
     );
-  });
+  };
+
+  window.addEventListener("pagehide", saveIndexScroll);
+  document.addEventListener("astro:before-preparation", saveIndexScroll);
+
+  const restoreIndexScroll = (): void => {
+    const index = getMountedIndex();
+    const saved = getIndexHistoryState().editorBooksIndexScroll;
+    const target = getScrollTarget();
+    if (!index || !target || saved?.pathname !== location.pathname || typeof saved.top !== "number") return;
+    requestAnimationFrame(() => {
+      if (getMountedIndex() === index) target.scrollTop = saved.top;
+    });
+  };
 
   window.addEventListener("pageshow", (event) => {
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     if (!event.persisted && navigation?.type !== "back_forward") return;
-
-    const saved = getIndexHistoryState().editorBooksIndexScroll;
-    const target = getScrollTarget();
-    if (!target || saved?.pathname !== location.pathname || typeof saved.top !== "number") return;
-    requestAnimationFrame(() => {
-      target.scrollTop = saved.top;
-    });
+    restoreIndexScroll();
   });
+  document.addEventListener("astro:page-load", restoreIndexScroll);
 </script>

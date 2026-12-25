@@ -430,8 +430,10 @@ test.describe("editor books index buffer", () => {
     await page.goForward();
     await expect(page).toHaveURL(/\/es\/libros\/harry-potter-y-el-prisionero-de-azkaban/);
     await page.goBack();
+    await expect(page).toHaveURL(secondPagePath);
     await page.goto("/es/libros/pagina/11/");
     await page.locator("[data-book-row] a").first().click();
+    await expect(page.locator(".editor-book h1")).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL("/es/libros/pagina/11/");
     await expect(page.locator(".paginator__page[aria-current='page']")).toHaveText("11");
