@@ -23,8 +23,8 @@
 
 import type { GetStaticPaths } from "astro";
 
+import { getRouteSegment } from "@/config/languages";
 import { CONTENT_TYPE_CONFIGS, TAXONOMY_TYPES } from "@/config/routeConfig";
-import { getRouteSegment } from "@/config/routeSegments";
 import type { ContactItem, LanguageKey } from "@/types/content";
 import { logCacheStats } from "@/utils/cache/buildCache";
 import { getContact } from "@/utils/content/contact";

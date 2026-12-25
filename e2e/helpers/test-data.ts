@@ -5,7 +5,7 @@
  * Imports from actual app config to stay in sync.
  */
 
-import { getLanguageCodes, getUrlSegment, type LanguageConfig, type LanguageKey } from "../../src/config/languages";
+import { getLanguageCodes, getUrlSegment, type LanguageKey, type RouteKey } from "../../src/config/languages";
 import { PAGINATION_CONFIG } from "../../src/config/pagination";
 
 /**
@@ -47,7 +47,7 @@ export type ContentType = keyof typeof PAGINATION;
 /**
  * URL segment keys (for routing)
  */
-export type UrlSegmentKey = keyof LanguageConfig["urlSegments"];
+export type UrlSegmentKey = RouteKey;
 
 /**
  * Get localized URL for a content type

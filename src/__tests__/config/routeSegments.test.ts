@@ -3,14 +3,17 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any -- Test file requires any for testing invalid inputs */
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
-import { ROUTE_SEGMENTS, getRouteSegment, getRouteSegments } from "@/config/routeSegments";
+import { ROUTE_SEGMENTS, getRouteSegment, getRouteSegments, type RouteKey } from "@/config/languages";
 
 describe("routeSegments configuration", () => {
   describe("ROUTE_SEGMENTS constant", () => {
     it("should contain all required content type segments", () => {
-      const requiredKeys = ["books", "tutorials", "posts"];
+      const requiredKeys: RouteKey[] = ["books", "tutorials", "posts"];
       for (const key of requiredKeys) {
         expect(ROUTE_SEGMENTS).toHaveProperty(key);
         expect(ROUTE_SEGMENTS[key]).toHaveProperty("en");
@@ -19,7 +22,15 @@ describe("routeSegments configuration", () => {
     });
 
     it("should contain all required taxonomy segments", () => {
-      const requiredKeys = ["authors", "publishers", "genres", "categories", "series", "challenges", "courses"];
+      const requiredKeys: RouteKey[] = [
+        "authors",
+        "publishers",
+        "genres",
+        "categories",
+        "series",
+        "challenges",
+        "courses",
+      ];
       for (const key of requiredKeys) {
         expect(ROUTE_SEGMENTS).toHaveProperty(key);
         expect(ROUTE_SEGMENTS[key]).toHaveProperty("en");
@@ -28,7 +39,7 @@ describe("routeSegments configuration", () => {
     });
 
     it("should contain all required static page segments", () => {
-      const requiredKeys = ["about", "contact"];
+      const requiredKeys: RouteKey[] = ["about", "contact", "feeds", "shelf", "stats", "privacy", "author", "score"];
       for (const key of requiredKeys) {
         expect(ROUTE_SEGMENTS).toHaveProperty(key);
         expect(ROUTE_SEGMENTS[key]).toHaveProperty("en");
@@ -56,6 +67,12 @@ describe("routeSegments configuration", () => {
       expect(ROUTE_SEGMENTS.about.en).toBe("about");
       expect(ROUTE_SEGMENTS.contact.en).toBe("contact");
       expect(ROUTE_SEGMENTS.page.en).toBe("page");
+      expect(ROUTE_SEGMENTS.shelf.en).toBe("shelf");
+      expect(ROUTE_SEGMENTS.stats.en).toBe("stats");
+      expect(ROUTE_SEGMENTS.privacy.en).toBe("privacy");
+      expect(ROUTE_SEGMENTS.author.en).toBe("author");
+      expect(ROUTE_SEGMENTS.score.en).toBe("score");
+      expect(ROUTE_SEGMENTS.feeds.en).toBe("feeds");
     });
 
     it("should have correct Spanish translations", () => {
@@ -72,6 +89,12 @@ describe("routeSegments configuration", () => {
       expect(ROUTE_SEGMENTS.about.es).toBe("acerca-de");
       expect(ROUTE_SEGMENTS.contact.es).toBe("contacto");
       expect(ROUTE_SEGMENTS.page.es).toBe("pagina");
+      expect(ROUTE_SEGMENTS.shelf.es).toBe("estanteria");
+      expect(ROUTE_SEGMENTS.stats.es).toBe("estadisticas");
+      expect(ROUTE_SEGMENTS.privacy.es).toBe("privacidad");
+      expect(ROUTE_SEGMENTS.author.es).toBe("autor");
+      expect(ROUTE_SEGMENTS.score.es).toBe("score");
+      expect(ROUTE_SEGMENTS.feeds.es).toBe("feeds");
     });
 
     it("should not have empty or null values", () => {
@@ -230,6 +253,16 @@ describe("routeSegments configuration", () => {
       const returnedKeys = Object.keys(segments);
       expect(returnedKeys).toEqual(keys);
     });
+  });
+
+  it("is the only segment table: the locales carry no routes copy", () => {
+    for (const lang of ["es", "en"]) {
+      const locale = JSON.parse(readFileSync(join(process.cwd(), `src/locales/${lang}/common.json`), "utf8")) as Record<
+        string,
+        unknown
+      >;
+      expect(locale).not.toHaveProperty("routes");
+    }
   });
 
   describe("edge cases and consistency", () => {

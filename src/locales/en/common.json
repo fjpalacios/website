@@ -70,24 +70,6 @@
     "courses": "Courses",
     "course": "Course"
   },
-  "routes": {
-    "posts": "posts",
-    "tutorials": "tutorials",
-    "books": "books",
-    "shelf": "shelf",
-    "stats": "stats",
-    "feeds": "feeds",
-    "categories": "categories",
-    "genres": "genres",
-    "publishers": "publishers",
-    "series": "series",
-    "challenges": "challenges",
-    "authors": "authors",
-    "author": "author",
-    "courses": "courses",
-    "about": "about",
-    "privacy": "privacy"
-  },
   "about": {
     "me": "About me",
     "internet": "Internet"

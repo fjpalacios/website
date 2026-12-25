@@ -6,8 +6,9 @@
  */
 import TaxonomyRow from "@components/molecules/taxonomy-row/TaxonomyRow.astro";
 import "./taxonomy-list-grouped.css";
-import { t } from "@locales";
 import type { CollectionEntry } from "astro:content";
+
+import { getUrlSegment, type LanguageKey, type RouteKey } from "@/config/languages";
 
 interface Props {
   items: Array<{
@@ -15,8 +16,8 @@ interface Props {
     count: number;
   }>;
   title: string;
-  lang: string;
-  routeKey: string;
+  lang: LanguageKey;
+  routeKey: RouteKey;
   slugField: string;
   countLabels?: { singular: string; plural: string };
   variant?: "directory" | "category";
@@ -25,7 +26,7 @@ interface Props {
 const { items, lang, routeKey, slugField, countLabels, variant = "directory" } = Astro.props;
 
 const itemsWithContent = items.filter(({ count }) => count > 0);
-const basePath = t(lang, `routes.${routeKey}`);
+const basePath = getUrlSegment(lang, routeKey);
 
 // Pre-calculate translations for count labels based on taxonomy type
 let countSingular: string;

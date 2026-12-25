@@ -10,6 +10,7 @@
  * @see docs/ROUTE_MAPPING.md
  */
 
+import { ROUTE_SEGMENTS } from "@/config/languages";
 import { PAGINATION_CONFIG } from "@/config/pagination";
 import { routingLogger } from "@/utils/logger";
 import type { Language } from "@/utils/routes";
@@ -132,10 +133,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "books",
     category: "content",
     collection: "books",
-    routeSegments: {
-      en: "books",
-      es: "libros",
-    },
+    routeSegments: ROUTE_SEGMENTS.books,
     templates: {
       list: "ContentList",
       detail: "ContentDetail",
@@ -164,10 +162,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "tutorials",
     category: "content",
     collection: "tutorials",
-    routeSegments: {
-      en: "tutorials",
-      es: "tutoriales",
-    },
+    routeSegments: ROUTE_SEGMENTS.tutorials,
     templates: {
       list: "ContentList",
       detail: "ContentDetail",
@@ -196,10 +191,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "posts",
     category: "content",
     collection: "posts",
-    routeSegments: {
-      en: "posts",
-      es: "publicaciones",
-    },
+    routeSegments: ROUTE_SEGMENTS.posts,
     templates: {
       list: "ContentList",
       detail: "ContentDetail",
@@ -231,10 +223,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "authors",
     category: "taxonomy",
     collection: "authors",
-    routeSegments: {
-      en: "authors",
-      es: "autores",
-    },
+    routeSegments: ROUTE_SEGMENTS.authors,
     templates: {
       list: "TaxonomyListGrouped",
       detail: "TaxonomyDetail",
@@ -260,10 +249,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "publishers",
     category: "taxonomy",
     collection: "publishers",
-    routeSegments: {
-      en: "publishers",
-      es: "editoriales",
-    },
+    routeSegments: ROUTE_SEGMENTS.publishers,
     templates: {
       list: "TaxonomyListGrouped",
       detail: "TaxonomyDetail",
@@ -289,10 +275,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "genres",
     category: "taxonomy",
     collection: "genres",
-    routeSegments: {
-      en: "genres",
-      es: "generos",
-    },
+    routeSegments: ROUTE_SEGMENTS.genres,
     templates: {
       list: "TaxonomyListGrouped",
       detail: "TaxonomyDetail",
@@ -318,10 +301,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "categories",
     category: "taxonomy",
     collection: "categories",
-    routeSegments: {
-      en: "categories",
-      es: "categorias",
-    },
+    routeSegments: ROUTE_SEGMENTS.categories,
     templates: {
       list: "TaxonomyListGrouped",
       detail: "TaxonomyDetail",
@@ -347,10 +327,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "series",
     category: "taxonomy",
     collection: "series",
-    routeSegments: {
-      en: "series",
-      es: "series",
-    },
+    routeSegments: ROUTE_SEGMENTS.series,
     templates: {
       list: "TaxonomyListGrouped",
       detail: "TaxonomyDetail",
@@ -376,10 +353,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "challenges",
     category: "taxonomy",
     collection: "challenges",
-    routeSegments: {
-      en: "challenges",
-      es: "retos",
-    },
+    routeSegments: ROUTE_SEGMENTS.challenges,
     templates: {
       list: "TaxonomyListGrouped",
       detail: "TaxonomyDetail",
@@ -405,10 +379,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     id: "courses",
     category: "taxonomy",
     collection: "courses",
-    routeSegments: {
-      en: "courses",
-      es: "cursos",
-    },
+    routeSegments: ROUTE_SEGMENTS.courses,
     templates: {
       list: "TaxonomyListGrouped",
       detail: "TaxonomyDetail",
@@ -567,18 +538,9 @@ export function validateRouteConfig(): void {
  * These handle things like pagination, about pages, etc.
  */
 export const SPECIAL_SEGMENTS: Record<string, Record<Language, string>> = {
-  page: {
-    en: "page",
-    es: "pagina",
-  },
-  about: {
-    en: "about",
-    es: "acerca-de",
-  },
-  feeds: {
-    en: "feeds",
-    es: "feeds",
-  },
+  page: ROUTE_SEGMENTS.page,
+  about: ROUTE_SEGMENTS.about,
+  feeds: ROUTE_SEGMENTS.feeds,
 };
 
 /**

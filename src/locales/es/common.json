@@ -70,24 +70,6 @@
     "courses": "Cursos",
     "course": "Curso"
   },
-  "routes": {
-    "posts": "publicaciones",
-    "tutorials": "tutoriales",
-    "books": "libros",
-    "shelf": "estanteria",
-    "stats": "estadisticas",
-    "feeds": "feeds",
-    "categories": "categorias",
-    "genres": "generos",
-    "publishers": "editoriales",
-    "series": "series",
-    "challenges": "retos",
-    "authors": "autores",
-    "author": "autor",
-    "courses": "cursos",
-    "about": "acerca-de",
-    "privacy": "privacidad"
-  },
   "about": {
     "me": "Sobre mí",
     "internet": "Internet"
