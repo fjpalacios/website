@@ -470,10 +470,10 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
       scrollWidth: element.scrollWidth,
     };
   });
-  expect(codeStyle.overflowX).toBe("auto");
+  expect(codeStyle.overflowX).toBe("hidden");
   expect(Number.parseFloat(codeStyle.borderWidth)).toBeGreaterThanOrEqual(1);
   expect(codeStyle.toolbarBackground).toBe(codeStyle.background);
-  expect(codeStyle.scrollWidth).toBeGreaterThanOrEqual(codeStyle.clientWidth);
+  expect(codeStyle.scrollWidth).toBeLessThanOrEqual(codeStyle.clientWidth);
   const copyButton = code.locator(".code-copy-button");
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   const codeText = await code.locator("code").textContent();
@@ -716,9 +716,9 @@ test("formatted tutorial code keeps its header at the top of the code block", as
       expect(geometry.lines.every((line) => line.markerBorder === "1px")).toBe(true);
       expect(geometry.paddingLeft).toBeGreaterThanOrEqual(width < 768 ? 64 : 80);
       expect(geometry.paddingRight).toBeGreaterThanOrEqual(20);
-      expect(geometry.overflowX).toBe("auto");
+      expect(geometry.overflowX).toBe("hidden");
       if (width === 320) {
-        expect(geometry.scrollWidth).toBeGreaterThan(geometry.clientWidth);
+        expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
         expect(geometry.pageWidth).toBeLessThanOrEqual(width);
       }
       const syntaxColors = [geometry.tokenColors.keyword, geometry.tokenColors.function, geometry.tokenColors.string];
