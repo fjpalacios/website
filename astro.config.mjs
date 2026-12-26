@@ -9,6 +9,7 @@ import { defineConfig } from "astro/config";
 import rehypePrettyCode from "rehype-pretty-code";
 
 import { editorCodeTheme } from "./src/config/editor-code-theme.mjs";
+import { editorCodeTransformer } from "./src/config/editor-code-transformer.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -147,6 +148,7 @@ export default defineConfig({
           {
             theme: editorCodeTheme,
             keepBackground: false,
+            transformers: [editorCodeTransformer],
           },
         ],
       ],

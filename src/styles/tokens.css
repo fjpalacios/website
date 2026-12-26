@@ -208,6 +208,8 @@
     --row-book-cover-block-compact: 116px;
     --row-book-cover-unit-compact: 88px;
     --row-code-toolbar: 53px;
+    --line-indent: 0;
+    --code-indent-unit: 1ch;
     --text-quote-mark: 80px;
     --space-quote-block: 0.25em;
 

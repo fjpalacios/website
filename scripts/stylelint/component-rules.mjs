@@ -19,6 +19,8 @@ const proseForeignClasses = new Set([
   "code-copy-button",
   "code-copy-button__icon",
   "copied",
+  "code-copy-label",
+  "code-fold-button",
 ]);
 
 function ownBlockOnly(primary) {

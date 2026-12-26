@@ -136,6 +136,16 @@ templates;` is declared once, inline at the top of the document
   `src/config/editor-code-theme.mjs` references `--editor-syntax-*`
   tokens, so highlighted spans carry token references, never literal
   colours, and prose.css owns only the code frame. Cross-organism
+- **Code fence author syntax** (rehype-pretty-code meta, all
+  optional): `title="src/lib/fetch.ts"` renders a file tab,
+  `{3,5-7}` marks lines, `/word/` marks words, `diff` fences wash
+  added/removed lines, and terminal fences (`console` language or
+  `terminal` in the meta, e.g. ```bash terminal) get a `$` prompt
+  with no line numbers. Plain `bash` keeps numbers, because most
+  shell blocks mix commands with output. Long lines soft-wrap with breakindent (continuations align
+  with the line indent, no horizontal scroll); `text` fences keep
+  scrolling because ASCII tables rely on alignment. Blocks over 24 lines fold
+  behind an expand button; print always shows them whole.
   state uses data hooks (`data-editor-shell`, `data-cv`,
   `data-buffer-frame`), never another block's classes.
 - **Editor dialogs**: search and shortcut help share the
