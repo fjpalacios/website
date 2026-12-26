@@ -74,6 +74,23 @@
     transition: none !important;
   }
 
+  /* One visible focus ring for every interactive element; components
+     may offset it, never remove it (WCAG 2.4.7 / 1.4.11). */
+  .shell-doc :focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* View transitions are motion too: the token scale cannot reach the
+     pseudo-elements the router animates. */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+
   @media print {
     .shell-doc {
       overflow: visible;

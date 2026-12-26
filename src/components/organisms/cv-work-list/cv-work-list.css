@@ -46,3 +46,13 @@
     }
   }
 }
+
+@layer organisms {
+  @media (max-width: 767px) {
+    .cv-work-list__name a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+  }
+}

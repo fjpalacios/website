@@ -133,3 +133,13 @@
     }
   }
 }
+
+@layer organisms {
+  @media (max-width: 767px) {
+    .cv-experience__job-company a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+  }
+}

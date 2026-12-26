@@ -135,3 +135,14 @@
     transition: none;
   }
 }
+
+@layer organisms {
+  @media (max-width: 767px) {
+    .editor-contacts .editor-contacts__link,
+    .editor-contacts--mobile .editor-contacts__link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+  }
+}

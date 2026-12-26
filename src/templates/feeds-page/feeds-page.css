@@ -14,15 +14,6 @@
 
   /* The marker sits at 68% of the 18px section scale, as every
      editor heading marker does. */
-  .feeds-page__title::before {
-    content: "# " / "";
-    color: var(--editor-accent);
-    font-family: inherit;
-    font-size: calc(var(--text-18) * 0.68);
-    font-weight: var(--weight-bold);
-    line-height: calc(var(--text-18) * 0.68 * 1.1);
-    vertical-align: baseline;
-  }
 
   .feeds-page__list {
     max-inline-size: var(--measure-reading);

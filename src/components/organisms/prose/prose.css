@@ -489,11 +489,11 @@
   }
 
   :where(.prose--tutorial) [data-diff="added"] {
-    background: color-mix(in srgb, var(--editor-syntax-string) 14%, transparent);
+    background: var(--editor-diff-added-bg);
   }
 
   :where(.prose--tutorial) [data-diff="removed"] {
-    background: color-mix(in srgb, var(--editor-favorite) 14%, transparent);
+    background: var(--editor-diff-removed-bg);
   }
 
   :where(.prose--tutorial) pre[data-terminal] {

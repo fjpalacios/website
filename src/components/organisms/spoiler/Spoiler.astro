@@ -1,7 +1,7 @@
 ---
 /**
  * Spoiler Component
- * Displays content with a blur effect that reveals on hover
+ * Displays content with a blur effect that reveals on hover or keyboard focus
  * Used in MDX for hiding plot spoilers in book reviews
  *
  * Usage in MDX:
@@ -19,6 +19,6 @@ const spoilerText = t(currentLang, "book.spoilerAlert");
 ---
 
 <strong set:html={spoilerText} />:{" "}
-<span class="spoiler">
+<span class="spoiler" tabindex="0">
   <slot />
 </span>

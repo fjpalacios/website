@@ -26,7 +26,7 @@
     --editor-foreground: #ffffff;
     --editor-chrome-foreground: #ffffff;
     --editor-muted: #e2e8f0;
-    --editor-rule: #4a5568;
+    --editor-rule: #64748b;
     --editor-accent: #efbb35;
     --editor-accent-contrast: #11151c;
     --editor-selection: #1a1a2e;
@@ -34,6 +34,8 @@
     --editor-focus: rgba(239, 187, 53, 0.65);
     --editor-favorite: #ef4444;
     --editor-backdrop: rgba(0, 0, 0, 0.72);
+    --editor-diff-added-bg: #1d2b1a;
+    --editor-diff-removed-bg: #331d24;
 
     /* Colour — video facade (constant across themes) */
     --embed-surface: #000000;
@@ -49,7 +51,6 @@
     --print-muted: #4a5568;
     --print-rule: #e2e8f0;
     --print-accent: #8b6914;
-    --print-selection: rgba(239, 187, 53, 0.15);
     --editor-color-scheme: dark;
 
     --font-mono: "Noto Sans Mono", "Courier New", monospace;
@@ -102,7 +103,6 @@
     --space-6: 6px;
     --space-7: 7px;
     --space-8: 8px;
-    --space-9: 9px;
     --space-10: 10px;
     --space-12: 12px;
     --space-13: 13px;
@@ -120,22 +120,18 @@
     --space-36: 36px;
     --space-40: 40px;
     --space-42: 42px;
-    --space-45: 45px;
     --space-48: 48px;
     --space-52: 52px;
     --space-56: 56px;
     --space-64: 64px;
     --space-72: 72px;
     --space-80: 80px;
-
-    --measure-compact: 62ch;
     --measure-frame: 1000px;
     --badge-inline-size: 4ch;
     --frontmatter-label: 24ch;
     --frontmatter-value: 6ch;
     --measure-narrow: 76ch;
     --measure-reading: 84ch;
-    --measure-wide: 92ch;
     --measure-cv-job: 80ch;
     --measure-dialog: 448px;
     --measure-search: 672px;
@@ -147,7 +143,7 @@
     /* Syntax roles for highlighted code; the theme references these
        tokens, so dark, light and print share one highlighting pass.
        The copied state keeps the accent. */
-    --editor-syntax-comment: #94a3b8;
+    --editor-syntax-comment: #a8b6c8;
     --editor-syntax-keyword: #66d9ef;
     --editor-syntax-function: #e6db74;
     --editor-syntax-string: #a6e22e;
@@ -170,16 +166,13 @@
     /* Row columns — exact tracks so equivalent rows align */
     --row-index: 42px;
     --row-index-compact: 36px;
-    --row-count: 5ch;
     --row-author: 24ch;
-    --row-date: 22ch;
     --row-stat-label: 96px;
     --row-stat-label-wide: 160px;
     --row-stat-label-widest: 240px;
     --row-stat-count: 10ch;
     --row-stat-count-wide: 16ch;
     --row-meta-label: minmax(90px, 150px);
-    --row-rail: 44px;
     --row-rail-desktop: 24px;
     --row-cover-inline: 38px;
     --row-cover-block: 56px;
@@ -234,18 +227,27 @@
       color-scheme: light;
       --editor-page: #ffffff;
       --editor-canvas: #ffffff;
-      --editor-surface: #11151c;
+      --editor-surface: #f0f2f5;
       --editor-foreground: #1a1a2e;
-      --editor-chrome-foreground: #ffffff;
-      --editor-muted: #e2e8f0;
-      --editor-rule: #4a5568;
-      --editor-accent: #efbb35;
-      --editor-accent-contrast: #11151c;
-      --editor-selection: rgba(239, 187, 53, 0.15);
-      --editor-tint: rgba(239, 187, 53, 0.15);
-      --editor-focus: rgba(239, 187, 53, 0.65);
-      --editor-favorite: #dc2626;
+      --editor-chrome-foreground: #1a1a2e;
+      --editor-muted: #3f4c5c;
+      --editor-rule: #64748b;
+      --editor-accent: #5c470d;
+      --editor-accent-contrast: #ffffff;
+      --editor-selection: #fff8e5;
+      --editor-tint: #fff8e5;
+      --editor-focus: #5c470d;
+      --editor-favorite: #991b1b;
+      --editor-diff-added-bg: #e3efe4;
+      --editor-diff-removed-bg: #f9e2e2;
       --editor-color-scheme: light;
+      --editor-syntax-comment: #3f4c5c;
+      --editor-syntax-keyword: #6b21a8;
+      --editor-syntax-string: #14532d;
+      --editor-syntax-function: #1e40af;
+      --editor-syntax-number: #7c2d12;
+      --editor-syntax-plain: #1a1a2e;
+      --editor-syntax-copied: #14532d;
     }
   }
 
@@ -257,24 +259,26 @@
       --editor-surface: #f0f2f5;
       --editor-foreground: #1a1a2e;
       --editor-chrome-foreground: #1a1a2e;
-      --editor-muted: #4a5568;
+      --editor-muted: #3f4c5c;
       --editor-rule: #4a5568;
-      --editor-accent: rgb(40.5223825379%, 30.6104328524%, 5.8305586385%);
+      --editor-accent: #5c470d;
       --editor-accent-contrast: #ffffff;
       --editor-selection: #fff8e5;
       --editor-tint: #fff8e5;
-      --editor-focus: rgb(40.5223825379%, 30.6104328524%, 5.8305586385%);
-      --editor-favorite: #dc2626;
+      --editor-focus: #5c470d;
+      --editor-favorite: #991b1b;
+      --editor-diff-added-bg: #e3efe4;
+      --editor-diff-removed-bg: #f9e2e2;
       --editor-color-scheme: light;
       --embed-shadow: rgba(0, 0, 0, 0.05);
 
-      --editor-syntax-comment: #4a5568;
+      --editor-syntax-comment: #3f4c5c;
       --editor-syntax-keyword: #6b21a8;
-      --editor-syntax-string: #166534;
-      --editor-syntax-function: #1d4ed8;
-      --editor-syntax-number: #9a3412;
+      --editor-syntax-string: #14532d;
+      --editor-syntax-function: #1e40af;
+      --editor-syntax-number: #7c2d12;
       --editor-syntax-plain: #1a1a2e;
-      --editor-syntax-copied: #166534;
+      --editor-syntax-copied: #14532d;
     }
   }
 
