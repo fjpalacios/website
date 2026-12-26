@@ -196,6 +196,39 @@ test.describe("Code Blocks", () => {
   });
 });
 
+test.describe("Code Blocks - Path comment titles", () => {
+  test("first-line path comments render as file tabs and leave the code", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/es/tutoriales/modulos-literales-y-metodos-de-array");
+    await page.waitForLoadState("networkidle");
+
+    const tabs = page.locator("figcaption[data-rehype-pretty-code-title]");
+    await expect(tabs).toHaveText(["src/lib/precio.mjs", "src/lib/legacy.cjs", "src/lib/dinamico.cjs"]);
+
+    // The tab replaces the comment line: code starts at the first real
+    // line, and copying yields the file content without the path label.
+    const figure = tabs.first().locator("..");
+    const codeText = await figure.locator("code").textContent();
+    expect(codeText?.startsWith("export const IVA")).toBe(true);
+    expect(codeText).not.toContain("// src/lib/precio.mjs");
+    await figure.locator(".code-copy-button").click();
+    const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clipboardText).toBe(codeText);
+
+    // Tab and frame share the inline-start edge exactly.
+    const tabBox = await tabs.first().boundingBox();
+    const preBox = await figure.locator("pre[data-language]").boundingBox();
+    expect(Math.abs((tabBox?.x ?? 0) - (preBox?.x ?? 0))).toBeLessThanOrEqual(1);
+  });
+
+  test("slash words in a comment do not become a tab", async ({ page }) => {
+    await page.goto("/es/tutoriales/instalando-neovim-lazyvim");
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("figcaption[data-rehype-pretty-code-title]")).toHaveCount(0);
+    await expect(page.locator("pre[data-language]", { hasText: "# Ubuntu/Debian" }).first()).toBeVisible();
+  });
+});
+
 test.describe("Code Blocks - Theme Support", () => {
   test("should apply dark theme styles by default", async ({ page }) => {
     await page.goto("/es/tutoriales/primeros-pasos-con-git");
