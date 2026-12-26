@@ -63,6 +63,17 @@ test.describe("Code Blocks", () => {
     await expect(icon).toBeVisible();
   });
 
+  test("copy button announces interactivity on hover", async ({ page }) => {
+    const copyButton = page.locator(".code-copy-button").first();
+    await expect(copyButton).toHaveCSS("cursor", "pointer");
+    const box = await copyButton.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    const before = await copyButton.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await copyButton.hover();
+    await expect.poll(() => copyButton.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);
+  });
+
   test("should copy code to clipboard when copy button is clicked", async ({ page, context }) => {
     // Grant clipboard permissions
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
