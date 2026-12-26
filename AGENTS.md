@@ -137,7 +137,19 @@ templates;` is declared once, inline at the top of the document
   tokens, so highlighted spans carry token references, never literal
   colours, and prose.css owns only the code frame. Cross-organism
 - **Code fence author syntax** (rehype-pretty-code meta, all
-  optional): `title="src/lib/fetch.ts"` renders a file tab,
+  optional): `title="src/lib/fetch.ts"` renders a file tab. Without an
+  explicit title, a first-line comment that is only a file path in the
+  fence language's comment syntax (`//`, `#`, `<!-- -->`, `/* */`,
+  `--`) becomes that tab instead (`src/config/remark-code-path-title.mjs`):
+  the path must be a single token with a known extension, a dotfile or
+  well-known extensionless filename (`Dockerfile`), or sit under a
+  dot-directory (`.husky/pre-commit`); slash words (`Ubuntu/Debian`)
+  and extensionless paths stay comments, as do path comments in
+  language-less, `text` and `console` fences, which render no tab. The
+  comment line is stripped, so copying yields the file content and the
+  tab carries the path; an explicit `title=` always wins and keeps the
+  comment. Highlight ranges count source lines and shift up one when
+  the comment is stripped,
   `{3,5-7}` marks lines, `/word/` marks words, `diff` fences wash
   added/removed lines, and terminal fences (`console` language or
   `terminal` in the meta, e.g. ```bash terminal) get a `$` prompt
