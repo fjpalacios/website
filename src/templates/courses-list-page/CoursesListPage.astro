@@ -1,7 +1,6 @@
 ---
 /**
  * Courses List Page Template
- * Phase 3: Unified i18n Routing System
  *
  * Displays all courses with tutorial counts, sorted alphabetically.
  * Used by the unified router for both EN and ES variants.
@@ -17,6 +16,7 @@ import { getAlternateLang, getUrlSegment } from "@/config/languages";
 import type { ContactItem } from "@/types/content";
 import { groupRecentCourseLessons } from "@/utils/courseLessons";
 import type { Language } from "@/utils/routes";
+import { generateItemListSchema } from "@/utils/schemas/itemList";
 
 interface Props {
   lang: Language;
@@ -69,6 +69,14 @@ const head: EditorHead = {
   activeRoute="courses"
   activeFile={lang === "es" ? "cursos.md" : "courses.md"}
   hasTargetContent={hasTargetContent}
+  extraJsonLd={generateItemListSchema(
+    itemsWithContent.map(({ item }) => ({
+      name: item.data.name,
+      url: `${Astro.url.pathname.replace(/\/+$/, "")}/${item.data.course_slug}/`,
+      description: "description" in item.data ? item.data.description : undefined,
+    })),
+    t(lang, "metaData.url"),
+  )}
 >
   <EditorCoursesCatalog groups={courseGroups} lang={lang} />
 </EditorShell>

@@ -1,7 +1,6 @@
 ---
 /**
  * Publishers List Page Template
- * Phase 3: Unified i18n Routing System
  *
  * Displays all publishers with book counts, sorted alphabetically.
  * Used by the unified router for both EN and ES variants.
@@ -15,6 +14,7 @@ import type { CollectionEntry } from "astro:content";
 
 import type { ContactItem } from "@/types/content";
 import type { Language } from "@/utils/routes";
+import { generateItemListSchema } from "@/utils/schemas/itemList";
 
 interface Props {
   lang: Language;
@@ -61,6 +61,14 @@ const head = {
   activeRoute="publishers"
   activeFile={lang === "es" ? "editoriales.md" : "publishers.md"}
   hasTargetContent={hasTargetContent}
+  extraJsonLd={generateItemListSchema(
+    itemsWithContent.map(({ item }) => ({
+      name: item.data.name,
+      url: `${Astro.url.pathname.replace(/\/+$/, "")}/${item.data.publisher_slug}/`,
+      description: "description" in item.data ? item.data.description : undefined,
+    })),
+    t(lang, "metaData.url"),
+  )}
 >
   <EditorTaxonomyDirectory kind="publishers" itemsWithContent={itemsWithContent} lang={lang} />
 </EditorShell>

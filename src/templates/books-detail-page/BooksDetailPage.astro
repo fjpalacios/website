@@ -167,7 +167,6 @@ const activeFile = book.post_slug + ".md";
   lang={lang}
   contact={contact}
   head={serializedHead}
-  preloadImage={optimizedCover.src}
   activeRoute="books"
   activeFile={activeFile}
   hasTargetContent={hasTargetContent}
@@ -217,7 +216,7 @@ const activeFile = book.post_slug + ".md";
           )}
           {publisher && book.book_card && " · "}
           {book.book_card && (
-            <a href={book.book_card} target="_blank" rel="nofollow">
+            <a href={book.book_card} target="_blank" rel="nofollow noopener noreferrer">
               {detailsLabel}
             </a>
           )}
@@ -229,7 +228,7 @@ const activeFile = book.post_slug + ".md";
           {buyLinks.map((buyLink, index) => (
             <>
               {index > 0 && " · "}
-              <a href={buyLink.link} target="_blank" rel="nofollow">
+              <a href={buyLink.link} target="_blank" rel="nofollow noopener noreferrer">
                 {buyLink.type === "paper"
                   ? t(lang, "bookDetail.paperback")
                   : buyLink.type === "ebook"

@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TaxonomyListGrouped from "@components/organisms/taxonomy-list-grouped/TaxonomyListGrouped.astro";
 import { t } from "@locales";
@@ -67,7 +68,9 @@ const slugField =
   }}
 >
   <header class="editor-taxonomy-directory__header">
-    <h1 class="editor-taxonomy-directory__title">{title}</h1>
+    <Heading level={1} className="editor-taxonomy-directory__title">
+      {title}
+    </Heading>
     {itemsWithContent.length > 0 && (
       <p class="editor-taxonomy-directory__intro" data-pagefind-ignore>
         {intro}

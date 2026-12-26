@@ -28,7 +28,6 @@ interface Props {
   lang: LanguageKey;
   contact: ContactItem[];
   head?: EditorHead;
-  preloadImage?: string;
   activeRoute?:
     | "about"
     | "authors"
@@ -55,7 +54,6 @@ const {
   lang,
   contact,
   head: pageHead,
-  preloadImage,
   activeRoute,
   activeFile,
   hasTargetContent,
@@ -120,14 +118,7 @@ const contactLabel = t(lang, "cv.editor.contact");
 const currentFile = activeFile ?? homeFile;
 ---
 
-<EditorLayout
-  lang={lang}
-  {...head}
-  preloadImage={preloadImage}
-  documentClass="shell-doc"
-  transitions={transitions}
-  shellConsent
->
+<EditorLayout lang={lang} {...head} documentClass="shell-doc" transitions={transitions} shellConsent>
   <Fragment slot="head">
     <SiteHeadExtras lang={lang} />
     {activeRoute === "tutorials" && head.next && (

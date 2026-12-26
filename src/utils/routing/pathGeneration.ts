@@ -274,7 +274,7 @@ async function generateLanguageRoutes(lang: LanguageKey): Promise<GeneratedPath[
   const postsPaths = await generatePostsPaths(lang, targetLang, contact);
   paths.push(...postsPaths);
 
-  // Phase 3: Static pages
+  // Static pages
   const staticPaths = await generateStaticRoutes(lang, contact);
   paths.push(...staticPaths);
 

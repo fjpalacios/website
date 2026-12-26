@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TextArea from "@components/molecules/text-area/TextArea.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
@@ -66,7 +67,9 @@ const rssInfoContent = `<p>${t(lang, "feeds.whatIsRssDescription")}</p>`;
 
 <EditorShell lang={lang} contact={contact} head={head} activeRoute="feeds" activeFile="rss.md" hasTargetContent={true}>
   <BufferFrame as="article" className="feeds-page">
-    <h1 class="feeds-page__title">{pageTitle}</h1>
+    <Heading level={1} className="feeds-page__title">
+      {pageTitle}
+    </Heading>
     <TextArea text={`<p>${pageDescription}</p>`} />
     <section class="feeds-page__list" aria-label={pageTitle}>
       {feeds.map((feed) => (

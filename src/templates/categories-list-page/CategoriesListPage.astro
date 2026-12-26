@@ -12,6 +12,7 @@ import type { LanguageKey } from "@/config/languages";
 import { getAlternateLang } from "@/config/languages";
 import type { ContactItem } from "@/types/content";
 import { buildCategoriesIndexUrl } from "@/utils/routes";
+import { generateItemListSchema } from "@/utils/schemas/itemList";
 
 interface Props {
   lang: LanguageKey;
@@ -53,6 +54,14 @@ const head = {
   activeRoute="categories"
   activeFile={lang === "es" ? "categorias.md" : "categories.md"}
   hasTargetContent={hasTargetContent}
+  extraJsonLd={generateItemListSchema(
+    itemsWithContent.map(({ item }) => ({
+      name: item.data.name,
+      url: `${Astro.url.pathname.replace(/\/+$/, "")}/${item.data.category_slug}/`,
+      description: "description" in item.data ? item.data.description : undefined,
+    })),
+    t(lang, "metaData.url"),
+  )}
 >
   <EditorCategoriesIndex lang={lang} categories={itemsWithContent} />
 </EditorShell>

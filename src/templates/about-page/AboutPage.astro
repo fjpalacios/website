@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import BufferText from "@components/organisms/buffer-text/BufferText.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
@@ -67,7 +68,9 @@ const head = {
       className: "about-page__breadcrumbs",
     }}
   >
-    <h1 class="about-page__title">{title}</h1>
+    <Heading level={1} className="about-page__title">
+      {title}
+    </Heading>
     <section class="about-page__section">
       <h2 class="about-page__section-title">{t(lang, "about.me")}</h2>
       <BufferText text={aboutContent.me} />

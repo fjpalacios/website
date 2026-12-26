@@ -1,7 +1,6 @@
 ---
 /**
  * Publishers Detail Page Template
- * Phase 3: Unified i18n Routing System
  *
  * Displays individual publisher information with their books.
  * Includes pagination if publisher has many books.
@@ -13,7 +12,7 @@ import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TaxonomyDetailHeader from "@components/molecules/taxonomy-detail-header/TaxonomyDetailHeader.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import EditorTaxonomyBooks from "@components/organisms/editor-taxonomy-books/EditorTaxonomyBooks.astro";
-import { buildArticleAlternates } from "@components/shell/editorHead";
+import { buildTaxonomyHead } from "@components/shell/editorHead";
 import { getAlternateLang, getUrlSegment } from "@config/languages";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
@@ -48,10 +47,8 @@ const {
 } = Astro.props;
 
 const pageTitle = `${t(lang, "pages.publisher")}: ${publisher.data.name}`;
-const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const basePath = buildPublisherUrl(lang, publisher.data.publisher_slug);
 const siteUrl = t(lang, "metaData.url");
-const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
 const alternateLang = getAlternateLang(lang);
 const translationSlug = publisher.data.i18n;
 const alternateUrl = `${siteUrl}${buildPublisherUrl(alternateLang, translationSlug ?? publisher.data.publisher_slug)}/`;
@@ -61,21 +58,14 @@ const fallbackDescription = t(lang, translationKey)
   .replace("{{count}}", totalItems.toString())
   .replace("{{name}}", publisher.data.name);
 const description = publisher.data.description || fallbackDescription;
-const head = {
-  title: fullTitle,
+const head = buildTaxonomyHead(lang, {
+  pageTitle,
   description,
-  canonical,
-  alternates: hasTargetContent ? buildArticleAlternates(lang, canonical, alternateUrl) : [],
-  image: `${siteUrl}/images/defaults/post-default.jpg`,
-  jsonLd: {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: fullTitle,
-    description,
-    url: canonical,
-    inLanguage: lang,
-  },
-};
+  pathname: Astro.url.pathname,
+  alternateUrl,
+  hasTargetContent,
+});
+const webPageSchema = head.jsonLd;
 
 // Build breadcrumbs
 const breadcrumbs: BreadcrumbItem[] = [
@@ -111,7 +101,7 @@ const itemListSchema = generateItemListSchema(
   activeFile={`${publisher.data.publisher_slug}.md`}
   hasTargetContent={hasTargetContent}
   translationSlug={translationSlug}
-  extraJsonLd={{ "@context": "https://schema.org", "@graph": [itemListSchema, breadcrumbSchema] }}
+  extraJsonLd={{ "@context": "https://schema.org", "@graph": [webPageSchema, itemListSchema, breadcrumbSchema] }}
 >
   <BufferFrame
     as="article"

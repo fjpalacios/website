@@ -6,7 +6,7 @@ import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TaxonomyDetailHeader from "@components/molecules/taxonomy-detail-header/TaxonomyDetailHeader.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import EditorTaxonomyBooks from "@components/organisms/editor-taxonomy-books/EditorTaxonomyBooks.astro";
-import { buildArticleAlternates } from "@components/shell/editorHead";
+import { buildTaxonomyHead } from "@components/shell/editorHead";
 import { getAlternateLang, getUrlSegment } from "@config/languages";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
@@ -41,10 +41,8 @@ const {
 } = Astro.props;
 
 const pageTitle = `${t(lang, "pages.genre")}: ${genre.data.name}`;
-const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
 const basePath = buildGenreUrl(lang, genre.data.genre_slug);
 const siteUrl = t(lang, "metaData.url");
-const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
 const translationSlug = genre.data.i18n;
 const alternateLang = getAlternateLang(lang);
 const alternateUrl = `${siteUrl}${buildGenreUrl(alternateLang, translationSlug ?? genre.data.genre_slug)}/`;
@@ -53,22 +51,14 @@ const fallbackDescription = t(lang, translationKey)
   .replace("{{count}}", totalItems.toString())
   .replace("{{name}}", genre.data.name);
 const description = genre.data.description || fallbackDescription;
-const head = {
-  title: fullTitle,
+const head = buildTaxonomyHead(lang, {
+  pageTitle,
   description,
-  canonical,
-  alternates: hasTargetContent ? buildArticleAlternates(lang, canonical, alternateUrl) : [],
-  image: `${siteUrl}/images/defaults/post-default.jpg`,
-};
-
-const webPageSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: fullTitle,
-  description,
-  url: canonical,
-  inLanguage: lang,
-};
+  pathname: Astro.url.pathname,
+  alternateUrl,
+  hasTargetContent,
+});
+const webPageSchema = head.jsonLd;
 
 const breadcrumbs: BreadcrumbItem[] = [
   { label: t(lang, "pages.home"), url: `/${lang}` },

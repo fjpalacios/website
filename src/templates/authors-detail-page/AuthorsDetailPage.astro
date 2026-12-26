@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Paginator from "@components/molecules/paginator/Paginator.astro";
@@ -119,7 +120,9 @@ const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchem
       {pageTitle}
     </span>
     <header class="authors-detail-page__header">
-      <h1 class="authors-detail-page__title">{author.data.name}</h1>
+      <Heading level={1} className="authors-detail-page__title">
+        {author.data.name}
+      </Heading>
     </header>
 
     <div class="authors-detail-page__columns">

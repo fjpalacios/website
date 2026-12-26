@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Paginator from "@components/molecules/paginator/Paginator.astro";
 import PublicationCard from "@components/molecules/publication-card/PublicationCard.astro";
@@ -53,7 +54,9 @@ const resolvedDescription = description ?? t(lang, "pageDescriptions.posts");
   }}
 >
   <header class="editor-publications-index__header">
-    <h1 class="editor-publications-index__title">{displayTitle ?? title}</h1>
+    <Heading level={1} className="editor-publications-index__title">
+      {displayTitle ?? title}
+    </Heading>
     <p class="editor-publications-index__description">{resolvedDescription}</p>
   </header>
 
@@ -81,68 +84,12 @@ const resolvedDescription = description ?? t(lang, "pageDescriptions.posts");
 </BufferFrame>
 
 <script>
-  interface PublicationIndexScrollState {
-    pathname: string;
-    top: number;
-  }
+  import { bindScrollRestore } from "@scripts/scrollRestore";
 
-  interface PublicationIndexHistoryState {
-    [key: string]: unknown;
-    editorPublicationsIndexScroll?: PublicationIndexScrollState;
-  }
-
-  const getScrollTarget = (): HTMLElement | null => {
-    const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
-    const workspace = document.querySelector<HTMLElement>(".editor-shell__workspace");
-    if (buffer && workspace && getComputedStyle(buffer).overflowY === "auto") return buffer;
-    return workspace;
-  };
-
-  const getIndexHistoryState = (): PublicationIndexHistoryState => {
-    const state: unknown = history.state;
-    return state && typeof state === "object" ? (state as PublicationIndexHistoryState) : {};
-  };
-
-  const getMountedIndex = (): HTMLElement | null => {
-    const index = document.querySelector<HTMLElement>("[data-editor-publications-index]");
-    return index?.dataset.editorPublicationsPathname === location.pathname ? index : null;
-  };
-
-  const saveIndexScroll = (event?: Event): void => {
-    if (event?.type === "astro:before-preparation") {
-      const navigationType = (event as Event & { navigationType?: string }).navigationType;
-      if (navigationType === "traverse") return;
-    }
-
-    const index = getMountedIndex();
-    const target = getScrollTarget();
-    if (!index || !target) return;
-    history.replaceState(
-      {
-        ...getIndexHistoryState(),
-        editorPublicationsIndexScroll: { pathname: location.pathname, top: target.scrollTop },
-      },
-      "",
-    );
-  };
-
-  window.addEventListener("pagehide", saveIndexScroll);
-  document.addEventListener("astro:before-preparation", saveIndexScroll);
-
-  const restoreIndexScroll = (): void => {
-    const index = getMountedIndex();
-    const saved = getIndexHistoryState().editorPublicationsIndexScroll;
-    const target = getScrollTarget();
-    if (!index || !target || saved?.pathname !== location.pathname || typeof saved.top !== "number") return;
-    requestAnimationFrame(() => {
-      if (getMountedIndex() === index) target.scrollTop = saved.top;
-    });
-  };
-
-  window.addEventListener("pageshow", (event) => {
-    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (!event.persisted && navigation?.type !== "back_forward") return;
-    restoreIndexScroll();
+  bindScrollRestore({
+    key: "editorPublicationsIndexScroll",
+    markerSelector: "[data-editor-publications-index]",
+    pathnameDataset: "editorPublicationsPathname",
+    viewTransitions: true,
   });
-  document.addEventListener("astro:page-load", restoreIndexScroll);
 </script>

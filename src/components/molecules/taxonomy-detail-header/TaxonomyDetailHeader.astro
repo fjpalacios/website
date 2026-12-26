@@ -1,5 +1,6 @@
 ---
 import "./taxonomy-detail-header.css";
+import Heading from "@components/atoms/heading/Heading.astro";
 
 interface Props {
   name: string;
@@ -14,7 +15,9 @@ const { name, pageTitle, description } = Astro.props;
   {pageTitle}
 </span>
 <header class="taxonomy-detail-header">
-  <h1 class="taxonomy-detail-header__title">{name}</h1>
+  <Heading level={1} className="taxonomy-detail-header__title">
+    {name}
+  </Heading>
 </header>
 <p class="sr-only" aria-hidden="true">
   {description}

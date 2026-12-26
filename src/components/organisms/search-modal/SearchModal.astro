@@ -203,12 +203,11 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
     }
 
     async function initializePagefind() {
-      // Use global state to prevent multiple initializations
-      if (window.__PAGEFIND_INITIALIZED__) return;
-      if (window.__pagefindUI) return; // Already initialized
-
       const searchContainer = document.getElementById("search");
       if (!searchContainer) return;
+      // A view transition swaps in a fresh empty container while the
+      // window flags survive, so presence in the DOM is the real guard.
+      if (searchContainer.querySelector(".pagefind-ui")) return;
 
       // Clear container to avoid duplicates
       searchContainer.innerHTML = "";

@@ -7,14 +7,15 @@ interface Props {
   id?: string;
   tabindex?: string;
   className?: string;
+  ariaLabel?: string;
 }
 
-const { level, size = level === 1 ? "page" : "section", id, tabindex, className } = Astro.props;
+const { level, size = level === 1 ? "page" : "section", id, tabindex, className, ariaLabel } = Astro.props;
 const Tag = level === 1 ? "h1" : "h2";
 const marker = level === 1 ? "#" : "##";
 ---
 
-<Tag class:list={["heading", `heading--${size}`, className]} {id} {tabindex}>
+<Tag class:list={["heading", `heading--${size}`, className]} {id} {tabindex} aria-label={ariaLabel}>
   <span class:list={["heading__marker", `heading__marker--${size}`]} aria-hidden="true" data-pagefind-ignore>
     {marker}
   </span>

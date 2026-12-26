@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import EditorCourseLesson from "@components/organisms/editor-courses-catalog/EditorCourseLesson.astro";
 import { t } from "@locales";
@@ -27,7 +28,9 @@ const title = t(lang, "pages.courses");
   }}
 >
   <header class="editor-courses-catalog__header">
-    <h1 class="editor-courses-catalog__title">{title}</h1>
+    <Heading level={1} className="editor-courses-catalog__title">
+      {title}
+    </Heading>
     <p class="editor-courses-catalog__intro">{t(lang, "courseEditor.catalogIntro")}</p>
   </header>
   {groups.length ? (

@@ -531,10 +531,6 @@ export const postCovers: Record<string, ImageMetadata> = {
   "cabecera-vim-post": cabeceraVimPost,
 };
 
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
-
 /**
  * Get a book cover by filename (without path or extension)
  *
@@ -714,10 +710,6 @@ export function getPostCoverImage(coverPath: string | undefined): ImageMetadata 
 
   return postCovers[filename];
 }
-
-// ============================================================================
-// UTILITIES
-// ============================================================================
 
 /**
  * Get all available book cover keys

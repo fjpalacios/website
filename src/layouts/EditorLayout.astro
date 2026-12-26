@@ -30,8 +30,6 @@ interface Props extends EditorHead {
   lang: LanguageKey;
   /** Font preloaded before first paint; `false` skips the tag. */
   fontPreload?: string | false;
-  /** Optional image preload for a page's primary content image. */
-  preloadImage?: string;
   /** Single-document pages opt out: their scripts do not re-init on a route change. */
   transitions?: boolean;
   /** Class applied to `<html>`; the site shell uses `shell-doc`. */
@@ -54,7 +52,6 @@ const {
   image,
   jsonLd,
   fontPreload = "/fonts/NotoSansMono-Latin.woff2",
-  preloadImage,
   transitions = true,
   documentClass,
   bodyClass,
@@ -102,7 +99,6 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
     {image && <meta name="twitter:image" content={image} />}
 
     {fontPreload && <link rel="preload" href={fontPreload} as="font" type="font/woff2" crossorigin />}
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} />}
     <link rel="icon" type="image/x-icon" href={icon} />
 
     <!-- Site-wide tags the layout does not own (feeds, theme colours, JSON-LD) -->
@@ -118,22 +114,20 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
       // Prevent FOUC (Flash of Unstyled Content) by applying theme before render.
       // Runs synchronously in <head>: html is available, body is not yet.
       (function () {
-        const theme = localStorage.getItem("theme") || "dark";
-        document.documentElement.classList.add(theme);
-        document.documentElement.setAttribute("data-theme", theme);
+        const apply = () => {
+          const theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+        };
+        apply();
+        // A view-transition swap replaces the html attributes with the
+        // incoming document's, which carries no data-theme.
+        document.addEventListener("astro:after-swap", apply);
       })();
     </script>
 
     {jsonLdMarkup && <script type="application/ld+json" set:html={jsonLdMarkup}></script>}
   </head>
   <body data-lang={lang} class={bodyClass}>
-    <script is:inline>
-      // Apply theme class to body (the pre-paint script cannot reach it yet).
-      // Runs synchronously before paint to avoid a flash.
-      (function () {
-        document.body.classList.add(localStorage.getItem("theme") || "dark");
-      })();
-    </script>
     <!-- Screen reader announcements for code copy actions -->
     <div id="code-copy-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
     {!shellConsent && <ConsentBanner lang={lang} />}

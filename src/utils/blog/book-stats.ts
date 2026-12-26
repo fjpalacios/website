@@ -15,10 +15,6 @@ import type { CollectionEntry } from "astro:content";
 import { challengesConfig } from "@/config/challenges";
 import type { LanguageKey } from "@/config/languages";
 
-// ============================================================================
-// TYPE DEFINITIONS
-// ============================================================================
-
 export interface ScoreDistribution {
   fav: number;
   5: number;
@@ -65,10 +61,6 @@ export interface ChallengeProgress {
   percentage: number;
 }
 
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
 /**
  * Active challenge IDs
  */
@@ -80,10 +72,6 @@ const ACTIVE_CHALLENGE_IDS = ["stephen-king", "pesadillas", "155-libros"] as con
 const CHALLENGE_TOTALS: Record<string, number> = Object.fromEntries(
   Object.entries(challengesConfig).map(([key, config]) => [key, config.goal]),
 );
-
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
 
 /**
  * Filter books by language
@@ -103,10 +91,6 @@ function shuffleArray<T>(array: T[]): T[] {
   }
   return shuffled;
 }
-
-// ============================================================================
-// TOTAL COUNTS
-// ============================================================================
 
 /**
  * Get total number of books read in a language
@@ -223,10 +207,6 @@ export function getTotalSeries(
   return seriesInLanguage.length;
 }
 
-// ============================================================================
-// SCORE DISTRIBUTION
-// ============================================================================
-
 /**
  * Get distribution of book scores in a language
  * @param books - All books collection
@@ -256,10 +236,6 @@ export function getScoreDistribution(books: CollectionEntry<"books">[], lang: La
 
   return distribution;
 }
-
-// ============================================================================
-// AUTHORS BY GENDER
-// ============================================================================
 
 /**
  * Get all authors separated by gender, sorted by sortOrder
@@ -296,10 +272,6 @@ export function getAuthorsByGender(
 
   return { male, female };
 }
-
-// ============================================================================
-// GENRES BY TYPE
-// ============================================================================
 
 /**
  * Get all genres separated by fiction/non-fiction
@@ -387,10 +359,6 @@ export function getGenresWithCount(
 
   return { fiction: fictionResult, nonFiction: nonFictionResult };
 }
-
-// ============================================================================
-// PUBLISHERS AND SERIES WITH COUNTS
-// ============================================================================
 
 /**
  * Get all publishers with book count, sorted alphabetically
@@ -485,10 +453,6 @@ export function getSeriesWithCount(
   return result;
 }
 
-// ============================================================================
-// SPECIAL LISTS
-// ============================================================================
-
 /**
  * Get random favorite books
  * @param books - All books collection
@@ -569,10 +533,6 @@ export function getRecentBooks(
   return sorted.slice(0, limit);
 }
 
-// ============================================================================
-// ACTIVE CHALLENGES
-// ============================================================================
-
 /**
  * Get active challenges with progress
  * @param books - All books collection
@@ -612,10 +572,6 @@ export function getActiveChallenges(
 
   return result;
 }
-
-// ============================================================================
-// AVERAGE SCORE & BOOKS BY YEAR
-// ============================================================================
 
 /**
  * Average score in a language. Favorites ("fav") count as 5.

@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import EditorBookStats from "@components/organisms/editor-book-stats/EditorBookStats.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
@@ -84,12 +85,9 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
     attributes={{ "data-editor-book-stats": true }}
     breadcrumbs={{ items: breadcrumbs, ariaLabel: t(lang, "breadcrumbs.ariaLabel") }}
   >
-    <h1 class="book-stats-page__title">
-      <span class="book-stats-page__marker" aria-hidden="true" data-pagefind-ignore>
-        #
-      </span>{" "}
+    <Heading level={1} className="book-stats-page__title">
       {title}
-    </h1>
+    </Heading>
     <EditorBookStats {lang} />
   </BufferFrame>
 </EditorShell>

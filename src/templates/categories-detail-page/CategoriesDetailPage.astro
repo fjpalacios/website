@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 /**
  * Bilingual mixed-content detail for a single category.
@@ -122,9 +123,9 @@ const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchem
     }}
   >
     <header class="categories-detail-page__header">
-      <h1 class="categories-detail-page__title" aria-label={pageTitle}>
+      <Heading level={1} className="categories-detail-page__title" ariaLabel={pageTitle}>
         <span class="categories-detail-page__name">{categoryName}</span>
-      </h1>
+      </Heading>
       <span class="sr-only" data-pagefind-meta="title">
         {pageTitle}
       </span>

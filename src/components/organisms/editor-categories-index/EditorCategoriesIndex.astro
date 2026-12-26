@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TaxonomyListGrouped from "@components/organisms/taxonomy-list-grouped/TaxonomyListGrouped.astro";
 import { t } from "@locales";
@@ -27,7 +28,9 @@ const title = t(lang, "pages.categories");
   }}
 >
   <header class="editor-categories-index__header">
-    <h1 class="editor-categories-index__title">{title}</h1>
+    <Heading level={1} className="editor-categories-index__title">
+      {title}
+    </Heading>
     <p class="editor-categories-index__intro" data-pagefind-ignore data-editor-categories-intro>
       {t(lang, "editorCategories.indexIntro")}
     </p>

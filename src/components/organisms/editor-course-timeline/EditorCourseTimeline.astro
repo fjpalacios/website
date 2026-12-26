@@ -1,4 +1,5 @@
 ---
+import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import { t } from "@locales";
 import "./editor-course-timeline.css";
@@ -40,7 +41,9 @@ const formatter = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
     <span class="sr-only" data-pagefind-meta="title">
       {pageTitle}
     </span>
-    <h1 class="editor-course-timeline__title">{course.data.name}</h1>
+    <Heading level={1} className="editor-course-timeline__title">
+      {course.data.name}
+    </Heading>
     <p class="editor-course-timeline__count" data-course-count>
       {t(lang, totalLessons === 1 ? "courseEditor.publishedLessonOne" : "courseEditor.publishedLessonOther").replace(
         "{{count}}",
