@@ -1,16 +1,8 @@
 import { blockThirdParty, expect, test } from "./fixtures";
 
-/**
- * Shell contract (odd/tasks/site-editor-shell.md, S4/S6/S7).
- *
- * These assertions describe the editor shell the site is moving to: one main
- * landmark, a skip link ahead of everything, an explorer and a statusline that
- * never enter the search index, content that does, and fixed chrome with an
- * independently scrolling buffer on desktop.
- *
- * They are written before the shell exists, so they fail until T3 renders the
- * home page inside `EditorShell.astro`.
- */
+// Shell contract: one main landmark, skip link first, explorer and
+// statusline out of the search index, fixed chrome with an
+// independently scrolling buffer on desktop.
 
 const VIEWPORTS = [
   { label: "mobile", width: 320, height: 800 },

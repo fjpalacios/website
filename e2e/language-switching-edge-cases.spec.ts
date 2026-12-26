@@ -31,19 +31,9 @@ test.describe("Language Switching - Edge Cases", () => {
       await expect(page).toHaveURL(/\/en\/?$/);
       await expect(page.getByRole("heading", { level: 1 })).not.toContainText("404");
     });
-
-    test.skip("should handle switching from valid page to non-existent translation", async ({ page: _page }) => {
-      // SKIPPED: This test requires English content to exist
-      // Will be re-enabled when bilingual content is fully available
-    });
   });
 
-  test.describe("Rapid Switching", () => {
-    test.skip("should handle rapid language switching without errors", async ({ page: _page }) => {
-      // SKIPPED: This test requires English content to exist
-      // Will be re-enabled when bilingual content is fully available
-    });
-  });
+  test.describe("Rapid Switching", () => {});
 
   test.describe("Pages Without Translations", () => {
     test("should disable language switcher on pages without translations", async ({ page }) => {

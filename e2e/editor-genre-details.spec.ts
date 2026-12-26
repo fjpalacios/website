@@ -8,7 +8,7 @@ test.describe("Genre editor details", () => {
     await page.goto("/es/generos/autoayuda/");
     const detail = page.locator("[data-editor-genre-detail]");
 
-    await expect(detail.locator("h1")).toHaveText("Autoayuda");
+    await expect(detail.locator("h1")).toHaveText("# Autoayuda");
     await expect(detail.locator("nav[aria-label]")).toContainText("Inicio");
     await expect(detail.locator("nav [aria-current='page']")).toHaveText("Autoayuda");
     await expect(detail.locator("[data-book-row]")).toHaveCount(1);
@@ -181,7 +181,7 @@ test.describe("Genre editor details", () => {
     const detail = page.locator("[data-editor-genre-detail]");
     const paginator = detail.locator("nav.paginator");
 
-    await expect(detail.locator("h1")).toHaveText("Terror");
+    await expect(detail.locator("h1")).toHaveText("# Terror");
     const firstBookLink = detail.locator("[data-book-row] .book-index-row__link").first();
     await expect(firstBookLink).toBeVisible();
     await expect(paginator).toBeVisible();
@@ -208,7 +208,7 @@ test.describe("Genre editor details", () => {
 
     await page.goto(lastHref);
     const lastPageDetail = page.locator("[data-editor-genre-detail]");
-    await expect(lastPageDetail.locator("h1")).toHaveText("Terror");
+    await expect(lastPageDetail.locator("h1")).toHaveText("# Terror");
     await expect(lastPageDetail.locator("nav.paginator [aria-current='page']")).toHaveText(lastPageNumber);
     await expect(lastPageDetail.locator("nav.paginator a.paginator__button--next")).toHaveCount(0);
   });
@@ -223,7 +223,7 @@ test.describe("Genre editor details", () => {
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/es/generos/autoayuda/");
-      await expect(page.locator("[data-editor-genre-detail] h1")).toHaveText("Autoayuda");
+      await expect(page.locator("[data-editor-genre-detail] h1")).toHaveText("# Autoayuda");
       const themeToggle = page.locator("#theme-toggle");
 
       for (const theme of ["dark", "light"] as const) {

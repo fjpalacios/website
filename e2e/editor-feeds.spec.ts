@@ -7,7 +7,7 @@ const pages = [
     lang: "es",
     path: "/es/feeds/",
     title: "Feeds RSS",
-    heading: "Feeds RSS",
+    heading: "# Feeds RSS",
     filename: "rss.md",
     links: [
       ["/es/rss.xml", "application/rss+xml", "Suscribirse - Feed General"],
@@ -19,7 +19,7 @@ const pages = [
     lang: "en",
     path: "/en/feeds/",
     title: "RSS Feeds",
-    heading: "RSS Feeds",
+    heading: "# RSS Feeds",
     filename: "rss.md",
     links: [
       ["/en/rss.xml", "application/rss+xml", "Subscribe - General Feed"],

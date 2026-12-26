@@ -4,7 +4,7 @@
  * Common utilities for page interactions and navigation in E2E tests.
  */
 
-import type { Page, Response } from "@playwright/test";
+import { expect, type Page, type Response } from "@playwright/test";
 
 /**
  * Wait for page to be fully loaded and stable
@@ -16,9 +16,6 @@ export async function waitForPageStable(page: Page): Promise<void> {
 
   // Wait for fonts to load (prevents font rendering differences)
   await page.evaluate(() => document.fonts.ready);
-
-  // Wait for animations to settle
-  await page.waitForTimeout(500);
 }
 
 /**
@@ -50,8 +47,7 @@ export async function activateDarkTheme(page: Page): Promise<void> {
     await themeToggle.click();
   }
 
-  // Wait for theme transition to complete
-  await page.waitForTimeout(300);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 }
 
 /**
@@ -69,9 +65,6 @@ export async function openSearchModal(page: Page): Promise<void> {
   // Wait for Pagefind UI to initialize
   const searchInput = page.locator(".pagefind-ui__search-input");
   await searchInput.waitFor({ state: "visible", timeout: 5000 });
-
-  // Wait for search UI to be fully rendered
-  await page.waitForTimeout(500);
 }
 
 /**
@@ -119,4 +112,25 @@ export async function checkLanguageSwitchTarget(
   await waitForLanguageSwitcherReady(page); // Wait for switcher to be ready again
 
   return targetExists;
+}
+
+/**
+ * Open search with the keyboard shortcut and wait for Pagefind's input.
+ * The listener is attached by a bundled script, so a single press right
+ * after goto can land before hydration; polling the condition is the
+ * wait, not a fixed sleep.
+ */
+export async function openSearch(page: Page): Promise<void> {
+  const modal = page.locator("#searchModal");
+  await expect
+    .poll(
+      async () => {
+        if ((await modal.getAttribute("aria-hidden")) === "false") return true;
+        await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
+        return (await modal.getAttribute("aria-hidden")) === "false";
+      },
+      { timeout: 10000 },
+    )
+    .toBe(true);
+  await expect(page.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10000 });
 }

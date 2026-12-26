@@ -275,7 +275,7 @@ test.describe("bookshelf visual regression", () => {
   ] as const;
 
   for (const [name, viewport, colorScheme] of shots) {
-    test(name, async ({ page }) => {
+    test(`visual: ${name}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.addInitScript((theme) => {
         localStorage.setItem("theme", theme);

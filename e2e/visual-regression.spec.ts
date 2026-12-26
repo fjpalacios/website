@@ -43,7 +43,7 @@ async function openPage(
 const fullPage = { fullPage: true, animations: "disabled" } as const;
 const element = { animations: "disabled" } as const;
 
-test.describe("static pages", () => {
+test.describe("visual: static pages", () => {
   for (const viewport of Object.keys(VIEWPORTS) as ViewportKey[]) {
     test(`404 ${viewport}`, async ({ page }) => {
       await openPage(page, "/this-page-does-not-exist", viewport, "dark");
@@ -82,7 +82,7 @@ test.describe("static pages", () => {
   });
 });
 
-test.describe("stable content pages", () => {
+test.describe("visual: stable content pages", () => {
   const pages = [
     ["book-detail-stable", STABLE_CONTENT.books.es.url],
     ["tutorial-detail-stable", STABLE_CONTENT.tutorials.es.url],
@@ -112,7 +112,7 @@ test.describe("stable content pages", () => {
   });
 });
 
-test.describe("shell chrome", () => {
+test.describe("visual: shell chrome", () => {
   test("toolbar desktop light", async ({ page }) => {
     await openPage(page, "/es", "desktop", "light");
     await expect(page.locator("[data-editor-toolbar]")).toHaveScreenshot("toolbar-desktop-light.png", element);
@@ -186,7 +186,7 @@ test.describe("shell chrome", () => {
   });
 });
 
-test.describe("listing chrome", () => {
+test.describe("visual: listing chrome", () => {
   test("books listing header desktop light", async ({ page }) => {
     await openPage(page, "/es/libros", "desktop", "light");
     await expect(page.locator(".editor-books-index__header")).toHaveScreenshot(

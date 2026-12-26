@@ -9,7 +9,7 @@ test.describe("Series editor", () => {
       await page.goto("/es/series/");
       const directory = page.locator("[data-editor-taxonomy-index='series']");
       await expect(page.locator('.editor-shell[data-editor-route="series"]')).toBeVisible();
-      await expect(directory.locator("h1")).toHaveText("Series");
+      await expect(directory.locator("h1")).toHaveText("# Series");
       await expect(directory.locator("header p")).toHaveText("Series con reseñas de libros publicadas.");
       await expect(directory.locator(".taxonomy-list-grouped .taxonomy-list-grouped__section").first()).toBeVisible();
       const links = directory.locator(".taxonomy-row__name");
@@ -60,7 +60,7 @@ test.describe("Series editor", () => {
     await page.goto("/en/series/");
     const directory = page.locator("[data-editor-taxonomy-index='series']");
     await expect(page.locator('.editor-shell[data-editor-route="series"]')).toBeVisible();
-    await expect(directory.locator("h1")).toHaveText("Series");
+    await expect(directory.locator("h1")).toHaveText("# Series");
     const links = directory.locator(".taxonomy-row__name");
     if ((await links.count()) === 0) {
       await expect(directory.locator("header p")).toHaveCount(0);
@@ -92,7 +92,7 @@ test.describe("Series editor", () => {
       await page.goto("/es/series/fjallbacka/");
       const detail = page.locator("[data-editor-series-detail]");
       await expect(page.locator('.editor-shell[data-editor-route="series"]')).toBeVisible();
-      await expect(detail.locator("h1")).toHaveText("Fjällbacka");
+      await expect(detail.locator("h1")).toHaveText("# Fjällbacka");
       const breadcrumbParts = detail.locator("nav[aria-label] a, nav[aria-label] span");
       await expect(breadcrumbParts).toHaveText(["Inicio", "/", "Series", "/", "Fjällbacka"]);
       await expect(detail.locator("nav [aria-current='page']")).toHaveText("Fjällbacka");

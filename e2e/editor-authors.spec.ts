@@ -106,7 +106,7 @@ test.describe("Authors editor", () => {
     const shell = page.locator('.editor-shell[data-editor-route="authors"]');
     const directory = page.locator("[data-editor-authors-index]");
     await expect(shell).toBeVisible();
-    await expect(directory.locator("h1")).toHaveText("Autores");
+    await expect(directory.locator("h1")).toHaveText("# Autores");
     await expect(
       directory.locator("h1").evaluate((heading) => getComputedStyle(heading, "::before").content),
     ).resolves.toBe("none");
@@ -412,7 +412,7 @@ test.describe("Authors editor", () => {
 
     const biography = page.locator("[data-author-biography]");
     const reviews = page.locator("[data-author-reviews]");
-    await expect(page.locator("[data-editor-author-detail] h1")).toHaveText("AA. VV.");
+    await expect(page.locator("[data-editor-author-detail] h1")).toHaveText("# AA. VV.");
     await expect(biography.locator("img")).toHaveCount(0);
     const noPhotoTextWidth = await biography.locator(".author-info__text").evaluate((text) => {
       const style = getComputedStyle(text);

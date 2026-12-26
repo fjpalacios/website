@@ -8,7 +8,7 @@ test.describe("Publishers editor", () => {
     await page.goto("/es/editoriales/");
     const directory = page.locator("[data-editor-publishers-index]");
     await expect(page.locator('.editor-shell[data-editor-route="publishers"]')).toBeVisible();
-    await expect(directory.locator("h1")).toHaveText("Editoriales");
+    await expect(directory.locator("h1")).toHaveText("# Editoriales");
     await expect(directory.locator("header p")).toHaveText("Editoriales con reseñas de libros publicadas.");
     await expect(directory.locator(".taxonomy-list-grouped .taxonomy-list-grouped__section").first()).toBeVisible();
     await expect(directory.locator(".taxonomy-row")).not.toHaveCount(0);
@@ -59,7 +59,7 @@ test.describe("Publishers editor", () => {
     await page.goto("/en/publishers/");
     const directory = page.locator("[data-editor-publishers-index]");
     await expect(page.locator('.editor-shell[data-editor-route="publishers"]')).toBeVisible();
-    await expect(directory.locator("h1")).toHaveText("Publishers");
+    await expect(directory.locator("h1")).toHaveText("# Publishers");
     await expect(directory.locator("header p")).toHaveCount(0);
     await expect(directory.locator("[data-editor-publishers-empty]")).toBeVisible();
     await expect(directory.locator(".taxonomy-row, a[href*='/en/publishers/']")).toHaveCount(0);
@@ -230,7 +230,7 @@ test.describe("Publishers editor", () => {
     await page.goto("/es/editoriales/minotauro/");
     const detail = page.locator("[data-editor-publisher-detail]");
     await expect(page.locator('.editor-shell[data-editor-route="publishers"]')).toBeVisible();
-    await expect(detail.locator("h1")).toHaveText("Minotauro");
+    await expect(detail.locator("h1")).toHaveText("# Minotauro");
     await expect(detail.locator("[data-pagefind-meta='title']")).toBeAttached();
     await expect(detail.locator("[data-pagefind-meta='title']")).toHaveText("Editorial: Minotauro");
     await expect(page).toHaveTitle(/Editorial: Minotauro/);

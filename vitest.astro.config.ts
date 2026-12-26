@@ -15,6 +15,7 @@ export default defineConfig(
     test: {
       environment: "node",
       globals: true,
+      allowOnly: false,
       include: ["src/__tests__/**/*.integration.test.ts"],
       pool: "forks",
       setupFiles: ["./src/__tests__/setup.ts"],

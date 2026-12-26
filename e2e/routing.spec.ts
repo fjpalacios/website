@@ -11,10 +11,6 @@
 
 import { test, expect } from "./fixtures";
 
-// ============================================================================
-// TEST SUITE: Content Type Routes
-// ============================================================================
-
 test.describe("Content Type Routes - Books", () => {
   test("should render books list page", async ({ page }) => {
     await page.goto("/es/libros/");
@@ -30,7 +26,7 @@ test.describe("Content Type Routes - Books", () => {
 
     // The editor index carries exactly one localized heading
     await expect(buffer.locator("h1")).toHaveCount(1);
-    await expect(buffer.locator("h1")).toHaveText("Libros");
+    await expect(buffer.locator("h1")).toHaveText("# Libros");
 
     // Book rows link to the detail pages
     const rows = page.locator("[data-editor-books-index] [data-book-row]");
@@ -71,7 +67,7 @@ test.describe("Content Type Routes - Posts", () => {
 
     // The editor index carries exactly one localized heading
     await expect(buffer.locator("h1")).toHaveCount(1);
-    await expect(buffer.locator("h1")).toHaveText("Publicaciones");
+    await expect(buffer.locator("h1")).toHaveText("# Publicaciones");
 
     // Publication cards link to their detail pages (mixed content timeline)
     const cards = page.locator("[data-editor-publications-index] [data-publication-card]");
@@ -108,7 +104,7 @@ test.describe("Content Type Routes - Tutorials", () => {
 
     // The editor index carries exactly one localized heading
     await expect(buffer.locator("h1")).toHaveCount(1);
-    await expect(buffer.locator("h1")).toHaveText("Tutoriales");
+    await expect(buffer.locator("h1")).toHaveText("# Tutoriales");
 
     // Tutorial cards link to the lesson pages
     const cards = page.locator("[data-editor-publications-index] [data-publication-card]");
@@ -127,17 +123,13 @@ test.describe("Content Type Routes - Tutorials", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Taxonomy Routes
-// ============================================================================
-
 test.describe("Taxonomy Routes - Authors", () => {
   test("should render the Spanish authors directory in the editor shell", async ({ page }) => {
     await page.goto("/es/autores/");
 
     await expect(page).toHaveTitle(/Autores/);
     await expect(page.locator('.editor-shell[data-editor-route="authors"]')).toBeVisible();
-    await expect(page.locator("[data-editor-authors-index] h1")).toHaveText("Autores");
+    await expect(page.locator("[data-editor-authors-index] h1")).toHaveText("# Autores");
     const stephenKing = page
       .locator("[data-editor-authors-index] .taxonomy-row")
       .filter({ has: page.locator("a[href='/es/autores/stephen-king']") });
@@ -150,7 +142,7 @@ test.describe("Taxonomy Routes - Authors", () => {
 
     await expect(page).toHaveTitle(/Stephen King/i);
     const detail = page.locator("[data-editor-author-detail]");
-    await expect(detail.locator("h1")).toHaveText("Stephen King");
+    await expect(detail.locator("h1")).toHaveText("# Stephen King");
     await expect(detail.locator("[data-author-biography]")).toBeVisible();
     await expect(detail.locator("[data-author-reviews] li a[href^='/es/libros/']")).toHaveCount(10);
   });
@@ -211,7 +203,7 @@ test.describe("Taxonomy Routes - Challenges", () => {
   }) => {
     await page.goto("/es/retos/");
     await expect(page.locator('.editor-shell[data-editor-route="challenges"]')).toBeVisible();
-    await expect(page.locator("[data-editor-taxonomy-index='challenges'] h1")).toHaveText("Retos");
+    await expect(page.locator("[data-editor-taxonomy-index='challenges'] h1")).toHaveText("# Retos");
 
     for (const route of ["/es/retos/reto-lectura-2016/pagina/2/", "/es/retos/clasicos/pagina/5/"]) {
       await page.goto(route);
@@ -226,11 +218,11 @@ test.describe("Taxonomy Routes - Series", () => {
   test("should render the Spanish Series directory and detail in the editor shell", async ({ page }) => {
     await page.goto("/es/series/");
     await expect(page.locator('.editor-shell[data-editor-route="series"]')).toBeVisible();
-    await expect(page.locator("[data-editor-taxonomy-index='series'] h1")).toHaveText("Series");
+    await expect(page.locator("[data-editor-taxonomy-index='series'] h1")).toHaveText("# Series");
 
     await page.goto("/es/series/fjallbacka/");
     await expect(page).toHaveTitle(/Series: Fjällbacka/);
-    await expect(page.locator("[data-editor-series-detail] h1")).toHaveText("Fjällbacka");
+    await expect(page.locator("[data-editor-series-detail] h1")).toHaveText("# Fjällbacka");
     await expect(page.locator("[data-editor-series-detail] [data-book-row]").first()).toBeVisible();
   });
 });
@@ -255,10 +247,6 @@ test.describe("Taxonomy Routes - Genres", () => {
     await expect(firstBook).toHaveAttribute("href", "/es/libros/frankenstein-de-mary-shelley");
   });
 });
-
-// ============================================================================
-// TEST SUITE: Static Page Routes
-// ============================================================================
 
 test.describe("Static Page Routes", () => {
   test("should render about page in Spanish", async ({ page }) => {
@@ -301,10 +289,6 @@ test.describe("Static Page Routes", () => {
     await expect(page.locator('a[href*="rss.xml"]').first()).toBeVisible();
   });
 });
-
-// ============================================================================
-// TEST SUITE: Language Switching
-// ============================================================================
 
 test.describe("Language Switching", () => {
   test("should switch from Spanish to English on book page", async ({ page }) => {
@@ -349,10 +333,6 @@ test.describe("Language Switching", () => {
     }
   });
 });
-
-// ============================================================================
-// TEST SUITE: Error Handling (404)
-// ============================================================================
 
 test.describe("404 Error Handling", () => {
   test("should return 404 for non-existent book", async ({ page }) => {
@@ -450,10 +430,6 @@ test.describe("404 Error Handling", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Navigation & Breadcrumbs
-// ============================================================================
-
 test.describe("Navigation Integration", () => {
   test("should show correct breadcrumbs on book detail page", async ({ page }) => {
     await page.goto("/es/libros/1984-de-george-orwell/");
@@ -502,10 +478,6 @@ test.describe("Navigation Integration", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Performance & Loading
-// ============================================================================
-
 test.describe("Route Performance", () => {
   test("should load book list page quickly", async ({ page }) => {
     const startTime = Date.now();
@@ -535,25 +507,21 @@ test.describe("Route Performance", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: h1 — legacy pages keep one visually-hidden h1, editor views one visible h1
-// ============================================================================
-
 test.describe("h1.sr-only presence", () => {
   // Editor views render a visible h1 instead of the legacy visually-hidden one.
   const editorPages = [
-    { url: "/es/feeds/", label: "feeds", heading: "Feeds RSS" },
+    { url: "/es/feeds/", label: "feeds", heading: "# Feeds RSS" },
     { url: "/es/", label: "home", heading: "Francisco Javier Palacios Pérez" },
-    { url: "/es/libros/", label: "books list", heading: "Libros" },
-    { url: "/es/publicaciones/", label: "posts list", heading: "Publicaciones" },
-    { url: "/es/tutoriales/", label: "tutorials list", heading: "Tutoriales" },
-    { url: "/es/categorias/", label: "categories list", heading: "Categorías" },
-    { url: "/es/autores/", label: "authors list", heading: "Autores" },
-    { url: "/es/editoriales/", label: "publishers list", heading: "Editoriales" },
-    { url: "/es/generos/", label: "genres list", heading: "Géneros" },
-    { url: "/es/series/", label: "series list", heading: "Series" },
-    { url: "/es/retos/", label: "challenges list", heading: "Retos" },
-    { url: "/es/acerca-de/", label: "about", heading: "Sobre mí" },
+    { url: "/es/libros/", label: "books list", heading: "# Libros" },
+    { url: "/es/publicaciones/", label: "posts list", heading: "# Publicaciones" },
+    { url: "/es/tutoriales/", label: "tutorials list", heading: "# Tutoriales" },
+    { url: "/es/categorias/", label: "categories list", heading: "# Categorías" },
+    { url: "/es/autores/", label: "authors list", heading: "# Autores" },
+    { url: "/es/editoriales/", label: "publishers list", heading: "# Editoriales" },
+    { url: "/es/generos/", label: "genres list", heading: "# Géneros" },
+    { url: "/es/series/", label: "series list", heading: "# Series" },
+    { url: "/es/retos/", label: "challenges list", heading: "# Retos" },
+    { url: "/es/acerca-de/", label: "about", heading: "# Sobre mí" },
   ];
 
   for (const { url, label, heading } of editorPages) {
@@ -595,15 +563,11 @@ test.describe("h1.sr-only presence", () => {
     const h1 = page.locator("h1");
     await expect(h1).toHaveCount(1);
     await expect(h1).toBeVisible();
-    await expect(h1).toHaveText("Libros");
+    await expect(h1).toHaveText("# Libros");
 
     await expect(page).toHaveTitle(/Página 2/);
   });
 });
-
-// ============================================================================
-// TEST SUITE: Mobile touch targets — paginator buttons ≥ 44px on mobile
-// ============================================================================
 
 test.describe("Mobile touch targets", () => {
   test.use({ viewport: { width: 375, height: 667 } });

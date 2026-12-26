@@ -253,9 +253,7 @@ test.describe("Code Blocks - Theme Support", () => {
     // Wait for theme transition
     await page.waitForTimeout(300);
 
-    // Verify body has light class
-    const bodyClass = await page.locator("body").getAttribute("class");
-    expect(bodyClass).toContain("light");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     // Code blocks should still be visible and functional
     const codeBlocks = page.locator("pre[data-language]");

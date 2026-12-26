@@ -26,7 +26,7 @@ for (const pageCase of pages) {
     await page.emulateMedia({ media: "print" });
 
     const title = page.locator(".about-page > h1");
-    await expect(title).toHaveText(pageCase.title);
+    await expect(title).toHaveText(`# ${pageCase.title}`);
     await expect(title).toBeVisible();
     for (const section of pageCase.sections) {
       await expect(page.getByRole("heading", { level: 2, name: section, exact: true })).toBeVisible();
@@ -183,14 +183,14 @@ for (const pageCase of pages) {
 
       const aboutH1 = await page.locator(".about-page > h1").evaluate((node) => {
         const style = getComputedStyle(node);
-        const marker = getComputedStyle(node, "::before");
+        const markerSpan = node.querySelector(".heading__marker");
         return {
           fontFamily: style.fontFamily,
           fontSize: style.fontSize,
           fontWeight: style.fontWeight,
           lineHeight: style.lineHeight,
-          markerColor: marker.color,
-          markerContent: marker.content.includes("#") ? "#" : marker.content,
+          markerColor: markerSpan ? getComputedStyle(markerSpan).color : "",
+          markerContent: markerSpan?.textContent?.trim() ?? "",
         };
       });
       expect(aboutH1).toEqual(reference.h1);
@@ -362,7 +362,7 @@ for (const pageCase of pages) {
     const shell = page.locator(".editor-shell");
     await expect(shell).toHaveAttribute("data-editor-route", "about");
     await expect(page.locator("main.editor-shell__buffer h1")).toHaveCount(1);
-    await expect(page.locator(".about-page > h1")).toHaveText(pageCase.title);
+    await expect(page.locator(".about-page > h1")).toHaveText(`# ${pageCase.title}`);
     await expect(page.locator('.about-page [data-pagefind-meta="title"]')).toHaveCount(0);
     await expect(page.locator("main.editor-shell__buffer h2")).toHaveText([...pageCase.sections]);
     for (const section of pageCase.sections) {
@@ -504,6 +504,6 @@ for (const pageCase of pages) {
     await expect(switcher).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(new RegExp(pageCase.lang === "es" ? "/en/about/?$" : "/es/acerca-de/?$"));
-    await expect(page.locator(".about-page > h1")).toHaveText(pageCase.lang === "es" ? "About me" : "Sobre mí");
+    await expect(page.locator(".about-page > h1")).toHaveText(pageCase.lang === "es" ? "# About me" : "# Sobre mí");
   });
 }

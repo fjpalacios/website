@@ -210,7 +210,7 @@ test.describe("editor books index buffer", () => {
   test("does not add an eyebrow above the approved index heading", async ({ page }) => {
     await page.goto(indexPath);
     await expect(page.locator(".editor-books-index__eyebrow")).toHaveCount(0);
-    await expect(page.locator("h1")).toHaveText("Libros");
+    await expect(page.locator("h1")).toHaveText("# Libros");
   });
 
   test("shows title without a separately repeated matching author while preserving source data", async ({ page }) => {
@@ -272,7 +272,7 @@ test.describe("editor books index buffer", () => {
       "data-pagefind-ignore",
       "",
     );
-    await expect(page.locator("[data-pagefind-body] [data-pagefind-ignore]")).toHaveCount(1);
+    await expect(page.locator("[data-pagefind-body] [data-pagefind-ignore]")).toHaveCount(2);
     await expect(page.locator("[data-editor-books-index] [data-book-row] > a")).toHaveCount(12);
     await expect(page.locator("[data-editor-books-index] [data-book-row] img")).toHaveCount(12);
     expect(
@@ -541,7 +541,7 @@ test.describe("editor books index buffer", () => {
       expect(types.some((schema) => schema.includes('"@type":"WebSite"'))).toBe(true);
       expect(types.some((schema) => schema.includes('"@type":"Person"'))).toBe(true);
       expect(types.some((schema) => schema.includes('"@type":"ItemList"'))).toBe(itemList);
-      expect(await page.locator("[data-pagefind-body] [data-pagefind-ignore]").count()).toBe(1);
+      expect(await page.locator("[data-pagefind-body] [data-pagefind-ignore]").count()).toBe(2);
       const feedPaths = await page
         .locator("link[rel='alternate'][type='application/rss+xml']")
         .evaluateAll((links) => links.map((link) => new URL((link as HTMLLinkElement).href).pathname));

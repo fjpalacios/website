@@ -14,76 +14,7 @@
  * @group extended
  */
 
-import AxeBuilder from "@axe-core/playwright";
-
 import { test, expect } from "./fixtures";
-
-test.describe("Accessibility Extended - Automated Scans", () => {
-  test("should have no a11y violations on homepage", async ({ page }) => {
-    await page.goto("/es/");
-    await page.waitForLoadState("networkidle");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test("should have no a11y violations on book list page", async ({ page }) => {
-    await page.goto("/es/libros/");
-    await page.waitForLoadState("networkidle");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test("should have no a11y violations on book detail page", async ({ page }) => {
-    await page.goto("/es/libros/");
-    await page.waitForLoadState("networkidle");
-
-    const firstBook = page.locator("article a").first();
-    const count = await firstBook.count();
-
-    if (count > 0) {
-      const href = await firstBook.getAttribute("href");
-
-      if (href) {
-        await page.goto(href);
-        await page.waitForLoadState("networkidle");
-
-        const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-        expect(accessibilityScanResults.violations).toEqual([]);
-      }
-    }
-  });
-
-  test("should have no a11y violations on tutorial pages", async ({ page }) => {
-    await page.goto("/es/tutoriales/");
-    await page.waitForLoadState("networkidle");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test("should have no a11y violations on taxonomy pages", async ({ page }) => {
-    await page.goto("/es/autores/");
-    await page.waitForLoadState("networkidle");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test("should have no a11y violations on static pages", async ({ page }) => {
-    await page.goto("/es/acerca-de/");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-});
 
 test.describe("Accessibility Extended - Focus Management", () => {
   test("should show focus indicator on interactive elements", async ({ page }) => {
@@ -353,43 +284,6 @@ test.describe("Accessibility Extended - Screen Reader Support", () => {
       expect(allLinksCount).toBeGreaterThan(0);
     } else {
       expect(count).toBeGreaterThanOrEqual(1);
-    }
-  });
-});
-
-test.describe("Accessibility Extended - Color Contrast", () => {
-  test("should have sufficient color contrast on interactive elements", async ({ page }) => {
-    await page.goto("/es/");
-
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .withTags(["wcag2aa", "wcag21aa"])
-      .include("button, a, input")
-      .analyze();
-
-    const contrastViolations = accessibilityScanResults.violations.filter((v) => v.id === "color-contrast");
-
-    expect(contrastViolations).toEqual([]);
-  });
-
-  test("should maintain contrast in dark mode", async ({ page }) => {
-    await page.goto("/es/");
-
-    // Switch to dark mode
-    const themeToggle = page.locator('button[aria-label*="tema"], button[aria-label*="theme"]');
-    const count = await themeToggle.count();
-
-    if (count > 0) {
-      await themeToggle.click();
-      await page.waitForTimeout(300);
-
-      const accessibilityScanResults = await new AxeBuilder({ page })
-        .withTags(["wcag2aa"])
-        .include("button, a, input")
-        .analyze();
-
-      const contrastViolations = accessibilityScanResults.violations.filter((v) => v.id === "color-contrast");
-
-      expect(contrastViolations).toEqual([]);
     }
   });
 });

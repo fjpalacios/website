@@ -1011,7 +1011,7 @@ for (const {
       expect(await page.evaluate(() => scrollY)).toBe(0);
     });
 
-    test("keeps functional editor chrome text white in print for either screen preference", async ({ page }) => {
+    test("keeps functional editor chrome text dark in print for either screen preference", async ({ page }) => {
       for (const theme of ["dark", "light"] as const) {
         await page.goto(`/${lang}/cv/`);
         await page.evaluate((preference) => localStorage.setItem("theme", preference), theme);
@@ -1025,7 +1025,7 @@ for (const {
           ".editor-statusline__encoding",
         ]) {
           await expect(page.locator(selector)).toBeVisible();
-          await expect(page.locator(selector)).toHaveCSS("color", "rgb(255, 255, 255)");
+          await expect(page.locator(selector)).toHaveCSS("color", "rgb(26, 26, 46)");
         }
       }
     });

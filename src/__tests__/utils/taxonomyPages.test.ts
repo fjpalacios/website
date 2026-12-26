@@ -24,10 +24,6 @@ import {
   TAXONOMY_CONFIGS,
 } from "@/utils/taxonomyPages";
 
-// ============================================================================
-// Fixture builders (shaped like the real collections, no filtering logic)
-// ============================================================================
-
 interface PostOverrides {
   language?: LanguageKey;
   title?: string;
@@ -177,10 +173,6 @@ describe("countItemsForTaxonomy", () => {
     expect(countItemsForTaxonomy([], "libros", TAXONOMY_CONFIGS.categories)).toBe(0);
   });
 });
-
-// ============================================================================
-// Collection loaders
-// ============================================================================
 
 describe("getAllTaxonomyItems", () => {
   it("returns only taxonomy items of the requested language", async () => {
@@ -496,10 +488,6 @@ describe("generateTaxonomyDetailPaths", () => {
     expect(paths[0].props.content.map((summary) => summary.slug)).toEqual(["book-first", "book-second"]);
   });
 });
-
-// ============================================================================
-// Failure paths
-// ============================================================================
 
 describe("collection loading failures", () => {
   it("propagates a collection loading error from getTaxonomyItemsWithCount", async () => {

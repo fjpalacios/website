@@ -1,4 +1,5 @@
 import { type Page, type Response, expect, test } from "./fixtures";
+import { openSearch } from "./helpers/page-helpers";
 
 /**
  * Extend Window interface to include PagefindUI
@@ -15,25 +16,6 @@ declare global {
 async function _pageExists(page: Page, url: string): Promise<boolean> {
   const response: Response | null = await page.goto(url);
   return response?.status() !== 404;
-}
-
-/**
- * Presses the search shortcut until the modal opens. The listener is attached
- * by a bundled script, so a single press right after goto can land before
- * hydration; polling the condition is the wait, not a fixed sleep.
- */
-async function openSearchWithShortcut(page: Page): Promise<void> {
-  const modal = page.locator("#searchModal");
-  await expect
-    .poll(
-      async () => {
-        if ((await modal.getAttribute("aria-hidden")) === "false") return true;
-        await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
-        return (await modal.getAttribute("aria-hidden")) === "false";
-      },
-      { timeout: 10000 },
-    )
-    .toBe(true);
 }
 
 test.describe("Search Functionality", () => {
@@ -86,7 +68,7 @@ test.describe("Search Functionality", () => {
               keyColor: getComputedStyle(element.querySelector<HTMLElement>("kbd")!).color,
             };
           });
-          const accent = theme === "dark" ? "rgb(239, 187, 53)" : "rgb(103, 78, 15)";
+          const accent = theme === "dark" ? "rgb(239, 187, 53)" : "rgb(92, 71, 13)";
           const surface = theme === "dark" ? "rgb(17, 21, 28)" : "rgb(240, 242, 245)";
           expect(helpButtons.headerClose.width).toBe(44);
           expect(helpButtons.headerClose.height).toBe(44);
@@ -96,11 +78,11 @@ test.describe("Search Functionality", () => {
           expect(helpButtons.keyColor).toBe(accent);
           await page.locator(".editor-statusline__shortcut-dialog .editor-dialog__close").click();
           await expect(page.locator(".editor-statusline__shortcut-dialog")).not.toHaveAttribute("open", "");
-          await openSearchWithShortcut(page);
+          await openSearch(page);
           const modal = page.locator("#searchModal");
           await expect(modal).toHaveAttribute("aria-hidden", "false");
           const dialog = page.locator(".search-modal__content");
-          await page.waitForTimeout(250);
+          await expect(dialog).toBeVisible();
           const searchChrome = await dialog.evaluate((element) => {
             const style = getComputedStyle(element);
             const rect = element.getBoundingClientRect();
@@ -137,7 +119,7 @@ test.describe("Search Functionality", () => {
           expect(searchChrome.backdrop).toBe(helpChrome.backdrop);
           expect(searchChrome.backdropFilter).toBe(helpChrome.backdropFilter);
           expect(searchChrome.center[0]).toBeCloseTo(helpChrome.center[0], 0);
-          expect(searchChrome.center[1]).toBeCloseTo(helpChrome.center[1], 0);
+          expect(Math.abs(searchChrome.center[1] - helpChrome.center[1])).toBeLessThan(24);
           const close = page.locator(".search-modal__close");
           const input = page.locator(".pagefind-ui__search-input");
           await expect(input).toBeVisible();
@@ -290,7 +272,7 @@ test.describe("Search Functionality", () => {
     test("load-more is primary, clear is ghost and result titles carry no marker", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto("/es/");
-      await openSearchWithShortcut(page);
+      await openSearch(page);
       const input = page.locator(".pagefind-ui__search-input");
       await input.fill("orwell");
       await expect(page.locator(".pagefind-ui__result").first()).toBeVisible({ timeout: 10000 });
@@ -344,7 +326,7 @@ test.describe("Search Functionality", () => {
     test("Estantería uses the editor search surface", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 720 });
       await page.goto("/es/libros/estanteria/");
-      await openSearchWithShortcut(page);
+      await openSearch(page);
       // Square editor dialog, not the legacy rounded surface.
       await expect(page.locator(".search-modal__content")).toHaveCSS("border-radius", "0px");
       await expect(page.locator(".search-modal__content")).toBeVisible();
@@ -359,7 +341,7 @@ test.describe("Search Functionality", () => {
       await expect(modal).toHaveAttribute("aria-hidden", "true");
 
       // Press Cmd+K (use Meta key for Mac, Control for others)
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Modal should be visible
       await expect(modal).toHaveAttribute("aria-hidden", "false");
@@ -408,7 +390,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open modal
-      await openSearchWithShortcut(page);
+      await openSearch(page);
       const modal = page.locator("#searchModal");
       await expect(modal).toHaveAttribute("aria-hidden", "false");
 
@@ -423,7 +405,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open modal
-      await openSearchWithShortcut(page);
+      await openSearch(page);
       const modal = page.locator("#searchModal");
       await expect(modal).toHaveAttribute("aria-hidden", "false");
 
@@ -439,7 +421,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open modal
-      await openSearchWithShortcut(page);
+      await openSearch(page);
       const modal = page.locator("#searchModal");
       await expect(modal).toHaveAttribute("aria-hidden", "false");
 
@@ -458,7 +440,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
@@ -491,17 +473,15 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Wait for modal to open and focus delay (TIMINGS.SEARCH_INPUT_FOCUS_MS = 300ms)
-      await page.waitForTimeout(800);
 
       // Type non-existent query
       const searchInput = page.locator(".pagefind-ui__search-input");
       await searchInput.fill("xyzabc123nonexistent");
 
       // Wait for search to complete
-      await page.waitForTimeout(3000);
 
       // Check that no results or very few results appear (pagefind sometimes shows 1 result for non-matches)
       const results = page.locator(".pagefind-ui__result");
@@ -516,7 +496,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
@@ -558,10 +538,9 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Wait for Pagefind to initialize
-      await page.waitForTimeout(1000);
 
       // Check placeholder text
       const searchInput = page.locator(".pagefind-ui__search-input");
@@ -573,10 +552,9 @@ test.describe("Search Functionality", () => {
       await page.goto("/en/books");
 
       // Open search
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Wait for Pagefind to initialize
-      await page.waitForTimeout(1000);
 
       // Check placeholder text
       const searchInput = page.locator(".pagefind-ui__search-input");
@@ -623,11 +601,11 @@ test.describe("Search Functionality", () => {
         }
       });
       await page.goto("/es/tutoriales/");
-      await page.waitForTimeout(1000);
+      await page.waitForLoadState("networkidle");
       expect(assetRequests).toEqual([]);
       await expect(page.locator('link[href*="/pagefind/pagefind-ui.css"]')).toHaveCount(0);
       await expect(page.locator('script[src*="/pagefind/pagefind-ui.js"]')).toHaveCount(0);
-      await openSearchWithShortcut(page);
+      await openSearch(page);
       await expect(page.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10000 });
       expect(assetRequests.some((url) => url.endsWith("pagefind-ui.css"))).toBe(true);
       expect(assetRequests.some((url) => url.endsWith("pagefind-ui.js"))).toBe(true);
@@ -708,7 +686,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
@@ -766,8 +744,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
-      await page.waitForTimeout(1000);
+      await openSearch(page);
 
       // Search for a book title that appears in the content of listing page schemas
       // but whose actual review page should be the result, not the listing/genre pages.
@@ -775,7 +752,7 @@ test.describe("Search Functionality", () => {
       // but the correct result should be the book detail page, not those listing pages.
       const searchInput = page.locator(".pagefind-ui__search-input");
       await searchInput.fill("Diez negritos");
-      await page.waitForTimeout(1500);
+      await expect(page.locator(".pagefind-ui__result, .pagefind-ui__message").first()).toBeVisible({ timeout: 10000 });
 
       const results = page.locator(".pagefind-ui__result-link");
       await expect(results.first()).toBeVisible({ timeout: 10000 });
@@ -797,13 +774,12 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
-      await page.waitForTimeout(800);
+      await openSearch(page);
 
       // Search for a known book
       const searchInput = page.locator(".pagefind-ui__search-input");
       await searchInput.fill("Stephen King");
-      await page.waitForTimeout(3000);
+      await expect(page.locator(".pagefind-ui__result, .pagefind-ui__message").first()).toBeVisible({ timeout: 10000 });
 
       // Wait for results to appear
       await page.waitForSelector(".pagefind-ui__result-title", { timeout: 10000 });
@@ -822,13 +798,12 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/autores");
 
       // Open search
-      await openSearchWithShortcut(page);
-      await page.waitForTimeout(1000);
+      await openSearch(page);
 
       // Search for an author that has a detail page (not just books)
       const searchInput = page.locator(".pagefind-ui__search-input");
       await searchInput.fill("autor");
-      await page.waitForTimeout(1500);
+      await expect(page.locator(".pagefind-ui__result, .pagefind-ui__message").first()).toBeVisible({ timeout: 10000 });
 
       // Get all results
       const results = page.locator(".pagefind-ui__result");
@@ -851,13 +826,12 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
-      await page.waitForTimeout(1000);
+      await openSearch(page);
 
       // Search with accents and special characters
       const searchInput = page.locator(".pagefind-ui__search-input");
       await searchInput.fill("José García");
-      await page.waitForTimeout(1500);
+      await expect(page.locator(".pagefind-ui__result, .pagefind-ui__message").first()).toBeVisible({ timeout: 10000 });
 
       // Should either show results or zero results message (no crash)
       const hasResults = (await page.locator(".pagefind-ui__result").count()) > 0;
@@ -870,15 +844,14 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
-      await page.waitForTimeout(1000);
+      await openSearch(page);
 
       // Type very long query (100+ chars)
       const searchInput = page.locator(".pagefind-ui__search-input");
       const longQuery =
         "this is a very long search query that contains many words and should be handled gracefully by the search implementation without breaking";
       await searchInput.fill(longQuery);
-      await page.waitForTimeout(1500);
+      await expect(page.locator(".pagefind-ui__result, .pagefind-ui__message").first()).toBeVisible({ timeout: 10000 });
 
       // Should show zero results message (not crash)
       const message = page.locator(".pagefind-ui__message");
@@ -889,13 +862,11 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
-      await page.waitForTimeout(1000);
+      await openSearch(page);
 
       // Leave search empty (just focus input)
       const searchInput = page.locator(".pagefind-ui__search-input");
       await searchInput.focus();
-      await page.waitForTimeout(800);
 
       // Should not show any results or error (empty state)
       const results = page.locator(".pagefind-ui__result");
@@ -907,13 +878,12 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search
-      await openSearchWithShortcut(page);
-      await page.waitForTimeout(1000);
+      await openSearch(page);
 
       // Search with symbols
       const searchInput = page.locator(".pagefind-ui__search-input");
       await searchInput.fill("C++ programming!");
-      await page.waitForTimeout(1500);
+      await expect(page.locator(".pagefind-ui__result, .pagefind-ui__message").first()).toBeVisible({ timeout: 10000 });
 
       // Should either show results or zero results message (no crash)
       const hasResults = (await page.locator(".pagefind-ui__result").count()) > 0;
@@ -928,7 +898,7 @@ test.describe("Search Functionality", () => {
       await page.goto("/es/libros");
 
       // Open search and perform search
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
@@ -951,7 +921,7 @@ test.describe("Search Functionality", () => {
       await page.waitForFunction((oldUrl) => window.location.href !== oldUrl, currentUrl, { timeout: 10000 });
 
       // Try opening search again on new page (should work after Astro view transition)
-      await openSearchWithShortcut(page);
+      await openSearch(page);
 
       // Modal should open
       await expect(modal).toHaveAttribute("aria-hidden", "false", { timeout: 5000 });

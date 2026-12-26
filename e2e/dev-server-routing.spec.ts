@@ -22,10 +22,6 @@
 
 import { test, expect } from "./fixtures";
 
-// ============================================================================
-// REGRESSION GUARDS — astro 6.4.x dev server empty props bug
-// ============================================================================
-
 test.describe("Dev server - catch-all routing (regression #16949)", () => {
   test("ES books list does not render 404 fallback", async ({ page }) => {
     const response = await page.goto("/es/libros/");

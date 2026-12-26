@@ -131,20 +131,16 @@ describe("token layer", () => {
     const palette: Record<string, [string, string, string]> = {
       "--editor-page": ["#11151c", "#ffffff", "#ffffff"],
       "--editor-canvas": ["#1a1a2e", "#ffffff", "#ffffff"],
-      "--editor-surface": ["#11151c", "#11151c", "#f0f2f5"],
+      "--editor-surface": ["#11151c", "#f0f2f5", "#f0f2f5"],
       "--editor-foreground": ["#ffffff", "#1a1a2e", "#1a1a2e"],
-      "--editor-chrome-foreground": ["#ffffff", "#ffffff", "#1a1a2e"],
-      "--editor-muted": ["#e2e8f0", "#e2e8f0", "#4a5568"],
-      "--editor-rule": ["#4a5568", "#4a5568", "#4a5568"],
-      "--editor-accent": ["#efbb35", "#efbb35", "rgb(40.5223825379%, 30.6104328524%, 5.8305586385%)"],
-      "--editor-accent-contrast": ["#11151c", "#11151c", "#ffffff"],
-      "--editor-selection": ["#1a1a2e", "rgba(239, 187, 53, 0.15)", "#fff8e5"],
-      "--editor-tint": ["rgba(239, 187, 53, 0.15)", "rgba(239, 187, 53, 0.15)", "#fff8e5"],
-      "--editor-focus": [
-        "rgba(239, 187, 53, 0.65)",
-        "rgba(239, 187, 53, 0.65)",
-        "rgb(40.5223825379%, 30.6104328524%, 5.8305586385%)",
-      ],
+      "--editor-chrome-foreground": ["#ffffff", "#1a1a2e", "#1a1a2e"],
+      "--editor-muted": ["#e2e8f0", "#3f4c5c", "#3f4c5c"],
+      "--editor-rule": ["#64748b", "#64748b", "#4a5568"],
+      "--editor-accent": ["#efbb35", "#5c470d", "#5c470d"],
+      "--editor-accent-contrast": ["#11151c", "#ffffff", "#ffffff"],
+      "--editor-selection": ["#1a1a2e", "#fff8e5", "#fff8e5"],
+      "--editor-tint": ["rgba(239, 187, 53, 0.15)", "#fff8e5", "#fff8e5"],
+      "--editor-focus": ["rgba(239, 187, 53, 0.65)", "#5c470d", "#5c470d"],
       "--editor-color-scheme": ["dark", "light", "light"],
     };
     for (const [token, expected] of Object.entries(palette)) {
@@ -176,6 +172,25 @@ describe("component architecture boundary", () => {
     ];
     const files = [...srcFiles, ...contentFiles];
     expect(findUnreachable(candidates, roots, files)).toEqual([]);
+  });
+
+  it("has no unreachable TypeScript module", () => {
+    const candidates = srcFiles
+      .map((f) => f.path)
+      .filter(
+        (path) =>
+          path.endsWith(".ts") &&
+          !path.endsWith(".d.ts") &&
+          path !== "src/content.config.ts" &&
+          !path.startsWith("src/__mocks__/"),
+      );
+    const roots = [
+      ...srcFiles.map((f) => f.path).filter((path) => path.startsWith("src/pages/")),
+      ...contentFiles.map((f) => f.path),
+      "src/content.config.ts",
+      "src/utils/auditDiff.ts",
+    ]; // auditDiff is the CI audit gate entrypoint (scripts/audit-pr-gate.ts)
+    expect(findUnreachable(candidates, roots, [...srcFiles, ...contentFiles])).toEqual([]);
   });
 
   it("colocated stylesheets select only their own block, inside their layer", () => {

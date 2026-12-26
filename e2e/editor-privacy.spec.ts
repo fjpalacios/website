@@ -353,7 +353,7 @@ test.describe("Privacy EditorShell migration", () => {
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", spec.lang);
       await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-      await expect(page.locator("body")).toHaveClass(/light/);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
       await expect(page.locator(".editor-shell")).toHaveCount(1);
       await expect(page.locator(".editor-shell")).not.toHaveAttribute("data-editor-route", /.+/);
       await expect(page.locator(".editor-shell__buffer")).toHaveAttribute("data-pagefind-body", "");
@@ -481,7 +481,7 @@ test.describe("Privacy EditorShell migration", () => {
       await page.setViewportSize({ width: 1440, height: 960 });
       await page.locator("#theme-toggle").click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-      await expect(page.locator("body")).toHaveClass(/dark/);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
       await page.screenshot({ path: testInfo.outputPath(`${spec.lang}-privacy-1440-dark.png`), fullPage: true });
       expect(pageErrors).toEqual([]);
     });

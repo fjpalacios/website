@@ -57,7 +57,7 @@ for (const [route, label, courseHref, alternateCourseHref] of [
     await expect(selectedCourseFiles).toHaveText([label, label]);
     await expect(page.locator(".editor-shell__rail [aria-current='page']")).toHaveCount(1);
     await expect(page.locator("details[data-editor-mobile-explorer] [aria-current='page']")).toHaveCount(1);
-    await expect(catalog.locator("h1")).toHaveText(label);
+    await expect(catalog.locator("h1")).toHaveText(`# ${label}`);
     const group = catalog.locator(`[data-course-group]`).filter({ has: page.locator(`a[href="${courseHref}"]`) });
     const language = route.startsWith("es/") ? "es" : "en";
     const expectedLessons = courseLessons(language);

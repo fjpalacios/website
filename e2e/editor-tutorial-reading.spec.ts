@@ -142,7 +142,7 @@ for (const lesson of lessons) {
     await expect(page.locator("link[rel='alternate'][hreflang]")).toHaveCount(2);
     await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", /^https:\/\//);
     await expect(page.locator("meta[name='twitter:image']")).toHaveAttribute("content", /^https:\/\//);
-    await expect(page.locator("link[rel='preload'][as='image']")).toHaveCount(1);
+    await expect(page.locator("link[rel='preload'][as='image']")).toHaveCount(0);
     await expect(page.locator("link[rel='alternate'][type='application/rss+xml']")).toHaveCount(
       lesson.route.startsWith("/es/") ? 3 : 2,
     );
@@ -1192,13 +1192,13 @@ test("real Markdown tables and plain multiline output remain readable in both th
     } else if (route.includes("que-es-javascript")) {
       const plainOutput = page.locator(".prose--tutorial pre:not(:has(.code-toolbar)) code").first();
       await expect(plainOutput).toBeVisible();
-      await expect(plainOutput).toHaveCSS("color", "rgb(103, 78, 15)");
+      await expect(plainOutput).toHaveCSS("color", "rgb(92, 71, 13)");
       const plainStyle = await plainOutput.locator("..").evaluate((element) => ({
         background: getComputedStyle(element).backgroundColor,
         color: getComputedStyle(element.querySelector("code")!).color,
       }));
       expect(plainStyle.background).toBe("rgba(0, 0, 0, 0)");
-      expect(plainStyle.color).toBe("rgb(103, 78, 15)");
+      expect(plainStyle.color).toBe("rgb(92, 71, 13)");
     }
     const controlContrast = await code.evaluate((element) => {
       const contrast = (foreground: string, background: string) => {

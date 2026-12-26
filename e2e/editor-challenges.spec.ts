@@ -52,7 +52,7 @@ test.describe("Challenges editor", () => {
       await page.goto("/es/retos/");
       const directory = page.locator("[data-editor-taxonomy-index='challenges']");
       await expect(page.locator('.editor-shell[data-editor-route="challenges"]')).toBeVisible();
-      await expect(directory.locator("h1")).toHaveText("Retos");
+      await expect(directory.locator("h1")).toHaveText("# Retos");
       await expect(directory.locator("header p")).toHaveText("Retos con reseñas de libros publicadas.");
       await expect(directory.locator(".taxonomy-list-grouped .taxonomy-list-grouped__section").first()).toBeVisible();
       const links = directory.locator(".taxonomy-row__name");
@@ -105,7 +105,7 @@ test.describe("Challenges editor", () => {
     await page.goto("/en/challenges/");
     const directory = page.locator("[data-editor-taxonomy-index='challenges']");
     await expect(page.locator('.editor-shell[data-editor-route="challenges"]')).toBeVisible();
-    await expect(directory.locator("h1")).toHaveText("Challenges");
+    await expect(directory.locator("h1")).toHaveText("# Challenges");
     await expect(directory.locator("header p")).toHaveCount(0);
     await expect(directory.locator("[data-editor-taxonomy-empty='challenges'] p")).toHaveText(
       "No challenges available at the moment.",

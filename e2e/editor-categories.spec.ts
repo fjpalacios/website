@@ -78,7 +78,7 @@ for (const locale of locales) {
     const index = page.locator("[data-editor-categories-index]");
     await expect(index.locator("h1")).toHaveCount(1);
     await expect(index.locator("h1")).toHaveAccessibleName(locale.language === "es" ? "Categorías" : "Categories");
-    await expect(index.locator("h1 [aria-hidden=true]")).toHaveCount(0);
+    await expect(index.locator("h1 [aria-hidden=true]")).toHaveCount(1);
     await expect(index.locator(".editor-categories-index__intro")).toHaveAttribute("data-pagefind-ignore", "");
     await expect(index.locator(".editor-categories-index__intro")).toHaveText(
       locale.language === "es"
@@ -361,7 +361,7 @@ for (const locale of locales) {
       await expect(detail.locator("h1")).toHaveAccessibleName(
         locale.language === "es" ? `Categoría: ${locale.category}` : `Category: ${locale.category}`,
       );
-      await expect(detail.locator("h1 [aria-hidden=true]")).toHaveCount(0);
+      await expect(detail.locator("h1 [aria-hidden=true]")).toHaveCount(1);
       await expect(detail.locator("[data-pagefind-meta=title]")).toHaveText(
         locale.language === "es" ? `Categoría: ${locale.category}` : `Category: ${locale.category}`,
       );

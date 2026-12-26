@@ -62,7 +62,7 @@ test.describe("privacy consent choices", () => {
     for (const theme of ["light", "dark"]) {
       await page.evaluate((value) => localStorage.setItem("theme", value), theme);
       await page.reload();
-      await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       const firstLayer = banner.locator("[data-consent-first-layer]");
       await expect(firstLayer).toBeVisible();
       const firstLayerMetrics = await banner.evaluate((element) => {

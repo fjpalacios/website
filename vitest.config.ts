@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     globals: true,
+    allowOnly: false,
     environment: "happy-dom",
     pool: "forks",
     setupFiles: ["./src/__tests__/setup.ts"],
@@ -19,15 +20,11 @@ export default defineConfig({
     coverage: {
       provider: "istanbul",
       reporter: ["text", "html", "lcov"],
-      exclude: [
-        "node_modules/",
-        "dist/",
-        "e2e/",
-        "**/*.config.*",
-        "**/*.d.ts",
-        "**/__tests__/**",
-        "**/utils/routes.ts", // Route definitions are tested via E2E, not unit tests
-      ],
+      // Full denominator: every src module counts, tested or not, so the
+      // percentage cannot flatter by excluding the hard parts. No hard
+      // gate; the number is a signal, not a target.
+      include: ["src/**/*.{ts,astro}"],
+      exclude: ["**/*.d.ts", "**/__tests__/**", "**/__mocks__/**", "src/content/**"],
     },
   },
   resolve: {

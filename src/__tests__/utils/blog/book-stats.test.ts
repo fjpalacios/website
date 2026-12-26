@@ -28,10 +28,6 @@ import {
   percentOf,
 } from "@/utils/blog/book-stats";
 
-// ============================================================================
-// MOCK DATA
-// ============================================================================
-
 const mockBooks: CollectionEntry<"books">[] = [
   // Spanish books
   {
@@ -297,10 +293,6 @@ const mockChallenges: CollectionEntry<"challenges">[] = [
     },
   },
 ] as CollectionEntry<"challenges">[];
-
-// ============================================================================
-// TESTS
-// ============================================================================
 
 describe("book-stats utilities", () => {
   describe("getTotalBooks", () => {

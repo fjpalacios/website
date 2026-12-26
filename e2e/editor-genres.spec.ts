@@ -7,7 +7,7 @@ test.describe("Genres editor", () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/es/generos/");
     const directory = page.locator("[data-editor-taxonomy-index='genres']");
-    await expect(directory.locator("h1")).toHaveText("Géneros");
+    await expect(directory.locator("h1")).toHaveText("# Géneros");
     await expect(directory.locator("header p")).toHaveText("Géneros con reseñas de libros publicadas.");
     await expect(directory.locator(".taxonomy-row")).not.toHaveCount(0);
     await expect(directory.locator("a[href='/es/generos/terror']")).toBeVisible();
@@ -33,7 +33,7 @@ test.describe("Genres editor", () => {
   test("keeps the existing English index route and honest empty/content state", async ({ page }) => {
     await page.goto("/en/genres/");
     const directory = page.locator("[data-editor-taxonomy-index='genres']");
-    await expect(directory.locator("h1")).toHaveText("Genres");
+    await expect(directory.locator("h1")).toHaveText("# Genres");
     const links = directory.locator(".taxonomy-row__name");
     if ((await links.count()) === 0) {
       await expect(directory.locator("[data-editor-taxonomy-empty='genres']")).toBeVisible();
