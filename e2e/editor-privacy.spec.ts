@@ -70,7 +70,9 @@ test("matches publication reading styles", async ({ page }, testInfo) => {
     for (const theme of ["light", "dark"] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((selectedTheme) => localStorage.setItem("theme", selectedTheme), theme);
-      await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
+      // The reference post needs a real h3 subsection: privacy headings
+      // sit on the subsection scale, not the 18px section scale.
+      await page.goto("/es/publicaciones/lo-que-he-aprendido-curso-git/");
       await page.evaluate((selectedTheme) => document.documentElement.setAttribute("data-theme", selectedTheme), theme);
       const reference = await page.evaluate(() => {
         const title = document.querySelector<HTMLElement>(".editor-publication-article__masthead h1");

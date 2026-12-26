@@ -231,7 +231,9 @@ test("article prose typography and heading markers match Tutoriales", async ({ p
         },
       };
     });
-    await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
+    // A post with a real h3 subsection, matching the tutorial h3 above:
+    // section-only posts have no h3 to compare against.
+    await page.goto("/es/publicaciones/lo-que-he-aprendido-curso-git/");
     const articleBody = page.locator(".prose--article");
     const articleMetrics = await articleBody.evaluate((body) => {
       const heading = body.querySelector("h3")!;
@@ -509,7 +511,7 @@ for (const [route, title, translatedRoute] of [
     await expect(page.locator(".editor-statusline")).not.toContainText("undefined.md");
     const schemas = await page.locator("script[type='application/ld+json']").allTextContents();
     expect(schemas.some((schema) => JSON.parse(schema)["@type"] === "BlogPosting")).toBe(true);
-    await expect(article.locator(".prose--article h3").first()).toHaveAttribute("id", /.+/);
+    await expect(article.locator(".prose--article h2").first()).toHaveAttribute("id", /.+/);
     await expect(article.locator(".prose--article a[href^='https://']").first()).toBeVisible();
     const articleLinks = article.locator(".prose--article a[href]");
     const linkStyles = await articleLinks.evaluateAll((links) =>

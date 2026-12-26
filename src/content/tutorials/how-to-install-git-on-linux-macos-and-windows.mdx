@@ -15,17 +15,17 @@ Now that we already explained [What the Heck is Git](/en/tutorials/what-is-git/)
 
 During this How To, we won't use any _GUI_ (Graphical User Interface), instead, we will use _CUI_ (Character User Interface) or globally known as _Command Line Interface_. Why? Simple, with the Graphical Front-end we loss many features that are not implemented on the available _GUI's_ for Git. Anyways, if you would like to try a beautiful designed App for Git, which personally, I like, is [GitHub Desktop](https://desktop.github.com/). As you can notice, this App is developed by GitHub (hence the name), works perfect for managing local and remote repositories, as the only exception is the remote _repo_ must be on GitHub. There are many alternatives for managing repos from the comfort of your PC but in this course we will focus on installing Git rather than showing all the alternatives (maybe in a next article?).
 
-### Installing Git in Linux
+## Installing Git in Linux
 
 On a Linux environment, the easiest way to get any software is thru the Package Manager included in your distribution (aptitude/apt, pacman and portage to name a few), _Why?_ because all you need to do is type in a console a simple command and the Package Manager does all the job: dependencies, conflicts with other packages/software and lately, updating the software for bug fixes and new features are effortless which makes the job of maintaining everything up to date easier. Let's see how to install Git thru the main Package Managers.
 
-#### Debian
+### Debian
 
 ```bash
 # apt install git
 ```
 
-#### Ubuntu
+### Ubuntu
 
 ```bash
 # apt install git
@@ -39,19 +39,19 @@ If you want to use a more recent version you can install the same package from t
 # apt install git
 ```
 
-#### OpenSUSE
+### OpenSUSE
 
 ```bash
 # zypper install git
 ```
 
-#### ArchLinux
+### ArchLinux
 
 ```bash
 # pacman -S git
 ```
 
-#### Gentoo
+### Gentoo
 
 ```bash
 # emerge --ask --verbose dev-vcs/git
@@ -59,7 +59,7 @@ If you want to use a more recent version you can install the same package from t
 
 If you don't see your Distribution (Linux Flavour) in this list, we presume that you are familiar with compiling and working with the console, you will find your way around ;)
 
-### Installing Git on macOS
+## Installing Git on macOS
 
 Since a few releases, you can install Apple Developer Tools on macOS which includes Git but not the latest version. If you want to know what Git version you have installed just go into a terminal and type the next command:
 
@@ -83,7 +83,7 @@ $ brew install git
 
 You're all set!
 
-#### Installing Git on Windows
+### Installing Git on Windows
 
 Git is designed and developed for Unix environments, as you know, Windows has nothing to do with Unix, the installation on Windows is a bit more fuzzy. In this How To we are not installing Git on Windows, what we are doing is, install a _Linux CUI Emulator_ and get Git working this way.
 In recent versions, Git gives the option to be run directly from Windows Command Line (`cmd.exe`), equaling Windows version to the Linux (or macOS), this way, the user doesn't feel much difference working with Git.
@@ -96,7 +96,7 @@ $ git --version
 
 If the output we get is the version currently installed, then, everything is ready to go.
 
-### Setting up Git
+## Setting up Git
 
 This part is universal as it works independently from the Operating System you use.
 

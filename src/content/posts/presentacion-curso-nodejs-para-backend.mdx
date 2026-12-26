@@ -17,13 +17,13 @@ Estás leyendo JavaScript con los ojos de otro lenguaje. Ese es exactamente el h
 
 Bienvenido a **Node.js para desarrolladores backend**: un curso completo y gratuito para quien ya sabe programar y necesita JavaScript y Node como modelo mental, no como alfabeto.
 
-### El problema con los cursos de JavaScript
+## El problema con los cursos de JavaScript
 
 Casi todo lo que se publica sobre JavaScript está escrito para el navegador. El DOM, los eventos, el framework de turno, el bundler de la semana. En un servidor no hay DOM: hay sockets, ficheros, procesos, memoria y un runtime que te deja bloquearlo todo con un bucle mal colocado.
 
 Los pocos materiales que sí miran al servidor dan por hecho que ya vienes de JavaScript. Así que acabas copiando `async/await` por simetría visual, que es como poner comas por estética: queda bien y no significa nada.
 
-### Traducir, no memorizar
+## Traducir, no memorizar
 
 Aquí no vas a perder ni un minuto en qué es una variable ni en qué hace un `if`. Cada concepto se explica contra lo que ya tienes en la cabeza:
 
@@ -35,7 +35,7 @@ Aquí no vas a perder ni un minuto en qué es una variable ni en qué hace un `i
 
 De programador a programador. Sin explicar lo básico y sin saltarse lo que no es obvio.
 
-### Qué acabas construyendo
+## Qué acabas construyendo
 
 El recorrido empieza donde empieza Node: entendiendo que JavaScript nació en un navegador y que alguien decidió sacarlo de ahí. De ahí pasas al event loop, que es la pieza que decide si tu servicio aguanta o se atraganta. Piensa en el camarero de un _esmorzaret_: no cocina nada, pero no para de repartir, y como se pare a charlar se para la barra entera.
 
@@ -47,7 +47,7 @@ El final del camino es un proyecto real: una API en Express con su estructura, s
 
 No vas a salir con un CRUD copiado. Vas a salir con un servidor que entiendes.
 
-### Lo que este curso no cubre
+## Lo que este curso no cubre
 
 Esta lista es la parte importante del anuncio, porque un curso que promete todo no enseña nada:
 
@@ -57,7 +57,7 @@ Esta lista es la parte importante del anuncio, porque un curso que promete todo 
 - **TypeScript**. Este curso es de JavaScript. TypeScript tiene su propio curso, y este es su prerrequisito: primero se entiende el runtime, luego se le pone tipos encima.
 - **Addons nativos y las tripas de C++**. Si algún día necesitas escribir código nativo, ya sabrás buscarte la vida. Aquí no.
 
-### ¿Necesito conocimientos previos?
+## ¿Necesito conocimientos previos?
 
 Saber programar. Punto. No hace falta que sepas JavaScript, y de hecho el curso está pensado para quien no lo sabe.
 
@@ -69,13 +69,13 @@ Lo que sí ayuda:
 
 Si todavía no programas, este no es tu curso. Empieza por [aprender a programar desde cero](/es/cursos/aprende-a-programar-desde-cero-python) y vuelve luego: el orden importa.
 
-### Advertencia sin adornos
+## Advertencia sin adornos
 
 Node no es rápido por ser Node. Es rápido para lo que es rápido: muchas conexiones esperando cosas que ocurren fuera de tu proceso. Cuando el trabajo es de CPU, el hilo se bloquea y no hay `async` que te salve. Si parseas un fichero enorme en el hilo principal, tu servidor deja de servir y el event loop lo observa con la misma cara que tú al descubrir un certificado caducado en producción. La solución no es rezar: es sacar ese trabajo del hilo, y aquí también se aprende a hacerlo.
 
 Tampoco vas a encontrar aquí el patrón de moda para organizar carpetas. Hay código pequeño, ejemplos que se pueden ejecutar y explicaciones de por qué una cosa está donde está. Cuando algo es una simplificación, se dice: un curso que esconde sus atajos solo traslada el problema al lector.
 
-### De "me funciona" a "sé por qué funciona"
+## De "me funciona" a "sé por qué funciona"
 
 La diferencia entre los dos estados es toda la diferencia entre copiar y programar. JavaScript en el servidor tiene un modelo mental muy concreto, y una vez lo tienes, las herramientas dejan de dar miedo: no porque las hayas memorizado, sino porque sabes qué problema resuelven.
 
