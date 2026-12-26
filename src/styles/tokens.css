@@ -1,8 +1,6 @@
 /*
  * Design tokens: the single runtime source for the editor design
- * language. Legacy SCSS keeps compile-time values in
- * design/_tokens.scss; architecture tests pin the palette so the two
- * cannot drift apart.
+ * language. Architecture tests pin the palette values.
  *
  * Type and spacing steps carry their pixel value (--text-12,
  * --space-8) because the editor scale is exact, not a fluid
@@ -12,11 +10,10 @@
  * only allowed literals are min-width 768px / 992px / 1200px and
  * max-width 767px / 991px / 1199px.
  *
- * The layer order is declared here and nowhere else. Legacy SCSS is
- * unlayered and unlayered CSS beats layered CSS, so a component must
- * not carry both kinds of stylesheet at once.
+ * The layer order is declared inline in the document head, before
+ * any component stylesheet can fix it by accident. Unlayered CSS
+ * beats layered CSS, so component styles always live in their layer.
  */
-@layer tokens, base, atoms, molecules, organisms, templates;
 
 @layer tokens {
   :root {
@@ -83,6 +80,7 @@
     --leading-relaxed: 1.5;
     --leading-prose: 1.65;
     --leading-card-title: 1.45;
+    --leading-quote: 1.45;
     --leading-card-excerpt: 1.55;
     --leading-name: 1.08;
     --leading-stack: 1.25;
@@ -96,6 +94,7 @@
     --tracking-wider: 0.08em;
     --tracking-lang: 0.5px;
 
+    --space-1: 1px;
     --space-2: 2px;
     --space-3: 3px;
     --space-4: 4px;
@@ -125,7 +124,9 @@
     --space-48: 48px;
     --space-52: 52px;
     --space-56: 56px;
+    --space-64: 64px;
     --space-72: 72px;
+    --space-80: 80px;
 
     --measure-compact: 62ch;
     --measure-frame: 1000px;
@@ -143,12 +144,18 @@
     --measure-embed-wide: 720px;
     --measure-embed-widest: 750px;
 
-    /* Dark syntax defines three roles; the rest inherit the
-       foreground colour. */
-    --syntax-keyword: #66d9ef;
-    --syntax-function: #e6db74;
-    --syntax-string: #a6e22e;
+    /* Syntax roles for highlighted code; the theme references these
+       tokens, so dark, light and print share one highlighting pass.
+       The copied state keeps the accent. */
+    --editor-syntax-comment: #94a3b8;
+    --editor-syntax-keyword: #66d9ef;
+    --editor-syntax-function: #e6db74;
+    --editor-syntax-string: #a6e22e;
+    --editor-syntax-number: #fd971f;
+    --editor-syntax-copied: #efbb35;
+    --editor-syntax-plain-block: #8be9fd;
 
+    --motion-instant: 0s;
     --motion-faster: 100ms;
     --motion-fast: 120ms;
     --motion-base: 160ms;
@@ -194,6 +201,15 @@
     --row-bar-block: 10px;
     --row-index-block: 66px;
     --row-index-block-compact: 68px;
+    --row-book-cover-column: 114px;
+    --row-book-cover-inline: 100px;
+    --row-book-cover-block: 150px;
+    --row-book-cover-inline-compact: 78px;
+    --row-book-cover-block-compact: 116px;
+    --row-book-cover-unit-compact: 88px;
+    --row-code-toolbar: 53px;
+    --text-quote-mark: 80px;
+    --space-quote-block: 0.25em;
 
     --rail-width: clamp(208px, 20vw, 248px);
     --rail-width-compact: 176px;
@@ -250,13 +266,13 @@
       --editor-color-scheme: light;
       --embed-shadow: rgba(0, 0, 0, 0.05);
 
-      --syntax-comment: #4a5568;
-      --syntax-keyword: #6b21a8;
-      --syntax-string: #166534;
-      --syntax-function: #1d4ed8;
-      --syntax-number: #9a3412;
-      --syntax-plain: #1a1a2e;
-      --syntax-copied: #166534;
+      --editor-syntax-comment: #4a5568;
+      --editor-syntax-keyword: #6b21a8;
+      --editor-syntax-string: #166534;
+      --editor-syntax-function: #1d4ed8;
+      --editor-syntax-number: #9a3412;
+      --editor-syntax-plain: #1a1a2e;
+      --editor-syntax-copied: #166534;
     }
   }
 

@@ -1,15 +1,18 @@
 ---
 /**
- * EditorLayout - the only document owner for editor pages (T15, S12/S13).
+ * EditorLayout - the only document owner for editor pages.
  *
  * One layout, not an imitation of one: `/cv` and every page that renders the
  * editor shell share this document, so they share the stylesheet entry, the
  * theme pre-paint, ClientRouter, Umami and the code-copy runtime. What varies is
  * only the head payload passed as props plus which buffer is open.
  *
- * Tokens load first (`src/styles/tokens.css` declares the cascade
- * layer order), then the document base; `src/styles/pages/editor.scss`
- * carries the legacy prose and detail templates.
+ * The cascade layer order is declared inline at the top of the head:
+ * Astro hoists component styles above bundled ones, and the first
+ * layer mentioned anywhere fixes the order for the whole document,
+ * so the statement must precede every component stylesheet. Tokens
+ * and the document base follow; components carry their own colocated
+ * CSS.
  */
 import "@/styles/tokens.css";
 import "@/styles/base.css";
@@ -70,6 +73,9 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
 <html lang={lang} class={documentClass}>
   <head>
     <meta charset="UTF-8" />
+    <style is:inline>
+      @layer tokens, base, atoms, molecules, organisms, templates;
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
@@ -103,9 +109,6 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
     <slot name="head" />
 
     {transitions && <ClientRouter />}
-    <style is:global lang="scss">
-      @use "@/styles/pages/editor";
-    </style>
     <title>{title}</title>
 
     <!-- Pagefind CSS (loaded on demand) -->
