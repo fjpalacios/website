@@ -7,10 +7,10 @@ import { join } from "node:path";
 
 import SkillBar from "@components/molecules/skill-bar/SkillBar.astro";
 import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
+import CvEntryList from "@components/organisms/cv-entry-list/CvEntryList.astro";
 import CvExperience from "@components/organisms/cv-experience/CvExperience.astro";
 import CvHeader from "@components/organisms/cv-header/CvHeader.astro";
 import EditorExplorer from "@components/organisms/editor-explorer/EditorExplorer.astro";
-import EditorMetadata from "@components/organisms/editor-metadata/EditorMetadata.astro";
 import EditorPublicationsIndex from "@components/organisms/editor-publications-index/EditorPublicationsIndex.astro";
 import EditorStatusline from "@components/organisms/editor-statusline/EditorStatusline.astro";
 import EditorTaxonomyDirectory from "@components/organisms/editor-taxonomy-directory/EditorTaxonomyDirectory.astro";
@@ -143,6 +143,38 @@ describe("index organisms", () => {
     expect(frame?.querySelector(".paginator")).not.toBeNull();
   });
 
+  it("marks only the latest publication current, and only on the first page", async () => {
+    const publications = [1, 2].map((day) => ({
+      type: "post",
+      title: `Post ${day}`,
+      slug: `post-${day}`,
+      excerpt: "Resumen",
+      language: "es",
+      date: new Date(`2026-01-0${day}T00:00:00.000Z`),
+      categories: [],
+    }));
+    const firstPage = await render(EditorPublicationsIndex, {
+      publications,
+      lang: "es",
+      currentPage: 1,
+      totalPages: 2,
+      basePath: "/es/publicaciones",
+    });
+    const rows = firstPage.querySelectorAll(".editor-publications-index__list > .publication-row");
+    expect(rows).toHaveLength(2);
+    expect(rows[0].classList.contains("publication-row--current")).toBe(true);
+    expect(rows[1].classList.contains("publication-row--current")).toBe(false);
+
+    const secondPage = await render(EditorPublicationsIndex, {
+      publications,
+      lang: "es",
+      currentPage: 2,
+      totalPages: 2,
+      basePath: "/es/publicaciones",
+    });
+    expect(secondPage.querySelector(".publication-row--current")).toBeNull();
+  });
+
   it("renders the taxonomy directory empty state for the requested kind", async () => {
     const document = await render(EditorTaxonomyDirectory, { kind: "genres", itemsWithContent: [], lang: "es" });
     const frame = document.querySelector("article.buffer-frame.editor-taxonomy-directory");
@@ -252,9 +284,67 @@ describe("CV organisms", () => {
     const document = await render(CvExperience, { lang: "es", jobs, bufferId: "cv-experience-buffer" });
     const section = document.querySelector("section#cv-experience-buffer.cv-experience--detail");
     expect(section).not.toBeNull();
-    expect(section?.querySelectorAll(".cv-experience__timeline .timeline-row")).toHaveLength(2);
-    expect(section?.querySelector(".timeline-row--current .cv-experience__job-company")?.textContent).toContain("UST");
+    expect(section?.querySelectorAll(".entry-list > .entry-row")).toHaveLength(2);
+    expect(section?.querySelector(".entry-row--current .entry-row__name")?.textContent).toContain("UST");
     expect(section?.getAttribute("tabindex")).toBe("-1");
+  });
+
+  it("renders a company with nested roles under one numbered row", async () => {
+    const jobs = [
+      {
+        name: "UST",
+        dates: "2024 - Presente",
+        role: "Automatización",
+        desc: "Resumen",
+        roles: [
+          { title: "Platform Lead", dates: "2025 - Presente", desc: "Lidera.", stack: ["Python"] },
+          { title: "Automation Engineer", dates: "2024 - 2025", desc: "Automatiza.", stack: ["Bash"] },
+        ],
+      },
+    ];
+    const document = await render(CvExperience, { lang: "es", jobs });
+    const rows = document.querySelectorAll(".entry-list > .entry-row");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].querySelector("h3.entry-row__name")?.textContent?.trim()).toBe("UST");
+    const roles = rows[0].querySelectorAll(".cv-experience__roles > .entry-row--nested");
+    expect(roles).toHaveLength(2);
+    expect([...roles].map((role) => role.querySelector("h4")?.textContent?.trim())).toEqual([
+      "Platform Lead",
+      "Automation Engineer",
+    ]);
+    expect(roles[0].querySelector(".entry-row__dates")?.textContent?.trim()).toBe("2025 - Presente");
+  });
+
+  it("renders every resume list through the same numbered entry rows", async () => {
+    const document = await render(CvEntryList, {
+      id: "cv-projects-title",
+      title: "Proyectos personales",
+      items: [
+        { name: "fjp.es", url: "https://fjp.es", desc: "Blog.", languages: ["astro"] },
+        { name: "VOST", dates: "2018", desc: "Emergencias.", languages: ["angular"] },
+      ],
+    });
+    const section = document.querySelector("section.cv-entry-list[aria-labelledby='cv-projects-title']");
+    expect(section?.querySelector("h2#cv-projects-title.heading--section")?.textContent).toContain(
+      "Proyectos personales",
+    );
+    const rows = section?.querySelectorAll(".entry-list > .entry-row");
+    expect(rows).toHaveLength(2);
+    // No highlight by default: the first listed entry is not
+    // necessarily current in time.
+    expect(rows?.[0].classList.contains("entry-row--current")).toBe(false);
+    expect(rows?.[1].querySelector(".entry-row__dates")?.textContent?.trim()).toBe("2018");
+    expect(rows?.[0].querySelector(".entry-row__stack")?.textContent?.trim()).toBe("astro");
+  });
+
+  it("highlights the first entry only when the section opts in", async () => {
+    const document = await render(CvEntryList, {
+      id: "cv-projects-title",
+      title: "Proyectos personales",
+      highlightFirst: true,
+      items: [{ name: "fjp.es", desc: "Blog.", languages: ["astro"] }],
+    });
+    expect(document.querySelector(".entry-row--current .entry-row__name")?.textContent).toContain("fjp.es");
   });
 
   it("keeps the home experience buffer out of the focus order like the other site tabs", async () => {
@@ -286,9 +376,15 @@ describe("organism stylesheet contracts", () => {
     );
   });
 
-  it("keeps index grids in equal columns", () => {
-    expect(organismCss("editor-publications-index")).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
+  it("keeps the publications index a single row list, not a card grid", () => {
+    expect(organismCss("editor-publications-index")).not.toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
+    expect(organismCss("editor-publications-index")).toContain(".editor-publications-index__list");
     expect(organismCss("taxonomy-list-grouped")).toContain("grid-template-columns: repeat(3, minmax(0, 1fr))");
+    // The letter sits over the cell text, not over the cell edge:
+    // same 12px inset as the taxonomy cell padding.
+    expect(organismCss("taxonomy-list-grouped")).toMatch(
+      /\.taxonomy-list-grouped__section-header\s*\{[^}]*padding-inline: var\(--space-12\)/s,
+    );
   });
 
   it("counts the Pagefind overrides instead of scattering them", () => {
@@ -328,15 +424,148 @@ describe("organism stylesheet contracts", () => {
     expect(css).toMatch(/\.cv__page\s*\{[^}]*display: flex;[^}]*flex-direction: column;/s);
     expect(css).toContain("block-size: 100dvh");
   });
+
+  it("gives the masthead the section rule's breathing room on screen", () => {
+    const css = organismCss("cv-header");
+    expect(css).toMatch(/@media screen\s*\{[^}]*\.cv-header\s*\{[^}]*margin-block-end: var\(--space-20\)/s);
+  });
+
+  it("aligns the previous-jobs line with the entry content column", () => {
+    const css = organismCss("cv-experience");
+    expect(css).toMatch(
+      /\.cv-experience__previous\s*\{[^}]*padding-inline: calc\(var\(--space-14\) \+ var\(--row-rail-desktop\) \+ var\(--space-8\)\) var\(--space-14\)/s,
+    );
+    expect(css).not.toContain("cv-experience__job-");
+    expect(css).not.toContain("cv-experience__stack");
+  });
+
+  it("gives entry-list headings the section air inside the CV sheet reset", () => {
+    const css = organismCss("cv-entry-list");
+    // Print keeps the fitted 12px/7px steps; screen titles get the
+    // shared 20px step below the title, rail included.
+    expect(css).toMatch(/\.cv-entry-list__title\s*\{[^}]*margin-block-end: var\(--space-12\)/s);
+    expect(css).toMatch(/\.cv-entry-list__title--rail\s*\{[^}]*margin-block-end: var\(--space-7\)/s);
+    expect(css).toMatch(
+      /@media screen\s*\{[\s\S]*\.cv-entry-list__title,\s*\.cv-entry-list__title--rail\s*\{[^}]*margin-block-end: var\(--space-20\)/,
+    );
+  });
+
+  it("keeps paired buffer columns on the shared gap", () => {
+    const css = organismCss("buffer-doc");
+    expect(css).toMatch(/\.buffer-doc__columns\s*\{[^}]*column-gap: var\(--space-32\)/s);
+    // Screen sections sit 40px below the previous block and 20px
+    // below their rule; stacked pairs keep the same boundary.
+    expect(css).toMatch(
+      /@media screen\s*\{[\s\S]*\.buffer-doc > \* \+ \*\s*\{[^}]*margin-block-start: var\(--space-40\)[^}]*padding-block-start: var\(--space-20\)/,
+    );
+    expect(css).toMatch(
+      /@media screen and \(max-width: 767px\)\s*\{[\s\S]*\.buffer-doc__columns > \* \+ \*\s*\{[^}]*border-block-start:[^}]*padding-block-start: var\(--space-20\)/,
+    );
+    expect(css).not.toContain("buffer-doc__entry");
+  });
+
+  it("gives the CV sidebar and work blocks the section rhythm on screen", () => {
+    const css = organismCss("cv");
+    expect(css).toMatch(
+      /@media screen\s*\{[\s\S]*\.cv__sidebar-section\s*\{[^}]*margin-block-start: var\(--space-40\)[^}]*padding-block-start: var\(--space-20\)/,
+    );
+    expect(css).toMatch(/@media screen\s*\{[\s\S]*\.cv__skills\s*\{[^}]*gap: var\(--space-10\)/);
+    expect(css).toMatch(
+      /@media screen\s*\{[\s\S]*\.cv__work\s*\{[^}]*row-gap: var\(--space-40\)[^}]*margin-block-start: var\(--space-40\)[^}]*padding-block-start: var\(--space-20\)/,
+    );
+    expect(css).toMatch(/\.cv__section-title\s*\{[^}]*margin-block-end: var\(--space-12\)/s);
+    expect(css).toMatch(
+      /@media screen\s*\{[\s\S]*\.cv__section-title,\s*\.cv__sidebar-title\s*\{[^}]*margin-block-end: var\(--space-20\)/,
+    );
+  });
+
+  it("keeps consent buttons on the button atom treatment", async () => {
+    const document = await render(ConsentBanner, { lang: "es", policy: true });
+    for (const selector of [
+      "button.button.consent-banner__disclosure",
+      "button.button[data-consent-accept]",
+      "button.button[data-consent-reject]",
+      "button.button[data-consent-settings]",
+      "button.button[data-consent-save]",
+    ]) {
+      expect(document.querySelector(selector), selector).not.toBeNull();
+    }
+    const css = organismCss("consent-banner");
+    expect(css).not.toMatch(/\.consent-banner__button\s*\{[^}]*border:/s);
+    expect(css).not.toMatch(/\.consent-banner__disclosure\s*\{[^}]*border:/s);
+  });
+
+  it("keeps course groups on the shared section rhythm and rule", () => {
+    const css = organismCss("editor-courses-catalog");
+    expect(css).toMatch(/\.editor-courses-catalog__groups\s*\{[^}]*gap: var\(--space-40\)/s);
+    expect(css).toMatch(
+      /\.editor-courses-catalog__group\s*\{[^}]*padding-block-start: var\(--space-20\)[^}]*border-block-start: var\(--border-width\) solid var\(--editor-rule\)/s,
+    );
+    expect(css).not.toContain("editor-courses-catalog__lesson");
+    // The group title opens the group; it is a heading link, not a
+    // row, so its hover is accent and underline without a surface.
+    expect(css).not.toMatch(/\.editor-courses-catalog__group-link:hover[^{]*\{[^}]*background/s);
+  });
+
+  it("keeps one focus ring colour in the CV chrome and sheet", () => {
+    // The sheet panes ring inset in the focus colour; no blanket
+    // anchor rule may override the row-link hover inside the CV.
+    expect(organismCss("cv")).toMatch(/\.cv__buffer:focus-visible[^}]*solid var\(--editor-focus\)/s);
+    expect(organismCss("cv")).not.toMatch(/:where\(\.cv\) :where\(a\)/);
+    expect(organismCss("editor-toolbar")).not.toContain("outline-color: currentColor");
+    expect(organismCss("editor-explorer")).not.toContain("outline-color: currentColor");
+  });
+
+  it("keeps generated and legacy anchors inside a link family", () => {
+    const stats = organismCss("editor-book-stats");
+    // Special-list titles are row links: foreground bold title with
+    // the rule underline at rest, tint and accent on hover/focus,
+    // and the focus ring inset over the whole row surface.
+    expect(stats).toMatch(
+      /\.editor-book-stats__book-list a\s*\{[^}]*color: var\(--editor-foreground\)[^}]*font-size: var\(--text-14\)[^}]*font-weight: var\(--weight-bold\)[^}]*text-decoration-line: underline[^}]*text-decoration-color: var\(--editor-rule\)[^}]*text-underline-offset: var\(--space-3\)/s,
+    );
+    expect(stats).toMatch(
+      /\.editor-book-stats__book-list a:hover,[\s\S]*?\.editor-book-stats__book-list a:focus-visible\s*\{[^}]*background: var\(--editor-tint\)[^}]*color: var\(--editor-accent\)[^}]*text-decoration-color: var\(--editor-accent\)/s,
+    );
+    expect(stats).toMatch(
+      /\.editor-book-stats__book-list a:focus-visible\s*\{[^}]*outline: var\(--border-width-strong\) solid var\(--editor-focus\)[^}]*outline-offset: calc\(var\(--focus-offset\) \* -1\)/s,
+    );
+
+    const cv = organismCss("cv");
+    // CV contacts are quiet links: inherited colour at rest, never
+    // the browser link colour, tint and accent on hover/focus.
+    expect(cv).toMatch(/\.cv__contact-item a\s*\{[^}]*color: inherit[^}]*text-decoration: none/s);
+    expect(cv).toMatch(
+      /\.cv__contact-item a:hover,[\s\S]*?\.cv__contact-item a:focus-visible\s*\{[^}]*background: var\(--editor-tint\)[^}]*color: var\(--editor-accent\)/s,
+    );
+  });
+
+  it("matches the rail contact rhythm to the CV sidebar contact", () => {
+    const css = organismCss("editor-contacts");
+    expect(css).toMatch(
+      /\.editor-contacts--rail\s*\{[^}]*gap: var\(--space-20\)[^}]*padding-block-start: var\(--space-20\)/s,
+    );
+    // Contacts follow the explorer at the section step; nothing in the
+    // rail is anchored to its foot.
+    expect(css).not.toContain("margin-block-start: auto");
+    expect(css).toMatch(/\.editor-contacts--rail \.editor-contacts__list\s*\{[^}]*gap: var\(--space-8\)/s);
+  });
 });
 
 describe("Prose", () => {
-  it("renders the article variant with its scroll-restore hooks", async () => {
-    const document = await render(Prose, { variant: "article" }, "<p>Hola</p>");
-    const article = document.querySelector("article.prose.prose--article");
+  it("renders the tutorial variant with its scroll-restore hooks", async () => {
+    const document = await render(Prose, { variant: "tutorial" }, "<p>Hola</p>");
+    const article = document.querySelector("article.prose.prose--tutorial");
     expect(article).not.toBeNull();
     expect(article?.hasAttribute("data-editor-publication-body")).toBe(true);
     expect(article?.querySelector("p")?.textContent).toBe("Hola");
+  });
+
+  it("renders article prose without scroll hooks, the posts pane owns that restore", async () => {
+    const document = await render(Prose, { variant: "article" }, "<p>Hola</p>");
+    const article = document.querySelector("article.prose.prose--article");
+    expect(article).not.toBeNull();
+    expect(article?.hasAttribute("data-editor-publication-body")).toBe(false);
   });
 
   it("renders book prose from raw synopsis HTML without scroll hooks", async () => {
@@ -353,20 +582,6 @@ describe("Prose", () => {
     expect(css).toContain("var(--editor-syntax-copied)");
     expect(css).not.toContain(".token");
     expect(css).not.toContain("!important");
-  });
-});
-
-describe("EditorMetadata", () => {
-  it("renders the shared metadata table with its rows", async () => {
-    const document = await render(
-      EditorMetadata,
-      { title: "Metadatos", variant: "book", pagefindIgnore: true },
-      '<div class="editor-metadata__row"><dt>Autor</dt><dd>Orwell</dd></div>',
-    );
-    const section = document.querySelector("section.editor-metadata.editor-metadata--book");
-    expect(section?.hasAttribute("data-pagefind-ignore")).toBe(true);
-    expect(section?.querySelector("h2")?.textContent).toBe("Metadatos");
-    expect(section?.querySelector(".editor-metadata__row dt")?.textContent).toBe("Autor");
   });
 });
 

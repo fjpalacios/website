@@ -1,0 +1,30 @@
+@layer molecules {
+  .meta-line {
+    display: inline-flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-8);
+    min-inline-size: 0;
+  }
+
+  .meta-line__segment {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The painted dot is the ::after; this copy is for assistive
+     tech, which would otherwise run the segments together. */
+  .meta-line__separator {
+    position: absolute;
+    inline-size: var(--border-width);
+    block-size: var(--border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .meta-line__segment:not(:last-child)::after {
+    content: "\00B7" / "";
+    margin-inline-start: var(--space-8);
+    color: var(--editor-muted);
+  }
+}

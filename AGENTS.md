@@ -176,6 +176,166 @@ templates;` is declared once, inline at the top of the document
   both counted in that test.
 - **Zero inline styles** in `.astro` files (custom ESLint rule enforces this)
 
+### Design system — one language for every section
+
+The editor identity is one system, not a treatment per section. New
+pieces join these families; a new family needs a reason that survives
+being written here.
+
+Consistency is one language, not one gesture: the same tokens,
+rhythm and hover spirit everywhere, with each family answering in
+its own context. A breadcrumb, a link inside a paragraph, a row and
+a taxonomy cell must be recognisable as one system without being
+identical — forcing the same hover surface onto all of them is how
+a tint rectangle ends up stuck to prose glyphs. When a context
+loses meaning under the shared gesture, differentiate it here, in
+writing, instead of copying the neighbour.
+
+- **Textual links** (prose, metadata, share, author biographies,
+  generated HTML): accent,
+  underlined in `currentColor` at a 3px offset. Hover strengthens
+  the link itself — `--editor-accent-hover` and a 2px underline —
+  with no background, so a link in a paragraph never reads as a
+  row. The `Link` atom `inline` variant is this family; the piece
+  that owns generated DOM repeats exactly these declarations.
+- **Quiet links** (standalone navigation: aux links, contacts, CV
+  contacts): inherited or muted colour, no underline,
+  44px target,
+  tint background and accent text on hover. The tint is a surface,
+  so it always carries padding around the text (a negative margin
+  keeps the text on its column); a tint flush with the glyphs is a
+  defect, wherever it appears. The `Link` atom `quiet` variant is
+  this family.
+- **Breadcrumb links** are their own quiet family: muted, no
+  underline at rest, 44px target, and hover/focus answer with the
+  accent and an underline — no tint. A path is not a row and not
+  prose; the accent alone says "you can go here".
+- **Row/title links** (book index, entry rows, publication rows,
+  taxonomy directory, shelf, stats, course lessons): the whole
+  row is the link, as in the book index — hovering or clicking the
+  date, excerpt, order or count answers exactly like the title:
+  tint over the whole row, accent title, the title's rule-coloured
+  underline turning accent with it, and keyboard focus rings the
+  whole row inset by `--focus-offset`. Publication feed rows are
+  the one exception at rest: their titles run long over an excerpt,
+  so they are plain until hover or focus gives them the accent
+  underline, because the row surface already says the whole entry
+  is the link. One link per row, named by
+  its title; where the title is the anchor, a stretched
+  `::after` carries its area over the row instead of wrapping the
+  row in an anchor around headings. A row with real secondary links
+  (roles nested under a company, raised through the entry slot)
+  sits above the stretched primary — never nested anchors — and
+  the nested row then answers as its own surface; row descriptions
+  carry no links of their own. Section headings
+  that open a group (a course title over its lessons) are not rows
+  and keep a title-sized target.
+- **Publication feed rows** (publications, tutorials and the
+  category detail) are one row, not a card grid and not a category
+  dialect: title and date on one line, excerpt on the reading
+  measure, kind and course or series context muted below at 11px.
+  No cover art in the feed — it is decorative there and repeats per
+  course, so it tells entries apart worse than the title, date and
+  context do; the detail page and the book index keep the cover,
+  where it identifies the work.
+- **Current is a state, hover is a surface.** The entry that is
+  current in time (the latest publication on the first index page
+  and on the home buffer, the current job) carries the accent rail
+  on its left edge and the accent date — and number, where the row
+  is numbered — with no fill. Hover and focus are the tint surface
+  with the accent title, and nothing else is tinted at rest, so a
+  tinted row can only mean the pointer or the keyboard is on it.
+  A current row under the pointer shows both marks at once.
+- **No anchor keeps the browser link colour.** Generated Markdown,
+  legacy lists and runtime results (Pagefind) join the family their
+  context already speaks — textual in a paragraph, quiet for a
+  standalone contact, row for a special-list title — by skinning
+  the generated DOM where the piece owns it, never with a page
+  override and never with a blanket `a { color: inherit }` that
+  would hide the next missing family.
+- **Buttons** come only from the `Button` atom (primary accent fill,
+  secondary ruled surface, ghost transparent), as `<button>` or
+  `<a href>` with the same geometry: 44px target, 8/12 padding,
+  tint-and-accent hover. No component invents its own button CSS;
+  the paginator keeps its page-number geometry but the same hover.
+  Every "view all" is a secondary button with no arrow glyph, on the
+  home buffer and in the book stats alike.
+- **Focus** is one ring: 2px `--editor-focus` at `--focus-offset`
+  (2px). Full-bleed row links inset it by the same magnitude
+  (`calc(var(--focus-offset) * -1)`) so it is never clipped by the
+  row rule; there is no second offset.
+- **Section rhythm** on screen is 40/20/20: 40px from the previous
+  block to the section rule, 20px from the rule to the `##` title,
+  20px from the title to the content. Page headers step 20px to
+  their content. Print keeps the compact CV rhythm.
+- **Headings**: page `h1` on `--text-heading`, section `h2` at 18px
+  bold with the `##` marker (the `Heading` atom), prose `h3` and
+  below at 16px. Taxonomy letters are directory labels (14px accent),
+  not section titles. No heading repeats the page title.
+- **Row scale**: row titles 14px bold, dates and counts 11px muted
+  tabular (accent only for the current entry or a masthead date),
+  secondary text 12px, badges from the `Badge` atom at 11px.
+  Equivalent rows share token columns so names, dates, counts and
+  bars start and end at exactly the same x.
+- **Taxonomies** (authors, genres, categories, series, publishers,
+  challenges) share the one grouped directory: the letter is a rail
+  label beside three equal columns of padded cells, name over count
+  on one shared 12px inset, so a one-item group costs one cell row
+  instead of a heading over two empty columns. The whole cell is
+  the link; hover is the tint surface with the accent rail on its
+  edge and the accent name, its rule-coloured underline turning
+  accent with it. Categories are not a separate layout.
+- **Summary boxes** are one box (`EditorBox`, ruled surface) that
+  fills its context: shelf and stats frontmatter and the gender
+  split end on the same frame edge as the data rows below them, so
+  a page never carries two right edges. Covers and portraits share
+  the one `ImageFrame`. Bars fill with `--editor-bar`, a graphic
+  token that can carry more saturation in the light theme than the
+  AAA text accent can.
+- **Detail metadata is frontmatter.** Book, tutorial and article
+  details carry every metadata row — date, reading time, taxonomy,
+  course, publisher, editions — in the one `Frontmatter` box at the
+  top of the masthead (beside the cover on a book, on the reading
+  measure on the others), with the same label column and textual
+  links in all three. No loose date line above the box and no
+  metadata section closing the page; Colabora (`Share`) is the
+  closing section.
+- **Reading columns**: prose documents read in one 84ch column
+  (about, author biography with its reviews stacked below, feeds as
+  compact rows on the prose measure). A second column that sits
+  nearly empty against long prose is a defect, not a layout.
+- **Course lessons** are one row (`CourseLessonRow`) in the index
+  and the detail: order, title and short date on shared tracks, the
+  excerpt under the title only in the detail.
+- **Metadata separators trail their segment** (`MetaLine`), so a
+  wrapped line never opens with an orphan middot. On mobile the
+  breadcrumb keeps its ancestors and drops the painted current
+  title the `h1` repeats, and the tab bar fades at its right edge
+  to say more buffers scroll that way.
+- **Filenames agree per language**: explorer, tabs, mobile explorer
+  and statusline name the same buffer the same way (`retos.md` in
+  Spanish, `challenges.md` in English; `privacidad.md`/`privacy.md`).
+- **Consent** is a foot card over the shell, never a shell row that
+  pushes the document: accept and reject keep equal weight,
+  configure is ghost, and analytics stay gated until a choice is
+  saved. The privacy page keeps the same panel in flow.
+- **Search excerpts** drop leading repetitions of the result title
+  through Pagefind's `processResult` hook; breadcrumbs are
+  navigation and stay out of the index.
+- **The CV chrome is deliberately its own density.** The CV is a
+  printable A4 sheet wearing the editor language, not a shell page:
+  its pane label and compact rail appear earlier, its sidebar
+  carries technologies and education instead of the site tree, and
+  print keeps the one-page rhythm. Aligning it to the shell would
+  break the sheet; the shared pieces (toolbar, explorer, statusline,
+  entry rows) already carry the same geometry in both.
+- **Separators** are the 1px `--editor-rule` hairline. The accent
+  rule marks the current entry or focus, never a section boundary.
+  A list does not close itself when the next section opens with its
+  own rule: one hairline between blocks, never two. Tables stay
+  open on the right — row hairlines run to the measure edge with no
+  closing border — while the frontmatter box keeps its fences.
+
 ### Error Handling
 
 - Typed error classes in `src/utils/errors.ts`

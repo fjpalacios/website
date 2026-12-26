@@ -23,6 +23,8 @@
   }
 
   .stat-row--link:focus-visible {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
     outline: var(--border-width-strong) solid var(--editor-focus);
     outline-offset: calc(var(--focus-offset) * -1);
   }
@@ -39,6 +41,7 @@
   }
 
   .stat-row__label {
+    font-size: var(--text-14);
     overflow-wrap: anywhere;
   }
 
@@ -61,7 +64,7 @@
     display: block;
     inline-size: var(--stat-row-fill, 0%);
     block-size: 100%;
-    background: var(--editor-accent);
+    background: var(--editor-bar);
     transition: inline-size var(--motion-base) var(--ease-standard);
   }
 

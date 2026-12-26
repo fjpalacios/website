@@ -25,7 +25,7 @@
   .skill-bar__level {
     block-size: 100%;
     inline-size: var(--skill-bar-width, 0%);
-    background: var(--editor-accent);
+    background: var(--editor-bar);
   }
 
   .skill-bar__percent {

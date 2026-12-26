@@ -9,7 +9,6 @@
  * NOTE: This template is ONLY for the "posts" collection.
  * Books and tutorials have their own detail pages.
  */
-import EditorMetadata from "@components/organisms/editor-metadata/EditorMetadata.astro";
 import EditorPublicationArticle from "@components/organisms/editor-publication-article/EditorPublicationArticle.astro";
 import EditorPublicationMasthead from "@components/organisms/editor-publication-article/EditorPublicationMasthead.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
@@ -50,8 +49,6 @@ const currentUrl = new URL(Astro.url.pathname, baseUrl).href;
 const twitterUsername = t(lang, "metaData.twitterUsername");
 
 // Build JSON-LD schema for article
-const categoryLabel = t(lang, "pages.category");
-const metadataLabel = t(lang, "bookDetail.metadata");
 const articleSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
@@ -95,22 +92,14 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
       lang={lang}
       readingTime={readingTime}
       indexUrl={indexUrl}
+      categories={categories.map((category) => ({
+        name: category.data.name,
+        url: buildCategoryUrl(lang, category.data.category_slug),
+      }))}
     />
     <Prose variant="article">
       <Content />
     </Prose>
-    <EditorMetadata title={metadataLabel}>
-      {categories.length > 0 && (
-        <div class="editor-metadata__row">
-          <dt>{categoryLabel}</dt>
-          <dd>
-            {categories.map((category) => (
-              <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
-            ))}
-          </dd>
-        </div>
-      )}
-    </EditorMetadata>
     <Share title={post.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
   </EditorPublicationArticle>
 </EditorShell>

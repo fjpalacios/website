@@ -72,11 +72,15 @@ const head = {
       {title}
     </Heading>
     <section class="about-page__section">
-      <h2 class="about-page__section-title">{t(lang, "about.me")}</h2>
+      <Heading level={2} className="about-page__section-title">
+        {t(lang, "about.me")}
+      </Heading>
       <BufferText text={aboutContent.me} />
     </section>
     <section class="about-page__section">
-      <h2 class="about-page__section-title">{t(lang, "about.internet")}</h2>
+      <Heading level={2} className="about-page__section-title">
+        {t(lang, "about.internet")}
+      </Heading>
       <BufferText text={aboutContent.internet} />
     </section>
   </BufferFrame>

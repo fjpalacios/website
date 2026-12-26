@@ -19,7 +19,8 @@
   }
 
   .language-switcher:where(:hover:not(:disabled)) {
-    transform: scale(1.15);
+    background: var(--editor-tint);
+    color: var(--editor-accent);
   }
 
   .language-switcher:focus-visible {
@@ -51,8 +52,8 @@
   }
 
   :where(.language-switcher--shell:hover:not(:disabled)) {
-    transform: none;
-    background: var(--editor-selection);
+    background: var(--editor-tint);
+    color: var(--editor-accent);
   }
 
   .language-switcher--shell:focus-visible {

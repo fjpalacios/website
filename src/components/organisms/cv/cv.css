@@ -35,16 +35,6 @@
     list-style: none;
   }
 
-  :where(.cv) :where(a) {
-    color: inherit;
-    text-underline-offset: var(--space-3);
-  }
-
-  :where(.cv) :focus-visible {
-    outline: var(--border-width-strong) solid currentcolor;
-    outline-offset: var(--focus-offset);
-  }
-
   :where(.cv) :target {
     scroll-margin-block-start: var(--space-8);
   }
@@ -118,25 +108,8 @@
   }
 
   .cv__skills dd,
-  .cv__school,
   .cv__contact {
     overflow-wrap: anywhere;
-  }
-
-  .cv__school a {
-    text-decoration: none;
-  }
-
-  .cv__school a:hover,
-  .cv__school a:focus-visible {
-    text-decoration: underline;
-  }
-
-  .cv__stack {
-    margin-block-start: var(--space-2);
-    color: var(--editor-muted);
-    font-size: var(--text-11);
-    line-height: var(--leading-stack);
   }
 
   .cv__contact {
@@ -147,16 +120,22 @@
     font-style: normal;
   }
 
+  /* Contacts are quiet links: inherited colour at rest, with the
+     padded tint surface answering on hover and focus. */
   .cv__contact-item a {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--target-min);
+    margin-inline: calc(var(--space-8) * -1);
+    padding-inline: var(--space-8);
+    color: inherit;
     text-decoration: none;
   }
 
-  .cv__contact-item a:hover {
+  .cv__contact-item a:hover,
+  .cv__contact-item a:focus-visible {
     background: var(--editor-tint);
-    text-decoration: underline;
+    color: var(--editor-accent);
   }
 
   .cv__contact-short {
@@ -191,6 +170,10 @@
     border-block-start: var(--border-width) solid var(--editor-rule);
   }
 
+  .cv__section-title {
+    margin-block-end: var(--space-12);
+  }
+
   .cv__about {
     line-height: var(--leading-about);
   }
@@ -204,6 +187,34 @@
   }
 
   @media screen {
+    /* Sidebar sections and work blocks get the buffer sections'
+       rhythm around their rules: 40px below the previous block,
+       20px below the rule, 20px below the title. Print keeps the
+       fitted one-page geometry. */
+    .cv__sidebar-section {
+      margin-block-start: var(--space-40);
+      padding-block-start: var(--space-20);
+    }
+
+    .cv__section-title,
+    .cv__sidebar-title {
+      margin-block-end: var(--space-20);
+    }
+
+    .cv__skills {
+      gap: var(--space-10);
+    }
+
+    .cv__work {
+      row-gap: var(--space-40);
+      margin-block-start: var(--space-40);
+      padding-block-start: var(--space-20);
+    }
+
+    .cv__about-section {
+      padding-block-start: var(--space-20);
+    }
+
     /* The detail buffer replaces the summary in place; the statusline
        and tab states follow the same fragment in their own sheets. */
     :where([data-cv]:has([data-cv-buffer-detail]:target)) .cv__buffer-summary {
@@ -219,7 +230,18 @@
   }
 
   @media screen and (max-width: 767px) {
+    /* Stacked pairs are sequential sections, so the second one
+       carries the same single rule and steps as every boundary. */
+    .cv__work > * + * {
+      border-block-start: var(--border-width) solid var(--editor-rule);
+      padding-block-start: var(--space-20);
+    }
+
+    /* The sidebar's top border is the first section's rule; the
+       sidebar padding plus this step keeps 20px below it. */
     :where(.cv__sidebar > :first-child) + .cv__sidebar-section {
+      margin-block-start: 0;
+      padding-block-start: var(--space-4);
       border-block-start: 0;
     }
 
@@ -288,12 +310,14 @@
 
     .cv__contact {
       display: grid;
-      gap: var(--space-4);
+      gap: var(--space-8);
     }
 
     .cv__contact-item a {
       display: inline;
       min-block-size: 0;
+      margin-inline: 0;
+      padding-inline: 0;
     }
 
     .cv__vim-eof {
@@ -345,6 +369,11 @@
       outline: none;
     }
 
+    .cv__contact-item a:hover,
+    .cv__contact-item a:focus-visible {
+      background: transparent;
+    }
+
     .cv__card {
       min-block-size: var(--print-frame);
       background: var(--print-paper);
@@ -391,8 +420,7 @@
       grid-template-columns: none;
     }
 
-    .cv__skills dt,
-    .cv__stack {
+    .cv__skills dt {
       color: var(--print-muted);
     }
 

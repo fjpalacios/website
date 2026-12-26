@@ -2,7 +2,7 @@
 import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Paginator from "@components/molecules/paginator/Paginator.astro";
-import PublicationCard from "@components/molecules/publication-card/PublicationCard.astro";
+import PublicationRow from "@components/molecules/publication-row/PublicationRow.astro";
 import { t } from "@locales";
 import "./editor-publications-index.css";
 
@@ -63,12 +63,12 @@ const resolvedDescription = description ?? t(lang, "pageDescriptions.posts");
   <div class="editor-publications-index__list-boundary">
     {publications.length > 0 ? (
       <div data-pagefind-ignore>
-        <ol class="editor-publications-index__grid" aria-label={resolvedDescription}>
+        <ol class="editor-publications-index__list" aria-label={resolvedDescription}>
           {publications.map((publication, index) => (
-            <PublicationCard
+            <PublicationRow
               publication={publication}
               lang={lang}
-              eager={index === 0}
+              current={currentPage === 1 && index === 0}
               tutorialContext={tutorialContext}
             />
           ))}

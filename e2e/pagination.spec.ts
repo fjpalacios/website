@@ -4,6 +4,15 @@ import { test, expect } from "./fixtures";
 // suite selected .pagination, which no template renders, and guarded
 // every assertion behind a count check, so it passed empty.
 test.describe("pagination", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "fjp-consent",
+        JSON.stringify({ version: 1, analytics: false, videos: false, expiresAt: Date.now() + 86400000 }),
+      ),
+    );
+  });
+
   test("books index paginates with current page marked and next link", async ({ page }) => {
     await page.goto("/es/libros/");
     const paginator = page.locator(".paginator");

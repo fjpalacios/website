@@ -54,7 +54,7 @@
 
   .editor-statusline__folio--switch:hover,
   .editor-statusline__folio--switch:focus-visible {
-    background: var(--editor-selection);
+    background: var(--editor-tint);
     color: var(--editor-accent);
   }
 
@@ -185,6 +185,12 @@
   }
 
   @media screen and (max-width: 767px) {
+    /* The wide key column is a desktop measure; at 320px it would
+       squeeze every description into a sliver. */
+    .editor-statusline__shortcut {
+      grid-template-columns: minmax(0, var(--row-shortcut-key-compact)) minmax(0, 1fr);
+    }
+
     .editor-statusline {
       flex-wrap: nowrap;
       min-inline-size: 0;

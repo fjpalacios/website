@@ -54,32 +54,37 @@ for (const lesson of lessons) {
     );
     await expect(article.locator(".breadcrumbs")).not.toContainText(lesson.course);
     await expect(article.locator("[data-tutorial-course]")).toContainText(lesson.course);
-    await expect(article.locator("[data-tutorial-metadata] h2")).toHaveText(
+    await expect(article.locator("[data-tutorial-metadata] .frontmatter")).toHaveAttribute(
+      "aria-label",
       lesson.route.startsWith("/es/") ? "Metadatos" : "Metadata",
     );
+    await expect(article.locator(".editor-metadata")).toHaveCount(0);
     await expect(article.locator("[data-tutorial-order-metadata] dt")).toHaveText("Tutorial");
     await expect(article.locator("[data-tutorial-order-metadata] dd")).toHaveText(
       lesson.route.startsWith("/es/") ? "Lección 4" : "Lesson 4",
     );
     await expect(article.locator("[data-tutorial-metadata] dt").nth(1)).toHaveText(
+      lesson.route.startsWith("/es/") ? "Fecha" : "Date",
+    );
+    await expect(article.locator("[data-tutorial-metadata] dt").nth(4)).toHaveText(
       lesson.route.startsWith("/es/") ? "Curso" : "Course",
     );
-    await expect(article.locator("[data-tutorial-metadata] dt").nth(2)).toHaveText(
+    await expect(article.locator("[data-tutorial-metadata] dt").nth(5)).toHaveText(
       lesson.route.startsWith("/es/") ? "Categoría" : "Category",
     );
-    await expect(article.locator(".editor-tutorial-reading__intro")).toHaveText(lesson.intro);
+    await expect(article.locator(".frontmatter__row--wide dt")).toHaveText(
+      lesson.route.startsWith("/es/") ? "Resumen" : "Summary",
+    );
+    await expect(article.locator(".frontmatter__row--wide dd")).toHaveText(lesson.intro);
     await expect(article.locator(".editor-tutorial-reading__masthead__eyebrow")).toHaveCount(0);
-    await expect(article.locator(".editor-tutorial-reading__metadata")).toContainText(
+    await expect(article.locator(".editor-tutorial-reading__frontmatter")).toContainText(
       lesson.route.startsWith("/es/") ? "Lección 4" : "Lesson 4",
     );
-    await expect(article.locator(".editor-tutorial-reading__metadata a")).toHaveAttribute("href", lesson.courseUrl);
-    await expect(article.locator(".editor-tutorial-reading__metadata a")).toHaveText(lesson.course);
-    expect(
-      await article
-        .locator(".editor-tutorial-reading__metadata-item + .editor-tutorial-reading__metadata-item")
-        .evaluateAll((items) => items.map((item) => getComputedStyle(item, "::before").content)),
-    ).toEqual(['"·" / ""', '"·" / ""', '"·" / ""']);
-    await expect(article.locator(".editor-tutorial-reading__metadata")).not.toContainText(/category|categoría/i);
+    await expect(article.locator("[data-tutorial-course-name]")).toHaveAttribute("href", lesson.courseUrl);
+    await expect(article.locator("[data-tutorial-course-name]")).toHaveText(lesson.course);
+    await expect(article.locator(".editor-tutorial-reading__frontmatter")).toContainText(
+      lesson.route.startsWith("/es/") ? "Categoría" : "Category",
+    );
     await expect(article.locator(".editor-tutorial-reading__masthead__eyebrow")).toHaveCount(0);
     await expect(article.locator(".editor-tutorial-reading__masthead time")).toBeVisible();
     const articleBody = article.locator(".prose--tutorial");
@@ -94,7 +99,7 @@ for (const lesson of lessons) {
           Boolean(first && second && first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
         return {
           bodyBeforeNavigation: follows(body, navigation),
-          metadataBeforeShare: follows(root.querySelector("[data-tutorial-metadata]"), root.querySelector(".share")),
+          metadataBeforeShare: follows(root.querySelector(".prose--tutorial"), root.querySelector(".share")),
         };
       }),
     ).toEqual({
@@ -171,7 +176,7 @@ for (const lesson of lessons) {
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-reading.png`, fullPage: true });
       await page.locator(".prose--tutorial pre").first().scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-code.png`, fullPage: true });
-      await page.locator("[data-tutorial-metadata]").scrollIntoViewIfNeeded();
+      await page.locator(".share").scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-bottom.png`, fullPage: true });
       await page.locator(".editor-shell__buffer").evaluate((buffer) => (buffer.scrollTop = 0));
       await page.locator("#theme-toggle").click();
@@ -188,7 +193,7 @@ for (const lesson of lessons) {
         document.getAnimations().every((animation) => animation.playState !== "running"),
       );
       await page.screenshot({ path: `${captures}/${prefix}-320-dark.png`, fullPage: true });
-      await page.locator("[data-tutorial-metadata]").scrollIntoViewIfNeeded();
+      await page.locator(".share").scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${captures}/${prefix}-320-dark-bottom.png`, fullPage: true });
     }
   });
@@ -216,8 +221,7 @@ test("tutorial masthead, metadata, and course-navigation links share accent ink 
       return color;
     });
     const groups = [
-      page.locator(".editor-tutorial-reading__metadata a[href]"),
-      page.locator("[data-tutorial-metadata] a[href]"),
+      page.locator(".editor-tutorial-reading__frontmatter a[href]"),
       page.locator("[data-tutorial-navigation] a[href]"),
     ];
 
@@ -248,7 +252,9 @@ test("tutorial masthead, metadata, and course-navigation links share accent ink 
     }
 
     if (captures) {
-      await page.locator("[data-tutorial-metadata]").screenshot({ path: `${captures}/lesson-metadata-${theme}.png` });
+      await page
+        .locator("[data-tutorial-metadata] .frontmatter")
+        .screenshot({ path: `${captures}/lesson-metadata-${theme}.png` });
       await page
         .locator("[data-tutorial-navigation]")
         .screenshot({ path: `${captures}/lesson-navigation-${theme}.png` });
@@ -417,9 +423,9 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
     const width = (target: Element | null) => target?.getBoundingClientRect().width ?? 0;
     return {
       expected,
-      intro: width(document.querySelector(".editor-tutorial-reading__intro")),
+      intro: width(document.querySelector(".editor-tutorial-reading__frontmatter")),
       navigation: width(document.querySelector("[data-tutorial-navigation]")),
-      metadata: width(document.querySelector("[data-tutorial-metadata]")),
+      metadata: width(document.querySelector(".editor-tutorial-reading__frontmatter")),
       share: width(document.querySelector(".share .share__body")),
     };
   });
@@ -805,7 +811,7 @@ test("tutorial masthead, date rule, and Share rule align to the Books reading me
       expected,
       masthead: width(".editor-tutorial-reading__masthead"),
       title: width(".editor-tutorial-reading__masthead h1"),
-      dateRule: width(".editor-tutorial-reading__metadata"),
+      dateRule: width(".editor-tutorial-reading__frontmatter"),
       shareRule: width(".share"),
       prose: prose.getBoundingClientRect().width,
     };
@@ -888,7 +894,7 @@ test("lessons without course order have no course navigation", async ({ page }) 
   );
   await expect(page.locator("[data-tutorial-course], [data-tutorial-course-name]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-order], [data-tutorial-order-metadata]")).toHaveCount(0);
-  await expect(page.locator(".editor-tutorial-reading__metadata-item")).toHaveCount(2);
+  await expect(page.locator(".editor-tutorial-reading__frontmatter .frontmatter__row")).toHaveCount(4);
   await expect(page.locator("[data-tutorial-navigation]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-back-to-index], [data-tutorial-outline]")).toHaveCount(0);
 });
@@ -996,12 +1002,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
   const table = page.locator(".prose--tutorial table").first();
   await expect(table).toBeVisible();
   await expect(table.locator("th").first()).toBeVisible();
-  const metadataSeparator = await page
-    .locator("[data-tutorial-metadata] .editor-metadata__row:nth-child(2)")
-    .evaluate((row) => {
-      const style = getComputedStyle(row);
-      return { width: style.borderBlockStartWidth, color: style.borderBlockStartColor };
-    });
+  await expect(page.locator(".editor-metadata")).toHaveCount(0);
   const tableStyle = await table.evaluate((element) => {
     const style = getComputedStyle(element);
     const firstBodyCell = element.querySelector("tbody tr:first-child td")!;
@@ -1028,8 +1029,15 @@ test("real Markdown tables and plain multiline output remain readable in both th
   expect(Number.parseFloat(tableStyle.cellBorder)).toBeGreaterThan(0);
   expect(Number.parseFloat(tableStyle.headerSeparatorWidth)).toBeGreaterThan(0);
   expect(tableStyle.headerSeparatorWidth).toBe("1px");
-  expect(tableStyle.headerSeparatorWidth).toBe(metadataSeparator.width);
-  expect(tableStyle.headerSeparatorColor).toBe(metadataSeparator.color);
+  const ruleColor = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--editor-rule)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  expect(tableStyle.headerSeparatorColor).toBe(ruleColor);
   expect(tableStyle.padding).not.toBe("0px");
   const tableMargins = await table.evaluate((element) => {
     const style = getComputedStyle(element);
@@ -1068,7 +1076,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
     .toBe("1px");
   const lightSeparators = await table.evaluate((element) => {
     const cell = getComputedStyle(element.querySelector("tbody tr:first-child td")!);
-    const metadataRow = document.querySelector("[data-tutorial-metadata] .editor-metadata__row:nth-child(2)")!;
+    const metadataRow = document.querySelector("[data-tutorial-metadata] .frontmatter")!;
     const metadata = getComputedStyle(metadataRow);
     return {
       cellWidth: cell.borderTopWidth,
@@ -1272,5 +1280,5 @@ test("tutorial reading links use native history between the list and course neig
   );
   await page.goBack();
   await expect(page).toHaveURL(/\/es\/tutoriales\/$/);
-  await expect(page.locator(".editor-publications-index__grid")).toBeVisible();
+  await expect(page.locator(".editor-publications-index__list")).toBeVisible();
 });

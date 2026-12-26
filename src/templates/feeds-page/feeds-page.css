@@ -12,67 +12,52 @@
     overflow-wrap: anywhere;
   }
 
-  /* The marker sits at 68% of the 18px section scale, as every
-     editor heading marker does. */
-
   .feeds-page__list {
     max-inline-size: var(--measure-reading);
-    margin-block-start: var(--space-20);
+    margin-block-start: var(--space-40);
   }
 
+  /* A feed is a compact row on the prose measure with no hover
+     surface of its own, so it carries no inline inset: title and
+     address start on the prose column and the subscribe action ends
+     on the same x as the rules. The list does not close itself; the
+     section after it opens with the one section rule. */
   .feeds-page__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-16);
+    align-items: center;
     padding-block: var(--space-12);
     border-block-start: var(--border-width) solid var(--editor-rule);
   }
 
-  .feeds-page__item:first-child {
-    padding-block-start: var(--space-36);
-  }
-
   .feeds-page__item-title {
-    margin: 0 0 var(--space-4);
-    font-size: var(--text-16);
-    font-weight: var(--weight-bold);
-    line-height: var(--leading-normal);
-    overflow-wrap: anywhere;
-  }
-
-  .feeds-page__item-title::before {
-    content: "## " / "";
-    color: var(--editor-accent);
-    font-family: inherit;
-    font-size: calc(var(--text-18) * 0.68);
-    font-weight: var(--weight-bold);
-    line-height: calc(var(--text-18) * 0.68 * 1.1);
-    vertical-align: baseline;
+    margin: 0;
   }
 
   .feeds-page__item-description {
-    margin: 0 0 var(--space-8);
+    grid-column: 1;
+    margin: var(--space-4) 0 0;
     color: var(--editor-muted);
-    line-height: var(--leading-prose);
+    font-size: var(--text-12);
+    line-height: var(--leading-relaxed);
+  }
+
+  /* The address the help text tells the reader to copy, selectable
+     whole in one click; the button stays the one link per row. */
+  .feeds-page__item-url {
+    grid-column: 1;
+    margin: var(--space-4) 0 0;
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    line-height: var(--leading-relaxed);
+    overflow-wrap: anywhere;
+    user-select: all;
   }
 
   .feeds-page__item-link {
-    display: inline-flex;
-    min-inline-size: var(--target-min);
-    min-block-size: var(--target-min);
-    align-items: center;
-    gap: var(--space-8);
-    padding: var(--space-8) var(--space-12);
-    border: var(--border-width) solid var(--editor-rule);
-    background: transparent;
-    color: var(--editor-accent);
-    text-decoration-line: none;
-  }
-
-  .feeds-page__item-link:hover {
-    background-color: var(--editor-tint);
-  }
-
-  .feeds-page__item-link:focus-visible {
-    outline: var(--border-width-strong) solid var(--editor-focus);
-    outline-offset: var(--focus-offset-wide);
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
 
   .feeds-page__item-icon {
@@ -82,30 +67,31 @@
 
   .feeds-page__information {
     max-inline-size: var(--measure-reading);
-    margin-block-start: var(--space-28);
-    padding-block-start: var(--space-16);
+    margin-block-start: var(--space-40);
+    padding-block-start: var(--space-20);
     border-block-start: var(--border-width) solid var(--editor-rule);
   }
 
   .feeds-page__information-title {
-    margin: 0 0 var(--space-8);
-    font-size: var(--text-16);
-    line-height: var(--leading-normal);
-  }
-
-  .feeds-page__information-title::before {
-    content: "## " / "";
-    color: var(--editor-accent);
-    font-family: inherit;
-    font-size: calc(var(--text-18) * 0.68);
-    font-weight: var(--weight-bold);
-    line-height: calc(var(--text-18) * 0.68 * 1.1);
-    vertical-align: baseline;
+    margin-block-end: var(--space-20);
   }
 
   /* Rendered prose paragraphs carry no margin of their own. */
   .feeds-page > div p,
   .feeds-page__information p {
     margin: 0;
+  }
+
+  @media (max-width: 767px) {
+    .feeds-page__item {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-8);
+    }
+
+    .feeds-page__item-link {
+      grid-column: 1;
+      grid-row: auto;
+      justify-self: start;
+    }
   }
 }

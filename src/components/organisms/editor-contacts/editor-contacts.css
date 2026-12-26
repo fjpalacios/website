@@ -37,7 +37,7 @@
 
   .editor-contacts__link:hover {
     background: var(--editor-tint);
-    text-decoration: underline;
+    color: var(--editor-accent);
   }
 
   .editor-contacts__link:focus-visible {
@@ -65,33 +65,35 @@
     overflow-wrap: anywhere;
   }
 
-  @media (min-width: 992px) {
+  @media screen and (min-width: 992px) {
+    /* The rail contact is a section like the CV sidebar's, so it
+       keeps the same steps around its rule and below its title. */
     .editor-contacts--rail {
       display: grid;
-      gap: var(--space-4);
+      gap: var(--space-20);
       font-size: var(--text-11);
       line-height: var(--leading-relaxed);
       border-block-start: var(--border-width) solid var(--editor-rule);
       border-inline-start: 0;
-      margin-block-start: var(--space-12);
-      padding-block-start: var(--space-8);
+      padding-block-start: var(--space-20);
     }
 
     .editor-contacts--rail .editor-contacts__title {
       display: block;
-      margin-block-end: var(--space-2);
+      margin-block: 0;
       font-size: var(--text-12);
     }
 
     .editor-contacts--rail .editor-contacts__list {
       display: grid;
-      gap: var(--space-4);
+      gap: var(--space-8);
     }
 
     .editor-contacts--rail .editor-contacts__link {
       display: inline;
       min-block-size: 0;
-      padding: 0;
+      margin-inline: calc(var(--space-8) * -1);
+      padding: var(--space-2) var(--space-8);
     }
   }
 

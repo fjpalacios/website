@@ -74,30 +74,25 @@ for (const item of cases) {
           labelWidth: rect.width,
           parentWidth: parent.getBoundingClientRect().width,
           separator: getComputedStyle(element, "::before").content,
+          separatorAfter: before ? getComputedStyle(before, "::after").content : "none",
           kind,
         };
       }, item.kind);
+      // The estimate is a frontmatter row in every detail type: its
+      // label sits in the row before it, never a loose masthead line.
+      expect(placement.parentClass).toContain("frontmatter__value");
       if (item.kind === "article") {
-        await expect(page.locator(".editor-publication-article__date-row time")).toHaveAttribute(
+        await expect(page.locator(".editor-publication-article__frontmatter time")).toHaveAttribute(
           "datetime",
           /^2017-10-18T/,
         );
-        expect(placement.beforeText).toMatch(/18 oct 2017|Oct 18, 2017/);
-        expect(placement.parentClass).toContain("editor-publication-article__date-row");
       } else if (item.kind === "tutorial") {
-        const metadata = page.locator(".editor-tutorial-reading__metadata");
+        const metadata = page.locator(".editor-tutorial-reading__frontmatter");
         await expect(metadata.locator("time")).toBeVisible();
-        expect(
-          await metadata.locator(".editor-tutorial-reading__metadata-item").last().getAttribute("data-reading-time"),
-        ).not.toBeNull();
-        expect(placement.className).toContain("editor-tutorial-reading__metadata-item");
-        expect(placement.beforeText).toMatch(/Lesson 4|Lección 4|Node\.js/);
+        expect(await metadata.locator("[data-reading-time]").count()).toBe(1);
       } else {
-        await expect(page.locator(".editor-book__date time")).toHaveAttribute("datetime", "2017-12-30");
-        expect(placement.beforeText).toMatch(/Reseña publicada el 30 de diciembre de 2017/);
-        expect(placement.parentClass).toContain("editor-book__date");
+        await expect(page.locator(".frontmatter time")).toHaveAttribute("datetime", "2017-12-30");
       }
-      expect(placement.separator).toBe('"·" / ""');
       expect(placement.parentScrollWidth).toBeLessThanOrEqual(placement.parentClientWidth);
       const pageWidth = await page.locator("html").evaluate((html) => html.scrollWidth);
       expect(pageWidth).toBeLessThanOrEqual(width);
@@ -113,29 +108,31 @@ for (const item of cases) {
         }
         const date = page.locator(
           item.kind === "article"
-            ? ".editor-publication-article__date-row time"
+            ? ".editor-publication-article__frontmatter time"
             : item.kind === "tutorial"
-              ? ".editor-tutorial-reading__metadata time"
-              : ".editor-book__date time",
+              ? ".editor-tutorial-reading__frontmatter time"
+              : ".frontmatter time",
         );
-        const [dateColor, readingTimeColor, accent] = await Promise.all([
+        const [dateColor, readingTimeColor, foreground] = await Promise.all([
           date.evaluate((element) => getComputedStyle(element).color),
           label.evaluate((element) => getComputedStyle(element).color),
           label.evaluate((element) => {
             const probe = document.createElement("span");
-            probe.style.color = "var(--editor-accent)";
+            probe.style.color = "var(--editor-foreground)";
             element.parentElement!.append(probe);
             const value = getComputedStyle(probe).color;
             probe.remove();
             return value;
           }),
         ]);
-        expect([dateColor, readingTimeColor]).toEqual([accent, accent]);
+        // Frontmatter values read in foreground ink, not the accent
+        // the loose masthead line used to carry.
+        expect([dateColor, readingTimeColor]).toEqual([foreground, foreground]);
         const [dateFontSize, readingTimeFontSize] = await Promise.all([
           date.evaluate((element) => getComputedStyle(element).fontSize),
           label.evaluate((element) => getComputedStyle(element).fontSize),
         ]);
-        const expectedFontSize = item.kind === "book" ? (width === 320 ? "12px" : "13px") : "11px";
+        const expectedFontSize = "13px";
         expect([dateFontSize, readingTimeFontSize]).toEqual([expectedFontSize, expectedFontSize]);
         if (captures)
           await page.screenshot({

@@ -1,4 +1,5 @@
 ---
+import Button from "@components/atoms/button/Button.astro";
 /**
  * GenreBreakdown - top genres by type, with proportional bars.
  * A book with two fiction genres counts in both, so percentages
@@ -70,6 +71,8 @@ const topOf = (total: number): string =>
     })}
   </div>
   <p class="editor-book-stats__aux">
-    <a href={buildGenresIndexUrl(lang)}>{t.bookStats.viewAllGenres}</a>
+    <Button href={buildGenresIndexUrl(lang)} variant="secondary">
+      {t.bookStats.viewAllGenres}
+    </Button>
   </p>
 </section>

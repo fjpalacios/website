@@ -17,44 +17,15 @@
     margin-block-end: var(--space-20);
   }
 
-  .editor-tutorial-reading__intro {
-    max-inline-size: var(--measure-reading);
-    margin: var(--space-8) 0 var(--space-16);
-    color: var(--editor-muted);
-    line-height: var(--leading-prose);
-    overflow-wrap: anywhere;
+  .editor-tutorial-reading__frontmatter {
+    margin-block-start: var(--space-16);
   }
 
-  .editor-tutorial-reading__metadata {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-8) 0;
-    padding-block: var(--space-10);
-    border-block: var(--border-width) solid var(--editor-rule);
-    color: var(--editor-muted);
-    font-size: var(--text-11);
-  }
-
-  .editor-tutorial-reading__masthead time {
+  .editor-tutorial-reading__frontmatter time {
     font-variant-numeric: tabular-nums;
   }
 
-  .editor-tutorial-reading__metadata-item {
-    display: inline-flex;
-    min-inline-size: 0;
-    align-items: baseline;
-    color: var(--editor-accent);
-    overflow-wrap: anywhere;
-  }
-
-  .editor-tutorial-reading__metadata-item + .editor-tutorial-reading__metadata-item::before {
-    content: "·" / "";
-    padding-inline: var(--space-8);
-    color: var(--editor-muted);
-  }
-
-  :where(.editor-tutorial-reading__metadata) a[href]:not(:has(img, svg)) {
+  :where(.editor-tutorial-reading__frontmatter) a[href]:not(:has(img, svg)) {
     min-inline-size: 0;
     color: var(--editor-accent);
     text-decoration-line: underline;
@@ -63,19 +34,16 @@
     overflow-wrap: anywhere;
   }
 
-  :where(.editor-tutorial-reading__metadata) a[href]:not(:has(img, svg)):hover {
-    background-color: var(--editor-tint);
-    color: var(--editor-accent);
+  :where(.editor-tutorial-reading__frontmatter) a[href]:not(:has(img, svg)):hover,
+  :where(.editor-tutorial-reading__frontmatter) a[href]:not(:has(img, svg)):focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
   }
 
-  :where(.editor-tutorial-reading__metadata) a[href]:not(:has(img, svg)):focus-visible {
+  :where(.editor-tutorial-reading__frontmatter) a[href]:not(:has(img, svg)):focus-visible {
     border-radius: var(--radius-sm);
     outline: var(--border-width-strong) solid var(--editor-focus);
     outline-offset: var(--focus-offset);
-  }
-
-  .editor-tutorial-reading [data-tutorial-metadata] {
-    max-inline-size: var(--measure-reading);
   }
 
   .editor-tutorial-reading__navigation {
@@ -84,7 +52,7 @@
     justify-content: space-between;
     gap: var(--space-16);
     max-inline-size: var(--measure-reading);
-    margin-block-start: var(--space-24);
+    margin-block-start: var(--space-40);
   }
 
   .editor-tutorial-reading__navigation-link {

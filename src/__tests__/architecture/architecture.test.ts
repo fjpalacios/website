@@ -137,9 +137,11 @@ describe("token layer", () => {
       "--editor-muted": ["#e2e8f0", "#3f4c5c", "#3f4c5c"],
       "--editor-rule": ["#64748b", "#64748b", "#4a5568"],
       "--editor-accent": ["#efbb35", "#5c470d", "#5c470d"],
+      "--editor-accent-hover": ["#ffd35c", "#3d2f08", "#3d2f08"],
       "--editor-accent-contrast": ["#11151c", "#ffffff", "#ffffff"],
-      "--editor-selection": ["#1a1a2e", "#fff8e5", "#fff8e5"],
-      "--editor-tint": ["rgba(239, 187, 53, 0.15)", "#fff8e5", "#fff8e5"],
+      "--editor-selection": ["#1a1a2e", "#f7ead0", "#f7ead0"],
+      "--editor-tint": ["rgba(239, 187, 53, 0.15)", "rgba(139, 105, 20, 0.14)", "rgba(139, 105, 20, 0.14)"],
+      "--editor-bar": ["#efbb35", "#8b6914", "#8b6914"],
       "--editor-focus": ["rgba(239, 187, 53, 0.65)", "#5c470d", "#5c470d"],
       "--editor-color-scheme": ["dark", "light", "light"],
     };

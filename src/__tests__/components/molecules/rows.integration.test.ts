@@ -5,12 +5,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import EntryList from "@components/molecules/entry-list/EntryList.astro";
+import EntryRow from "@components/molecules/entry-row/EntryRow.astro";
 import PublicationRow from "@components/molecules/publication-row/PublicationRow.astro";
 import ShelfBookRow from "@components/molecules/shelf-book-row/ShelfBookRow.astro";
 import StatRow from "@components/molecules/stat-row/StatRow.astro";
 import TaxonomyRow from "@components/molecules/taxonomy-row/TaxonomyRow.astro";
 import TextArea from "@components/molecules/text-area/TextArea.astro";
-import TimelineRow from "@components/molecules/timeline-row/TimelineRow.astro";
 import Share from "@components/organisms/share/Share.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
@@ -94,20 +95,67 @@ describe("ShelfBookRow", () => {
 });
 
 describe("PublicationRow", () => {
-  it("renders the feed variant with kind, date, title link and excerpt", async () => {
-    const document = await render(PublicationRow, {
-      title: "Historia",
-      href: "/es/publicaciones/historia/",
-      kind: "Publicación",
-      dateLabel: "1 ene 2026",
-      dateTime: "2026-01-01",
-      excerpt: "Resumen",
-    });
-    const row = document.querySelector("article.publication-row");
-    expect(row?.querySelector(".publication-row__type")?.textContent?.trim()).toBe("Publicación");
-    expect(row?.querySelector("time")?.getAttribute("datetime")).toBe("2026-01-01");
-    expect(row?.querySelector("h2.publication-row__title a")?.getAttribute("href")).toBe("/es/publicaciones/historia/");
+  const tutorial = {
+    type: "tutorial",
+    title: "Historia",
+    slug: "historia",
+    excerpt: "Resumen",
+    language: "es",
+    date: new Date("2026-01-01T00:00:00.000Z"),
+    categories: [],
+    courseName: "Curso de Node.js",
+    order: 14,
+  };
+
+  it("renders the feed row with title, date, excerpt and muted kind context, without a cover", async () => {
+    const document = await render(PublicationRow, { publication: tutorial, lang: "es", current: true });
+    const row = document.querySelector("li.publication-row.publication-row--current");
+    expect(row?.getAttribute("data-publication-row")).not.toBeNull();
+    expect(row?.getAttribute("data-publication-type")).toBe("tutorial");
+    expect(row?.querySelector("img")).toBeNull();
+    expect(row?.querySelectorAll("a")).toHaveLength(1);
+    expect(row?.querySelector("h2.publication-row__title a")?.textContent?.trim()).toBe("Historia");
+    expect(row?.querySelector("h2.publication-row__title a")?.getAttribute("href")).toBe("/es/tutoriales/historia");
+    const time = row?.querySelector("time.publication-row__date--current");
+    expect(time?.getAttribute("datetime")).toBe("2026-01-01");
     expect(row?.querySelector(".publication-row__excerpt")?.textContent?.trim()).toBe("Resumen");
+    expect(row?.querySelector("[data-publication-kind]")?.textContent?.trim()).toBe(
+      "Tutorial \u00B7 Curso de Node.js \u00B7 14",
+    );
+    expect(row?.querySelector("[data-category-type]")?.textContent?.trim()).toBe("Tutorial");
+    // Header first, then excerpt, then the kind context: the same
+    // reading order the home entry rows use.
+    const lines = [
+      ...(row?.querySelectorAll(".publication-row__header, .publication-row__excerpt, .publication-row__meta") ?? []),
+    ].map((line) => line.className);
+    expect(lines).toEqual(["publication-row__header", "publication-row__excerpt", "publication-row__meta"]);
+  });
+
+  it("leads with the lesson in tutorial context and keeps series context for reviews", async () => {
+    const lesson = await render(PublicationRow, { publication: tutorial, lang: "es", tutorialContext: true });
+    expect(lesson.querySelector("[data-publication-kind]")?.textContent?.trim()).toBe(
+      "Lección 14 \u00B7 Curso de Node.js",
+    );
+    expect(lesson.querySelector(".publication-row--current")).toBeNull();
+
+    const review = await render(PublicationRow, {
+      lang: "es",
+      publication: {
+        type: "book",
+        title: "1984",
+        slug: "1984-de-george-orwell",
+        excerpt: "Distopía",
+        language: "es",
+        date: new Date("2024-01-15T00:00:00.000Z"),
+        cover: undefined,
+        seriesName: "Distopías",
+        series_order: 2,
+      },
+    });
+    expect(review.querySelector("h2 a")?.getAttribute("href")).toContain("1984-de-george-orwell");
+    expect(review.querySelector("[data-publication-kind]")?.textContent?.trim()).toBe(
+      "Reseña \u00B7 Distopías \u00B7 2",
+    );
   });
 
   it("renders the compact variant as a list item with title and date columns", async () => {
@@ -127,7 +175,7 @@ describe("PublicationRow", () => {
 });
 
 describe("TaxonomyRow", () => {
-  it("renders name link and count in both variants", async () => {
+  it("renders name link and count in the one directory treatment", async () => {
     const directory = await render(TaxonomyRow, {
       name: "Stephen King",
       href: "/es/autores/stephen-king/",
@@ -136,23 +184,97 @@ describe("TaxonomyRow", () => {
     expect(directory.querySelector(".taxonomy-row a.taxonomy-row__name")?.textContent?.trim()).toBe("Stephen King");
     expect(directory.querySelector(".taxonomy-row__count")?.textContent?.trim()).toBe("(10 reseñas)");
 
-    const category = await render(TaxonomyRow, {
-      variant: "category",
-      name: "Ensayo",
-      href: "/es/categorias/ensayo/",
-      countLabel: "(3 publicaciones)",
-    });
-    expect(category.querySelector(".taxonomy-row--category")).not.toBeNull();
+    const css = moleculeCss("taxonomy-row");
+    expect(css).not.toContain("--category");
+    // The cell is a padded surface: name and count share its inset,
+    // so the hover tint never touches the text.
+    expect(css).toMatch(/\.taxonomy-row\s*\{[^}]*padding: var\(--space-12\)/s);
+    expect(css).not.toContain("margin-inline: calc(var(--space-8) * -1)");
+    // The whole cell is the link: the name anchor stretches over the
+    // count and the cell takes the tint with its accent rail.
+    expect(css).toMatch(/\.taxonomy-row__name::after\s*\{[^}]*inset: 0/s);
+    expect(css).toMatch(
+      /:where\(\.taxonomy-row\):has\(:where\(\.taxonomy-row__name\):hover\)[^}]*background: var\(--editor-tint\)[^}]*box-shadow: inset var\(--border-width-strong\) 0 var\(--editor-accent\)/s,
+    );
+    expect(css).toMatch(/\.taxonomy-row__name:hover[^{]*\{[^}]*color: var\(--editor-accent\)/s);
   });
 });
 
-describe("TimelineRow", () => {
-  it("renders a padded line number and marks the current row", async () => {
-    const document = await render(TimelineRow, { number: 3, current: true }, "<p>Trabajo</p>");
-    const row = document.querySelector("li.timeline-row.timeline-row--current");
+describe("EntryRow", () => {
+  it("renders number, name, date, meta, description and stack in one order", async () => {
+    const document = await render(EntryRow, {
+      number: 1,
+      current: true,
+      name: "UST",
+      url: "https://www.ust.com/",
+      dates: "Dic 2024 - Presente",
+      meta: "Automatización · Madrid (remoto)",
+      descriptionHtml: "Automatización <strong>operativa</strong>.",
+      stack: ["Python", "Bash"],
+    });
+    const row = document.querySelector("li.entry-row.entry-row--current");
     expect(row).not.toBeNull();
-    expect(row?.querySelector('.timeline-row__number[aria-hidden="true"]')?.textContent?.trim()).toBe("03");
-    expect(row?.querySelector(".timeline-row__content p")?.textContent).toBe("Trabajo");
+    expect(row?.querySelector('.entry-row__number[aria-hidden="true"]')?.textContent?.trim()).toBe("01");
+    expect(row?.querySelector("h3.entry-row__name a")?.getAttribute("href")).toBe("https://www.ust.com/");
+    expect(row?.querySelector(".entry-row__dates")?.textContent?.trim()).toBe("Dic 2024 - Presente");
+    const lines = [...(row?.querySelectorAll(".entry-row__meta, .entry-row__desc, .entry-row__stack") ?? [])].map(
+      (line) => line.className,
+    );
+    expect(lines).toEqual(["entry-row__meta", "entry-row__desc", "entry-row__stack"]);
+    expect(row?.querySelector(".entry-row__desc strong")?.textContent).toBe("operativa");
+    expect(row?.querySelector(".entry-row__stack")?.textContent?.trim()).toBe("Python \u00B7 Bash");
+  });
+
+  it("renders a publication date as time and plain description text", async () => {
+    const document = await render(EntryRow, {
+      number: 2,
+      name: "Un post",
+      url: "/es/publicaciones/un-post/",
+      dates: "2 dic 2026",
+      dateTime: "2026-12-02",
+      dateLabel: "2 de diciembre de 2026",
+      description: "Extracto <sin> HTML.",
+    });
+    const time = document.querySelector(".entry-row__dates time");
+    expect(time?.getAttribute("datetime")).toBe("2026-12-02");
+    expect(time?.getAttribute("aria-label")).toBe("2 de diciembre de 2026");
+    expect(document.querySelector(".entry-row__desc")?.textContent?.trim()).toBe("Extracto <sin> HTML.");
+    expect(document.querySelector(".entry-row__desc sin")).toBeNull();
+  });
+
+  it("renders a nested role as an indented level-four entry without a number", async () => {
+    const document = await render(EntryRow, {
+      nested: true,
+      headingLevel: 4,
+      name: "Platform Lead",
+      dates: "2025 - Presente",
+      descriptionHtml: "Lidera la plataforma.",
+      stack: ["Python"],
+    });
+    const row = document.querySelector("li.entry-row.entry-row--nested");
+    expect(row).not.toBeNull();
+    expect(row?.querySelector(".entry-row__number")).toBeNull();
+    expect(row?.querySelector("h4.entry-row__name")?.textContent?.trim()).toBe("Platform Lead");
+    expect(row?.querySelector(".entry-row__dates")?.textContent?.trim()).toBe("2025 - Presente");
+  });
+
+  it("marks rail rows plain in print, where the number rail cannot fit", async () => {
+    const document = await render(EntryRow, {
+      number: 1,
+      current: true,
+      printPlain: true,
+      name: "CIPFP",
+      dates: "2017 - 2019",
+      descriptionHtml: "Técnico superior.",
+    });
+    expect(document.querySelector("li.entry-row--print-plain")).not.toBeNull();
+    expect(document.querySelector(".entry-row__number--print-plain")).not.toBeNull();
+  });
+
+  it("wraps rows in one ordered list", async () => {
+    const document = await render(EntryList, {}, "<li>Uno</li><li>Dos</li>");
+    const list = document.querySelector("ol.entry-list");
+    expect(list?.querySelectorAll(":scope > li")).toHaveLength(2);
   });
 });
 
@@ -185,7 +307,7 @@ describe("row stylesheet contracts", () => {
 
   it("paginator is centred with breathing room above it at every width", () => {
     const css = moleculeCss("paginator");
-    expect(css).toMatch(/\.paginator\s*\{[^}]*margin-block-start: var\(--space-32\)/);
+    expect(css).toMatch(/\.paginator\s*\{[^}]*margin-block-start: var\(--space-40\)/);
     expect(css).toMatch(/\.paginator__controls\s*\{[^}]*justify-content: center/);
     expect(css).toMatch(/\.paginator__pages\s*\{[^}]*justify-content: center/);
     expect(css).toMatch(/\.paginator__info\s*\{[^}]*text-align: center/);
@@ -208,18 +330,120 @@ describe("row stylesheet contracts", () => {
     expect(css).toContain("grid-template-columns: var(--row-stat-value) var(--row-stat-sep) var(--row-stat-pct)");
   });
 
-  it("timeline rows use the shared rail column", () => {
-    const css = moleculeCss("timeline-row");
+  it("entry rows use the shared rail column, baseline-aligned numbers and card padding", () => {
+    const css = moleculeCss("entry-row");
     expect(css).toContain("grid-template-columns: var(--row-rail-desktop) minmax(0, 1fr)");
+    expect(css).toMatch(/\.entry-row\s*\{[^}]*align-items: baseline/);
+    expect(css).toMatch(/\.entry-row\s*\{[^}]*column-gap: var\(--space-8\)/);
+    expect(css).toMatch(/\.entry-row\s*\{[^}]*padding: var\(--space-14\)/);
+    // Every name reserves the target height, linked or not, so the
+    // description starts at the same offset in equivalent rows.
+    expect(css).toMatch(/\.entry-row__name\s*\{[^}]*min-block-size: var\(--target-min\)/s);
+    expect(css).toMatch(/\.entry-row__name-link:hover/);
+    // Only the current row carries the accent date.
+    expect(css).toMatch(/\.entry-row__dates--current\s*\{[^}]*color: var\(--editor-accent\)/s);
+    // Nested roles indent by exactly one rail plus its gap.
+    expect(css).toMatch(
+      /\.entry-row--nested\s*\{[^}]*margin-inline-start: calc\(var\(--row-rail-desktop\) \+ var\(--space-8\)\)/s,
+    );
+    // Print keeps the compact padding the one-page CV is fitted with.
+    expect(css).toMatch(/@media print\s*\{[\s\S]*padding-block: var\(--space-7\)/);
+    expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row__name[^}]*\{[^}]*min-block-size: 0/s);
+    expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row--print-plain\s*\{[^}]*padding: 0/s);
+    expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row__number--print-plain\s*\{[^}]*display: none/s);
+    expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row__header--print-plain\s*\{[^}]*flex-direction: column/s);
+    expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row__name--print-plain\s*\{[^}]*font-size: var\(--text-12\)/s);
   });
 
-  it("publication rows use the shared feed meta column", () => {
+  it("entry lists carry no closing rule of their own", () => {
+    const css = moleculeCss("entry-list");
+    // The next section's rule is the one separator between blocks;
+    // a closing rule here would double it with a dead gap between.
+    expect(css).not.toContain("border-block-end");
+    expect(css).not.toContain("border-inline-start");
+  });
+
+  it("publication rows share the entry-row padding and reading measure", () => {
     const css = moleculeCss("publication-row");
-    expect(css).toContain("grid-template-columns: var(--row-feed-meta) minmax(0, 1fr)");
+    expect(css).toMatch(/\.publication-row\s*\{[^}]*padding: var\(--space-14\)/s);
+    expect(css).toMatch(/\.publication-row__excerpt\s*\{[^}]*max-inline-size: var\(--measure-reading\)/s);
+    expect(css).not.toContain("--row-feed-meta");
+  });
+
+  it("current rows carry the accent rail and date without the hover surface", () => {
+    const entry = moleculeCss("entry-row");
+    expect(entry).toMatch(
+      /\.entry-row--current\s*\{[^}]*box-shadow: inset var\(--border-width-strong\) 0 var\(--editor-accent\)[^}]*\}/s,
+    );
+    expect(entry).not.toMatch(/\.entry-row--current\s*\{[^}]*background: var\(--editor-tint\)/s);
+    const publication = moleculeCss("publication-row");
+    expect(publication).toMatch(
+      /\.publication-row--current\s*\{[^}]*box-shadow: inset var\(--border-width-strong\) 0 var\(--editor-accent\)[^}]*\}/s,
+    );
+    expect(publication).not.toMatch(/\.publication-row--current\s*\{[^}]*background: var\(--editor-tint\)/s);
+    expect(publication).toMatch(/\.publication-row__date--current\s*\{[^}]*color: var\(--editor-accent\)/s);
   });
 
   it("author info uses the shared photo column", () => {
     const css = moleculeCss("author-info");
     expect(css).toContain("grid-template-columns: var(--row-author-photo) minmax(0, 1fr)");
+  });
+
+  it("author biography links join the textual family", () => {
+    const css = readFileSync(join(process.cwd(), "src/templates/authors-detail-page/authors-detail-page.css"), "utf8");
+    // Biography Markdown is generated DOM: without this skin its
+    // anchors fall back to the browser link colour. The molecule
+    // cannot select descendants, so the template that owns the
+    // biography section carries the textual declarations.
+    expect(css).toMatch(
+      /:where\(\.authors-detail-page__biography\) a\[href\]:not\(:has\(img, svg\)\)\s*\{[^}]*color: var\(--editor-accent\)[^}]*text-decoration-line: underline[^}]*text-decoration-color: currentColor[^}]*text-underline-offset: var\(--space-3\)/s,
+    );
+    expect(css).toMatch(
+      /:where\(\.authors-detail-page__biography\) a\[href\]:not\(:has\(img, svg\)\):hover[^}]*color: var\(--editor-accent-hover\)[^}]*text-decoration-thickness: var\(--border-width-strong\)/s,
+    );
+  });
+});
+
+describe("one row language", () => {
+  it("links and hovers entry and publication rows as a whole, like the book index", () => {
+    const entry = moleculeCss("entry-row");
+    // The name anchor stretches over the whole row; nested role links
+    // sit above it through the slot instead of nesting anchors.
+    expect(entry).toMatch(/\.entry-row__name-link::after\s*\{[^}]*inset: 0/s);
+    expect(entry).toMatch(/\.entry-row__slot\s*\{[^}]*z-index: 1/s);
+    expect(entry).toMatch(
+      /:where\(\.entry-row\):has\(\s*:where\(\.entry-row__name-link:not\(\.entry-row__name-link--nested\)\):hover\s*\)[^}]*background: var\(--editor-tint\)/s,
+    );
+    expect(entry).toMatch(/\.entry-row__name-link:hover[^}]*color: var\(--editor-accent\)/s);
+    const publication = moleculeCss("publication-row");
+    expect(publication).toMatch(
+      /:where\(\.publication-row\):has\(:where\(\.publication-row__title-link\):hover\)[^}]*background: var\(--editor-tint\)/s,
+    );
+    expect(publication).toMatch(/:where\(\.publication-row--compact\):has\(:where\(\.publication-row__link\):hover\)/s);
+    expect(publication).toMatch(/\.publication-row__title-link::after/);
+    expect(publication).toMatch(/\.publication-row__link::after/);
+  });
+
+  it("keeps row titles and dates on one scale", () => {
+    const book = moleculeCss("book-index-row");
+    expect(book).toMatch(/\.book-index-row__title\s*\{[^}]*font-size: var\(--text-14\)/s);
+    expect(book).toMatch(/\.book-index-row__date\s*\{[^}]*font-size: var\(--text-11\)/s);
+    const publication = moleculeCss("publication-row");
+    expect(publication).toMatch(/\.publication-row__title\s*\{[^}]*font-size: var\(--text-14\)/s);
+    expect(publication).toMatch(/\.publication-row__date\s*\{[^}]*font-size: var\(--text-11\)/s);
+    // Feed titles are plain at rest; the accent underline is the
+    // hover answer, and the kind context stays muted, never accent.
+    expect(publication).toMatch(/\.publication-row__title-link\s*\{[^}]*text-decoration: none/s);
+    expect(publication).toMatch(
+      /\.publication-row__title-link:hover[^}]*color: var\(--editor-accent\)[^}]*text-decoration-line: underline/s,
+    );
+    expect(publication).toMatch(/\.publication-row__meta\s*\{[^}]*color: var\(--editor-muted\)/s);
+  });
+
+  it("keeps the paginator on the shared hover", () => {
+    const css = moleculeCss("paginator");
+    expect(css).toMatch(
+      /\.paginator__page:hover\s*\{[^}]*background: var\(--editor-tint\)[^}]*color: var\(--editor-accent\)/s,
+    );
   });
 });

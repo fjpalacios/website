@@ -3,9 +3,12 @@
     color: var(--editor-foreground);
   }
 
+  /* The aux links carry the 44px target, so the header steps are
+     measured to their text: 8px under the title, 20px to the list
+     rule, with the target padding absorbed by negative steps. */
   .editor-books-index__header {
     position: relative;
-    padding-block-end: var(--space-16);
+    margin-block-end: var(--space-6);
   }
 
   .editor-books-index__title {
@@ -18,27 +21,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-4) var(--space-14);
-    margin-block-start: var(--space-10);
-  }
-
-  .editor-books-index__aux-link {
-    display: inline-flex;
-    min-block-size: var(--target-min);
-    align-items: center;
-    gap: var(--space-6);
+    margin-block-start: calc(var(--space-8) - var(--space-14));
     color: var(--editor-muted);
-    text-decoration: none;
-  }
-
-  .editor-books-index__aux-link:hover {
-    color: var(--editor-accent);
-    text-decoration: underline;
-    text-underline-offset: var(--space-3);
-  }
-
-  .editor-books-index__aux-link:focus-visible {
-    outline: var(--border-width-strong) solid var(--editor-focus);
-    outline-offset: var(--focus-offset);
   }
 
   .editor-books-index__list-boundary {

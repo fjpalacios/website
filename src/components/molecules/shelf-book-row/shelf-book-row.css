@@ -33,6 +33,8 @@
   }
 
   .shelf-book-row__book--link:focus-visible {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
     outline: var(--border-width-strong) solid var(--editor-focus);
     outline-offset: calc(var(--focus-offset) * -1);
   }
@@ -40,6 +42,7 @@
   .shelf-book-row__title {
     grid-area: title;
     overflow-wrap: anywhere;
+    font-size: var(--text-14);
     font-weight: var(--weight-bold);
   }
 
@@ -58,14 +61,14 @@
     grid-area: author;
     overflow-wrap: anywhere;
     color: var(--editor-muted);
-    font-size: var(--text-13);
+    font-size: var(--text-12);
   }
 
   .shelf-book-row__series {
     grid-area: series;
     overflow-wrap: anywhere;
     color: var(--editor-muted);
-    font-size: var(--text-13);
+    font-size: var(--text-12);
     font-style: italic;
   }
 

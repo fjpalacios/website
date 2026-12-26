@@ -16,52 +16,31 @@
     font-size: var(--text-13);
   }
 
-  .editor-publication-article__excerpt {
+  .editor-publication-article__frontmatter {
     max-inline-size: var(--measure-reading);
-    margin: 0 0 var(--space-16);
-    color: var(--editor-muted);
-    font-size: var(--text-13);
-    line-height: var(--leading-prose);
-    overflow-wrap: anywhere;
+    margin-block-start: var(--space-16);
   }
 
-  .editor-publication-article__date-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-8) 0;
-    max-inline-size: var(--measure-reading);
-    padding-block: var(--space-10);
-    border-block: var(--border-width) solid var(--editor-rule);
-    color: var(--editor-muted);
-    font-size: var(--text-13);
-  }
-
-  .editor-publication-article__date-row time {
-    color: var(--editor-accent);
-    font-size: var(--text-11);
+  .editor-publication-article__frontmatter time {
     font-variant-numeric: tabular-nums;
   }
 
-  .editor-publication-article__reading-time {
-    display: inline-flex;
-    min-inline-size: 0;
-    align-items: baseline;
+  :where(.editor-publication-article__frontmatter) a[href]:not(:has(img, svg)) {
     color: var(--editor-accent);
-    font-size: var(--text-11);
-    overflow-wrap: anywhere;
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
   }
 
-  .editor-publication-article__reading-time::before {
-    content: "·" / "";
-    padding-inline: var(--space-8);
-    color: var(--editor-muted);
+  :where(.editor-publication-article__frontmatter) a[href]:not(:has(img, svg)):hover,
+  :where(.editor-publication-article__frontmatter) a[href]:not(:has(img, svg)):focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
   }
 
-  @media (max-width: 767px) {
-    .editor-publication-article__excerpt,
-    .editor-publication-article__date-row {
-      font-size: var(--text-12);
-    }
+  :where(.editor-publication-article__frontmatter) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
   }
 }

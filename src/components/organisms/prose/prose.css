@@ -33,8 +33,10 @@
     margin-block-end: 0;
   }
 
-  /* Textual links: accent, underlined, tinted on hover. Links that
-     wrap media keep their own presentation. */
+  /* Textual links: accent and underlined at rest; hover strengthens
+     the link itself — stronger accent, thicker underline — with no
+     surface behind it, so a link in a paragraph never reads as a
+     row. Links that wrap media keep their own presentation. */
   :where(.prose) a[href]:not(:has(img, svg)) {
     color: var(--editor-accent);
     text-decoration-line: underline;
@@ -42,10 +44,13 @@
     text-underline-offset: var(--space-3);
   }
 
+  /* Colour answers instantly so a theme switch lands on the AAA
+     destination accent with no intermediate blend; the underline
+     thickness carries the hover motion instead. */
   :where(.prose--article, .prose--tutorial) a[href] {
     transition:
       color var(--motion-instant),
-      background-color var(--motion-slower) var(--ease-standard);
+      text-decoration-thickness var(--motion-fast) var(--ease-standard);
   }
 
   :where(.prose) a[href]:not(:has(img, svg)) :is(span, strong, em, b, i) {
@@ -56,9 +61,10 @@
     color: inherit;
   }
 
-  :where(.prose) a[href]:not(:has(img, svg)):hover {
-    background-color: var(--editor-tint);
-    color: var(--editor-accent);
+  :where(.prose) a[href]:not(:has(img, svg)):hover,
+  :where(.prose) a[href]:not(:has(img, svg)):focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
   }
 
   :where(.prose) a[href]:not(:has(img, svg)):focus-visible {
@@ -90,20 +96,21 @@
     vertical-align: baseline;
   }
 
-  :where(.prose--article, .prose--tutorial) h2 {
-    margin-block: 0 var(--space-7);
+  :where(.prose--article, .prose--tutorial, .prose--privacy) h2 {
+    margin-block: var(--space-40) var(--space-20);
     font-size: var(--text-18);
     font-weight: var(--weight-bold);
     line-height: var(--leading-tight);
   }
 
-  :where(.prose--tutorial) h2 {
-    margin-block: var(--space-24) var(--space-7);
-  }
-
-  :where(.prose--privacy) h2 {
-    font-size: var(--text-16);
-    line-height: var(--leading-normal);
+  :where(.prose--privacy) h2::before {
+    content: "## " / "";
+    color: var(--editor-accent);
+    font-family: inherit;
+    font-size: calc(var(--text-18) * 0.68);
+    font-weight: var(--weight-bold);
+    line-height: calc(var(--text-18) * 0.68 * 1.1);
+    vertical-align: baseline;
   }
 
   :where(.prose--article, .prose--tutorial) h2::before {
@@ -434,7 +441,7 @@
     min-block-size: var(--target-min);
     border: var(--border-width) solid var(--editor-accent);
     border-radius: var(--radius-none);
-    background: var(--editor-tint);
+    background: var(--editor-surface);
     color: var(--editor-accent);
     transition-property: background-color, border-color, color, transform;
   }
@@ -455,8 +462,8 @@
   }
 
   :where(.prose--tutorial) .code-copy-button:hover {
-    background: var(--editor-accent);
-    color: var(--editor-accent-contrast);
+    background: var(--editor-tint);
+    color: var(--editor-accent);
   }
 
   :where(.prose--tutorial) .code-copy-label:empty {
@@ -544,10 +551,6 @@
   @media (max-width: 767px) {
     .prose--article {
       font-size: var(--text-12);
-    }
-
-    :where(.prose--tutorial) h2 {
-      margin-block-start: var(--space-20);
     }
   }
 }

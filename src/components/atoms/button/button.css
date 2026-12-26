@@ -15,6 +15,7 @@
     background: var(--editor-surface);
     color: var(--editor-foreground);
     font: inherit;
+    text-decoration: none;
     cursor: pointer;
     transition:
       background-color var(--motion-fast) var(--ease-standard),
@@ -51,7 +52,7 @@
 
   .button--ghost:hover {
     background: var(--editor-tint);
-    color: var(--editor-foreground);
+    color: var(--editor-accent);
   }
 
   .button:focus-visible {

@@ -20,14 +20,13 @@ interface Props {
   routeKey: RouteKey;
   slugField: string;
   countLabels?: { singular: string; plural: string };
-  variant?: "directory" | "category";
   // The letter is a section heading: h2 under the page h1, or h3 when
   // the caller already introduces the directory with its own h2. The
   // class owns the size either way, so the level is purely semantic.
   headingLevel?: 2 | 3;
 }
 
-const { items, lang, routeKey, slugField, countLabels, variant = "directory", headingLevel = 2 } = Astro.props;
+const { items, lang, routeKey, slugField, countLabels, headingLevel = 2 } = Astro.props;
 const LetterTag = headingLevel === 3 ? "h3" : "h2";
 
 const itemsWithContent = items.filter(({ count }) => count > 0);
@@ -104,7 +103,7 @@ const groupedItems = sortedItems.reduce(
 const sortedLetters = Object.keys(groupedItems).sort();
 ---
 
-<section class:list={["taxonomy-list-grouped", variant === "category" && "taxonomy-list-grouped--category"]}>
+<section class="taxonomy-list-grouped">
   {sortedLetters.map((letter) => (
     <div class="taxonomy-list-grouped__section">
       <LetterTag class="taxonomy-list-grouped__section-header">{letter}</LetterTag>
@@ -118,7 +117,6 @@ const sortedLetters = Object.keys(groupedItems).sort();
               name={item.data.name}
               href={`/${lang}/${basePath}/${slug}`}
               countLabel={`(${count} ${countLabel})`}
-              variant={variant}
             />
           );
         })}

@@ -1,28 +1,40 @@
 ---
+import EditorBox from "@components/molecules/editor-box/EditorBox.astro";
+
 import "./frontmatter.css";
 
+/**
+ * Document metadata as YAML frontmatter in the shared summary box:
+ * summary figures in two equal columns, or rich fact rows through
+ * the slot (`frontmatter__row` with `dt`/`dd`) where values link.
+ */
 interface Props {
   ariaLabel: string;
-  items: readonly { label: string; value: string | number }[];
+  items?: readonly { label: string; value: string | number }[];
+  variant?: "summary" | "facts";
   className?: string;
 }
 
-const { ariaLabel, items, className } = Astro.props;
+const { ariaLabel, items, variant = "summary", className } = Astro.props;
 ---
 
-<div class:list={["frontmatter", className]} aria-label={ariaLabel}>
+<EditorBox className={`frontmatter frontmatter--${variant}${className ? ` ${className}` : ""}`} ariaLabel={ariaLabel}>
   <span class="frontmatter__fence" aria-hidden="true">
     ---
   </span>
-  <dl class="frontmatter__list">
-    {items.map((item) => (
-      <div class="frontmatter__row">
-        <dt class="frontmatter__label">{item.label}</dt>
-        <dd class="frontmatter__value">{item.value}</dd>
-      </div>
-    ))}
+  <dl class:list={["frontmatter__list", variant === "summary" && "frontmatter__list--summary"]}>
+    {items ? (
+      items.map((item) => (
+        <div class="frontmatter__row">
+          <dt class="frontmatter__label">{item.label}</dt>
+          <dd class="frontmatter__value">{item.value}</dd>
+        </div>
+      ))
+    ) : (
+      <slot />
+    )}
   </dl>
   <span class="frontmatter__fence" aria-hidden="true">
     ---
   </span>
-</div>
+</EditorBox>

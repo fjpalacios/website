@@ -1,6 +1,7 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
 import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
+import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
 import { t } from "@locales";
 import { formatPublicationDate } from "@utils/publicationDates";
 
@@ -14,10 +15,11 @@ interface Props {
   indexUrl: string;
   order?: number;
   course?: { name: string; url: string };
+  categories: { name: string; url: string }[];
   readingTime?: number;
 }
 
-const { title, intro, date, lang, indexUrl, order, course, readingTime } = Astro.props;
+const { title, intro, date, lang, indexUrl, order, course, categories, readingTime } = Astro.props;
 const lessonLabel =
   order === undefined ? undefined : t(lang, "editorPublications.tutorialOrderOnly", { order: String(order) });
 ---
@@ -37,27 +39,56 @@ const lessonLabel =
     {title}
   </span>
   <Heading level={1}>{title}</Heading>
-  <p class="editor-tutorial-reading__intro">{intro}</p>
-  <div class="editor-tutorial-reading__metadata">
-    <span class="editor-tutorial-reading__metadata-item">
-      <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
-    </span>
-    {lessonLabel && (
-      <span class="editor-tutorial-reading__metadata-item" data-tutorial-order>
-        {lessonLabel}
-      </span>
-    )}
-    {course && (
-      <span class="editor-tutorial-reading__metadata-item">
-        <a data-tutorial-course-name href={course.url}>
-          {course.name}
-        </a>
-      </span>
-    )}
-    {readingTime !== undefined && (
-      <span class="editor-tutorial-reading__metadata-item" data-reading-time data-pagefind-ignore>
-        {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
-      </span>
-    )}
+  <div class="editor-tutorial-reading__frontmatter" data-tutorial-metadata>
+    <Frontmatter ariaLabel={t(lang, "bookDetail.metadata")} variant="facts">
+      <div class="frontmatter__row frontmatter__row--facts frontmatter__row--wide">
+        <dt class="frontmatter__label frontmatter__label--wide">{t(lang, "editorPublications.summary")}</dt>
+        <dd class="frontmatter__value frontmatter__value--facts frontmatter__value--wide">{intro}</dd>
+      </div>
+      <div class="frontmatter__row frontmatter__row--facts">
+        <dt class="frontmatter__label">{t(lang, "editorPublications.date")}</dt>
+        <dd class="frontmatter__value frontmatter__value--facts">
+          <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
+        </dd>
+      </div>
+      {readingTime !== undefined && (
+        <div class="frontmatter__row frontmatter__row--facts">
+          <dt class="frontmatter__label">{t(lang, "editorPublications.readingLabel")}</dt>
+          <dd class="frontmatter__value frontmatter__value--facts">
+            <span data-reading-time data-pagefind-ignore>
+              {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
+            </span>
+          </dd>
+        </div>
+      )}
+      {lessonLabel && (
+        <div class="frontmatter__row frontmatter__row--facts" data-tutorial-order-metadata>
+          <dt class="frontmatter__label">{t(lang, "editorPublications.kind.tutorial")}</dt>
+          <dd class="frontmatter__value frontmatter__value--facts" data-tutorial-order>
+            {lessonLabel}
+          </dd>
+        </div>
+      )}
+      {course && (
+        <div class="frontmatter__row frontmatter__row--facts">
+          <dt class="frontmatter__label">{t(lang, "pages.course")}</dt>
+          <dd class="frontmatter__value frontmatter__value--facts">
+            <a data-tutorial-course data-tutorial-course-name href={course.url}>
+              {course.name}
+            </a>
+          </dd>
+        </div>
+      )}
+      {categories.length > 0 && (
+        <div class="frontmatter__row frontmatter__row--facts">
+          <dt class="frontmatter__label">{t(lang, "pages.category")}</dt>
+          <dd class="frontmatter__value frontmatter__value--facts">
+            {categories.map((category) => (
+              <a href={category.url}>{category.name}</a>
+            ))}
+          </dd>
+        </div>
+      )}
+    </Frontmatter>
   </div>
 </header>

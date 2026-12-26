@@ -69,10 +69,10 @@ test.describe("Content Type Routes - Posts", () => {
     await expect(buffer.locator("h1")).toHaveCount(1);
     await expect(buffer.locator("h1")).toHaveText("# Publicaciones");
 
-    // Publication cards link to their detail pages (mixed content timeline)
-    const cards = page.locator("[data-editor-publications-index] [data-publication-card]");
-    await expect(cards.first()).toBeVisible();
-    await expect(cards.first().locator("a")).toHaveAttribute(
+    // Publication rows link to their detail pages (mixed content timeline)
+    const rows = page.locator("[data-editor-publications-index] [data-publication-row]");
+    await expect(rows.first()).toBeVisible();
+    await expect(rows.first().locator("a")).toHaveAttribute(
       "href",
       /^\/es\/(libros|publicaciones|tutoriales)\/[a-z0-9-]+$/,
     );
@@ -106,10 +106,10 @@ test.describe("Content Type Routes - Tutorials", () => {
     await expect(buffer.locator("h1")).toHaveCount(1);
     await expect(buffer.locator("h1")).toHaveText("# Tutoriales");
 
-    // Tutorial cards link to the lesson pages
-    const cards = page.locator("[data-editor-publications-index] [data-publication-card]");
-    await expect(cards.first()).toBeVisible();
-    await expect(cards.first().locator("a")).toHaveAttribute("href", /^\/es\/tutoriales\/[a-z0-9-]+$/);
+    // Tutorial rows link to the lesson pages
+    const rows = page.locator("[data-editor-publications-index] [data-publication-row]");
+    await expect(rows.first()).toBeVisible();
+    await expect(rows.first().locator("a")).toHaveAttribute("href", /^\/es\/tutoriales\/[a-z0-9-]+$/);
   });
 
   test("should render tutorial detail page", async ({ page }) => {

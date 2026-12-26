@@ -1,9 +1,9 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
 import Icon from "@components/atoms/icon/Icon.astro";
+import CvEntryList from "@components/organisms/cv-entry-list/CvEntryList.astro";
 import CvExperience from "@components/organisms/cv-experience/CvExperience.astro";
 import CvHeader from "@components/organisms/cv-header/CvHeader.astro";
-import CvWorkList from "@components/organisms/cv-work-list/CvWorkList.astro";
 import EditorExplorer from "@components/organisms/editor-explorer/EditorExplorer.astro";
 import EditorStatusline from "@components/organisms/editor-statusline/EditorStatusline.astro";
 import EditorThemeToggle from "@components/organisms/editor-theme-toggle/EditorThemeToggle.astro";
@@ -95,51 +95,19 @@ const { summary: jobs, history } = experience;
           <CvExperience lang={lang} jobs={jobs} history={history} />
 
           <div class="cv__work">
-            <CvWorkList
+            <CvEntryList
               id="cv-projects-title"
               title={t(lang, "cv.sections.projects")}
               items={[...resume.projects].reverse()}
             />
-            <CvWorkList id="cv-freelance-title" title={t(lang, "cv.sections.freelance")} items={resume.freelance} />
+            <CvEntryList id="cv-freelance-title" title={t(lang, "cv.sections.freelance")} items={resume.freelance} />
           </div>
 
           <div class="cv__work cv__appendix cv__screen-only">
-            <section aria-labelledby="cv-vol-title">
-              <Heading level={2} size="section-compact" id="cv-vol-title" tabindex="-1" className="cv__section-title">
-                {t(lang, "cv.sections.volunteering")}
-              </Heading>
-              <ul class="cv-work-list__list">
-                {resume.volunteering.map((entry) => (
-                  <li>
-                    <p class="cv-work-list__name">
-                      <strong>{entry.name}</strong>
-                    </p>
-                    <p>{entry.desc}</p>
-                    <p class="cv-work-list__stack">{entry.dates}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section aria-labelledby="cv-talks-title">
-              <Heading level={2} size="section-compact" id="cv-talks-title" tabindex="-1" className="cv__section-title">
-                {t(lang, "cv.sections.talks")}
-              </Heading>
-              <ul class="cv-work-list__list">
-                {resume.talks.map((entry) => (
-                  <li>
-                    <p class="cv-work-list__name">
-                      <strong>{entry.name}</strong>
-                    </p>
-                    <p>{entry.desc}</p>
-                    <p class="cv-work-list__stack">
-                      {entry.location} &middot; {entry.dates}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <CvEntryList id="cv-vol-title" title={t(lang, "cv.sections.volunteering")} items={resume.volunteering} />
+            <CvEntryList id="cv-talks-title" title={t(lang, "cv.sections.talks")} items={resume.talks} />
             <section class="cv__about-section" aria-labelledby="cv-about-title">
-              <Heading level={2} size="section-compact" id="cv-about-title" tabindex="-1" className="cv__section-title">
+              <Heading level={2} id="cv-about-title" tabindex="-1" className="cv__section-title">
                 {t(lang, "resume.me")}
               </Heading>
               <div class="cv__about" set:html={resume.me} />
@@ -188,20 +156,13 @@ const { summary: jobs, history } = experience;
           </dl>
         </section>
 
-        <section class="cv__sidebar-section" aria-labelledby="cv-edu-title">
-          <h2 class="cv__sidebar-title" id="cv-edu-title" tabindex="-1">
-            {t(lang, "cv.sections.education")}
-          </h2>
-          {resume.education.map((entry) => (
-            <div>
-              <p class="cv__school">
-                <strong>{entry.url ? <a href={entry.url}>{entry.name}</a> : entry.name}</strong>
-              </p>
-              <p>{entry.desc}</p>
-              <p class="cv__stack">{[entry.location, entry.dates].filter(Boolean).join(" \u00B7 ")}</p>
-            </div>
-          ))}
-        </section>
+        <CvEntryList
+          id="cv-edu-title"
+          title={t(lang, "cv.sections.education")}
+          items={resume.education}
+          headingVariant="rail"
+          className="cv__sidebar-section"
+        />
 
         <section class="cv__sidebar-section" aria-labelledby="cv-contact-title">
           <h2 class="cv__sidebar-title" id="cv-contact-title" tabindex="-1">

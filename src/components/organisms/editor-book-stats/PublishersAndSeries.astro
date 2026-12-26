@@ -1,4 +1,5 @@
 ---
+import Button from "@components/atoms/button/Button.astro";
 /**
  * PublishersAndSeries - top publishers and series, with proportional bars.
  */
@@ -73,7 +74,9 @@ const columns = [
           </ul>
           {column.total > TOP_LIMIT && (
             <p class="editor-book-stats__aux">
-              <a href={column.viewAllUrl}>{column.viewAll}</a>
+              <Button href={column.viewAllUrl} variant="secondary">
+                {column.viewAll}
+              </Button>
             </p>
           )}
         </div>

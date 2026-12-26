@@ -48,7 +48,7 @@ const head = {
   contact={contact}
   head={head}
   activeRoute="challenges"
-  activeFile="challenges.md"
+  activeFile={lang === "es" ? "retos.md" : "challenges.md"}
   hasTargetContent={hasTargetContent}
   extraJsonLd={generateItemListSchema(
     itemsWithContent.map(({ item }) => ({

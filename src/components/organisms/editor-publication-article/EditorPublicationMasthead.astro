@@ -1,6 +1,7 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
 import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
+import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
 import { t } from "@locales";
 import { formatPublicationDate } from "@utils/publicationDates";
 
@@ -13,9 +14,10 @@ interface Props {
   lang: LanguageKey;
   readingTime?: number;
   indexUrl: string;
+  categories: { name: string; url: string }[];
 }
 
-const { title, excerpt, date, lang, readingTime, indexUrl } = Astro.props;
+const { title, excerpt, date, lang, readingTime, indexUrl, categories } = Astro.props;
 ---
 
 <header class="editor-publication-article__masthead">
@@ -34,17 +36,42 @@ const { title, excerpt, date, lang, readingTime, indexUrl } = Astro.props;
   <div class="editor-publication-article__title-measure">
     <Heading level={1}>{title}</Heading>
   </div>
-  {excerpt?.trim() && (
-    <p class="editor-publication-article__excerpt" data-pagefind-ignore>
-      {excerpt}
-    </p>
-  )}
-  <div class="editor-publication-article__date-row">
-    <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
-    {readingTime !== undefined && (
-      <span class="editor-publication-article__reading-time" data-reading-time data-pagefind-ignore>
-        {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
-      </span>
-    )}
+  <div class="editor-publication-article__frontmatter">
+    <Frontmatter ariaLabel={t(lang, "bookDetail.metadata")} variant="facts">
+      {excerpt?.trim() && (
+        <div class="frontmatter__row frontmatter__row--facts frontmatter__row--wide">
+          <dt class="frontmatter__label frontmatter__label--wide">{t(lang, "editorPublications.summary")}</dt>
+          <dd class="frontmatter__value frontmatter__value--facts frontmatter__value--wide" data-pagefind-ignore>
+            {excerpt}
+          </dd>
+        </div>
+      )}
+      <div class="frontmatter__row frontmatter__row--facts">
+        <dt class="frontmatter__label">{t(lang, "editorPublications.date")}</dt>
+        <dd class="frontmatter__value frontmatter__value--facts">
+          <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
+        </dd>
+      </div>
+      {readingTime !== undefined && (
+        <div class="frontmatter__row frontmatter__row--facts">
+          <dt class="frontmatter__label">{t(lang, "editorPublications.readingLabel")}</dt>
+          <dd class="frontmatter__value frontmatter__value--facts">
+            <span data-reading-time data-pagefind-ignore>
+              {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
+            </span>
+          </dd>
+        </div>
+      )}
+      {categories.length > 0 && (
+        <div class="frontmatter__row frontmatter__row--facts">
+          <dt class="frontmatter__label">{t(lang, "pages.category")}</dt>
+          <dd class="frontmatter__value frontmatter__value--facts">
+            {categories.map((category) => (
+              <a href={category.url}>{category.name}</a>
+            ))}
+          </dd>
+        </div>
+      )}
+    </Frontmatter>
   </div>
 </header>

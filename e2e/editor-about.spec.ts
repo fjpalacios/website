@@ -7,7 +7,7 @@ const pages = [
     title: "Sobre mí",
     home: "Inicio",
     breadcrumbLabel: "migas de pan",
-    sections: ["Sobre mí", "Internet"],
+    sections: ["Quién soy", "Internet"],
   },
   {
     lang: "en",
@@ -15,7 +15,7 @@ const pages = [
     title: "About me",
     home: "Home",
     breadcrumbLabel: "breadcrumb",
-    sections: ["About me", "Internet"],
+    sections: ["Who I am", "Internet"],
   },
 ] as const;
 
@@ -198,14 +198,14 @@ for (const pageCase of pages) {
       const aboutH2 = page.locator(".about-page h2").first();
       const aboutHeadingStyle = await aboutH2.evaluate((node) => {
         const style = getComputedStyle(node);
-        const marker = getComputedStyle(node, "::before");
+        const markerSpan = node.querySelector(".heading__marker");
         return {
           fontSize: style.fontSize,
           fontWeight: style.fontWeight,
           lineHeight: style.lineHeight,
           color: style.color,
-          markerColor: marker.color,
-          markerContent: marker.content,
+          markerColor: markerSpan ? getComputedStyle(markerSpan).color : "",
+          markerContent: markerSpan?.textContent?.trim() ?? "",
         };
       });
       expect(aboutHeadingStyle).toMatchObject(reference.h2);
@@ -233,8 +233,12 @@ for (const pageCase of pages) {
       await page.locator("#theme-toggle").click();
       const lightHeadingStyle = await aboutH2.evaluate((node) => {
         const style = getComputedStyle(node);
-        const marker = getComputedStyle(node, "::before");
-        return { color: style.color, markerColor: marker.color, markerContent: marker.content };
+        const markerSpan = node.querySelector(".heading__marker");
+        return {
+          color: style.color,
+          markerColor: markerSpan ? getComputedStyle(markerSpan).color : "",
+          markerContent: markerSpan?.textContent?.trim() ?? "",
+        };
       });
       expect(lightHeadingStyle.color).toBe(referenceLight.color);
       expect(lightHeadingStyle.markerColor).toBe(referenceLight.markerColor);
@@ -311,7 +315,8 @@ for (const pageCase of pages) {
         };
       }),
     );
-    expect(columns[0].y).toBe(columns[1].y);
+    expect(columns[1].y).toBeGreaterThan(columns[0].y);
+    expect(columns[1].x).toBe(columns[0].x);
     const paragraphTops = await sections.evaluateAll((nodes) =>
       nodes.map((section) => {
         const paragraph = section.querySelector(".buffer-text p");
@@ -319,10 +324,9 @@ for (const pageCase of pages) {
         return paragraph.getBoundingClientRect().top;
       }),
     );
-    expect(Math.abs(paragraphTops[0] - paragraphTops[1])).toBeLessThanOrEqual(1);
-    expect(columns[0].x + columns[0].width).toBeLessThanOrEqual(columns[1].x);
-    expect(columns[1].borderInlineStart).not.toBe("0px");
-    expect(Math.abs(columns[0].width - columns[1].width)).toBeLessThanOrEqual(64);
+    expect(paragraphTops[1]).toBeGreaterThan(paragraphTops[0]);
+    expect(columns[0].width).toBeLessThanOrEqual(672 + 1);
+    expect(Math.abs(columns[0].width - columns[1].width)).toBeLessThanOrEqual(1);
 
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto(articleRoute);
@@ -364,7 +368,9 @@ for (const pageCase of pages) {
     await expect(page.locator("main.editor-shell__buffer h1")).toHaveCount(1);
     await expect(page.locator(".about-page > h1")).toHaveText(`# ${pageCase.title}`);
     await expect(page.locator('.about-page [data-pagefind-meta="title"]')).toHaveCount(0);
-    await expect(page.locator("main.editor-shell__buffer h2")).toHaveText([...pageCase.sections]);
+    await expect(page.locator("main.editor-shell__buffer h2")).toHaveText(
+      pageCase.sections.map((section) => `## ${section}`),
+    );
     for (const section of pageCase.sections) {
       await expect(page.getByRole("heading", { level: 2, name: section, exact: true })).toBeVisible();
     }

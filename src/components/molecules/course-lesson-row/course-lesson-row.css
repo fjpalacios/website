@@ -1,0 +1,105 @@
+@layer molecules {
+  /* Order, title and date columns are shared tracks, so every lesson
+     date ends at the same x in the index and in the detail. */
+  .course-lesson-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--row-index) minmax(0, 1fr) var(--row-feed-meta);
+    gap: var(--space-12);
+    align-items: start;
+    padding-block: var(--space-10);
+    padding-inline: var(--space-12);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  /* Order and date sit on the title's first line, not centred in
+     the target, so a wrapped title keeps its number beside line one. */
+  .course-lesson-row__order,
+  .course-lesson-row__date {
+    display: flex;
+    align-items: flex-start;
+    min-block-size: var(--target-min);
+    padding-block-start: var(--space-2);
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .course-lesson-row__date {
+    justify-content: flex-end;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .course-lesson-row__body {
+    min-inline-size: 0;
+  }
+
+  .course-lesson-row__title {
+    margin: 0;
+    font-size: var(--text-14);
+    line-height: var(--leading-normal);
+  }
+
+  .course-lesson-row__link {
+    display: inline-flex;
+    align-items: flex-start;
+    min-inline-size: 0;
+    color: inherit;
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  .course-lesson-row__excerpt {
+    max-inline-size: var(--measure-reading);
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+    line-height: var(--leading-prose);
+  }
+
+  /* The title anchor stretches over order, excerpt and date, and
+     focus rings the whole row. */
+  .course-lesson-row__link::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  :where(.course-lesson-row):has(:where(.course-lesson-row__link):hover),
+  :where(.course-lesson-row):has(:where(.course-lesson-row__link):focus-visible) {
+    background: var(--editor-tint);
+  }
+
+  :where(.course-lesson-row):has(:where(.course-lesson-row__link):focus-visible) {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  .course-lesson-row__link:hover,
+  .course-lesson-row__link:focus-visible {
+    color: var(--editor-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .course-lesson-row__link:focus-visible {
+    outline: none;
+  }
+
+  @media (max-width: 767px) {
+    .course-lesson-row {
+      grid-template-columns: var(--row-index-compact) minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .course-lesson-row__date {
+      grid-column: 2;
+      min-block-size: 0;
+      justify-content: flex-start;
+      text-align: start;
+    }
+  }
+}

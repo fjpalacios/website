@@ -136,7 +136,7 @@
 
   :where(.search-modal) .pagefind-ui__search-clear:hover {
     background: var(--editor-tint) !important;
-    color: var(--editor-foreground) !important;
+    color: var(--editor-accent) !important;
   }
 
   :where(.search-modal) .pagefind-ui__search-clear:focus-visible {

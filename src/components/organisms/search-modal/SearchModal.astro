@@ -107,9 +107,24 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
 ></script>
 <!-- Main search modal script -->
 <script>
+  import { stripTitleFromExcerpt } from "@scripts/searchExcerpt";
+
   // This script runs on every page load (including view transitions)
+  interface PagefindResult {
+    excerpt?: string;
+    meta?: { title?: string };
+  }
+
   interface PagefindUIInstance {
-    new (options: { element: string; bundlePath?: string }): unknown;
+    new (options: {
+      element: string;
+      bundlePath?: string;
+      showSubResults?: boolean;
+      showImages?: boolean;
+      excerptLength?: number;
+      processResult?: (result: PagefindResult) => PagefindResult;
+      translations?: Record<string, string>;
+    }): unknown;
   }
 
   interface SearchConfig {
@@ -247,6 +262,12 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
           showSubResults: false, // Disable sub-results to avoid duplicates
           showImages: false,
           excerptLength: 15,
+          processResult: (result) => {
+            if (result.excerpt && result.meta?.title) {
+              result.excerpt = stripTitleFromExcerpt(result.excerpt, result.meta.title);
+            }
+            return result;
+          },
           translations: {
             placeholder: translations.placeholder || "Search...",
             clear_search: translations.clear || "Clear",

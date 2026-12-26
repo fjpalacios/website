@@ -30,9 +30,20 @@ export interface LanguagesListItem {
   languages: string[];
 }
 
+export interface ResumeRole {
+  title: string;
+  url?: string;
+  location?: string;
+  dates: string;
+  desc: string;
+  extendedDesc?: string;
+  stack?: readonly string[];
+}
+
 export interface ResumeExperience extends BasicListItem {
   stack?: readonly string[];
   historicalPeriod?: string;
+  roles?: readonly ResumeRole[];
 }
 
 export interface ResumeData {

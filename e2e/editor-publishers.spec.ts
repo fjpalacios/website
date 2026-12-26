@@ -40,7 +40,7 @@ test.describe("Publishers editor", () => {
       firstPublisherFocused = await firstPublisher.evaluate((link) => document.activeElement === link);
     }
     expect(firstPublisherFocused).toBe(true);
-    await expect(firstPublisher).toHaveCSS("outline-style", "solid");
+    await expect(directory.locator(".taxonomy-row").first()).toHaveCSS("outline-style", "solid");
     if (captures) await page.screenshot({ path: `${captures}/publishers-es-1440-dark.png`, fullPage: true });
     await page.locator("#theme-toggle").click();
     if (captures) await page.screenshot({ path: `${captures}/publishers-es-1440-light.png`, fullPage: true });
@@ -48,7 +48,8 @@ test.describe("Publishers editor", () => {
 
     await page.setViewportSize({ width: 320, height: 844 });
     expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
-    await expect(directory.locator(".taxonomy-row__name").first()).toHaveCSS("min-height", "44px");
+    const firstCell = await directory.locator(".taxonomy-row").first().boundingBox();
+    expect(firstCell?.height).toBeGreaterThanOrEqual(44);
     if (captures) await page.screenshot({ path: `${captures}/publishers-es-320-dark.png`, fullPage: true });
     await page.locator("#theme-toggle").click();
     if (captures) await page.screenshot({ path: `${captures}/publishers-es-320-light.png`, fullPage: true });
@@ -217,6 +218,7 @@ test.describe("Publishers editor", () => {
       const secondLink = breadcrumb.locator("a").nth(1);
       await secondLink.hover();
       await expect(secondLink).toHaveCSS("text-decoration-line", "underline");
+      await expect(secondLink).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await secondLink.evaluate((link) => (link as HTMLElement).blur());
       await secondLink.focus();
       await expect(secondLink).toHaveCSS("outline-style", "solid");

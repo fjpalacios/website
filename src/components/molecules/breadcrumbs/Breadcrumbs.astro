@@ -10,18 +10,17 @@ interface Props {
   className?: string;
 }
 
-const { items, ariaLabel, pagefindIgnore = false, className } = Astro.props;
+const { items, ariaLabel, pagefindIgnore: _pagefindIgnore = false, className } = Astro.props;
 ---
 
-<nav
-  class:list={["breadcrumbs", className]}
-  aria-label={ariaLabel}
-  data-pagefind-ignore={pagefindIgnore ? "" : undefined}
->
+<nav class:list={["breadcrumbs", className]} aria-label={ariaLabel} data-pagefind-ignore="">
   {items.map((item, index) => (
     <>
       {index > 0 && (
-        <span class="breadcrumbs__separator" aria-hidden="true">
+        <span
+          class:list={["breadcrumbs__separator", !item.url && "breadcrumbs__separator--current"]}
+          aria-hidden="true"
+        >
           /
         </span>
       )}

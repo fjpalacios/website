@@ -14,7 +14,7 @@
   }
 
   .book-shelf-page__section {
-    margin-block-start: var(--space-32);
+    margin-block-start: var(--space-40);
   }
 
   .book-shelf-page__count {
@@ -30,6 +30,8 @@
     min-block-size: var(--target-min);
     align-items: center;
     gap: var(--space-8);
+    margin-inline: calc(var(--space-12) * -1);
+    padding-inline: var(--space-12);
     cursor: pointer;
     list-style: none;
   }
@@ -46,6 +48,7 @@
 
   .book-shelf-page__summary:hover {
     background: var(--editor-tint);
+    color: var(--editor-accent);
   }
 
   .book-shelf-page__fold[open] summary::before {
@@ -68,7 +71,7 @@
   }
 
   .book-shelf-page__rows {
-    margin: var(--space-12) 0 0;
+    margin: var(--space-20) 0 0;
     padding: 0;
     list-style: none;
     border-block-start: var(--border-width) solid var(--editor-rule);

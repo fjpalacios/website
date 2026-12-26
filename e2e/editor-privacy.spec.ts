@@ -70,15 +70,15 @@ test("matches publication reading styles", async ({ page }, testInfo) => {
     for (const theme of ["light", "dark"] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((selectedTheme) => localStorage.setItem("theme", selectedTheme), theme);
-      // The reference post needs a real h3 subsection: privacy headings
-      // sit on the subsection scale, not the 18px section scale.
+      // Privacy headings are section headings: they sit on the same
+      // 18px scale as an article h2.
       await page.goto("/es/publicaciones/lo-que-he-aprendido-curso-git/");
       await page.evaluate((selectedTheme) => document.documentElement.setAttribute("data-theme", selectedTheme), theme);
       const reference = await page.evaluate(() => {
         const title = document.querySelector<HTMLElement>(".editor-publication-article__masthead h1");
-        const date = document.querySelector<HTMLElement>(".editor-publication-article__date-row time");
+        const date = document.querySelector<HTMLElement>(".editor-publication-article__frontmatter time");
         const body = document.querySelector<HTMLElement>(".prose--article");
-        const heading = body?.querySelector<HTMLElement>("h3");
+        const heading = body?.querySelector<HTMLElement>("h2");
         if (!title || !date || !body || !heading) throw new Error("Publication reference is incomplete");
         const computed = (element: HTMLElement) => {
           const style = getComputedStyle(element);
@@ -103,7 +103,7 @@ test("matches publication reading styles", async ({ page }, testInfo) => {
       await page.evaluate((selectedTheme) => document.documentElement.setAttribute("data-theme", selectedTheme), theme);
       const actual = await page.evaluate(() => {
         const title = document.querySelector<HTMLElement>(".editor-publication-article h1");
-        const date = document.querySelector<HTMLElement>(".editor-publication-article__date-row time");
+        const date = document.querySelector<HTMLElement>(".editor-publication-article__frontmatter time");
         const body = document.querySelector<HTMLElement>(".prose--privacy");
         const heading = body?.querySelector<HTMLElement>(":scope > h2");
         if (!title || !date || !body || !heading) throw new Error("Privacy reading view is incomplete");

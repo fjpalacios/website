@@ -1,4 +1,5 @@
 ---
+import Button from "@components/atoms/button/Button.astro";
 /**
  * ActiveChallenges - reading challenge progress, editor-native.
  * Each challenge is one linked row, same language as genres/publishers.
@@ -48,7 +49,9 @@ const percent = new Intl.NumberFormat(lang, {
       })}
     </ul>
     <p class="editor-book-stats__aux">
-      <a href={buildChallengesIndexUrl(lang)}>{t.bookStats.viewAllChallenges}</a>
+      <Button href={buildChallengesIndexUrl(lang)} variant="secondary">
+        {t.bookStats.viewAllChallenges}
+      </Button>
     </p>
   </section>
 )}

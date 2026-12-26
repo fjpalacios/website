@@ -513,7 +513,7 @@ for (const [lang, pageTwoHref] of [
   });
 }
 
-test("Python course timelines align marker and lesson number to the first title line", async ({ page }) => {
+test("Python course lessons align number and date to the first title line", async ({ page }) => {
   for (const [lang, route] of [
     ["es", "/es/cursos/aprende-a-programar-desde-cero-python/"],
     ["en", "/en/courses/learn-to-code-from-scratch-python/"],
@@ -531,13 +531,11 @@ test("Python course timelines align marker and lesson number to the first title 
         if ((await page.locator("html").getAttribute("data-theme")) !== theme)
           await page.locator("#theme-toggle").click();
         const measurements = await page.locator("ol.editor-course-timeline__list").evaluate((list) => {
-          const listBox = list.getBoundingClientRect();
-          const lineCenter = listBox.x + Number.parseFloat(getComputedStyle(list).borderInlineStartWidth) / 2;
           return [...list.querySelectorAll("li[data-course-lesson]")].slice(0, 3).map((lesson) => {
             const title = lesson.querySelector("h2 a");
             const number = lesson.querySelector("[data-lesson-order]");
-            const marker = lesson.querySelector(".editor-course-timeline__marker");
-            if (!title || !number || !marker) return null;
+            const date = lesson.querySelector(".course-lesson-row__date");
+            if (!title || !number || !date) return null;
 
             const rects = (element: Element): DOMRect[] => {
               const range = document.createRange();
@@ -546,7 +544,8 @@ test("Python course timelines align marker and lesson number to the first title 
             };
             const firstLine = rects(title)[0];
             const numberText = rects(number)[0];
-            const markerBox = marker.getBoundingClientRect();
+            const dateBox = date.getBoundingClientRect();
+            const dateText = rects(date)[0];
             const headingBox = title.getBoundingClientRect();
             if (!firstLine || !numberText) return null;
 
@@ -555,9 +554,8 @@ test("Python course timelines align marker and lesson number to the first title 
               title: title.textContent?.trim(),
               firstLineCenter: firstLine.y + firstLine.height / 2,
               numberCenter: numberText.y + numberText.height / 2,
-              markerCenter: markerBox.y + markerBox.height / 2,
-              markerCenterX: markerBox.x + markerBox.width / 2,
-              lineCenter,
+              dateRight: dateBox.right,
+              dateCenter: dateText ? dateText.y + dateText.height / 2 : dateBox.y,
               firstLineCount: rects(title).length,
               headingHeight: headingBox.height,
             };
@@ -568,8 +566,10 @@ test("Python course timelines align marker and lesson number to the first title 
         for (const measurement of measurements) {
           expect(measurement).not.toBeNull();
           expect(Math.abs(measurement!.firstLineCenter - measurement!.numberCenter)).toBeLessThanOrEqual(0.5);
-          expect(Math.abs(measurement!.firstLineCenter - measurement!.markerCenter)).toBeLessThanOrEqual(0.5);
-          expect(Math.abs(measurement!.markerCenterX - measurement!.lineCenter)).toBeLessThanOrEqual(0.5);
+          if (width > 767) {
+            expect(Math.abs(measurement!.firstLineCenter - measurement!.dateCenter)).toBeLessThanOrEqual(2);
+            expect(Math.abs(measurement!.dateRight - measurements[0]!.dateRight)).toBeLessThanOrEqual(1);
+          }
         }
         if (width === 320) expect(measurements[2]!.firstLineCount).toBeGreaterThan(1);
         if (captures)

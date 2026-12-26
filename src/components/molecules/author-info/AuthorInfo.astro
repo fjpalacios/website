@@ -1,5 +1,6 @@
 ---
 import OptimizedImage from "@components/atoms/optimized-image/OptimizedImage.astro";
+import ImageFrame from "@components/molecules/image-frame/ImageFrame.astro";
 import { getAuthorPictureImage } from "@utils/imageImports";
 import { IMAGE_DIMENSIONS } from "@utils/images";
 import { render } from "astro:content";
@@ -21,7 +22,7 @@ const hasBio = author.body && author.body.trim().length > 0;
 {hasBio && (
   <div class:list={["author-info", border && "author-info--border", !authorPicture && "author-info--no-photo"]}>
     {authorPicture && (
-      <div class:list={["author-info__image", border && "author-info__image--border"]}>
+      <ImageFrame className={`author-info__image${border ? " author-info__image--border" : ""}`}>
         <OptimizedImage
           src={authorPicture}
           alt={author.data.name}
@@ -30,7 +31,7 @@ const hasBio = author.body && author.body.trim().length > 0;
           loading="lazy"
           class:list={["author-info__photo", !border && "author-info__photo--compact"]}
         />
-      </div>
+      </ImageFrame>
     )}
     <div class="author-info__text">
       <Content />

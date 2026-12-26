@@ -1,0 +1,15 @@
+@layer molecules {
+  .image-frame {
+    display: inline-grid;
+    align-self: start;
+    justify-self: start;
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--editor-accent);
+    background-color: var(--editor-surface);
+    background-image:
+      linear-gradient(90deg, var(--editor-rule) var(--border-width), transparent var(--border-width)),
+      linear-gradient(var(--editor-rule) var(--border-width), transparent var(--border-width));
+    background-size: var(--space-8) var(--space-8);
+    box-shadow: var(--space-4) var(--space-4) 0 var(--editor-rule);
+  }
+}

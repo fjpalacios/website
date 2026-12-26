@@ -4,7 +4,7 @@
      keeps its shape on every page, and every control carries the full
      target size. */
   .paginator {
-    margin-block-start: var(--space-32);
+    margin-block-start: var(--space-40);
     color: var(--editor-muted);
     font-size: var(--text-11);
   }
@@ -52,14 +52,10 @@
     transition: none;
   }
 
-  .paginator__button:hover {
-    background: var(--editor-tint);
-    color: var(--editor-foreground);
-  }
-
+  .paginator__button:hover,
   .paginator__page:hover {
     background: var(--editor-tint);
-    color: var(--editor-foreground);
+    color: var(--editor-accent);
   }
 
   .paginator__button:focus-visible {

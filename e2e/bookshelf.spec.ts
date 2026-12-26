@@ -212,8 +212,12 @@ test.describe("bookshelf alignment and overflow", () => {
     const totalRights = await page.evaluate(() =>
       [...document.querySelectorAll(".frontmatter dd")].map((dd) => dd.getBoundingClientRect().right),
     );
+    // Two summary columns: figures end at one of two x positions,
+    // and every figure in a column ends at exactly that column's x.
+    const columns = [...new Set(totalRights.map((right) => Math.round(right)))].sort((a, b) => a - b);
+    expect(columns).toHaveLength(2);
     for (const right of totalRights) {
-      expect(Math.abs(right - totalRights[0])).toBeLessThanOrEqual(1);
+      expect(columns.some((column) => Math.abs(right - column) <= 1)).toBe(true);
     }
   });
 

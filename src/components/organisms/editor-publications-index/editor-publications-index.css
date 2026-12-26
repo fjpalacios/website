@@ -23,11 +23,10 @@
     min-inline-size: 0;
   }
 
-  /* Two equal card columns; every card starts and ends at the same x. */
-  .editor-publications-index__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-16);
+  /* One chronological column of feed rows, as the home buffer lists
+     the latest publications: every title starts and every date ends
+     at the same x, and no cover repeats down the page. */
+  .editor-publications-index__list {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -38,11 +37,5 @@
     padding-inline: var(--space-12);
     color: var(--editor-muted);
     text-align: center;
-  }
-
-  @media (max-width: 767px) {
-    .editor-publications-index__grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 }

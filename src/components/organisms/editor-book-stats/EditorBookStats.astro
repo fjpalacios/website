@@ -1,4 +1,5 @@
 ---
+import Button from "@components/atoms/button/Button.astro";
 import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
 /**
  * Editor-native book statistics.
@@ -123,7 +124,9 @@ const byYear = getBooksByYear(allBooks, lang);
   <div class="editor-book-stats__empty">
     <p>{t.bookStats.onlyInSpanish}</p>
     <p class="editor-book-stats__aux">
-      <a href="/es/libros/estadisticas/">{t.bookStats.viewSpanishStats}</a>
+      <Button href="/es/libros/estadisticas/" variant="secondary">
+        {t.bookStats.viewSpanishStats}
+      </Button>
     </p>
   </div>
 )}

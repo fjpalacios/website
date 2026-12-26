@@ -1,0 +1,69 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import EntryList from "@components/molecules/entry-list/EntryList.astro";
+import EntryRow from "@components/molecules/entry-row/EntryRow.astro";
+import "./cv-entry-list.css";
+
+import type { BasicListItem, LanguagesListItem } from "@/types/content";
+
+type EntryItem = BasicListItem | LanguagesListItem;
+
+interface Props {
+  id: string;
+  title: string;
+  items: readonly EntryItem[];
+  headingVariant?: "section" | "rail";
+  /**
+   * Highlighting the first row claims it is current in time, which
+   * only the latest publication and the current job are. A section
+   * opts in explicitly; projects, freelance, education,
+   * volunteering and talks list entries without that claim, so
+   * their first row stays plain.
+   */
+  highlightFirst?: boolean;
+  className?: string;
+}
+
+const { id, title, items, headingVariant = "section", highlightFirst = false, className } = Astro.props;
+const separator = " \u00B7 ";
+
+/* One reading order for every resume shape: name and date, the
+   role/location line, the description, and the stack last. */
+function meta(item: EntryItem): string | undefined {
+  const parts = ["role" in item ? item.role : undefined, "location" in item ? item.location : undefined].filter(
+    (part): part is string => typeof part === "string" && part.length > 0,
+  );
+  return parts.length > 0 ? parts.join(separator) : undefined;
+}
+
+function stack(item: EntryItem): readonly string[] | undefined {
+  return "languages" in item ? item.languages : undefined;
+}
+---
+
+<section class:list={["cv-entry-list", className]} aria-labelledby={id}>
+  {headingVariant === "rail" ? (
+    <h2 class="cv-entry-list__title cv-entry-list__title--rail" id={id} tabindex="-1">
+      {title}
+    </h2>
+  ) : (
+    <Heading level={2} id={id} tabindex="-1" className="cv-entry-list__title">
+      {title}
+    </Heading>
+  )}
+  <EntryList>
+    {items.map((item, index) => (
+      <EntryRow
+        number={index + 1}
+        current={highlightFirst && index === 0}
+        printPlain={headingVariant === "rail"}
+        name={item.name}
+        url={item.url}
+        dates={item.dates}
+        meta={meta(item)}
+        descriptionHtml={item.desc}
+        stack={stack(item)}
+      />
+    ))}
+  </EntryList>
+</section>

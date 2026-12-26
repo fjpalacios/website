@@ -92,9 +92,9 @@ for (const lang of ["es", "en"] as const) {
       const summary = page.locator("#home-experience-summary");
       const detail = page.locator("#home-experience-buffer");
       await expect(summary).toBeVisible();
-      await expect(summary.locator(".cv-experience__timeline > li")).toHaveCount(4);
+      await expect(summary.locator(".entry-list > .entry-row")).toHaveCount(4);
       await expect(summary.locator(".cv-experience__previous")).toBeVisible();
-      await expect(detail.locator(".cv-experience__timeline > li")).toHaveCount(7);
+      await expect(detail.locator(".entry-list > .entry-row")).toHaveCount(7);
       await expect(detail).toBeHidden();
       await expect(page.locator("main [id]")).toHaveCount(
         await page.locator("main [id]").evaluateAll((ids) => new Set(ids.map((element) => element.id)).size),
@@ -294,12 +294,12 @@ for (const lang of ["es", "en"] as const) {
       const experience = (selector: string) =>
         page
           .locator(selector)
-          .locator(".cv-experience__timeline > li")
+          .locator(".entry-list > .entry-row")
           .evaluateAll((rows) =>
             rows.map((row) => ({
               text: row.textContent?.replace(/\s+/g, " ").trim(),
-              link: row.querySelector(".cv-experience__job-company a")?.getAttribute("href") ?? null,
-              stack: row.querySelector(".cv-experience__stack")?.textContent?.trim() ?? null,
+              link: row.querySelector(".entry-row__name-link")?.getAttribute("href") ?? null,
+              stack: row.querySelector(".entry-row__stack")?.textContent?.trim() ?? null,
             })),
           );
       const home = await experience("#home-experience-buffer");
@@ -681,7 +681,7 @@ for (const lang of ["es", "en"] as const) {
       const reference = await page.evaluate(() => {
         const rail = document.querySelector(".cv__sidebar") as HTMLElement;
         const title = document.querySelector(".cv-experience__section-title") as HTMLElement;
-        const secondaryTitle = document.querySelector(".cv__work .cv-work-list__section-title") as HTMLElement;
+        const secondaryTitle = document.querySelector(".cv__work .cv-entry-list__title") as HTMLElement;
         const aboutTitle = document.querySelector(".cv__about-section .cv__section-title") as HTMLElement;
         return {
           rail: rail.offsetWidth,
@@ -702,15 +702,7 @@ for (const lang of ["es", "en"] as const) {
       const shell = await page.evaluate(() => {
         const rail = document.querySelector("[data-shell-rail]") as HTMLElement;
         const explorer = document.querySelector('nav[aria-label*="xplor" i]') as HTMLElement;
-        const titles = [
-          document.querySelector("main .buffer-doc__section:not(.buffer-doc__section--compact) > h2"),
-          document.querySelector("main .buffer-doc > section > .cv-experience__section-title"),
-        ].filter((heading): heading is HTMLElement => heading instanceof HTMLElement);
-        const compactTitles = [
-          ...document.querySelectorAll(
-            "main .buffer-doc__section--compact > h2, main .buffer-doc__columns--work .cv-work-list__section-title",
-          ),
-        ] as HTMLElement[];
+        const titles = [...document.querySelectorAll("main .buffer-doc--summary h2")] as HTMLElement[];
         const tabs = document.querySelector('nav[aria-label*="fer" i]');
         return {
           rail: rail.offsetWidth,
@@ -732,14 +724,13 @@ for (const lang of ["es", "en"] as const) {
           legacyFrames: [...document.querySelectorAll("main *")].filter((element) => {
             const style = getComputedStyle(element);
             const hasLegacyBorder = parseFloat(style.borderTopWidth) >= 2;
+            // The Button atom's ruled surface is the system, not a
+            // legacy frame; code and figures carry their own ground.
             const hasLegacyBackground =
-              style.backgroundColor !== "rgba(0, 0, 0, 0)" &&
-              element.closest("figure, pre, code") === null &&
-              !element.matches(".timeline-row--current");
+              style.backgroundColor !== "rgba(0, 0, 0, 0)" && element.closest("figure, pre, code, .button") === null;
             return hasLegacyBorder || hasLegacyBackground;
           }).length,
           titleSizes: titles.map((title) => getComputedStyle(title).fontSize),
-          compactTitleSizes: compactTitles.map((title) => getComputedStyle(title).fontSize),
           aboutTitleSize: getComputedStyle(
             document.querySelector("main .buffer-doc > .buffer-doc__section:last-child > h2")!,
           ).fontSize,
@@ -753,11 +744,12 @@ for (const lang of ["es", "en"] as const) {
 
       expect(shell.rail, "explorer rail width").toBe(reference.rail);
       expect(shell.headings, "all eight section headings are checked").toHaveLength(8);
-      expect(shell.titleSizes).toHaveLength(2);
-      for (const size of shell.titleSizes) expect(size, "principal section title size").toBe(reference.titleSize);
-      expect(shell.compactTitleSizes).toHaveLength(6);
-      for (const size of shell.compactTitleSizes)
-        expect(size, "compact heading matches the CV secondary heading").toBe(reference.secondaryTitleSize);
+      expect(shell.titleSizes).toHaveLength(8);
+      for (const size of shell.titleSizes)
+        expect(size, "every section title shares one size").toBe(reference.titleSize);
+      expect(reference.secondaryTitleSize, "CV entry sections share the experience title size").toBe(
+        reference.titleSize,
+      );
       expect(shell.aboutTitleSize, "About heading matches CV About").toBe(reference.aboutTitleSize);
       expect(shell.shortcuts, "Help entries match the CV without the removed gb shortcut").toEqual(reference.shortcuts);
       expect(shell.tabs, "buffer tabs").toBeGreaterThanOrEqual(reference.tabs);
@@ -803,32 +795,24 @@ for (const lang of ["es", "en"] as const) {
       const documentLayout = await page.evaluate(() => {
         const doc = document.querySelector(".buffer-doc")!.getBoundingClientRect();
         const sections = [...document.querySelectorAll(".buffer-doc--summary > .buffer-doc__section")];
-        const timelines = [
-          ...document.querySelectorAll(
-            "main .buffer-doc--summary ol.cv-experience__timeline, main .buffer-doc--summary ol.buffer-doc__timeline",
-          ),
-        ];
-        const highlights = [...document.querySelectorAll(".buffer-doc--summary .timeline-row--current")].map(
-          (entry) => {
-            const timeline = entry.closest("ol.cv-experience__timeline, ol.buffer-doc__timeline")!;
-            const timelineRect = timeline.getBoundingClientRect();
-            const border = parseFloat(getComputedStyle(timeline).borderInlineStartWidth);
-            const row = entry.getBoundingClientRect();
-            return {
-              firstOfList: entry.previousElementSibling === null,
-              left: row.left,
-              expectedLeft: timelineRect.left + border,
-              right: row.right,
-              timelineRight: timelineRect.right,
-              border,
-            };
-          },
-        );
-        const activityRows = [...document.querySelectorAll(".buffer-doc__section ol.buffer-doc__timeline > li")];
+        const timelines = [...document.querySelectorAll("main .buffer-doc--summary ol.entry-list")];
+        const highlights = [...document.querySelectorAll(".buffer-doc--summary .entry-row--current")].map((entry) => {
+          const timeline = entry.closest("ol.entry-list")!;
+          const timelineRect = timeline.getBoundingClientRect();
+          const border = parseFloat(getComputedStyle(timeline).borderInlineStartWidth);
+          const row = entry.getBoundingClientRect();
+          return {
+            firstOfList: entry.previousElementSibling === null,
+            left: row.left,
+            expectedLeft: timelineRect.left + border,
+            right: row.right,
+            timelineRight: timelineRect.right,
+            border,
+          };
+        });
+        const activityRows = [...document.querySelectorAll(".buffer-doc__section ol.entry-list > li")];
         const experienceRows = [
-          ...document.querySelectorAll(
-            ".buffer-doc--summary .cv-experience__section-title + .cv-experience__timeline > li",
-          ),
+          ...document.querySelectorAll(".buffer-doc--summary .cv-experience__section-title + .entry-list > li"),
         ];
         const title = sections[0].querySelector("h3")!.getBoundingClientRect();
         const date = sections[0].querySelector("time")!.getBoundingClientRect();
@@ -842,7 +826,7 @@ for (const lang of ["es", "en"] as const) {
           highlights,
           timelines: timelines.map((list) => ({
             rows: list.querySelectorAll(":scope > li").length,
-            numbers: [...list.querySelectorAll(":scope > li .timeline-row__number")].map((number) =>
+            numbers: [...list.querySelectorAll(":scope > li .entry-row__number")].map((number) =>
               number.textContent?.trim(),
             ),
             ordered: list.tagName === "OL",
@@ -854,8 +838,35 @@ for (const lang of ["es", "en"] as const) {
             link: row.querySelector("h3 a")?.getAttribute("href"),
             date: row.querySelector("time")?.textContent?.trim(),
             datetime: row.querySelector("time")?.getAttribute("datetime"),
-            description: row.querySelector(".buffer-doc__entry-text")?.textContent?.trim(),
+            description: row.querySelector(".entry-row__desc")?.textContent?.trim(),
           })),
+          activityGeometry: activityRows.map((row) => {
+            const textRect = (element: Element | null): DOMRect => {
+              const range = document.createRange();
+              range.selectNodeContents(element!);
+              return range.getClientRects()[0];
+            };
+            const rowRect = row.getBoundingClientRect();
+            const number = textRect(row.querySelector(".entry-row__number"));
+            const title = textRect(row.querySelector("h3 a"));
+            const date = textRect(row.querySelector("time"));
+            const excerpt = textRect(row.querySelector(".entry-row__desc"));
+            const header = row.querySelector(".entry-row__header")!.getBoundingClientRect();
+            const style = getComputedStyle(row);
+            return {
+              rowLeft: rowRect.left,
+              rowRight: rowRect.right,
+              rowWidth: rowRect.width,
+              padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
+              numberLeft: number.left,
+              numberBottom: number.bottom,
+              titleLeft: title.left,
+              titleBottom: title.bottom,
+              dateRight: date.right,
+              excerptLeft: excerpt.left,
+              excerptGap: excerpt.top - header.bottom,
+            };
+          }),
           more: (() => {
             const link = document.querySelector(".buffer-doc__more a");
             return { text: link?.textContent?.trim(), href: link?.getAttribute("href") };
@@ -875,14 +886,14 @@ for (const lang of ["es", "en"] as const) {
           })(),
           experienceRows: experienceRows.map((row) => ({
             heading: row.querySelector("h3")?.textContent?.trim(),
-            date: row.querySelector(".cv-experience__job-dates")?.textContent?.trim(),
-            role: row.querySelector(".cv-experience__job-role")?.textContent?.trim(),
-            description: row.querySelector(".cv-experience__job-desc")?.textContent?.trim(),
-            stack: row.querySelector(".cv-experience__stack")?.textContent?.trim(),
+            date: row.querySelector(".entry-row__dates")?.textContent?.trim(),
+            role: row.querySelector(".entry-row__meta")?.textContent?.trim(),
+            description: row.querySelector(".entry-row__desc")?.textContent?.trim(),
+            stack: row.querySelector(".entry-row__stack")?.textContent?.trim(),
           })),
           timelineEdges: timelines.map((timeline) => {
             const rect = timeline.getBoundingClientRect();
-            return { left: rect.left, right: rect.right };
+            return { left: rect.left, right: rect.right, width: rect.width };
           }),
           appendix,
           pairBoundary: (() => {
@@ -904,7 +915,7 @@ for (const lang of ["es", "en"] as const) {
         };
       });
       expect(documentLayout.dateBesideTitle, "wide post rows put the date beside the headline").toBe(true);
-      expect(documentLayout.timelines.length, "experience and activity are ordered timelines").toBe(2);
+      expect(documentLayout.timelines.length, "every entry section is one ordered list").toBe(7);
       expect(documentLayout.timelines.every((timeline) => timeline.ordered && timeline.rows > 0)).toBe(true);
       for (const timeline of documentLayout.timelines) {
         expect(timeline.numbers).toEqual(timeline.numbers.map((_, index) => String(index + 1).padStart(2, "0")));
@@ -936,6 +947,24 @@ for (const lang of ["es", "en"] as const) {
         expect(row.datetime).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(row.title).not.toContain("###");
       }
+      // Every activity row shares one number column, one title/excerpt
+      // column and one date edge; the number sits on the title baseline
+      // instead of floating at the top of the 44px title target.
+      const geometry = documentLayout.activityGeometry;
+      expect(geometry.length).toBeGreaterThanOrEqual(3);
+      for (const row of geometry) {
+        expect(row.numberLeft).toBe(geometry[0].numberLeft);
+        expect(row.titleLeft).toBe(geometry[0].titleLeft);
+        expect(row.excerptLeft).toBe(row.titleLeft);
+        expect(row.dateRight).toBe(geometry[0].dateRight);
+        expect(row.rowWidth).toBe(geometry[0].rowWidth);
+        expect(row.numberLeft - row.rowLeft).toBe(14);
+        expect(row.rowRight - row.dateRight).toBe(14);
+        expect(Math.abs(row.numberBottom - row.titleBottom)).toBeLessThanOrEqual(1);
+        expect(row.padding).toEqual(["14px", "14px", "14px", "14px"]);
+        expect(row.excerptGap).toBeGreaterThanOrEqual(8);
+        expect(row.excerptGap).toBeLessThan(10);
+      }
       expect(documentLayout.more.text, "the activity section links to every post").toBe(
         lang === "es" ? "Ver todas las publicaciones" : "View all posts",
       );
@@ -963,9 +992,15 @@ for (const lang of ["es", "en"] as const) {
       expect(ust?.role).toContain(lang === "es" ? "Madrid (remoto)" : "Madrid (remote)");
       const jepsi = documentLayout.experienceRows.find((row) => row.heading?.includes("Jepsi"));
       expect(jepsi).toBeUndefined();
-      expect(documentLayout.timelineEdges).toEqual(
-        Array(2).fill({ left: documentLayout.doc.left, right: documentLayout.doc.right }),
-      );
+      const fullWidth = documentLayout.timelineEdges.filter((edge) => edge.width === documentLayout.doc.width);
+      expect(fullWidth, "publications, experience and education span the buffer").toHaveLength(3);
+      for (const edge of fullWidth) {
+        expect(edge.left).toBe(documentLayout.doc.left);
+        expect(edge.right).toBe(documentLayout.doc.right);
+      }
+      const columns = documentLayout.timelineEdges.filter((edge) => edge.width !== documentLayout.doc.width);
+      expect(columns, "projects, freelance, volunteering and talks pair in columns").toHaveLength(4);
+      for (const column of columns) expect(column.width).toBe(columns[0].width);
       expect(documentLayout.highlights).toHaveLength(2);
       for (const highlight of documentLayout.highlights) {
         expect(highlight.firstOfList).toBe(true);
@@ -974,9 +1009,9 @@ for (const lang of ["es", "en"] as const) {
       }
       expect(documentLayout.dividers[0]).toBe("0px");
       expect(documentLayout.dividers.slice(1).every((width) => width === "1px")).toBe(true);
-      expect(documentLayout.sectionBodyGaps.length).toBeGreaterThanOrEqual(5);
+      expect(documentLayout.sectionBodyGaps.length).toBe(2);
       expect(documentLayout.sectionBodyGaps.every((gap) => gap === "8px")).toBe(true);
-      expect(documentLayout.pairBoundary).toEqual({ border: "1px", margin: "12px", padding: "12px", gap: 12 });
+      expect(documentLayout.pairBoundary).toEqual({ border: "1px", margin: "40px", padding: "20px", gap: 40 });
       expect(documentLayout.appendix).toHaveLength(2);
       const [volunteering, talks] = documentLayout.appendix;
       expect(volunteering.top).toBe(talks.top);
@@ -991,6 +1026,46 @@ for (const lang of ["es", "en"] as const) {
         .evaluateAll((sections) => sections.map((section) => section.getBoundingClientRect().toJSON()));
       expect(mobileAppendix[1].top).toBeGreaterThan(mobileAppendix[0].bottom);
       expect(mobileAppendix[1].left).toBe(mobileAppendix[0].left);
+    });
+
+    test("highlights only the latest publication and the current job, on home and CV", async ({ page }) => {
+      const firstRowStates = (scope: string) =>
+        page.evaluate(
+          (root) =>
+            [...document.querySelectorAll(root + " section")].flatMap((section) => {
+              const heading = section
+                .querySelector(":scope h2")
+                ?.textContent?.replace(/^##\s*/, "")
+                .trim();
+              const first = section.querySelector(":scope ol.entry-list > .entry-row");
+              return heading && first ? [{ heading, current: first.classList.contains("entry-row--current") }] : [];
+            }),
+          scope,
+        );
+      const listClosingRules = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("ol.entry-list")].map((list) => getComputedStyle(list).borderBottomWidth),
+        );
+      await page.goto(HOME[lang]);
+      expect(await listClosingRules(), "home entry lists carry no closing rule").toEqual(Array(8).fill("0px"));
+      const home = await firstRowStates(".buffer-doc--summary");
+      expect(home.filter((section) => section.current)).toHaveLength(2);
+      expect(home[0].current, "latest publication is highlighted").toBe(true);
+      expect(home[1].current, "current job is highlighted").toBe(true);
+      for (const section of home.slice(2)) {
+        expect(section.current, `${section.heading} first row stays plain`).toBe(false);
+      }
+      await page.goto(`/${lang}/cv/`);
+      expect(
+        (await listClosingRules()).every((width) => width === "0px"),
+        "CV entry lists carry no closing rule",
+      ).toBe(true);
+      const cv = await firstRowStates(".cv__buffer-summary, .cv__sidebar");
+      expect(cv.filter((section) => section.current)).toHaveLength(1);
+      expect(cv[0].current, "CV current job is highlighted").toBe(true);
+      for (const section of cv.slice(1)) {
+        expect(section.current, `CV ${section.heading} first row stays plain`).toBe(false);
+      }
     });
 
     test("pairs sections in CV order with the same desktop gap and mobile stacking", async ({ page }) => {
@@ -1100,16 +1175,23 @@ for (const lang of ["es", "en"] as const) {
       };
 
       for (const [cvSelector, homeSelector] of [
-        [".cv-experience__job-company a", ".cv-experience__job-company a"],
-        [".cv-work-list__name a", ".cv-work-list__name a"],
-        [".cv-experience__job-company a", ".buffer-doc__entry-name a"],
+        [".cv-experience .entry-row__name-link", ".cv-experience .entry-row__name-link"],
+        [
+          "#cv-projects-title + .entry-list .entry-row__name-link",
+          "#home-projects-title + .entry-list .entry-row__name-link",
+        ],
+        [
+          "#cv-edu-title + .entry-list .entry-row__name-link",
+          "#home-education-title + .entry-list .entry-row__name-link",
+        ],
       ]) {
         const cv = await linkStates(`/${lang}/cv/`, cvSelector);
         const home = await linkStates(HOME[lang], homeSelector);
         expect(home).toEqual(cv);
-        expect(home.idle.decoration).toBe("none");
-        expect(home.hover).toEqual({ ...home.idle, decoration: "underline" });
-        expect(home.focus).toEqual({ ...home.idle, decoration: "underline" });
+        expect(home.idle.decoration).toBe("underline");
+        expect(home.hover.decoration).toBe("underline");
+        expect(home.hover.color).not.toBe(home.idle.color);
+        expect(home.focus).toEqual(home.hover);
       }
     });
 
@@ -1155,7 +1237,9 @@ for (const lang of ["es", "en"] as const) {
           const { rowGap: gap, fontSize: font, lineHeight: line } = getComputedStyle(contact);
           return { gap, font, line };
         });
-      const homeContact = await contactRhythm(".editor-shell__rail .editor-contacts");
+      // The list rhythm, not the title step above it: the rail title
+      // keeps the section air, the contact lines stay compact.
+      const homeContact = await contactRhythm(".editor-shell__rail .editor-contacts__list");
       await page.goto(`/${lang}/cv/`);
       expect(homeContact).toEqual(await contactRhythm(".cv__sidebar .cv__contact"));
     });
@@ -1795,7 +1879,8 @@ for (const lang of ["es", "en"] as const) {
       const normalizePath = (path: string): string => path.replace(/\/$/, "") || "/";
       await expect(page).toHaveURL((url) => normalizePath(url.pathname) === normalizePath(aboutHref));
       await expect(page.getByRole("heading", { level: 1, name: aboutName, exact: true })).toBeAttached();
-      await expect(page.getByRole("heading", { level: 2, name: aboutName, exact: true })).toBeVisible();
+      const aboutSection = lang === "es" ? "Quién soy" : "Who I am";
+      await expect(page.getByRole("heading", { level: 2, name: aboutSection, exact: true })).toBeVisible();
     });
 
     test("keeps the original contact records while filtering visibility by media", async ({ page }) => {
@@ -1858,9 +1943,7 @@ for (const lang of ["es", "en"] as const) {
             return {
               label: heading.textContent?.trim() ?? "(unlabelled)",
               tag: heading.tagName,
-              hasVariant:
-                heading.classList.contains("heading--section") ||
-                heading.classList.contains("heading--section-compact"),
+              hasVariant: heading.classList.contains("heading--section"),
               attached: heading.isConnected && next.isConnected,
               gap: nextRect.top - headingRect.bottom,
             };
@@ -1869,9 +1952,9 @@ for (const lang of ["es", "en"] as const) {
         expect(measurements, `all eight summary headings attached at ${width}px`).toHaveLength(8);
         for (const heading of measurements) {
           expect(heading.tag, `${heading.label}: remains H2`).toBe("H2");
-          expect(heading.hasVariant, `${heading.label}: section or compact heading variant`).toBe(true);
+          expect(heading.hasVariant, `${heading.label}: the one section heading variant`).toBe(true);
           expect(heading.attached, `${heading.label}: heading and next content are attached`).toBe(true);
-          expect(heading.gap, `${heading.label} at ${width}px`).toBe(7);
+          expect(heading.gap, `${heading.label} at ${width}px`).toBe(20);
         }
       }
     });
@@ -1882,11 +1965,11 @@ for (const lang of ["es", "en"] as const) {
         const measure = async (headingSelector: string) => {
           const heading = page.locator(headingSelector);
           await expect(heading).toBeVisible();
-          const timeline = heading.locator("xpath=..").locator(".cv-experience__timeline").first();
+          const timeline = heading.locator("xpath=..").locator(".entry-list").first();
           await expect(heading).toBeVisible();
           await expect(timeline).toBeVisible();
           return heading.evaluate((element) => {
-            const next = element.parentElement?.querySelector<HTMLElement>(".cv-experience__timeline");
+            const next = element.parentElement?.querySelector<HTMLElement>(".entry-list");
             return next ? next.getBoundingClientRect().top - element.getBoundingClientRect().bottom : null;
           });
         };
@@ -1900,11 +1983,85 @@ for (const lang of ["es", "en"] as const) {
         const cvHeading = page.locator("#cv-exp-title");
         await expect(cvHeading).toBeVisible();
         const cvGap = await measure("#cv-exp-title");
-        expect(summaryGap, `home summary at ${width}px`).toBe(7);
-        expect(detailGap, `home experience at ${width}px`).toBe(7);
-        expect(cvGap, `CV reference at ${width}px`).toBe(7);
+        expect(summaryGap, `home summary at ${width}px`).toBe(20);
+        expect(detailGap, `home experience at ${width}px`).toBe(20);
+        expect(cvGap, `CV reference at ${width}px`).toBe(20);
         expect(summaryGap).toBe(cvGap);
         expect(detailGap).toBe(cvGap);
+      }
+    });
+
+    test("gives every home and CV section title the same air around its rule", async ({ page }) => {
+      const measure = () =>
+        page.evaluate(() => {
+          const visible = (el: Element | null): el is HTMLElement =>
+            el instanceof HTMLElement && (el.offsetWidth > 0 || el.offsetHeight > 0);
+          const prevBottomOf = (el: HTMLElement): number | null => {
+            let prev = el.previousElementSibling;
+            let bottom: number | null = null;
+            while (prev) {
+              if (visible(prev)) bottom = Math.max(bottom ?? 0, prev.getBoundingClientRect().bottom);
+              if (bottom !== null && prev.getBoundingClientRect().bottom < bottom - 1) break;
+              prev = prev.previousElementSibling;
+            }
+            return bottom;
+          };
+          const describe = (heading: HTMLElement) => {
+            const rect = heading.getBoundingClientRect();
+            const section = heading.closest("section");
+            const candidates = [section, section?.parentElement, section?.parentElement?.parentElement].filter(visible);
+            let boundary: HTMLElement | null = null;
+            for (const el of candidates) {
+              const top = el.getBoundingClientRect().top;
+              if (getComputedStyle(el).borderTopWidth === "1px" && top <= rect.top + 1 && rect.top - top <= 80) {
+                if (!boundary || top > boundary.getBoundingClientRect().top) boundary = el;
+              }
+            }
+            let ruleY = boundary ? boundary.getBoundingClientRect().top : null;
+            let prevBottom = boundary ? prevBottomOf(boundary) : section ? prevBottomOf(section) : null;
+            if (!boundary || prevBottom === null) {
+              const header = document.querySelector(".cv-header");
+              const headerRect = header?.getBoundingClientRect();
+              if (headerRect && headerRect.bottom <= rect.top + 1 && rect.top - headerRect.bottom < 80) {
+                ruleY = headerRect.bottom;
+                prevBottom = null;
+              }
+            }
+            const next = heading.nextElementSibling;
+            return {
+              title: heading.textContent?.trim().replace(/\s+/g, " ") ?? "",
+              prevToRule: ruleY !== null && prevBottom !== null ? ruleY - prevBottom : null,
+              ruleToTitle: ruleY !== null ? rect.top - ruleY : null,
+              titleToContent: next ? next.getBoundingClientRect().top - rect.bottom : null,
+              boundary: boundary?.className ?? "masthead",
+            };
+          };
+          const headings = [...document.querySelectorAll<HTMLElement>("h2")].filter(visible).map(describe);
+          const rail = document.querySelector<HTMLElement>(".editor-contacts--rail .editor-contacts__title");
+          return visible(rail) ? [...headings, describe(rail)] : headings;
+        });
+      for (const width of [1440, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const path of [HOME[lang], `/${lang}/cv/`]) {
+          await page.goto(path);
+          await page.evaluate(() => document.fonts.ready);
+          const sections = await measure();
+          expect(sections.length, `${path} at ${width}px`).toBeGreaterThanOrEqual(8);
+          for (const section of sections) {
+            const label = `${section.title} on ${path} at ${width}px`;
+            expect(section.titleToContent, `${label}: title to content`).toBe(20);
+            expect(section.ruleToTitle, `${label}: rule to title`).not.toBeNull();
+            // 20px of air below the rule; 21 measured from its top edge.
+            expect([20, 21], `${label}: rule to title`).toContain(section.ruleToTitle);
+            if (section.boundary === "cv__sidebar") {
+              // The mobile sidebar opens under the pane divider itself,
+              // so there is no previous block above its rule.
+              expect(section.prevToRule, `${label}: pane divider`).toBe(0);
+            } else if (section.prevToRule !== null) {
+              expect(section.prevToRule, `${label}: previous block to rule`).toBe(40);
+            }
+          }
+        }
       }
     });
 
@@ -1976,3 +2133,103 @@ for (const lang of ["es", "en"] as const) {
     });
   });
 }
+
+test.describe("explorer rail width", () => {
+  test("the tree line stays put across languages and desktop widths", async ({ page }) => {
+    // The line is anchored to the rail padding, never to the longest
+    // filename: names grow rightwards from it in both languages, and
+    // the active row fills the same track instead of pushing it.
+    const tutorials = {
+      es: "/es/tutoriales/llamar-a-otros-servicios/",
+      en: "/en/tutorials/calling-other-services/",
+    } as const;
+    for (const width of [992, 1100, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const buffers = [];
+      for (const lang of ["es", "en"] as const) {
+        await page.goto(tutorials[lang]);
+        await page.evaluate(() => document.fonts.ready);
+        const geometry = await page.evaluate(() => {
+          const rect = (selector: string): DOMRect => document.querySelector(selector)!.getBoundingClientRect();
+          const rail = rect(".editor-shell__rail");
+          const pane = rect(".editor-toolbar__pane-label");
+          const buffer = rect(".editor-shell__buffer");
+          const explorer = rect(".editor-explorer--rail");
+          const root = rect(".editor-explorer--rail .editor-explorer__root");
+          const tree = rect(".editor-explorer--rail .editor-explorer__files");
+          const first = rect(".editor-explorer--rail .editor-explorer__file");
+          const active = rect('.editor-explorer--rail .editor-explorer__file[aria-current="page"]');
+          const contacts = rect(".editor-shell__rail .editor-contacts");
+          const frame = rect("[data-buffer-frame]");
+          const frontmatter = rect(".editor-tutorial-reading__frontmatter");
+          const prose = rect(".prose");
+          const files = [...document.querySelectorAll(".editor-shell__rail .editor-explorer__file")];
+          return {
+            railWidth: rail.width,
+            railRight: rail.right,
+            paneRight: pane.right,
+            bufferX: buffer.x,
+            explorerX: explorer.x,
+            explorerWidth: explorer.width,
+            rootX: root.x,
+            treeX: tree.x,
+            treeRight: tree.right,
+            firstX: first.x,
+            firstRight: first.right,
+            activeX: active.x,
+            activeRight: active.right,
+            contactsX: contacts.x,
+            contactsWidth: contacts.width,
+            frameX: frame.x,
+            frameWidth: frame.width,
+            frontmatterX: frontmatter.x,
+            frontmatterWidth: frontmatter.width,
+            proseX: prose.x,
+            proseWidth: prose.width,
+            overflowing: files.filter((file) => file.scrollWidth > file.clientWidth).length,
+            pageWidth: document.documentElement.scrollWidth,
+          };
+        });
+        buffers.push(geometry);
+        expect(geometry.railWidth, `${lang} at ${width}`).toBe(248);
+        expect(geometry.railRight).toBe(248);
+        expect(geometry.paneRight).toBe(248);
+        expect(geometry.bufferX).toBe(248);
+        expect(geometry.explorerX, `${lang} explorer x at ${width}`).toBe(16);
+        expect(geometry.explorerWidth, `${lang} explorer width at ${width}`).toBe(215);
+        expect(geometry.rootX, `${lang} root x at ${width}`).toBe(16);
+        expect(geometry.treeX, `${lang} tree line x at ${width}`).toBe(20);
+        expect(geometry.treeRight, `${lang} tree right at ${width}`).toBe(231);
+        expect(geometry.firstX, `${lang} first row x at ${width}`).toBe(21);
+        expect(geometry.firstRight, `${lang} first row right at ${width}`).toBe(231);
+        expect(geometry.activeX, `${lang} active row x at ${width}`).toBe(21);
+        expect(geometry.activeRight, `${lang} active row right at ${width}`).toBe(231);
+        expect(geometry.contactsX, `${lang} contacts x at ${width}`).toBe(16);
+        expect(geometry.contactsWidth, `${lang} contacts width at ${width}`).toBe(215);
+        expect(geometry.overflowing).toBe(0);
+        expect(geometry.pageWidth).toBe(width);
+      }
+      const [es, en] = buffers;
+      for (const key of ["frameX", "frameWidth", "frontmatterX", "frontmatterWidth", "proseX", "proseWidth"] as const)
+        expect(en[key], `${key} matches across languages at ${width}`).toBe(es[key]);
+    }
+  });
+
+  test("mobile explorer names fit without truncation", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    for (const lang of ["es", "en"] as const) {
+      await page.goto(`/${lang}/`);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator(".editor-shell__rail")).toBeHidden();
+      const mobileExplorer = page.locator("[data-editor-mobile-explorer]");
+      await mobileExplorer.locator("summary").click();
+      const overflowing = await mobileExplorer.evaluate(
+        (explorer) =>
+          [...explorer.querySelectorAll(".editor-explorer__file")].filter((file) => file.scrollWidth > file.clientWidth)
+            .length,
+      );
+      expect(overflowing, lang).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+    }
+  });
+});

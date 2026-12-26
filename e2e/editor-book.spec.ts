@@ -51,75 +51,58 @@ test.describe("Editor book detail", () => {
     });
     expect(readingOrder).toBe(true);
     await expect(page.locator(".editor-book__review")).toBeVisible();
-    await expect(page.locator(".editor-book__date time")).toHaveAttribute("datetime", "2017-12-30");
-    await expect(page.locator(".editor-book__date")).toContainText("Reseña publicada el 30 de diciembre de 2017");
+    await expect(page.locator(".frontmatter time")).toHaveAttribute("datetime", "2017-12-30");
+    await expect(page.locator(".frontmatter__row").first()).toContainText("Reseña");
+    await expect(page.locator(".frontmatter__row").first()).toContainText("30 de diciembre de 2017");
+    await expect(page.locator(".editor-book__date")).toHaveCount(0);
     const mastheadGeometry = await page.locator(".editor-book__masthead").evaluate((masthead) => {
       const title = masthead.querySelector("h1");
       const cover = masthead.querySelector(".editor-book__cover-unit");
-      const date = masthead.querySelector(".editor-book__date");
       const facts = masthead.querySelector(".editor-book__facts");
-      if (!title || !cover || !date || !facts) return null;
+      if (!title || !cover || !facts) return null;
       const titleRect = title.getBoundingClientRect();
       const coverRect = cover.getBoundingClientRect();
-      const dateRect = date.getBoundingClientRect();
       const factsRect = facts.getBoundingClientRect();
       return {
-        titleBeforeRow: titleRect.bottom <= Math.min(coverRect.top, dateRect.top),
+        titleBeforeRow: titleRect.bottom <= Math.min(coverRect.top, factsRect.top),
         coverLeftOfFacts: coverRect.right <= factsRect.left,
-        dateInFactsColumn: dateRect.left >= factsRect.left,
-        dateNextElementSiblingIsFacts: date.nextElementSibling === facts,
-        dateFactsGap: factsRect.top - dateRect.bottom,
-        dateSharesRowWithCover: dateRect.top < coverRect.bottom && dateRect.bottom > coverRect.top,
+        factsBelowCover: factsRect.top >= coverRect.bottom,
+        factsSharesRowWithCover: factsRect.top < coverRect.bottom && factsRect.bottom > coverRect.top,
       };
     });
     expect(mastheadGeometry).not.toBeNull();
     expect(mastheadGeometry).toMatchObject({
       titleBeforeRow: true,
       coverLeftOfFacts: true,
-      dateInFactsColumn: true,
-      dateNextElementSiblingIsFacts: true,
-      dateSharesRowWithCover: true,
+      factsBelowCover: false,
+      factsSharesRowWithCover: true,
     });
-    expect(mastheadGeometry!.dateFactsGap).toBeCloseTo(8, 0);
     await expect(page.locator(".editor-book__rating [role='img'][aria-label]")).toHaveAttribute("aria-label", /3/);
     await expect(page.locator(".editor-book__rating .rating__icon--filled")).toHaveCount(3);
     await expect(page.locator(".editor-book__rating .rating__icon--empty")).toHaveCount(2);
-    await expect(page.locator(".editor-metadata")).toBeVisible();
+    await expect(page.locator(".editor-metadata")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Metadatos" })).toHaveCount(0);
     const detailOrder = await page.locator(".editor-book").evaluate((article) => {
       const review = article.querySelector(".editor-book__review");
-      const metadata = article.querySelector(".editor-metadata");
       const share = article.querySelector(".share");
-      return Boolean(
-        review &&
-        metadata &&
-        share &&
-        review.compareDocumentPosition(metadata) & Node.DOCUMENT_POSITION_FOLLOWING &&
-        metadata.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING,
-      );
+      return Boolean(review && share && review.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(detailOrder).toBe(true);
-    for (const selector of [".editor-book__author", ".editor-metadata", ".share"]) {
+    for (const selector of [".editor-book__author", ".share"]) {
       expect(await page.locator(selector).evaluate((element) => element.hasAttribute("data-pagefind-ignore"))).toBe(
         true,
       );
     }
-    await expect(page.locator(".editor-metadata > h2")).toHaveText("Metadatos");
-    await expect(page.locator(".editor-metadata")).toContainText("Editorial");
-    await expect(page.locator(".editor-metadata")).toContainText("Plaza & Janés");
-    await expect(page.locator(".editor-metadata")).toContainText("Categoría");
-    await expect(page.locator(".editor-metadata")).toContainText("Género");
-    for (const row of await page.locator(".editor-metadata__row").all()) {
-      const links = row.locator("dd a");
-      const linkCount = await links.count();
-      if (linkCount < 2) continue;
-      const separators = row.locator("dd [data-metadata-separator]");
-      await expect(separators).toHaveCount(linkCount - 1);
-      await expect(separators).toHaveAttribute("aria-hidden", "true");
-      await expect(separators).toHaveText("/");
-    }
-    await expect(page.locator(".editor-metadata")).not.toContainText("Detalles del libro");
-    await expect(page.locator(".editor-metadata")).not.toContainText("352");
-    await expect(page.locator(".editor-metadata")).not.toContainText("B00XKDXZJ2");
+    const frontmatter = page.locator(".editor-book__facts .frontmatter");
+    await expect(frontmatter).toHaveAttribute("aria-label", "Metadatos");
+    await expect(frontmatter).toContainText("Editorial");
+    await expect(frontmatter).toContainText("Plaza & Janés");
+    await expect(frontmatter).toContainText("Categoría");
+    await expect(frontmatter).toContainText("Género");
+    await expect(frontmatter).toContainText("Detalles del libro");
+    await expect(frontmatter).toContainText("352");
+    await expect(frontmatter).toContainText("B00XKDXZJ2");
+    await expect(page.locator("[data-metadata-separator]")).toHaveCount(0);
     await expect(
       page.locator(".editor-shell__rail .editor-explorer .editor-explorer__file[aria-current='page']"),
     ).toHaveCount(1);
@@ -407,7 +390,7 @@ test.describe("Editor book detail", () => {
         ),
       ).toBe(true);
       expect(resting[0]?.color).toBe(accent);
-      const bookFactLinks = page.locator(".editor-book__facts a[href], .editor-metadata a[href], .share a[href]");
+      const bookFactLinks = page.locator(".editor-book__facts a[href], .share a[href]");
       const bookFactStyles = await bookFactLinks.evaluateAll((links) =>
         links.map((link) => {
           const style = getComputedStyle(link);
@@ -439,15 +422,28 @@ test.describe("Editor book detail", () => {
 
       const firstLink = reviewLinks.first();
       await firstLink.hover();
-      const expectedTint = await page.locator(".editor-book").evaluate((element) => {
+      // A link inside prose answers in the text — stronger accent and
+      // a thicker underline — never with the row tint surface.
+      const accentHover = await page.locator(".editor-book").evaluate((element) => {
         const probe = document.createElement("span");
-        probe.style.backgroundColor = "var(--editor-tint)";
+        probe.style.color = "var(--editor-accent-hover)";
         element.append(probe);
-        const color = getComputedStyle(probe).backgroundColor;
+        const color = getComputedStyle(probe).color;
         probe.remove();
         return color;
       });
-      await expect.poll(() => firstLink.evaluate((link) => getComputedStyle(link).backgroundColor)).toBe(expectedTint);
+      await expect
+        .poll(() =>
+          firstLink.evaluate((link) => {
+            const style = getComputedStyle(link);
+            return {
+              backgroundColor: style.backgroundColor,
+              color: style.color,
+              thickness: style.textDecorationThickness,
+            };
+          }),
+        )
+        .toEqual({ backgroundColor: "rgba(0, 0, 0, 0)", color: accentHover, thickness: "2px" });
       await review.screenshot({ path: testInfo.outputPath(`review-links-${theme}-hover.png`) });
       await firstLink.focus();
       await page.keyboard.press("Tab");
@@ -516,7 +512,7 @@ test.describe("Editor book detail", () => {
         const facts = document.querySelector<HTMLElement>(".editor-book__facts");
         const authorImage = document.querySelector<HTMLElement>(".editor-book__author .author-info__image");
         const authorText = document.querySelector<HTMLElement>(".editor-book__author .author-info__text");
-        const metadataRow = document.querySelector<HTMLElement>(".editor-metadata__row");
+        const metadataRow = document.querySelector<HTMLElement>(".frontmatter__row--facts");
         const label = metadataRow?.querySelector<HTMLElement>("dt");
         const value = metadataRow?.querySelector<HTMLElement>("dd");
         if (!coverUnit || !rating || !facts || !authorImage || !authorText || !label || !value) return null;
@@ -527,12 +523,12 @@ test.describe("Editor book detail", () => {
             rect(facts).width >=
             document.querySelector(".editor-book__masthead-row")!.getBoundingClientRect().width * 0.75,
           authorTextBelowImage: rect(authorText).top >= rect(authorImage).bottom,
-          metadataStacked: rect(value).top >= rect(label).bottom,
+          metadataBesideLabel: Math.abs(rect(value).top - rect(label).top) <= 1 && rect(value).left > rect(label).right,
           metadataLabelUnbroken:
             getComputedStyle(label).overflowWrap !== "anywhere" && rect(label).width >= label.scrollWidth,
           viewportWidth: document.documentElement.scrollWidth,
           categoryHref: document
-            .querySelector<HTMLAnchorElement>(".editor-metadata__row a[href*='/categorias/']")
+            .querySelector<HTMLAnchorElement>(".frontmatter__row a[href*='/categorias/']")
             ?.getAttribute("href"),
         };
       });
@@ -540,7 +536,7 @@ test.describe("Editor book detail", () => {
       expect(measurements!.coverRatingGrouped).toBe(true);
       expect(measurements!.factsFullWidth).toBe(true);
       expect(measurements!.authorTextBelowImage).toBe(true);
-      expect(measurements!.metadataStacked).toBe(true);
+      expect(measurements!.metadataBesideLabel).toBe(true);
       expect(measurements!.metadataLabelUnbroken).toBe(true);
       expect(measurements!.viewportWidth).toBeLessThanOrEqual(width);
       expect(measurements!.categoryHref).toBe("/es/categorias/libros");
@@ -550,7 +546,7 @@ test.describe("Editor book detail", () => {
     await page.setViewportSize({ width: 1440, height: 840 });
     await page.goto(bookPath);
     const desktop = await page
-      .locator(".editor-metadata__row")
+      .locator(".frontmatter__row--facts")
       .first()
       .evaluate((row) => {
         const label = row.querySelector("dt")!.getBoundingClientRect();
@@ -560,54 +556,48 @@ test.describe("Editor book detail", () => {
     expect(desktop).toBe(true);
   });
 
-  test("stacks the date and full-width facts below the cover at 320px", async ({ page }) => {
+  test("stacks the full-width frontmatter below the cover at 320px", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(bookPath);
     const mastheadGeometry = await page.locator(".editor-book__masthead").evaluate((masthead) => {
       const title = masthead.querySelector("h1");
       const cover = masthead.querySelector(".editor-book__cover-unit");
-      const date = masthead.querySelector(".editor-book__date");
       const facts = masthead.querySelector(".editor-book__facts");
-      if (!title || !cover || !date || !facts) return null;
+      if (!title || !cover || !facts) return null;
       const titleRect = title.getBoundingClientRect();
       const coverRect = cover.getBoundingClientRect();
-      const dateRect = date.getBoundingClientRect();
       const factsRect = facts.getBoundingClientRect();
       return {
-        titleBeforeRow: titleRect.bottom <= Math.min(coverRect.top, dateRect.top),
+        titleBeforeRow: titleRect.bottom <= Math.min(coverRect.top, factsRect.top),
         coverLeftOfFacts: coverRect.right <= factsRect.left,
-        dateInFactsColumn: dateRect.left >= factsRect.left,
-        dateNextElementSiblingIsFacts: date.nextElementSibling === facts,
-        dateFactsGap: factsRect.top - dateRect.bottom,
-        dateSharesRowWithCover: dateRect.top < coverRect.bottom && dateRect.bottom > coverRect.top,
+        factsBelowCover: factsRect.top >= coverRect.bottom,
+        factsSharesRowWithCover: factsRect.top < coverRect.bottom && factsRect.bottom > coverRect.top,
       };
     });
     expect(mastheadGeometry).not.toBeNull();
     expect(mastheadGeometry).toMatchObject({
       titleBeforeRow: true,
       coverLeftOfFacts: false,
-      dateInFactsColumn: true,
-      dateNextElementSiblingIsFacts: true,
-      dateSharesRowWithCover: false,
+      factsBelowCover: true,
+      factsSharesRowWithCover: false,
     });
-    expect(mastheadGeometry!.dateFactsGap).toBeCloseTo(8, 0);
   });
 
   test("renders each existing book fact as a related row beside the cover", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/es/libros/harry-potter-y-la-orden-del-fenix-de-j-k-rowling/");
 
-    const facts = page.locator(".editor-book__facts");
-    await expect(facts).toHaveCSS("flex-direction", "column");
-    await expect(facts.locator(":scope > *")).toHaveCount(5);
-    await expect(facts.locator(":scope > *").nth(0)).toContainText("896 páginas");
-    await expect(facts.locator(":scope > *").nth(1)).toHaveText("2003");
-    await expect(facts.locator(":scope > *").nth(2)).toContainText("ISBN: 9788478887422");
-    await expect(facts.locator(":scope > *").nth(3)).toContainText("Salamandra");
-    await expect(facts.locator(":scope > *").nth(3).locator("a").first()).toHaveAttribute("href", /salamandra/);
-    await expect(facts.locator(":scope > *").nth(4)).toContainText("Físico · Digital");
-    await expect(facts.locator(":scope > *").nth(4).locator("a")).toHaveCount(2);
-    await expect(page.locator(".editor-book__date")).toBeVisible();
+    const facts = page.locator(".editor-book__facts .frontmatter");
+    const factRow = (label: string) => facts.locator(".frontmatter__row").filter({ hasText: label }).first();
+    await expect(factRow("Páginas")).toContainText("896");
+    await expect(factRow("Año")).toContainText("2003");
+    await expect(factRow("ISBN")).toContainText("9788478887422");
+    await expect(factRow("Editorial")).toContainText("Salamandra");
+    await expect(factRow("Editorial").locator("a").first()).toHaveAttribute("href", /salamandra/);
+    await expect(factRow("Ediciones")).toContainText("Físico");
+    await expect(factRow("Ediciones")).toContainText("Digital");
+    await expect(factRow("Ediciones").locator("a")).toHaveCount(2);
+    await expect(facts.locator("time")).toBeVisible();
     await expect(page.locator(".editor-book__rating")).toBeVisible();
     const ratingIsCentered = await page.locator(".editor-book__cover-unit").evaluate((coverUnit) => {
       const cover = coverUnit.querySelector(".editor-book__cover-frame");
@@ -845,7 +835,7 @@ test.describe("Editor book detail", () => {
       .screenshot({ path: testInfo.outputPath("libros-category-label.png") });
 
     await page.goto(bookPath);
-    await expect(page.locator(".editor-metadata__row").filter({ hasText: "Categoría" })).toContainText("Libros");
+    await expect(page.locator(".frontmatter__row").filter({ hasText: "Categoría" })).toContainText("Libros");
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", /el-amante-japones-de-isabel-allende/);
     await expect(page.locator("h1")).toContainText("El amante japonés");
   });
@@ -964,17 +954,17 @@ test.describe("Editor book detail", () => {
       {
         path: "/es/libros/harry-potter-y-la-orden-del-fenix-de-j-k-rowling/",
         column: ".prose--book",
-        separators: [".editor-book__masthead", ".editor-book__author", ".editor-metadata", ".share"],
+        separators: [".editor-book__masthead", ".editor-book__author", ".share"],
       },
       {
         path: "/es/publicaciones/libros-leidos-durante-2017/",
         column: ".prose--article",
-        separators: [".editor-publication-article__date-row", ".editor-metadata", ".share"],
+        separators: [".editor-publication-article__frontmatter", ".share"],
       },
       {
         path: "/es/tutoriales/alias-utiles-oh-my-zsh-git/",
         column: ".prose--tutorial",
-        separators: [".editor-tutorial-reading__metadata", ".editor-metadata", ".share"],
+        separators: [".editor-tutorial-reading__frontmatter", ".share"],
       },
     ];
 

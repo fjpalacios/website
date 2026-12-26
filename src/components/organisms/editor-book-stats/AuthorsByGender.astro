@@ -1,8 +1,10 @@
 ---
+import Button from "@components/atoms/button/Button.astro";
 /**
  * AuthorsByGender - unique authors and books, by author gender.
  */
 import Heading from "@components/atoms/heading/Heading.astro";
+import EditorBox from "@components/molecules/editor-box/EditorBox.astro";
 
 import type { LanguageKey } from "@/config/languages";
 import { getTranslations } from "@/locales";
@@ -29,7 +31,7 @@ const femaleBooksPct = percentOf(femaleBooks, totalBooks);
 
 <section class="editor-book-stats__section">
   <Heading level={2}>{t.bookStats.authorsByGender}</Heading>
-  <div class="editor-book-stats__gender">
+  <EditorBox className="editor-book-stats__gender">
     <p class="editor-book-stats__gender-line">
       <span>
         {t.bookStats.femaleAuthors}: <strong>{femaleCount}</strong> ({femaleAuthorsPct}%)
@@ -58,8 +60,10 @@ const femaleBooksPct = percentOf(femaleBooks, totalBooks);
     <div class="editor-book-stats__bar editor-book-stats__bar--split" aria-hidden="true">
       <span class="editor-book-stats__bar-fill" style={`--editor-book-stats-fill: ${femaleBooksPct}%`}></span>
     </div>
-  </div>
+  </EditorBox>
   <p class="editor-book-stats__aux">
-    <a href={buildAuthorsIndexUrl(lang)}>{t.bookStats.viewAllAuthors}</a>
+    <Button href={buildAuthorsIndexUrl(lang)} variant="secondary">
+      {t.bookStats.viewAllAuthors}
+    </Button>
   </p>
 </section>

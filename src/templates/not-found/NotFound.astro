@@ -1,7 +1,7 @@
 ---
 import Badge from "@components/atoms/badge/Badge.astro";
+import Button from "@components/atoms/button/Button.astro";
 import Heading from "@components/atoms/heading/Heading.astro";
-import Link from "@components/atoms/link/Link.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 
 import type { LanguageKey } from "@/config/languages";
@@ -44,9 +44,12 @@ const homeUrl = `/${lang}/`;
   </div>
 
   <p class="not-found__actions">
-    <Link href={homeUrl} variant="action" prefix=":e">
+    <Button href={homeUrl} variant="primary">
+      <span class="not-found__command" aria-hidden="true">
+        :e
+      </span>
       {t(lang, "notFound.button")}
-    </Link>
+    </Button>
   </p>
 
   <div class="not-found__eof" aria-hidden="true">

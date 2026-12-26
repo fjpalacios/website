@@ -48,7 +48,11 @@ test.describe("editor books index buffer", () => {
           return { frame: { x: rect.x, y: rect.y, width: rect.width }, segments };
         });
         expect(indexGeometry.frame, `${width}px ${index}`).toEqual(detailGeometry.frame);
-        expect(indexGeometry.segments, `${width}px ${index}`).toEqual(detailGeometry.segments);
+        // The painted ancestors align; on mobile the current title is
+        // sr-only in both, so compare the visible segments.
+        const visible = (segments: typeof indexGeometry.segments) => segments.filter((segment) => segment.width > 1);
+        expect(visible(indexGeometry.segments)[0], `${width}px ${index}`).toEqual(visible(detailGeometry.segments)[0]);
+        expect(indexGeometry.segments[0].fontSize).toBe(detailGeometry.segments[0].fontSize);
       }
     }
   });
@@ -140,7 +144,8 @@ test.describe("editor books index buffer", () => {
         return { heading: { x: h1.x, bottom: h1.bottom }, nav: { x: nav.x, y: nav.y }, sizes };
       });
       expect(geometry.nav.x).toBe(geometry.heading.x);
-      expect(geometry.nav.y).toBeGreaterThanOrEqual(geometry.heading.bottom);
+      // The nav box absorbs the 44px target padding; its text sits below the heading.
+      expect(geometry.nav.y + 14).toBeGreaterThanOrEqual(geometry.heading.bottom);
       expect(geometry.sizes.every((size) => size.height >= 44)).toBe(true);
       // Reading order holds whether the pair shares a row or wraps.
       const [first, second] = geometry.sizes;
@@ -272,7 +277,7 @@ test.describe("editor books index buffer", () => {
       "data-pagefind-ignore",
       "",
     );
-    await expect(page.locator("[data-pagefind-body] [data-pagefind-ignore]")).toHaveCount(2);
+    await expect(page.locator("[data-pagefind-body] [data-pagefind-ignore]")).toHaveCount(3);
     await expect(page.locator("[data-editor-books-index] [data-book-row] > a")).toHaveCount(12);
     await expect(page.locator("[data-editor-books-index] [data-book-row] img")).toHaveCount(12);
     expect(
@@ -348,6 +353,13 @@ test.describe("editor books index buffer", () => {
   });
 
   test("restores index scroll on Back from visible review links at desktop and mobile widths", async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "fjp-consent",
+        JSON.stringify({ version: 1, analytics: false, videos: false, expiresAt: Date.now() + 86400000 }),
+      ),
+    );
+
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const cases = [
@@ -541,7 +553,7 @@ test.describe("editor books index buffer", () => {
       expect(types.some((schema) => schema.includes('"@type":"WebSite"'))).toBe(true);
       expect(types.some((schema) => schema.includes('"@type":"Person"'))).toBe(true);
       expect(types.some((schema) => schema.includes('"@type":"ItemList"'))).toBe(itemList);
-      expect(await page.locator("[data-pagefind-body] [data-pagefind-ignore]").count()).toBe(2);
+      expect(await page.locator("[data-pagefind-body] [data-pagefind-ignore]").count()).toBe(3);
       const feedPaths = await page
         .locator("link[rel='alternate'][type='application/rss+xml']")
         .evaluateAll((links) => links.map((link) => new URL((link as HTMLLinkElement).href).pathname));

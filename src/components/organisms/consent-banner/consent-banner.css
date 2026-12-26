@@ -1,17 +1,36 @@
 @layer organisms {
-  /* In-flow notice, never an overlay: the shell and the CV reserve
-     exactly one viewport for banner plus document, so showing it does
-     not shift the title. It stacks by its own width, which is the
-     viewport in the shell and the prose measure on the privacy page. */
+  /* A foot card, not a shell row: showing the notice never pushes
+     the document, and it sits above the statusline it must not
+     cover. Accept and reject keep equal weight; configure is the
+     quiet third action. The policy variant stays in flow in the
+     privacy prose, where it is part of the document. */
   .consent-banner {
     container-type: inline-size;
-    position: static;
-    max-block-size: none;
-    overflow: visible;
+    position: fixed;
+    z-index: 900;
+    inset-inline-end: var(--space-16);
+    inset-block-end: calc(var(--target-min) + var(--space-16));
+    inline-size: min(var(--measure-dialog), calc(100vw - var(--space-32)));
+    max-block-size: calc(100dvh - var(--target-min) - var(--space-32));
+    overflow: auto;
     padding: var(--space-16);
-    border-block: var(--border-width) solid var(--editor-rule);
+    border: var(--border-width) solid var(--editor-rule);
     background: var(--editor-page);
     color: var(--editor-foreground);
+    box-shadow: var(--space-4) var(--space-4) 0 var(--editor-rule);
+  }
+
+  .consent-banner--card .consent-banner__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .consent-banner--card .consent-banner__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  :where(.consent-banner--card .consent-banner__actions) .consent-banner__button {
+    inline-size: 100%;
   }
 
   .consent-banner[hidden],
@@ -29,11 +48,16 @@
   }
 
   .consent-banner--policy {
+    position: static;
     display: flow-root;
+    inline-size: auto;
+    max-block-size: none;
+    overflow: visible;
     padding: 0;
     border: 0;
     background: transparent;
     color: inherit;
+    box-shadow: none;
   }
 
   .consent-banner--policy .consent-banner__disclosure {
@@ -48,27 +72,6 @@
     background: var(--editor-page);
   }
 
-  .consent-banner__disclosure {
-    min-inline-size: var(--target-min);
-    min-block-size: var(--target-min);
-    padding-block: var(--space-8);
-    padding-inline: var(--space-12);
-    border: var(--border-width) solid var(--editor-rule);
-    background: transparent;
-    color: var(--editor-accent);
-    font-family: var(--editor-font);
-    cursor: pointer;
-  }
-
-  .consent-banner__disclosure:hover {
-    background-color: var(--editor-tint);
-  }
-
-  .consent-banner__disclosure:focus-visible {
-    outline: var(--border-width-strong) solid var(--editor-focus);
-    outline-offset: var(--focus-offset-wide);
-  }
-
   .consent-banner__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -79,7 +82,7 @@
 
   .consent-banner__title {
     margin: 0 0 var(--space-4);
-    font-size: calc(var(--text-16) * 1.1);
+    font-size: var(--text-16);
     font-weight: var(--weight-bold);
   }
 
@@ -87,36 +90,11 @@
     margin: 0 0 var(--space-4);
   }
 
-  /* The privacy link is a standalone target, not inline prose: inline
-     boxes ignore min-height, so it needs the flex box for 44px. */
-  .consent-banner__link {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--target-min);
-  }
-
   .consent-banner__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-8);
-  }
-
-  .consent-banner__button {
-    min-block-size: var(--target-min);
-    padding-block: var(--space-8);
-    padding-inline: var(--space-12);
-    border: var(--border-width) solid var(--editor-rule);
-    background: var(--editor-surface);
-    color: inherit;
-    cursor: pointer;
-  }
-
-  .consent-banner__button:focus-visible,
-  .consent-banner__link:focus-visible,
-  .consent-banner__input:focus-visible {
-    outline: var(--border-width-strong) solid var(--editor-focus);
-    outline-offset: var(--focus-offset-wide);
   }
 
   .consent-banner__settings {

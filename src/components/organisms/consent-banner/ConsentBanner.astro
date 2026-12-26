@@ -1,4 +1,6 @@
 ---
+import Button from "@components/atoms/button/Button.astro";
+import Link from "@components/atoms/link/Link.astro";
 import { t } from "@locales";
 import "./consent-banner.css";
 
@@ -12,7 +14,7 @@ const { lang, policy = false } = Astro.props;
 ---
 
 <aside
-  class:list={["consent-banner", policy && "consent-banner--policy"]}
+  class:list={["consent-banner", policy ? "consent-banner--policy" : "consent-banner--card"]}
   data-consent-banner
   data-consent-policy={policy ? "true" : undefined}
   data-pagefind-ignore
@@ -20,15 +22,17 @@ const { lang, policy = false } = Astro.props;
   hidden
 >
   {policy && (
-    <button
-      class="consent-banner__disclosure"
-      type="button"
-      data-consent-toggle
-      aria-expanded="false"
-      aria-controls="consent-settings"
+    <Button
+      variant="secondary"
+      className="consent-banner__disclosure"
+      attributes={{
+        "data-consent-toggle": true,
+        "aria-expanded": "false",
+        "aria-controls": "consent-settings",
+      }}
     >
       {t(lang, "consent.privacyChoices")}
-    </button>
+    </Button>
   )}
   <div class="consent-banner__inner" data-consent-inner>
     <div class="consent-banner__copy">
@@ -39,30 +43,36 @@ const { lang, policy = false } = Astro.props;
       </p>
       <p class="consent-banner__description">{t(lang, "consent.description")}</p>
       {!policy && (
-        <a class="consent-banner__link" href={lang === "es" ? "/es/privacidad/" : "/en/privacy/"}>
+        <Link
+          href={lang === "es" ? "/es/privacidad/" : "/en/privacy/"}
+          variant="quiet"
+          className="consent-banner__link"
+        >
           {t(lang, "consent.privacy")}
-        </a>
+        </Link>
       )}
       <p class="consent-banner__error" data-consent-error role="status" aria-live="polite" hidden>
         {t(lang, "consent.saveError")}
       </p>
     </div>
     <div class="consent-banner__actions" data-consent-first-layer>
-      <button class="consent-banner__button" type="button" data-consent-accept>
+      <Button variant="secondary" className="consent-banner__button" attributes={{ "data-consent-accept": true }}>
         {t(lang, "consent.acceptAll")}
-      </button>
-      <button class="consent-banner__button" type="button" data-consent-reject>
+      </Button>
+      <Button variant="secondary" className="consent-banner__button" attributes={{ "data-consent-reject": true }}>
         {t(lang, "consent.rejectAll")}
-      </button>
-      <button
-        class="consent-banner__button"
-        type="button"
-        data-consent-settings
-        aria-expanded="false"
-        aria-controls="consent-settings"
+      </Button>
+      <Button
+        variant="ghost"
+        className="consent-banner__button"
+        attributes={{
+          "data-consent-settings": true,
+          "aria-expanded": "false",
+          "aria-controls": "consent-settings",
+        }}
       >
         {t(lang, "consent.configure")}
-      </button>
+      </Button>
     </div>
     <section
       class="consent-banner__settings"
@@ -78,9 +88,9 @@ const { lang, policy = false } = Astro.props;
         <input class="consent-banner__input" type="checkbox" data-consent-videos /> {t(lang, "consent.videos")}
       </label>
       <p class="consent-banner__description">{t(lang, "consent.videoDescription")}</p>
-      <button class="consent-banner__button" type="button" data-consent-save>
+      <Button variant="primary" className="consent-banner__button" attributes={{ "data-consent-save": true }}>
         {t(lang, "consent.save")}
-      </button>
+      </Button>
     </section>
   </div>
 </aside>

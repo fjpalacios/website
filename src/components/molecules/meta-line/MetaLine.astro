@@ -1,0 +1,27 @@
+---
+import "./meta-line.css";
+
+/**
+ * A muted metadata line of segments joined by middots. The dot
+ * trails its segment, so a wrapped line never opens with an orphan
+ * separator; the segments themselves are the data, the dot is paint.
+ */
+interface Props {
+  segments: readonly (string | { text: string; attributes?: Record<string, string | boolean | undefined> })[];
+  className?: string;
+}
+
+const { segments, className } = Astro.props;
+const normalized = segments.map((segment) => (typeof segment === "string" ? { text: segment } : segment));
+---
+
+<span class:list={["meta-line", className]}>
+  {normalized.map((segment, index) => (
+    <>
+      <span class="meta-line__segment" {...segment.attributes}>
+        {segment.text}
+      </span>
+      {index < normalized.length - 1 && <span class="meta-line__separator">{" \u00B7 "}</span>}
+    </>
+  ))}
+</span>

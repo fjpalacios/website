@@ -1,0 +1,36 @@
+@layer organisms {
+  /* The CV sheet's margin reset sits in a later layer than the
+     heading atom, so the list sets the heading gap itself. The
+     base step is the fitted print geometry; screen titles sit
+     20px above their first row, rail included. */
+  .cv-entry-list__title {
+    margin-block-end: var(--space-12);
+  }
+
+  /* In the CV rail the section title speaks the rail's language
+     (accent, no Markdown marker) while the entries keep the buffer
+     treatment, so the sidebar does not invent a second entry. */
+  .cv-entry-list__title--rail {
+    margin-block-end: var(--space-7);
+    color: var(--editor-accent);
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+  }
+
+  @media screen {
+    .cv-entry-list__title,
+    .cv-entry-list__title--rail {
+      margin-block-end: var(--space-20);
+    }
+  }
+
+  @media print {
+    .cv-entry-list__title {
+      break-after: avoid;
+    }
+
+    .cv-entry-list__title--rail {
+      color: var(--print-accent);
+    }
+  }
+}

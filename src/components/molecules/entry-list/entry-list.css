@@ -1,0 +1,12 @@
+@layer molecules {
+  /* Rows carry their own top rule and the list adds none of its
+     own: the next section's rule is the one separator between
+     blocks, and a closing rule here would double it with a dead
+     gap between the two. No side border either: it would shift
+     every entry 1px against the sections that do not have one. */
+  .entry-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

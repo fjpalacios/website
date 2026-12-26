@@ -36,18 +36,13 @@
   .editor-toolbar__tab:hover,
   .editor-toolbar__action:hover {
     background: var(--editor-tint);
-    text-decoration: underline;
+    color: var(--editor-accent);
   }
 
   .editor-toolbar__tab:focus-visible,
   .editor-toolbar__action:focus-visible {
     outline: var(--border-width-strong) solid var(--editor-focus);
     outline-offset: calc(var(--focus-offset) * -1);
-  }
-
-  :where(.editor-toolbar--cv) .editor-toolbar__tab:focus-visible,
-  :where(.editor-toolbar--cv) .editor-toolbar__action:focus-visible {
-    outline-color: currentColor;
   }
 
   .editor-toolbar__tab svg,
@@ -135,6 +130,9 @@
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
+      /* The fade is the scroll affordance: a cut tab alone reads as
+         clipped chrome, a fading one as more buffers to the right. */
+      mask-image: linear-gradient(to right, black calc(100% - var(--space-32)), transparent);
     }
 
     .editor-toolbar--cv .editor-toolbar__tabs::-webkit-scrollbar,

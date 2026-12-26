@@ -84,11 +84,19 @@ describe("Link", () => {
     expect(link?.textContent?.trim()).toBe("Inicio");
   });
 
-  it("renders the action variant with a decorative command prefix", async () => {
-    const document = await render(Link, { href: "/es/", variant: "action", prefix: ":e" }, "Ir a inicio");
-    const link = document.querySelector("a.link--action");
-    expect(link?.querySelector('.link__prefix[aria-hidden="true"]')?.textContent).toBe(":e");
-    expect(link?.textContent).toContain("Ir a inicio");
+  it("keeps one textual treatment and one quiet treatment", () => {
+    const css = atomCss("link");
+    // In text, hover strengthens the link itself; the tint surface is
+    // reserved for rows and standalone navigation.
+    expect(css).toMatch(
+      /\.link--inline:hover[^{]*\{[^}]*color: var\(--editor-accent-hover\)[^}]*text-decoration-thickness: var\(--border-width-strong\)/s,
+    );
+    expect(css).not.toMatch(/\.link--inline:hover[^{]*\{[^}]*background/s);
+    expect(css).toMatch(/\.link--quiet\s*\{[^}]*padding-inline: var\(--space-8\)/s);
+    expect(css).toMatch(
+      /\.link--quiet:hover\s*\{[^}]*background: var\(--editor-tint\)[^}]*color: var\(--editor-accent\)/s,
+    );
+    expect(css).not.toContain("link--action");
   });
 
   it("renders the quiet variant and an explicit accessible name when given", async () => {
@@ -99,6 +107,30 @@ describe("Link", () => {
 });
 
 describe("Button", () => {
+  it("renders the same action geometry as an anchor when it navigates", async () => {
+    const document = await render(
+      Button,
+      {
+        variant: "primary",
+        href: "/es/",
+        className: "not-found__action",
+        attributes: { "data-action": "home" },
+      },
+      ":e Ir a inicio",
+    );
+    const link = document.querySelector("a.button.button--primary.not-found__action");
+    expect(link?.getAttribute("href")).toBe("/es/");
+    expect(link?.getAttribute("data-action")).toBe("home");
+    expect(link?.hasAttribute("type")).toBe(false);
+  });
+
+  it("keeps every button variant on the tint-and-accent hover", () => {
+    const css = atomCss("button");
+    expect(css).toMatch(/\.button:hover\s*\{[^}]*background: var\(--editor-tint\)[^}]*color: var\(--editor-accent\)/s);
+    expect(css).not.toMatch(/\.button--ghost:hover\s*\{[^}]*color: var\(--editor-foreground\)/s);
+    expect(css).toContain("text-decoration: none");
+  });
+
   it("renders a plain button by default, never an implicit submit", async () => {
     const document = await render(Button, {}, "Cancelar");
     const button = document.querySelector("button.button");

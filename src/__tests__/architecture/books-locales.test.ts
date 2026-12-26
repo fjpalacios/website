@@ -25,7 +25,7 @@ describe("books page locale sources", () => {
 
   it("sources all book detail labels and review date phrasing from locale keys", () => {
     const detail = read("src/templates/books-detail-page/BooksDetailPage.astro");
-    for (const key of ["authorMale", "authorFemale", "review", "metadata", "serie", "editions", "reviewPublishedOn"]) {
+    for (const key of ["authorMale", "authorFemale", "review", "metadata", "serie", "editions"]) {
       expect(detail).toContain(`"bookDetail.${key}"`);
     }
     for (const key of ["publisher", "category", "genre"]) expect(detail).toContain(`t(lang, "pages.${key}")`);
@@ -43,12 +43,8 @@ describe("books page locale sources", () => {
     expect(t("es", "bookDetail.authorFemale")).toBe("La autora");
     expect(t("es", "bookDetail.authorMale")).toBe("El autor");
     expect(t("en", "bookDetail.authorMale")).toBe("The author");
-    expect(t("es", "bookDetail.reviewPublishedOn", { date: "30 de diciembre de 2017" })).toBe(
-      "Reseña publicada el 30 de diciembre de 2017",
-    );
-    expect(t("en", "bookDetail.reviewPublishedOn", { date: "December 30, 2017" })).toBe(
-      "Review published on December 30, 2017",
-    );
+    expect(t("es", "editorPublications.date")).toBe("Fecha");
+    expect(t("en", "editorPublications.date")).toBe("Date");
     for (const lang of ["es", "en"]) {
       expect(t(lang, "pages.publisher")).not.toContain("pages.");
       expect(t(lang, "pages.category")).not.toContain("pages.");

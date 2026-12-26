@@ -178,8 +178,8 @@ test.describe("Authors editor", () => {
       await expect(
         detail.locator("h1").evaluate((heading) => getComputedStyle(heading, "::before").content),
       ).resolves.toBe("none");
-      await expect(detail.locator("h2").first()).toHaveText("Biografía");
-      await expect(detail.locator("h2").nth(1)).toHaveText("Reseñas");
+      await expect(detail.locator("h2").first()).toHaveText("## Biografía");
+      await expect(detail.locator("h2").nth(1)).toHaveText("## Reseñas");
       await expect(detail.locator(".authors-detail-page__header p")).toHaveCount(0);
       const biography = detail.locator("[data-author-biography]");
       const reviews = detail.locator("[data-author-reviews]");
@@ -260,7 +260,8 @@ test.describe("Authors editor", () => {
       const reviewsBox = await reviews.boundingBox();
       expect(biographyBox).not.toBeNull();
       expect(reviewsBox).not.toBeNull();
-      expect(reviewsBox!.x).toBeGreaterThan(biographyBox!.x);
+      expect(reviewsBox!.x).toBe(biographyBox!.x);
+      expect(reviewsBox!.y).toBeGreaterThan(biographyBox!.y);
       if (author.slug === "stephen-king") {
         const firstReviewLink = reviews.locator("li a").first();
         let reviewLinkFocused = false;
@@ -269,7 +270,11 @@ test.describe("Authors editor", () => {
           reviewLinkFocused = await firstReviewLink.evaluate((link) => document.activeElement === link);
         }
         expect(reviewLinkFocused).toBe(true);
-        expect(await firstReviewLink.evaluate((link) => getComputedStyle(link).outlineStyle)).not.toBe("none");
+        expect(
+          await firstReviewLink.evaluate(
+            (link) => getComputedStyle(link.closest(".publication-row") ?? link).outlineStyle,
+          ),
+        ).not.toBe("none");
         if (captures)
           await page.screenshot({ path: `${captures}/detail-${author.slug}-keyboard-focus.png`, fullPage: true });
       }
@@ -375,9 +380,9 @@ test.describe("Authors editor", () => {
         reviewX: reviews.x,
       };
     });
-    expect(desktop.biographyWidth).toBeGreaterThan(desktop.reviewWidth);
-    expect(desktop.biographyWidth).toBeCloseTo(desktop.reviewWidth * 1.5, 0);
-    expect(desktop.reviewX).toBeGreaterThan(desktop.biographyX);
+    expect(desktop.biographyWidth).toBeCloseTo(desktop.reviewWidth, 0);
+    expect(desktop.biographyWidth).toBeLessThanOrEqual(673);
+    expect(desktop.reviewX).toBe(desktop.biographyX);
 
     await page.setViewportSize({ width: 800, height: 900 });
     if (captures) await page.screenshot({ path: `${captures}/detail-isabel-allende-800.png`, fullPage: true });

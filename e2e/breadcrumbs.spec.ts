@@ -236,7 +236,7 @@ test.describe("Breadcrumbs", () => {
     await tutorialLink.focus();
     await expect(tutorialLink).toHaveCSS("outline-style", "solid");
     await expect(tutorialLink).toHaveCSS("outline-width", "2px");
-    await expect(tutorialLink).toHaveCSS("outline-offset", "3px");
+    await expect(tutorialLink).toHaveCSS("outline-offset", "2px");
 
     await page.mouse.move(0, 0);
     await page.goto("/es/libros/el-amante-japones-de-isabel-allende", { waitUntil: "domcontentloaded" });
@@ -255,7 +255,7 @@ test.describe("Breadcrumbs", () => {
       await link.focus();
       await expect(link).toHaveCSS("outline-style", "solid");
       await expect(link).toHaveCSS("outline-width", "2px");
-      await expect(link).toHaveCSS("outline-offset", "3px");
+      await expect(link).toHaveCSS("outline-offset", "2px");
       await expect(link).toBeFocused();
       expect(await link.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
     }
@@ -295,6 +295,59 @@ test.describe("Breadcrumbs", () => {
       expect(ariaLabel).toBeTruthy();
       expect(["breadcrumb", "migas de pan"]).toContain(ariaLabel);
     });
+  });
+
+  test.describe("Section Pages", () => {
+    // Feeds and privacy are top-level sections like about: home is the
+    // linked ancestor and the section itself closes the trail.
+    const sections = [
+      { path: "/es/feeds/", home: "Inicio", homeHref: "/es/", current: "Feeds RSS", label: "migas de pan" },
+      { path: "/en/feeds/", home: "Home", homeHref: "/en/", current: "RSS Feeds", label: "breadcrumb" },
+      {
+        path: "/es/privacidad/",
+        home: "Inicio",
+        homeHref: "/es/",
+        current: "Política de privacidad",
+        label: "migas de pan",
+      },
+      { path: "/en/privacy/", home: "Home", homeHref: "/en/", current: "Privacy policy", label: "breadcrumb" },
+    ] as const;
+
+    for (const section of sections) {
+      test(`shows the section trail on ${section.path}`, async ({ page }) => {
+        await page.goto(section.path);
+        const breadcrumbs = page.locator(BREADCRUMB_NAV);
+        await expect(breadcrumbs).toHaveCount(1);
+        await expect(breadcrumbs).toBeVisible();
+        await expect(breadcrumbs).toHaveAttribute("aria-label", section.label);
+
+        const home = breadcrumbs.locator("a");
+        await expect(home).toHaveCount(1);
+        await expect(home).toHaveText(section.home);
+        await expect(home).toHaveAttribute("href", section.homeHref);
+        const homeBox = await home.boundingBox();
+        expect(homeBox?.height).toBeGreaterThanOrEqual(44);
+
+        const separator = breadcrumbs.locator('span[aria-hidden="true"]');
+        await expect(separator).toHaveCount(1);
+        await expect(separator).toHaveText("/");
+
+        const current = breadcrumbs.locator('[aria-current="page"]');
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveText(section.current);
+        await expect(current).not.toHaveAttribute("href", /.+/);
+
+        // The trail sits above the page title, aligned with it.
+        const [crumbBox, titleBox] = await Promise.all([
+          breadcrumbs.boundingBox(),
+          page.locator("main h1").boundingBox(),
+        ]);
+        expect(crumbBox).not.toBeNull();
+        expect(titleBox).not.toBeNull();
+        expect((crumbBox?.y ?? 0) + (crumbBox?.height ?? 0)).toBeLessThanOrEqual(titleBox?.y ?? 0);
+        expect(Math.abs((crumbBox?.x ?? 0) - (titleBox?.x ?? 0))).toBeLessThanOrEqual(1);
+      });
+    }
   });
 
   test.describe("Breadcrumb Separators", () => {

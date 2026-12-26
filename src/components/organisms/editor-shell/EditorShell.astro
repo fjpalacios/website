@@ -161,8 +161,6 @@ const currentFile = activeFile ?? homeFile;
       </button>
     </EditorToolbar>
 
-    {!inlineConsentInPage && <ConsentBanner lang={lang} />}
-
     <div class="editor-shell__workspace">
       <EditorMobileExplorer
         label={explorerLabel}
@@ -188,6 +186,8 @@ const currentFile = activeFile ?? homeFile;
         <slot />
       </main>
     </div>
+
+    {!inlineConsentInPage && <ConsentBanner lang={lang} />}
 
     <EditorStatusline
       variant="shell"
@@ -254,7 +254,12 @@ const currentFile = activeFile ?? homeFile;
     );
   };
 
+  // A swap resets the pane to the top before page-load restores it;
+  // saving in between would record the reset over the reader's
+  // offset. The flag lives on the document element because the swap
+  // re-executes this script, so a closure would start un-swapped.
   const savePostsPaneScroll = (event?: Event): void => {
+    if (document.documentElement.dataset.scrollSwapped === "true") return;
     const shell = document.querySelector<HTMLElement>('.editor-shell[data-editor-route="posts"]');
     const buffer = shell?.querySelector<HTMLElement>(".editor-shell__buffer");
     const workspace = shell?.querySelector<HTMLElement>(".editor-shell__workspace");
@@ -294,7 +299,10 @@ const currentFile = activeFile ?? homeFile;
 
   document.addEventListener("scroll", savePostsPaneScroll, { capture: true, passive: true });
   document.addEventListener("astro:before-preparation", savePostsPaneScroll);
-  document.addEventListener("astro:before-swap", () => shortcutsController?.abort());
+  document.addEventListener("astro:before-swap", () => {
+    document.documentElement.dataset.scrollSwapped = "true";
+    shortcutsController?.abort();
+  });
   window.addEventListener("beforeunload", savePostsPaneScroll);
 
   const initializeShell = (): void => {
@@ -326,8 +334,25 @@ const currentFile = activeFile ?? homeFile;
   document.addEventListener("astro:page-load", () => {
     initializeShell();
     syncHomeBuffer();
-    restorePostsPaneScroll();
+    // On a traverse, page-load can fire before the swap mounts the
+    // destination shell; restoring then would set the outgoing
+    // pane and the swap reset would overwrite it. Wait until the
+    // mounted shell is the destination's, keeping saving blocked.
+    const restoreWhenMounted = (framesLeft: number): void => {
+      const shell = document.querySelector<HTMLElement>('.editor-shell[data-editor-route="posts"]');
+      if (framesLeft > 0 && shell && shell.dataset.editorPathname !== window.location.pathname) {
+        requestAnimationFrame(() => restoreWhenMounted(framesLeft - 1));
+        return;
+      }
+      restorePostsPaneScroll();
+      delete document.documentElement.dataset.scrollSwapped;
+    };
+    requestAnimationFrame(() => restoreWhenMounted(60));
   });
+  // Bind as soon as the new shell is in the DOM: waiting for
+  // page-load leaves shortcuts dead while a traverse transition
+  // settles, which is exactly when H/L get pressed again.
+  document.addEventListener("astro:after-swap", initializeShell);
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializeShell, { once: true });
   } else {

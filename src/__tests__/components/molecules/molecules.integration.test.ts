@@ -69,7 +69,7 @@ describe("Breadcrumbs", () => {
     const current = nav?.querySelector('.breadcrumbs__current[aria-current="page"]');
     expect(current?.textContent?.trim()).toBe("Estantería");
     expect(nav?.querySelector('a[aria-current="page"]')).toBeNull();
-    expect(nav?.hasAttribute("data-pagefind-ignore")).toBe(false);
+    expect(nav?.getAttribute("data-pagefind-ignore")).toBe("");
   });
 
   it("keeps the pagefind opt-out and caller placement class when given", async () => {
@@ -192,12 +192,14 @@ describe("molecule stylesheet contracts", () => {
     expect(css).toMatch(/\.breadcrumbs__link:focus-visible\s*\{[^}]*outline:[^}]*var\(--editor-focus\)/);
   });
 
-  it("keeps breadcrumb links muted at rest and accented with an underline on hover", () => {
+  it("keeps breadcrumb links muted at rest, accent and underlined on hover", () => {
     const css = moleculeCss("breadcrumbs");
     expect(css).toMatch(/\.breadcrumbs__link\s*\{[^}]*color: var\(--editor-muted\)/);
     expect(css).toMatch(/\.breadcrumbs__link\s*\{[^}]*text-decoration: none/);
-    expect(css).toMatch(/\.breadcrumbs__link:hover\s*\{[^}]*color: var\(--editor-accent\)/);
-    expect(css).toMatch(/\.breadcrumbs__link:hover\s*\{[^}]*text-decoration: underline/);
+    expect(css).toMatch(
+      /\.breadcrumbs__link:hover[^{]*\{[^}]*color: var\(--editor-accent\)[^}]*text-decoration-line: underline/s,
+    );
+    expect(css).not.toContain("--editor-tint");
     expect(css).toMatch(/\.breadcrumbs__current\s*\{[^}]*color: var\(--editor-foreground\)/);
   });
 
@@ -221,9 +223,18 @@ describe("molecule stylesheet contracts", () => {
     expect(css).toMatch(/\.editor-dialog--native\[open\]\s*\{[^}]*display: flex/s);
   });
 
+  it("lets the summary box fill its context instead of capping it", () => {
+    const css = moleculeCss("editor-box");
+    // Stats and shelf boxes end on the same edge as their rows; the
+    // book facts box is bounded by its masthead, not by the box.
+    expect(css).not.toContain("max-inline-size");
+    expect(css).toMatch(/\.editor-box\s*\{[^}]*border: var\(--border-width\) solid var\(--editor-rule\)/s);
+  });
+
   it("aligns frontmatter values in one tabular column", () => {
     const css = moleculeCss("frontmatter");
-    expect(css).toContain("grid-template-columns: var(--frontmatter-label) var(--frontmatter-value)");
+    expect(css).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
+    expect(css).toContain("grid-template-columns: minmax(0, 1fr) var(--frontmatter-value)");
     expect(css).toMatch(/\.frontmatter__value\s*\{[^}]*font-variant-numeric: tabular-nums/);
     expect(css).toMatch(/\.frontmatter__value\s*\{[^}]*text-align: end/);
   });

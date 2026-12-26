@@ -48,15 +48,13 @@ describe("Categories editor templates", () => {
     expect(DETAIL_TEMPLATE).toContain('import "./categories-detail-page.css";');
   });
 
-  it("localizes content types and renders authored excerpts as escaped text in native links", () => {
-    expect(FEED_COMPONENT).toContain("t(lang, `editorPublications.kind.${item.type}`)");
-    expect(FEED_COMPONENT).toContain("formatPublicationDate(item.date, lang)");
-    expect(FEED_COMPONENT).toContain("dateTime={item.date.toISOString().slice(0, 10)}");
-    expect(FEED_COMPONENT).toContain("kind={t(lang, `editorPublications.kind.${item.type}`)}");
-    expect(FEED_COMPONENT).toContain("excerpt={item.excerpt}");
+  it("renders the same publication row as the indexes, with no category-only dialect", () => {
+    expect(FEED_COMPONENT).toContain(
+      'import PublicationRow from "@components/molecules/publication-row/PublicationRow.astro"',
+    );
+    expect(FEED_COMPONENT).toContain("<PublicationRow");
+    expect(FEED_COMPONENT).toContain("publication={item}");
+    expect(FEED_COMPONENT).toContain('attributes={{ "data-category-entry": true }}');
     expect(FEED_COMPONENT).not.toContain("set:html");
-    expect(FEED_COMPONENT).toContain("buildBookUrl(item.language, item.slug)");
-    expect(FEED_COMPONENT).toContain("buildTutorialUrl(item.language, item.slug)");
-    expect(FEED_COMPONENT).toContain("buildPostUrl(item.language, item.slug)");
   });
 });

@@ -1,8 +1,13 @@
 // One scroll-restore for every pane that keeps its position in
-// history.state: save on pagehide / before a view-transition swap,
+// history.state: save before unload / before a view-transition swap,
 // restore only for the same pathname and the same mounted marker, so a
 // back navigation lands where the reader left and a fresh visit does
-// not inherit a stranger's offset.
+// not inherit a stranger's offset. A swap resets the pane before
+// pagehide fires, so saving then would record the reset, not the
+// reader's offset: once a swap starts, only the next page-load or
+// pageshow re-arms saving. The flag is module-level because a swap
+// re-executes the binding script: a fresh closure would start
+// un-swapped and record the reset on pagehide.
 
 interface ScrollState {
   pathname: string;
@@ -32,6 +37,8 @@ function scrollTarget(): HTMLElement | null {
   return workspace;
 }
 
+let swapped = false;
+
 export function bindScrollRestore(options: ScrollRestoreOptions): void {
   const mounted = (): HTMLElement | null => {
     const marker = document.querySelector<HTMLElement>(options.markerSelector);
@@ -39,6 +46,7 @@ export function bindScrollRestore(options: ScrollRestoreOptions): void {
   };
 
   const save = (event?: Event): void => {
+    if (swapped) return;
     if (event?.type === "astro:before-preparation") {
       const navigationType = (event as Event & { navigationType?: string }).navigationType;
       if (navigationType === "traverse") return;
@@ -53,6 +61,7 @@ export function bindScrollRestore(options: ScrollRestoreOptions): void {
   };
 
   const restore = (): void => {
+    swapped = false;
     const marker = mounted();
     const saved = historyState()[options.key] as ScrollState | undefined;
     const target = scrollTarget();
@@ -62,11 +71,18 @@ export function bindScrollRestore(options: ScrollRestoreOptions): void {
     });
   };
 
+  document.addEventListener("astro:before-swap", () => {
+    swapped = true;
+  });
+  window.addEventListener("beforeunload", save);
   window.addEventListener("pagehide", save);
   if (options.viewTransitions) {
     document.addEventListener("astro:before-preparation", save);
-    document.addEventListener("astro:page-load", restore);
   }
+  document.addEventListener("astro:page-load", () => {
+    swapped = false;
+    if (options.viewTransitions) restore();
+  });
   window.addEventListener("pageshow", (event) => {
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     if (!event.persisted && navigation?.type !== "back_forward") return;

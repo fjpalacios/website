@@ -71,7 +71,7 @@
 
   .youtube-embed__placeholder a:focus-visible {
     outline: var(--border-width-strong) solid var(--embed-foreground);
-    outline-offset: var(--focus-offset-wide);
+    outline-offset: var(--focus-offset);
   }
 
   .youtube-embed__thumbnail {

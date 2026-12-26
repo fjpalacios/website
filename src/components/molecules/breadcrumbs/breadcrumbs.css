@@ -1,7 +1,8 @@
 @layer molecules {
-  /* A path, not prose: ancestors stay muted and unadorned until hover,
-     so the accent keeps meaning "you can go here" instead of competing
-     with the current page. */
+  /* A path, not prose and not a row: ancestors stay muted and
+     unadorned until hover, then answer with the accent and an
+     underline — no tint surface, so the accent keeps meaning "you
+     can go here" instead of competing with the current page. */
   .breadcrumbs {
     display: flex;
     flex-wrap: wrap;
@@ -23,16 +24,17 @@
     transition: none;
   }
 
-  .breadcrumbs__link:hover {
+  .breadcrumbs__link:hover,
+  .breadcrumbs__link:focus-visible {
     color: var(--editor-accent);
-    text-decoration: underline;
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
     text-underline-offset: var(--space-3);
   }
 
   .breadcrumbs__link:focus-visible {
-    color: var(--editor-accent);
     outline: var(--border-width-strong) solid var(--editor-focus);
-    outline-offset: var(--focus-offset-wide);
+    outline-offset: var(--focus-offset);
   }
 
   .breadcrumbs__separator {
@@ -47,5 +49,28 @@
     color: var(--editor-foreground);
     font-weight: var(--weight-semibold);
     overflow-wrap: anywhere;
+  }
+
+  /* On a phone the path keeps its ancestors and drops the current
+     title, which the h1 repeats directly below; the current item
+     stays in the accessibility tree, only the paint goes. */
+  @media (max-width: 767px) {
+    .breadcrumbs__separator--current {
+      display: none;
+    }
+
+    .breadcrumbs__current {
+      position: absolute;
+      inline-size: var(--border-width);
+      block-size: var(--border-width);
+      min-inline-size: 0;
+      min-block-size: 0;
+      margin: calc(var(--border-width) * -1);
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
   }
 }

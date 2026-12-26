@@ -1,12 +1,11 @@
 ---
 import BufferActivity from "@components/organisms/buffer-doc/BufferActivity.astro";
 import BufferDoc from "@components/organisms/buffer-doc/BufferDoc.astro";
-import BufferEntries from "@components/organisms/buffer-doc/BufferEntries.astro";
 import BufferSection from "@components/organisms/buffer-doc/BufferSection.astro";
 import BufferText from "@components/organisms/buffer-text/BufferText.astro";
+import CvEntryList from "@components/organisms/cv-entry-list/CvEntryList.astro";
 import CvExperience from "@components/organisms/cv-experience/CvExperience.astro";
 import CvHeader from "@components/organisms/cv-header/CvHeader.astro";
-import CvWorkList from "@components/organisms/cv-work-list/CvWorkList.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { resume } from "@content/es/resume";
 import { t } from "@locales";
@@ -32,25 +31,23 @@ const experience = getEditorExperience(resume);
       />
     </div>
     <div class="buffer-doc__columns buffer-doc__columns--work">
-      <CvWorkList
+      <CvEntryList
         id="home-projects-title"
         title={t(lang, "cv.sections.projects")}
         items={[...resume.projects].reverse()}
       />
-      <CvWorkList id="home-freelance-title" title={t(lang, "cv.sections.freelance")} items={resume.freelance} />
+      <CvEntryList id="home-freelance-title" title={t(lang, "cv.sections.freelance")} items={resume.freelance} />
     </div>
-    <BufferSection title={t(lang, "cv.sections.education")} compact>
-      <BufferEntries items={resume.education} />
-    </BufferSection>
+    <CvEntryList id="home-education-title" title={t(lang, "cv.sections.education")} items={resume.education} />
     <div class="buffer-doc__columns">
-      <BufferSection title={t(lang, "cv.sections.volunteering")} compact>
-        <BufferEntries items={resume.volunteering} />
-      </BufferSection>
-      <BufferSection title={t(lang, "cv.sections.talks")} compact>
-        <BufferEntries items={resume.talks} />
-      </BufferSection>
+      <CvEntryList
+        id="home-volunteering-title"
+        title={t(lang, "cv.sections.volunteering")}
+        items={resume.volunteering}
+      />
+      <CvEntryList id="home-talks-title" title={t(lang, "cv.sections.talks")} items={resume.talks} />
     </div>
-    <BufferSection title={t(lang, "resume.me")} compact>
+    <BufferSection title={t(lang, "resume.me")}>
       <BufferText text={resume.me} />
       <div class="buffer-doc__vim-eof" data-pagefind-ignore aria-hidden="true">
         <span>~</span>

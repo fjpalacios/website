@@ -71,7 +71,7 @@
     "course": "Curso"
   },
   "about": {
-    "me": "Sobre mí",
+    "me": "Quién soy",
     "internet": "Internet"
   },
   "pagination": {
@@ -208,7 +208,10 @@
     "seriesContext": "{{series}} · {{order}}",
     "orderContext": "n.º {{order}}",
     "breadcrumbLabel": "Migas de pan",
-    "readingTime": "{{minutes}} min de lectura"
+    "readingTime": "{{minutes}} min de lectura",
+    "date": "Fecha",
+    "readingLabel": "Tiempo",
+    "summary": "Resumen"
   },
   "bookStats": {
     "title": "Estadísticas de libros",
@@ -278,7 +281,7 @@
   },
   "feeds": {
     "title": "Feeds RSS",
-    "description": "Suscríbete a nuestros feeds RSS para recibir las últimas actualizaciones",
+    "description": "Suscríbete a los feeds RSS para recibir las últimas actualizaciones",
     "general": "Feed General",
     "generalDescription": "Todos los contenidos publicados en el sitio",
     "books": "Feed de Libros",
@@ -286,7 +289,7 @@
     "tutorials": "Feed de Tutoriales",
     "tutorialsDescription": "Tutoriales sobre programación y desarrollo de software",
     "whatIsRss": "¿Qué es RSS?",
-    "whatIsRssDescription": "RSS te permite seguir las novedades de un sitio desde un lector de feeds. Para suscribirte, copia el enlace del feed que te interese y añádelo a tu lector.",
+    "whatIsRssDescription": "RSS te permite seguir las novedades de un sitio desde un lector de feeds. Para suscribirte, copia la dirección del feed que te interese y añádela a tu lector.",
     "subscribeButton": "Suscribirse"
   },
   "consent": {
@@ -311,7 +314,7 @@
   "privacy": {
     "title": "Política de privacidad",
     "description": "Política de privacidad de fjp.es: qué datos se recopilan y cómo se usan",
-    "lastUpdated": "Última actualización",
+    "lastUpdated": "Actualizado",
     "intro": "Esta política describe qué información recoge fjp.es y cómo se utiliza.",
     "storageTitle": "Almacenamiento local",
     "storageText": "El navegador guarda tus preferencias de tema visual y de atajos de teclado del editor. El idioma de la página lo determina su URL y no se guarda como preferencia. La elección de consentimiento se guarda en el almacenamiento local propio del navegador, en un registro versionado que caduca a los 180 días. Las categorías opcionales de Analítica y Vídeo siguen desactivadas hasta que las permitas. Para borrar estos datos, elimina los datos del sitio fjp.es desde la configuración del navegador.",
@@ -375,8 +378,8 @@
     "metadata": "Metadatos",
     "serie": "Serie",
     "editions": "Ediciones",
-    "reviewPublishedOn": "Reseña publicada el {{date}}",
     "pages": "Páginas",
+    "year": "Año",
     "buy": "Comprar",
     "details": "Detalles del libro",
     "synopsis": "Sinopsis",

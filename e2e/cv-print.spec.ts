@@ -246,13 +246,13 @@ for (const {
 
     test("uses the same job and project descriptions on the CV and home page", async ({ page }) => {
       const job = page
-        .locator(".timeline-row")
+        .locator(".entry-row")
         .filter({ has: page.getByRole("heading", { name: "Avantio", exact: true }) });
       const project = page
-        .locator(".cv-work-list__list li")
+        .locator(".cv-entry-list .entry-row")
         .filter({ has: page.getByRole("heading", { name: "fjp.es", exact: true }) });
-      const jobDescription = await job.locator(".cv-experience__job-desc").innerText();
-      const projectDescription = await project.locator("p").first().innerText();
+      const jobDescription = await job.locator(".entry-row__desc").innerText();
+      const projectDescription = await project.locator(".entry-row__desc").innerText();
       expect(jobDescription).not.toBe("");
       expect(projectDescription).not.toBe("");
 
@@ -1063,7 +1063,7 @@ for (const {
           .soft(contactBase.backgroundColor, `${lang} ${theme} contact has no resting tint`)
           .toBe(fileBase.backgroundColor);
         expect.soft(contactHover, `${lang} ${theme} contact shares file hover styling`).toEqual(fileHover);
-        expect.soft(contactHover.decoration).toBe("underline");
+        expect.soft(contactHover.decoration).toBe("none");
 
         await page.mouse.move(0, 0);
         await contact.focus();
@@ -1157,7 +1157,7 @@ for (const {
       for (const includeSampleRole of [false, true]) {
         if (includeSampleRole) {
           await page
-            .locator(".timeline-row")
+            .locator(".entry-row")
             .nth(1)
             .evaluate((role) => {
               const sample = role.cloneNode(true) as HTMLElement;

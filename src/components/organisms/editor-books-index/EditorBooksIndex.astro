@@ -1,6 +1,7 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
 import Icon from "@components/atoms/icon/Icon.astro";
+import Link from "@components/atoms/link/Link.astro";
 import BookIndexRow from "@components/molecules/book-index-row/BookIndexRow.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import Paginator from "@components/molecules/paginator/Paginator.astro";
@@ -38,14 +39,14 @@ const statsLabel = t(lang, "bookStats.viewStats");
       {title}
     </Heading>
     <nav class="editor-books-index__aux" aria-label={t(lang, "editorBooks.auxAria")} data-editor-books-aux>
-      <a class="editor-books-index__aux-link" href={shelfUrl}>
+      <Link href={shelfUrl} variant="quiet" className="editor-books-index__aux-link">
         <Icon name="book-open" size="sm" aria-hidden="true" />
         <span>{shelfLabel}</span>
-      </a>
-      <a class="editor-books-index__aux-link" href={statsUrl}>
+      </Link>
+      <Link href={statsUrl} variant="quiet" className="editor-books-index__aux-link">
         <Icon name="target" size="sm" aria-hidden="true" />
         <span>{statsLabel}</span>
-      </a>
+      </Link>
     </nav>
   </header>
 

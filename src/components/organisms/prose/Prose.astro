@@ -6,8 +6,10 @@ import "./prose.css";
  * each document kind already had: book synopsis/review, publication
  * article (also privacy) and tutorial with its code blocks. Article
  * and tutorial bodies restore their scroll position on back/forward
- * navigation, keyed by pathname so a different article never inherits
- * another one's offset.
+ * navigation, keyed by pathname so a different tutorial never inherits
+ * another one's offset. Article bodies do not bind here: the shell's
+ * posts pane already restores both scrollers for that route, and a
+ * second restorer for the same pane can only overwrite the first.
  */
 interface Props {
   variant: "book" | "article" | "tutorial" | "privacy";
@@ -17,7 +19,7 @@ interface Props {
 
 const { variant, as: Tag = variant === "book" || variant === "privacy" ? "div" : "article", html } = Astro.props;
 const className = variant === "privacy" ? "prose prose--article prose--privacy" : `prose prose--${variant}`;
-const restoreScroll = variant === "article" || variant === "tutorial";
+const restoreScroll = variant === "tutorial";
 ---
 
 {html !== undefined ? (

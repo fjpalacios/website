@@ -1,19 +1,100 @@
 ---
+import MetaLine from "@components/molecules/meta-line/MetaLine.astro";
+import { t } from "@locales";
+import { formatPublicationDate } from "@utils/publicationDates";
+import { buildBookUrl, buildPostUrl, buildTutorialUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ContentSummary } from "@/utils/blog";
+
 import "./publication-row.css";
 
+/**
+ * The one publication row of the indexes and the category detail:
+ * title and date on one line, excerpt, then the kind context muted
+ * below, as the home entry rows read. Cover art stays out of the
+ * feed because it is decorative there and repeats per course; the
+ * title, date and kind context are what tell entries apart, and the
+ * detail page and the book index keep the cover. The current row
+ * marks the latest publication in time, not merely the first one
+ * listed. The compact variant is the author-review line: title and
+ * date only, on the same hover surface.
+ */
 interface Props {
-  title: string;
-  href: string;
   variant?: "feed" | "compact";
-  kind?: string;
-  dateLabel: string;
-  dateTime: string;
+  publication?: ContentSummary;
+  lang?: LanguageKey;
+  current?: boolean;
+  tutorialContext?: boolean;
+  title?: string;
+  href?: string;
+  dateLabel?: string;
+  dateTime?: string;
   dateAriaLabel?: string;
-  excerpt?: string;
   attributes?: Record<string, string | boolean | undefined>;
 }
 
-const { title, href, variant = "feed", kind, dateLabel, dateTime, dateAriaLabel, excerpt, attributes } = Astro.props;
+const {
+  variant = "feed",
+  publication,
+  lang,
+  current = false,
+  tutorialContext = false,
+  title,
+  href,
+  dateLabel,
+  dateTime,
+  dateAriaLabel,
+  attributes,
+} = Astro.props;
+
+const kind = publication && lang ? t(lang, `editorPublications.kind.${publication.type}`) : undefined;
+const tutorialLabel =
+  publication && lang && publication.type === "tutorial" && tutorialContext
+    ? publication.courseName && publication.order !== undefined
+      ? t(lang, "editorPublications.tutorialCourseContext", {
+          course: publication.courseName,
+          order: String(publication.order),
+        })
+      : publication.courseName
+        ? t(lang, "editorPublications.tutorialCourseOnly", { course: publication.courseName })
+        : publication.order !== undefined
+          ? t(lang, "editorPublications.tutorialOrderOnly", { order: String(publication.order) })
+          : undefined
+    : undefined;
+const context =
+  publication && lang && !tutorialLabel
+    ? publication.type === "tutorial"
+      ? publication.courseName && publication.order !== undefined
+        ? t(lang, "editorPublications.courseContext", {
+            course: publication.courseName,
+            order: String(publication.order),
+          })
+        : (publication.courseName ??
+          (publication.order !== undefined
+            ? t(lang, "editorPublications.orderContext", { order: String(publication.order) })
+            : undefined))
+      : publication.type === "book"
+        ? publication.seriesName && publication.series_order !== undefined
+          ? t(lang, "editorPublications.seriesContext", {
+              series: publication.seriesName,
+              order: String(publication.series_order),
+            })
+          : (publication.seriesName ??
+            (publication.series_order !== undefined
+              ? t(lang, "editorPublications.orderContext", { order: String(publication.series_order) })
+              : undefined))
+        : undefined
+    : undefined;
+const feedHref = publication
+  ? publication.type === "book"
+    ? buildBookUrl(publication.language, publication.slug)
+    : publication.type === "tutorial"
+      ? buildTutorialUrl(publication.language, publication.slug)
+      : buildPostUrl(publication.language, publication.slug)
+  : href;
+const feedDateLabel = publication && lang ? formatPublicationDate(publication.date, lang) : dateLabel;
+const feedDateTime = publication ? publication.date.toISOString().slice(0, 10) : dateTime;
 ---
 
 {variant === "compact" ? (
@@ -26,26 +107,44 @@ const { title, href, variant = "feed", kind, dateLabel, dateTime, dateAriaLabel,
     </time>
   </li>
 ) : (
-  <article class="publication-row" {...attributes}>
-    <div class="publication-row__meta">
-      {kind && (
-        <p class="publication-row__type" data-category-type>
-          {kind}
+  publication && (
+    <li
+      class:list={["publication-row", current && "publication-row--current"]}
+      data-publication-row
+      data-publication-type={publication.type}
+      {...attributes}
+    >
+      <div class="publication-row__header">
+        <h2 class="publication-row__title">
+          <a class="publication-row__title-link" href={feedHref}>
+            {publication.title}
+          </a>
+        </h2>
+        <time
+          class:list={["publication-row__date", current && "publication-row__date--current"]}
+          datetime={feedDateTime}
+          data-category-date
+        >
+          {feedDateLabel}
+        </time>
+      </div>
+      {publication.excerpt && (
+        <p class="publication-row__excerpt" data-category-excerpt>
+          {publication.excerpt}
         </p>
       )}
-      <time class="publication-row__date" datetime={dateTime} data-category-date>
-        {dateLabel}
-      </time>
-    </div>
-    <h2 class="publication-row__title">
-      <a class="publication-row__title-link" href={href}>
-        {title}
-      </a>
-    </h2>
-    {excerpt && (
-      <p class="publication-row__excerpt" data-category-excerpt>
-        {excerpt}
+      <p class="publication-row__meta" data-publication-kind>
+        <MetaLine
+          segments={
+            tutorialLabel
+              ? tutorialLabel.split(" \u00B7 ").filter(Boolean)
+              : [
+                  ...(kind ? [{ text: kind, attributes: { "data-category-type": true } }] : []),
+                  ...(context ? context.split(" \u00B7 ").filter(Boolean) : []),
+                ]
+          }
+        />
       </p>
-    )}
-  </article>
+    </li>
+  )
 )}

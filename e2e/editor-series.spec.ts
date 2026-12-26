@@ -43,8 +43,9 @@ test.describe("Series editor", () => {
         firstLinkFocused = await firstLink.evaluate((link) => document.activeElement === link);
       }
       expect(firstLinkFocused).toBe(true);
-      await expect(firstLink).toHaveCSS("outline-style", "solid");
-      await expect(firstLink).toHaveCSS("min-height", "44px");
+      await expect(directory.locator(".taxonomy-row").first()).toHaveCSS("outline-style", "solid");
+      const firstCell = await directory.locator(".taxonomy-row").first().boundingBox();
+      expect(firstCell?.height).toBeGreaterThanOrEqual(44);
       for (const theme of ["dark", "light"] as const) {
         const root = page.locator("html");
         if ((await root.getAttribute("data-theme")) !== theme) await page.locator("#theme-toggle").click();

@@ -27,6 +27,8 @@ const message = buildShareMessage(shareContent, title, url, twitterUsername);
 ---
 
 <section class="share" data-pagefind-ignore>
-  <Heading level={2}>{t(lang, "share.title")}</Heading>
+  <Heading level={2} className="share__title">
+    {t(lang, "share.title")}
+  </Heading>
   <div class="share__body" set:html={message} />
 </section>

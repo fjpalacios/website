@@ -1,5 +1,7 @@
 ---
-import TimelineRow from "@components/molecules/timeline-row/TimelineRow.astro";
+import Button from "@components/atoms/button/Button.astro";
+import EntryList from "@components/molecules/entry-list/EntryList.astro";
+import EntryRow from "@components/molecules/entry-row/EntryRow.astro";
 import BufferSection from "@components/organisms/buffer-doc/BufferSection.astro";
 import { t } from "@locales";
 import type { ContentSummary } from "@utils/blog";
@@ -33,28 +35,27 @@ const indexUrl = buildIndexUrl("posts", lang);
 
 {items.length > 0 && (
   <BufferSection title={t(lang, "latestBlogPosts")}>
-    <ol class="buffer-doc__timeline">
+    <EntryList>
       {items.map((item, index) => {
         const date = getPublicationDateDisplay(item.date, lang);
         return (
-          <TimelineRow number={index + 1} current={index === 0}>
-            <div class="buffer-doc__job-header">
-              <h3 class="buffer-doc__entry-name">
-                <a href={contentUrl(item)}>{item.title}</a>
-              </h3>
-              <p class="buffer-doc__entry-meta">
-                <time datetime={date.datetime} aria-label={date.aria}>
-                  {date.visual}
-                </time>
-              </p>
-            </div>
-            <p class="buffer-doc__entry-text">{item.excerpt}</p>
-          </TimelineRow>
+          <EntryRow
+            number={index + 1}
+            current={index === 0}
+            name={item.title}
+            url={contentUrl(item)}
+            dates={date.visual}
+            dateTime={date.datetime}
+            dateLabel={date.aria}
+            description={item.excerpt}
+          />
         );
       })}
-    </ol>
+    </EntryList>
     <p class="buffer-doc__more">
-      <a href={indexUrl}>{t(lang, "viewAllPosts")}</a>
+      <Button href={indexUrl} variant="secondary">
+        {t(lang, "viewAllPosts")}
+      </Button>
     </p>
   </BufferSection>
 )}

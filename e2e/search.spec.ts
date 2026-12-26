@@ -166,10 +166,10 @@ test.describe("Search Functionality", () => {
           expect(metrics.input.x).toBeGreaterThanOrEqual(metrics.dialog[0]);
           expect(metrics.input.x + metrics.input.width).toBeLessThanOrEqual(metrics.dialog[1]);
           expect(metrics.scrollable).toBe("auto");
-          await input.fill(lang === "es" ? "Stephen King" : "Git LFS");
+          await input.fill(lang === "es" ? "libro" : "Git LFS");
           const result = page.locator(".pagefind-ui__result").first();
           await expect(result).toBeVisible({ timeout: 10000 });
-          await expect(result.locator("mark").first()).toBeVisible();
+          await expect(page.locator(".pagefind-ui__result mark").first()).toBeVisible();
           const resultGeometry = await page.evaluate(() => {
             const container = document.querySelector<HTMLElement>(".search-modal__container")!;
             const inner = document.querySelector<HTMLElement>(".pagefind-ui__result-inner")!;

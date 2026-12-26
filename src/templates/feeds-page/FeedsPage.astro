@@ -1,4 +1,5 @@
 ---
+import Button from "@components/atoms/button/Button.astro";
 import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import TextArea from "@components/molecules/text-area/TextArea.astro";
@@ -66,7 +67,15 @@ const rssInfoContent = `<p>${t(lang, "feeds.whatIsRssDescription")}</p>`;
 ---
 
 <EditorShell lang={lang} contact={contact} head={head} activeRoute="feeds" activeFile="rss.md" hasTargetContent={true}>
-  <BufferFrame as="article" className="feeds-page">
+  <BufferFrame
+    as="article"
+    className="feeds-page"
+    breadcrumbs={{
+      items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: pageTitle }],
+      ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+      pagefindIgnore: true,
+    }}
+  >
     <Heading level={1} className="feeds-page__title">
       {pageTitle}
     </Heading>
@@ -74,13 +83,17 @@ const rssInfoContent = `<p>${t(lang, "feeds.whatIsRssDescription")}</p>`;
     <section class="feeds-page__list" aria-label={pageTitle}>
       {feeds.map((feed) => (
         <div class="feeds-page__item">
-          <h2 class="feeds-page__item-title">{feed.title}</h2>
+          <Heading level={2} size="section-compact" className="feeds-page__item-title">
+            {feed.title}
+          </Heading>
           <p class="feeds-page__item-description">{feed.description}</p>
-          <a
+          <p class="feeds-page__item-url">{`${siteUrl}${feed.url}`}</p>
+          <Button
             href={feed.url}
-            class="feeds-page__item-link"
-            type="application/rss+xml"
-            aria-label={`${t(lang, "feeds.subscribeButton")} - ${feed.title}`}
+            variant="secondary"
+            className="feeds-page__item-link"
+            ariaLabel={`${t(lang, "feeds.subscribeButton")} - ${feed.title}`}
+            attributes={{ type: "application/rss+xml" }}
           >
             <svg
               class="feeds-page__item-icon"
@@ -92,12 +105,14 @@ const rssInfoContent = `<p>${t(lang, "feeds.whatIsRssDescription")}</p>`;
               <path d="M6.503 20.752c0 1.794-1.456 3.248-3.251 3.248-1.796 0-3.252-1.454-3.252-3.248 0-1.794 1.456-3.248 3.252-3.248 1.795.001 3.251 1.454 3.251 3.248zm-6.503-12.572v4.811c6.05.062 10.96 4.966 11.022 11.009h4.817c-.062-8.71-7.118-15.758-15.839-15.82zm0-3.368c10.58.046 19.152 8.594 19.183 19.188h4.817c-.03-13.231-10.755-23.954-24-24v4.812z" />
             </svg>
             {t(lang, "feeds.subscribeButton")}
-          </a>
+          </Button>
         </div>
       ))}
     </section>
     <section class="feeds-page__information">
-      <h2 class="feeds-page__information-title">{t(lang, "feeds.whatIsRss")}</h2>
+      <Heading level={2} className="feeds-page__information-title">
+        {t(lang, "feeds.whatIsRss")}
+      </Heading>
       <TextArea text={rssInfoContent} />
     </section>
   </BufferFrame>

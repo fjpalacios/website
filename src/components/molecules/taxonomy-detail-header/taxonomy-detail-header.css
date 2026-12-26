@@ -1,6 +1,6 @@
 @layer molecules {
   .taxonomy-detail-header {
-    margin-block-end: var(--space-24);
+    margin-block-end: var(--space-20);
     color: var(--editor-foreground);
     font-family: var(--editor-font);
   }

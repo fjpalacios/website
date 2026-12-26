@@ -202,7 +202,8 @@ for (const locale of locales) {
           expect(reached).toBe(true);
           await page.waitForTimeout(500);
           return target.evaluate((element) => {
-            const style = getComputedStyle(element);
+            const row = element.closest(".taxonomy-row, .publication-row") ?? element;
+            const style = getComputedStyle(row);
             const tokenProbe = document.createElement("span");
             tokenProbe.style.color = "var(--editor-focus)";
             element.append(tokenProbe);
@@ -253,7 +254,7 @@ for (const locale of locales) {
         await courseLink.hover();
         await page.waitForTimeout(500);
         const courseGroupHoveredStyle = await readLinkStyle(courseLink);
-        const courseLessonLink = page.locator(".editor-courses-catalog__lesson a").first();
+        const courseLessonLink = page.locator(".course-lesson-row a").first();
         const courseLessonLinkStyle = await readLinkStyle(courseLessonLink);
         await courseLessonLink.hover();
         await page.waitForTimeout(500);
@@ -293,8 +294,18 @@ for (const locale of locales) {
           const categoryLink = frame
             .locator(categoryRoute === locale.route ? ".taxonomy-row__name" : ".publication-row__title-link")
             .first();
+          // Directory names match the course group titles at rest.
+          // Feed-row titles match the lesson titles in scale and
+          // hover, but are plain at rest: the row surface is their
+          // link affordance, so the underline is the hover answer.
           expect(await readLinkStyle(categoryLink)).toEqual(
-            categoryRoute === locale.route ? courseGroupLinkStyle : courseLessonLinkStyle,
+            categoryRoute === locale.route
+              ? courseGroupLinkStyle
+              : {
+                  ...courseLessonLinkStyle,
+                  textDecorationLine: "none",
+                  textDecorationColor: courseLessonLinkStyle.color,
+                },
           );
           await categoryLink.hover();
           await page.waitForTimeout(500);
@@ -307,7 +318,7 @@ for (const locale of locales) {
             outlineWidth: "2px",
             outlineStyle: "solid",
             outlineColorMatchesToken: true,
-            outlineOffset: "3px",
+            outlineOffset: "-2px",
           });
           await expect(categoryLink).toBeFocused();
         }
@@ -349,7 +360,13 @@ for (const locale of locales) {
   test(`${locale.language} category detail preserves mixed feed order, excerpts, schema, SEO and pagination`, async ({
     page,
   }) => {
-    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.addInitScript(() => {
+      localStorage.setItem("theme", "dark");
+      localStorage.setItem(
+        "fjp-consent",
+        JSON.stringify({ version: 1, analytics: false, videos: false, expiresAt: Date.now() + 86400000 }),
+      );
+    });
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(locale.detail);
@@ -387,16 +404,30 @@ for (const locale of locales) {
       for (const entry of await entries.all()) {
         const time = entry.locator("time[data-category-date]");
         await expect(time).toHaveCount(1);
+        // The same feed row as the indexes: title and date in the
+        // header, excerpt below, kind context muted last, with the
+        // title, excerpt and meta on one left edge.
         expect(
           await entry.evaluate((element) => {
-            const kind = element.querySelector("[data-category-type]")!;
+            const title = element.querySelector(".publication-row__title")!;
             const time = element.querySelector("time[data-category-date]")!;
+            const excerpt = element.querySelector("[data-category-excerpt]")!;
+            const kind = element.querySelector("[data-category-type]")!;
+            const left = title.getBoundingClientRect().left;
             return {
-              order: Boolean(kind.compareDocumentPosition(time) & Node.DOCUMENT_POSITION_FOLLOWING),
-              below: time.getBoundingClientRect().top > kind.getBoundingClientRect().bottom,
+              order: Boolean(
+                title.compareDocumentPosition(time) & Node.DOCUMENT_POSITION_FOLLOWING &&
+                time.compareDocumentPosition(excerpt) & Node.DOCUMENT_POSITION_FOLLOWING &&
+                excerpt.compareDocumentPosition(kind) & Node.DOCUMENT_POSITION_FOLLOWING,
+              ),
+              metaBelowExcerpt: kind.getBoundingClientRect().top > excerpt.getBoundingClientRect().bottom,
+              aligned:
+                Math.abs(excerpt.getBoundingClientRect().left - left) < 1 &&
+                Math.abs(kind.closest(".publication-row__meta")!.getBoundingClientRect().left - left) < 1,
+              images: element.querySelectorAll("img").length,
             };
           }),
-        ).toEqual({ order: true, below: true });
+        ).toEqual({ order: true, metaBelowExcerpt: true, aligned: true, images: 0 });
         const datetime = await time.getAttribute("datetime");
         expect(datetime).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(await time.textContent()).toBe(

@@ -156,7 +156,13 @@
     }
 
     .editor-shell__rail {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      /* Stretch, not the mobile row centring: the tree line anchors to
+         the rail padding and filenames grow rightwards from it, so a
+         longer name in one language never moves the line. */
+      align-items: stretch;
+      gap: var(--space-40);
       overflow-x: hidden;
       overflow-y: auto;
       padding: var(--space-16);
@@ -165,6 +171,10 @@
       font-size: var(--text-14);
       white-space: normal;
       overflow-wrap: anywhere;
+    }
+
+    .editor-shell__rail > * {
+      flex: none;
     }
 
     .editor-shell__buffer {

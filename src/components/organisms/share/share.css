@@ -3,12 +3,16 @@
      and heading scale wherever the reader finishes the piece. */
   .share {
     max-inline-size: var(--measure-reading);
-    margin-block-start: var(--space-28);
-    padding-block-start: var(--space-16);
+    margin-block-start: var(--space-40);
+    padding-block-start: var(--space-20);
     border-block-start: var(--border-width) solid var(--editor-rule);
     color: var(--editor-foreground);
     font-size: var(--text-13);
     line-height: var(--leading-relaxed);
+  }
+
+  .share__title {
+    margin-block-end: var(--space-20);
   }
 
   .share__body {
@@ -16,7 +20,8 @@
   }
 
   /* The share message arrives as generated HTML, so its links are
-     skinned here with the same textual treatment as prose links. */
+     skinned here with the textual treatment: the hover strengthens
+     the link, it does not paint a surface behind it. */
   :where(.share__body) a[href]:not(:has(img, svg)) {
     color: var(--editor-accent);
     text-decoration-line: underline;
@@ -25,9 +30,10 @@
     transition: none;
   }
 
-  :where(.share__body) a[href]:not(:has(img, svg)):hover {
-    background-color: var(--editor-tint);
-    color: var(--editor-accent);
+  :where(.share__body) a[href]:not(:has(img, svg)):hover,
+  :where(.share__body) a[href]:not(:has(img, svg)):focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
   }
 
   :where(.share__body) a[href]:not(:has(img, svg)):focus-visible {

@@ -3,7 +3,6 @@
 import Icon from "@components/atoms/icon/Icon.astro";
 import OptimizedImage from "@components/atoms/optimized-image/OptimizedImage.astro";
 import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
-import PublicationCard from "@components/molecules/publication-card/PublicationCard.astro";
 import SkillBar from "@components/molecules/skill-bar/SkillBar.astro";
 import TaxonomyDetailHeader from "@components/molecules/taxonomy-detail-header/TaxonomyDetailHeader.astro";
 import EditorThemeToggle from "@components/organisms/editor-theme-toggle/EditorThemeToggle.astro";
@@ -90,26 +89,6 @@ describe("TaxonomyDetailHeader", () => {
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     expect(document.querySelector("h1")?.textContent).toBe("# Terror");
     expect(document.querySelector('[data-pagefind-meta="title"]')?.textContent?.trim()).toBe("Libros de terror");
-  });
-});
-
-describe("PublicationCard", () => {
-  it("links the title to the book and shows kind and date", async () => {
-    const document = await render(PublicationCard, {
-      lang: "es",
-      publication: {
-        type: "book",
-        title: "1984",
-        slug: "1984-de-george-orwell",
-        excerpt: "Distopía",
-        date: new Date("2024-01-15"),
-        language: "es",
-        cover: undefined,
-      },
-    });
-    const link = document.querySelector("a[href]");
-    expect(link?.getAttribute("href")).toContain("1984-de-george-orwell");
-    expect(document.body.textContent).toContain("1984");
   });
 });
 

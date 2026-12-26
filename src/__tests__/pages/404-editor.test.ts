@@ -44,7 +44,8 @@ describe("404 editor shell contract", () => {
     expect(template).not.toContain("cancelRedirect");
     expect(template).not.toContain("setInterval");
     expect(template).not.toContain("window.location.href");
-    expect(template).toContain('prefix=":e"');
+    expect(template).toContain("not-found__command");
+    expect(template).toContain(":e");
     // The baked path is the 404 document itself; the real missing
     // route is what the E484 diagnostic must show.
     expect(template).toContain("window.location.pathname");
@@ -62,7 +63,7 @@ describe("404 editor shell contract", () => {
   it("composes the buffer from the atoms inside the frame molecule", () => {
     const source = fs.readFileSync(TEMPLATE_PATH, "utf8");
 
-    for (const atom of ["heading/Heading", "link/Link", "badge/Badge"]) {
+    for (const atom of ["heading/Heading", "button/Button", "badge/Badge"]) {
       expect(source).toContain(`@components/atoms/${atom}.astro`);
     }
     expect(source).toContain("@components/molecules/buffer-frame/BufferFrame.astro");

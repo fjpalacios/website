@@ -55,6 +55,8 @@ test("Publications and Tutorials breadcrumbs match Courses and Categories link s
         document.getAnimations().every((animation) => animation.playState !== "running"),
       );
       const courseHover = await getStyles(courseLink);
+      expect(courseHover.backgroundColor, `breadcrumb hover ${theme}`).toBe("rgba(0, 0, 0, 0)");
+      expect(courseHover.textDecorationLine, `breadcrumb hover ${theme}`).toContain("underline");
       await page.goto("/es/categorias/");
       const categoryLink = page.locator(".breadcrumbs a").first();
       expect(await getStyles(categoryLink)).toEqual(reference);
@@ -93,7 +95,7 @@ test("Publications and Tutorials breadcrumbs match Courses and Categories link s
         expect(focusStyle, `${target.route} focus outline at ${width}px ${theme}`).toEqual({
           outlineStyle: "solid",
           outlineWidth: "2px",
-          outlineOffset: "3px",
+          outlineOffset: "2px",
         });
         if (captures && visualRoutes.has(target.route)) {
           await page.screenshot({ path: `${captures}/${captureName}-${width}-${theme}-focus.png` });

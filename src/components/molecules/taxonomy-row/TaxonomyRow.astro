@@ -5,14 +5,13 @@ interface Props {
   name: string;
   href: string;
   countLabel: string;
-  variant?: "directory" | "category";
 }
 
-const { name, href, countLabel, variant = "directory" } = Astro.props;
+const { name, href, countLabel } = Astro.props;
 ---
 
-<div class:list={["taxonomy-row", variant === "category" && "taxonomy-row--category"]}>
-  <a href={href} class:list={["taxonomy-row__name", variant === "category" && "taxonomy-row__name--category"]}>
+<div class="taxonomy-row">
+  <a href={href} class="taxonomy-row__name">
     {name}
   </a>
   <span class="taxonomy-row__count">{countLabel}</span>

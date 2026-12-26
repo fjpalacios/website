@@ -4,10 +4,10 @@
  * their existing templates and layouts.
  */
 import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
+import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
 import EditorBook from "@components/organisms/editor-book/EditorBook.astro";
 import EditorBookMasthead from "@components/organisms/editor-book/EditorBookMasthead.astro";
 import EditorBookRating from "@components/organisms/editor-book/EditorBookRating.astro";
-import EditorMetadata from "@components/organisms/editor-metadata/EditorMetadata.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import Prose from "@components/organisms/prose/Prose.astro";
 import Share from "@components/organisms/share/Share.astro";
@@ -93,6 +93,7 @@ const publisherLabel = t(lang, "pages.publisher");
 const categoryLabel = t(lang, "pages.category");
 const genreLabel = t(lang, "pages.genre");
 const pagesLabel = t(lang, "bookDetail.pages");
+const yearLabel = t(lang, "bookDetail.year");
 const detailsLabel = t(lang, "bookDetail.details");
 const synopsisLabel = t(lang, "bookDetail.synopsis");
 const reviewLabel = t(lang, "bookDetail.review");
@@ -105,7 +106,7 @@ const displayDate = book.date.toLocaleDateString(lang === "es" ? "es-ES" : "en-U
   month: "long",
   year: "numeric",
 });
-const publishedLabel = t(lang, "bookDetail.reviewPublishedOn", { date: displayDate });
+const readingLabel = t(lang, "editorPublications.readingLabel");
 const editionLabel = t(lang, "bookDetail.editions");
 const booksIndexUrl = buildLocalizedPath(lang, "books");
 const currentUrl = new URL(Astro.url.pathname, t(lang, "metaData.url")).href;
@@ -186,59 +187,111 @@ const activeFile = book.post_slug + ".md";
       {book.title}
     </span>
 
-    <EditorBookMasthead
-      title={book.title}
-      cover={cover}
-      date={book.date.toISOString().slice(0, 10)}
-      displayDate={publishedLabel}
-      readingTime={readingTime}
-      lang={lang}
-    >
+    <EditorBookMasthead title={book.title} cover={cover}>
       <EditorBookRating slot="rating" score={book.score} lang={lang} />
-      {book.pages && (
-        <span>
-          <strong>{book.pages}</strong> {pagesLabel.toLowerCase()}
-        </span>
-      )}
-      {book.publishedYear && <span>{book.publishedYear}</span>}
-      {(book.isbn || book.asin) && (
-        <span>
-          <strong>{idLabel}:</strong> {book.isbn || book.asin}
-        </span>
-      )}
-      {(publisher || book.book_card) && (
-        <span>
-          {publisher && (
-            <>
-              <strong>{publisherLabel}:</strong>{" "}
-              <a href={buildPublisherUrl(lang, publisher.data.publisher_slug)}>{publisher.data.name}</a>
-            </>
-          )}
-          {publisher && book.book_card && " · "}
-          {book.book_card && (
-            <a href={book.book_card} target="_blank" rel="nofollow noopener noreferrer">
-              {detailsLabel}
-            </a>
-          )}
-        </span>
-      )}
-      {buyLinks.length > 0 && (
-        <span>
-          <strong>{editionLabel}:</strong>{" "}
-          {buyLinks.map((buyLink, index) => (
-            <>
-              {index > 0 && " · "}
-              <a href={buyLink.link} target="_blank" rel="nofollow noopener noreferrer">
-                {buyLink.type === "paper"
-                  ? t(lang, "bookDetail.paperback")
-                  : buyLink.type === "ebook"
-                    ? t(lang, "bookDetail.ebook")
-                    : t(lang, "bookDetail.audiobook")}
+      <Frontmatter ariaLabel={metadataLabel} variant="facts">
+        <div class="frontmatter__row frontmatter__row--facts">
+          <dt class="frontmatter__label">{reviewLabel}</dt>
+          <dd class="frontmatter__value frontmatter__value--facts">
+            <time datetime={book.date.toISOString().slice(0, 10)}>{displayDate}</time>
+          </dd>
+        </div>
+        {readingTime !== undefined && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{readingLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">
+              <span data-reading-time data-pagefind-ignore>
+                {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
+              </span>
+            </dd>
+          </div>
+        )}
+        {(author || book.author) && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{authorLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">
+              {author ? <a href={buildAuthorUrl(lang, author.data.author_slug)}>{author.data.name}</a> : book.author}
+            </dd>
+          </div>
+        )}
+        {book.pages && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{pagesLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">{book.pages}</dd>
+          </div>
+        )}
+        {book.publishedYear && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{yearLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">{book.publishedYear}</dd>
+          </div>
+        )}
+        {(book.isbn || book.asin) && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{idLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">{book.isbn || book.asin}</dd>
+          </div>
+        )}
+        {(publisher || book.book_card) && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{publisherLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">
+              {publisher && <a href={buildPublisherUrl(lang, publisher.data.publisher_slug)}>{publisher.data.name}</a>}
+              {book.book_card && (
+                <a href={book.book_card} target="_blank" rel="nofollow noopener noreferrer">
+                  {detailsLabel}
+                </a>
+              )}
+            </dd>
+          </div>
+        )}
+        {buyLinks.length > 0 && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{editionLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">
+              {buyLinks.map((buyLink) => (
+                <a href={buyLink.link} target="_blank" rel="nofollow noopener noreferrer">
+                  {buyLink.type === "paper"
+                    ? t(lang, "bookDetail.paperback")
+                    : buyLink.type === "ebook"
+                      ? t(lang, "bookDetail.ebook")
+                      : t(lang, "bookDetail.audiobook")}
+                </a>
+              ))}
+            </dd>
+          </div>
+        )}
+        {series && book.series_order && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{seriesLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">
+              <a href={buildSeriesUrl(lang, series.data.series_slug)}>
+                {series.data.name} ({book.series_order})
               </a>
-            </>
-          ))}
-        </span>
-      )}
+            </dd>
+          </div>
+        )}
+        {categories.length > 0 && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{categoryLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">
+              {categories.map((category) => (
+                <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
+              ))}
+            </dd>
+          </div>
+        )}
+        {genres.length > 0 && (
+          <div class="frontmatter__row frontmatter__row--facts">
+            <dt class="frontmatter__label">{genreLabel}</dt>
+            <dd class="frontmatter__value frontmatter__value--facts">
+              {genres.map((genre) => (
+                <a href={buildGenreUrl(lang, genre.data.genre_slug)}>{genre.data.name}</a>
+              ))}
+            </dd>
+          </div>
+        )}
+      </Frontmatter>
     </EditorBookMasthead>
 
     <div class="editor-book__content">
@@ -270,69 +323,6 @@ const activeFile = book.post_slug + ".md";
         </Prose>
       </section>
     </div>
-
-    <EditorMetadata title={metadataLabel} variant="book" pagefindIgnore>
-      {(author || book.author) && (
-        <div class="editor-metadata__row">
-          <dt>{authorLabel}</dt>
-          <dd>
-            {author ? <a href={buildAuthorUrl(lang, author.data.author_slug)}>{author.data.name}</a> : book.author}
-          </dd>
-        </div>
-      )}
-      {publisher && (
-        <div class="editor-metadata__row">
-          <dt>{publisherLabel}</dt>
-          <dd>
-            <a href={buildPublisherUrl(lang, publisher.data.publisher_slug)}>{publisher.data.name}</a>
-          </dd>
-        </div>
-      )}
-      {series && book.series_order && (
-        <div class="editor-metadata__row">
-          <dt>{seriesLabel}</dt>
-          <dd>
-            <a href={buildSeriesUrl(lang, series.data.series_slug)}>
-              {series.data.name} ({book.series_order})
-            </a>
-          </dd>
-        </div>
-      )}
-      {categories.length > 0 && (
-        <div class="editor-metadata__row">
-          <dt>{categoryLabel}</dt>
-          <dd>
-            {categories.map((category, index) => (
-              <>
-                {index > 0 && (
-                  <span data-metadata-separator aria-hidden="true">
-                    /
-                  </span>
-                )}
-                <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
-              </>
-            ))}
-          </dd>
-        </div>
-      )}
-      {genres.length > 0 && (
-        <div class="editor-metadata__row">
-          <dt>{genreLabel}</dt>
-          <dd>
-            {genres.map((genre, index) => (
-              <>
-                {index > 0 && (
-                  <span data-metadata-separator aria-hidden="true">
-                    /
-                  </span>
-                )}
-                <a href={buildGenreUrl(lang, genre.data.genre_slug)}>{genre.data.name}</a>
-              </>
-            ))}
-          </dd>
-        </div>
-      )}
-    </EditorMetadata>
 
     <Share title={book.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
   </EditorBook>

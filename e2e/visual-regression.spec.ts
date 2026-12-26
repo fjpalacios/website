@@ -152,12 +152,10 @@ test.describe("visual: shell chrome", () => {
       await openPage(page, "/es", viewport, theme);
       await page.locator("#search-toggle").click();
       await expect(page.locator(".pagefind-ui__search-input")).toBeVisible();
-      // The modal overlays the homepage, whose latest-publications
-      // section changes with every new post.
-      await expect(page.locator(".search-modal")).toHaveScreenshot(`${name}.png`, {
-        ...element,
-        mask: [page.locator(".buffer-doc__section").first()],
-      });
+      // The dialog element alone: masking the homepage section behind
+      // the overlay painted the mask over the modal itself, so the
+      // snapshot verified nothing about the dialog.
+      await expect(page.locator(".search-modal__content")).toHaveScreenshot(`${name}.png`, element);
     });
   }
 

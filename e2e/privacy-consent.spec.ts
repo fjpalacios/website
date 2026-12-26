@@ -508,12 +508,14 @@ test.describe("privacy consent choices", () => {
         accent: resolveColor(root.getPropertyValue("--editor-accent").trim()),
         rule: resolveColor(root.getPropertyValue("--editor-rule").trim()),
         tint: resolveColor(root.getPropertyValue("--editor-tint").trim()),
+        surface: resolveColor(root.getPropertyValue("--editor-surface").trim()),
+        foreground: resolveColor(root.getPropertyValue("--editor-foreground").trim()),
       };
     });
     expect(disclosureStyle.fontFamily).toContain("Noto Sans Mono");
-    expect(disclosureStyle.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(disclosureStyle.backgroundColor).toBe(disclosureStyle.surface);
     expect(disclosureStyle.borderColor).toBe(disclosureStyle.rule);
-    expect(await privacyChoices.evaluate((button) => getComputedStyle(button).color)).toBe(disclosureStyle.accent);
+    expect(await privacyChoices.evaluate((button) => getComputedStyle(button).color)).toBe(disclosureStyle.foreground);
     await privacyChoices.hover();
     await expect
       .poll(() => privacyChoices.evaluate((button) => getComputedStyle(button).backgroundColor))

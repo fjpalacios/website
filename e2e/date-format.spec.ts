@@ -19,7 +19,7 @@ for (const { lang, home, privacy, posts, locale } of locales) {
       if (message.type() === "error") browserErrors.push(message.text());
     });
     await page.goto(home);
-    const homeDates = page.locator(".buffer-doc__entry-meta time");
+    const homeDates = page.locator(".entry-row__dates time");
     await expect(homeDates.first()).toBeVisible();
     for (const time of await homeDates.all()) {
       const datetime = await time.getAttribute("datetime");
@@ -35,7 +35,7 @@ for (const { lang, home, privacy, posts, locale } of locales) {
     }
 
     await page.goto(privacy);
-    const privacyDate = page.locator(".editor-publication-article__date-row time");
+    const privacyDate = page.locator(".editor-publication-article__frontmatter time");
     await expect(privacyDate).toBeVisible();
     const datetime = await privacyDate.getAttribute("datetime");
     expect(datetime).toBe("2026-03-02");
@@ -59,18 +59,18 @@ for (const { lang, home, privacy, posts, locale } of locales) {
     );
 
     await page.goto(posts);
-    const postDates = page.locator(".publication-card__date");
+    const postDates = page.locator(".publication-row__date");
     await expect(postDates.first()).toBeVisible();
     for (const time of await postDates.all()) {
       const iso = await time.getAttribute("datetime");
-      expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       await expect(time).toHaveText(
         new Intl.DateTimeFormat(locale, {
           timeZone: "UTC",
           day: "numeric",
           month: "short",
           year: "numeric",
-        }).format(new Date(iso!)),
+        }).format(new Date(`${iso}T00:00:00Z`)),
       );
     }
 

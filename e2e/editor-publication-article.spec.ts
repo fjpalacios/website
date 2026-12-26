@@ -37,7 +37,7 @@ async function recordTextContrast(failures: string[], locator: Locator, label: s
   if (ratio < 4.5) failures.push(`${label}: ${foreground} on ${background} has ${ratio.toFixed(2)}:1 contrast`);
 }
 
-test("article excerpt is shown between its title and date without entering Pagefind body", async ({ page }) => {
+test("article summary is a frontmatter row without entering Pagefind body", async ({ page }) => {
   for (const [route, width] of [
     ["/es/publicaciones/historia-de-la-informatica-1/", 320],
     ["/en/posts/history-of-computing-1/", 1440],
@@ -53,18 +53,20 @@ test("article excerpt is shown between its title and date without entering Pagef
     }
     const article = page.locator("[data-editor-publication-article]");
     const masthead = article.locator(".editor-publication-article__masthead");
-    const excerpt = masthead.locator(".editor-publication-article__excerpt");
+    const excerpt = masthead.locator(".frontmatter__row--wide dd");
     const title = masthead.locator("h1");
     const description = await page.locator('meta[name="description"]').getAttribute("content");
     await expect(excerpt).toHaveText(description!);
     const order = await masthead.evaluate((element) => {
-      const positions = ["h1", ".editor-publication-article__excerpt", ".editor-publication-article__date-row"].map(
+      const positions = ["h1", ".editor-publication-article__frontmatter"].map(
         (selector) => element.querySelector(selector)!.getBoundingClientRect().top,
       );
       return positions;
     });
     expect(order[0]).toBeLessThan(order[1]);
-    expect(order[1]).toBeLessThan(order[2]);
+    await expect(masthead.locator(".frontmatter__row--wide dt")).toHaveText(
+      route.startsWith("/es/") ? "Resumen" : "Summary",
+    );
     await expect(excerpt).toHaveAttribute("data-pagefind-ignore", "");
     await expect(page.locator("[data-pagefind-body]")).toHaveCount(1);
     await expect(article.locator(".prose--article")).toBeVisible();
@@ -81,15 +83,13 @@ test("article excerpt is shown between its title and date without entering Pagef
         lineHeight: style.lineHeight,
         marginBlockEnd: style.marginBlockEnd,
         width: element.getBoundingClientRect().width,
-        dateWidth: element
-          .parentElement!.querySelector(".editor-publication-article__date-row")!
-          .getBoundingClientRect().width,
+        dateWidth: element.closest(".editor-publication-article__frontmatter")!.getBoundingClientRect().width,
         maxInlineSize: style.maxInlineSize,
         text: element.textContent?.trim(),
       };
     });
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-    const tutorialStyles = await page.locator(".editor-tutorial-reading__intro").evaluate((element) => {
+    const tutorialStyles = await page.locator(".frontmatter__row--wide dd").evaluate((element) => {
       const style = getComputedStyle(element);
       return {
         color: style.color,
@@ -105,7 +105,7 @@ test("article excerpt is shown between its title and date without entering Pagef
       marginBlockEnd: styles.marginBlockEnd,
     }).toEqual(tutorialStyles);
     expect(styles.text).toBe(description);
-    expect(styles.width).toBeCloseTo(styles.dateWidth, 0);
+    expect(styles.width).toBeLessThanOrEqual(styles.dateWidth);
     expect(styles.width).toBeLessThanOrEqual(width);
   }
 });
@@ -160,48 +160,52 @@ test("article prose measure is 84ch at every breakpoint", async ({ page }) => {
   }
 });
 
-test("article date row matches the Tutoriales metadata treatment", async ({ page }) => {
+test("article frontmatter matches the Tutoriales metadata treatment", async ({ page }) => {
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-    const tutorialRow = page.locator(".editor-tutorial-reading__metadata");
-    const tutorialTime = tutorialRow.locator("time");
-    await expect(tutorialTime).toHaveAttribute("datetime", /^2026-11-18T/);
-    const reference = await tutorialRow.evaluate((element) => {
+    const tutorialBox = page.locator(".editor-tutorial-reading__frontmatter .frontmatter");
+    await expect(tutorialBox.locator("time")).toHaveAttribute("datetime", /^2026-11-18T/);
+    const reference = await tutorialBox.evaluate((element) => {
       const style = getComputedStyle(element);
+      const label = element.querySelector("dt")!.getBoundingClientRect();
+      const value = element.querySelector("dd")!.getBoundingClientRect();
       return {
-        display: style.display,
         paddingBlock: style.paddingBlock,
+        paddingInline: style.paddingInline,
         borderBlockStart: style.borderBlockStartWidth,
-        borderBlockEnd: style.borderBlockEndWidth,
-        color: style.color,
-        timeFontSize: getComputedStyle(element.querySelector("time")!).fontSize,
-        rowWidth: element.getBoundingClientRect().width,
+        borderInlineEnd: style.borderInlineEndWidth,
+        background: style.backgroundColor,
+        labelWidth: label.width,
+        valueOffset: value.left - element.getBoundingClientRect().left,
+        boxWidth: element.getBoundingClientRect().width,
         proseWidth: document.querySelector(".prose--tutorial")!.getBoundingClientRect().width,
       };
     });
-    expect(reference.rowWidth).toBeCloseTo(reference.proseWidth, 0);
+    expect(reference.boxWidth).toBeCloseTo(reference.proseWidth, 0);
     await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
-    const articleRow = page.locator(".editor-publication-article__date-row");
-    const articleTime = articleRow.locator("time");
-    await expect(articleTime).toHaveAttribute("datetime", /^2017-10-18T/);
-    await expect(articleTime).toHaveText("18 oct 2017");
-    const articleMetrics = await articleRow.evaluate((element) => {
+    const articleBox = page.locator(".editor-publication-article__frontmatter .frontmatter");
+    await expect(articleBox.locator("time")).toHaveAttribute("datetime", /^2017-10-18T/);
+    await expect(articleBox.locator("time")).toHaveText("18 oct 2017");
+    const articleMetrics = await articleBox.evaluate((element) => {
       const style = getComputedStyle(element);
+      const label = element.querySelector("dt")!.getBoundingClientRect();
+      const value = element.querySelector("dd")!.getBoundingClientRect();
       return {
-        display: style.display,
         paddingBlock: style.paddingBlock,
+        paddingInline: style.paddingInline,
         borderBlockStart: style.borderBlockStartWidth,
-        borderBlockEnd: style.borderBlockEndWidth,
-        color: style.color,
-        timeFontSize: getComputedStyle(element.querySelector("time")!).fontSize,
-        rowWidth: element.getBoundingClientRect().width,
+        borderInlineEnd: style.borderInlineEndWidth,
+        background: style.backgroundColor,
+        labelWidth: label.width,
+        valueOffset: value.left - element.getBoundingClientRect().left,
+        boxWidth: element.getBoundingClientRect().width,
         proseWidth: document.querySelector(".prose--article")!.getBoundingClientRect().width,
       };
     });
-    expect(articleMetrics.rowWidth).toBeCloseTo(articleMetrics.proseWidth, 0);
-    const { rowWidth: _tutorialRowWidth, proseWidth: _tutorialProseWidth, ...tutorialStyle } = reference;
-    const { rowWidth: _articleRowWidth, proseWidth: _articleProseWidth, ...articleStyle } = articleMetrics;
+    expect(articleMetrics.boxWidth).toBeCloseTo(articleMetrics.proseWidth, 0);
+    const { boxWidth: _tutorialBoxWidth, proseWidth: _tutorialProseWidth, ...tutorialStyle } = reference;
+    const { boxWidth: _articleBoxWidth, proseWidth: _articleProseWidth, ...articleStyle } = articleMetrics;
     expect(articleStyle).toEqual(tutorialStyle);
   }
 });
@@ -269,176 +273,74 @@ test("article prose typography and heading markers match Tutoriales", async ({ p
   expect(errors).toEqual([]);
 });
 
-test("article category metadata matches the Tutorials metadata row at mobile and desktop sizes", async ({ page }) => {
+test("article category frontmatter matches the Tutorials frontmatter row at mobile and desktop sizes", async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const metadataTitle = "Metadatos";
-  const categoryLabel = "Categoría";
-  const tutorialRoute = "/es/tutoriales/el-event-loop-el-modelo-mental/";
-  const articleRoute = "/es/publicaciones/historia-de-la-informatica-1/";
-  const screenshot = async (name: string): Promise<void> => {
-    if (captures) await page.screenshot({ path: `${captures}/${name}.png` });
-  };
-  const setTheme = async (theme: "dark" | "light"): Promise<void> => {
-    if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
-      await page.locator("#theme-toggle").click();
-      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      await page.waitForFunction(() =>
-        document.getAnimations().every((animation) => animation.playState !== "running"),
-      );
-    }
-  };
-  const readMetadata = async (
-    heading: Locator,
-  ): Promise<{
-    sectionWidth: number;
-    sectionRule: string;
-    sectionPadding: string;
-    heading: { fontSize: string; fontWeight: string; lineHeight: string; marker: string };
-    listWidth: number;
-    listBorders: { top: string; bottom: string; inlineStart: string; inlineEnd: string };
-    row: {
-      width: number;
-      display: string;
-      columns: string;
-      columnGap: string;
-      paddingBlockStart: string;
-      paddingBlockEnd: string;
-      borderBlockStartWidth: string;
-      overflowWrap: string;
-      wordBreak: string;
-      labelWidth: number;
-      labelFontSize: string;
-      labelColor: string;
-      valueWidth: number;
-      valueOffset: number;
-      linkFontSize: string;
-      linkColor: string;
-    };
-  }> =>
-    heading.evaluate((element) => {
-      const section = element.closest("section")!;
-      const list = section.querySelector("dl")!;
-      const label = [...list.querySelectorAll("dt")].find((item) => item.textContent?.trim() === "Categoría")!;
+  const readFrontmatter = async (boxSelector: string) =>
+    page.locator(boxSelector).evaluate((box) => {
+      const label = [...box.querySelectorAll("dt")].find((item) => item.textContent?.trim() === "Categoría")!;
       const row = label.parentElement!;
       const value = row.querySelector("dd")!;
-      const box = (target: Element) => target.getBoundingClientRect();
-      const sectionStyle = getComputedStyle(section);
-      const listStyle = getComputedStyle(list);
+      const boxStyle = getComputedStyle(box);
       const rowStyle = getComputedStyle(row);
-      const labelBox = box(label);
-      const valueBox = box(value);
       return {
-        sectionWidth: box(section).width,
-        sectionRule: sectionStyle.borderBlockStartWidth,
-        sectionPadding: sectionStyle.paddingBlockStart,
-        heading: {
-          fontSize: getComputedStyle(element).fontSize,
-          fontWeight: getComputedStyle(element).fontWeight,
-          lineHeight: getComputedStyle(element).lineHeight,
-          marker: getComputedStyle(element, "::before").content,
-        },
-        listWidth: box(list).width,
-        listBorders: {
-          top: listStyle.borderBlockStartWidth,
-          bottom: listStyle.borderBlockEndWidth,
-          inlineStart: listStyle.borderInlineStartWidth,
-          inlineEnd: listStyle.borderInlineEndWidth,
-        },
-        row: {
-          width: box(row).width,
-          display: rowStyle.display,
-          columns: rowStyle.gridTemplateColumns,
-          columnGap: rowStyle.columnGap,
-          paddingBlockStart: rowStyle.paddingBlockStart,
-          paddingBlockEnd: rowStyle.paddingBlockEnd,
-          borderBlockStartWidth: rowStyle.borderBlockStartWidth,
-          overflowWrap: rowStyle.overflowWrap,
-          wordBreak: rowStyle.wordBreak,
-          labelWidth: labelBox.width,
-          labelFontSize: getComputedStyle(label).fontSize,
-          labelColor: getComputedStyle(label).color,
-          valueWidth: valueBox.width,
-          valueOffset: valueBox.x - box(row).x,
-          linkFontSize: getComputedStyle(value.querySelector("a")!).fontSize,
-          linkColor: getComputedStyle(value.querySelector("a")!).color,
-        },
+        boxWidth: box.getBoundingClientRect().width,
+        boxBorders: [
+          boxStyle.borderBlockStartWidth,
+          boxStyle.borderInlineEndWidth,
+          boxStyle.borderBlockEndWidth,
+          boxStyle.borderInlineStartWidth,
+        ],
+        boxPadding: [boxStyle.paddingBlock, boxStyle.paddingInline],
+        background: boxStyle.backgroundColor,
+        rowDisplay: rowStyle.display,
+        rowColumns: rowStyle.gridTemplateColumns,
+        rowGap: rowStyle.columnGap,
+        labelWidth: label.getBoundingClientRect().width,
+        labelFontSize: getComputedStyle(label).fontSize,
+        labelColor: getComputedStyle(label).color,
+        valueOffset: value.getBoundingClientRect().x - box.getBoundingClientRect().x,
+        linkFontSize: getComputedStyle(value.querySelector("a")!).fontSize,
+        linkColor: getComputedStyle(value.querySelector("a")!).color,
       };
     });
 
-  await page.setViewportSize({ width: 320, height: 900 });
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
     for (const theme of ["dark", "light"] as const) {
-      await page.goto(tutorialRoute);
-      await page.waitForFunction(() =>
-        document.getAnimations().every((animation) => animation.playState !== "running"),
-      );
-      await setTheme(theme);
-      const tutorialHeading = page.locator("h2").filter({ hasText: metadataTitle });
-      const tutorialSection = tutorialHeading.locator("xpath=ancestor::section[1]");
-      const tutorialRow = tutorialSection.locator("dl dt").filter({ hasText: categoryLabel }).locator("xpath=..");
-      await expect(tutorialRow.locator("dd a").first()).toHaveAttribute("href", /^\/es\/categorias\//);
-      await tutorialSection.scrollIntoViewIfNeeded();
-      const tutorialMetrics = await readMetadata(tutorialHeading);
-      await screenshot(`tutorial-category-reference-${width}-${theme}`);
+      await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
+      if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+        await page.locator("#theme-toggle").click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      }
+      await expect(page.locator(".editor-metadata")).toHaveCount(0);
+      const tutorialCategory = page
+        .locator(".editor-tutorial-reading__frontmatter dt")
+        .filter({ hasText: "Categoría" })
+        .locator("xpath=..");
+      await expect(tutorialCategory.locator("dd a").first()).toHaveAttribute("href", /^\/es\/categorias\//);
+      const tutorialMetrics = await readFrontmatter(".editor-tutorial-reading__frontmatter .frontmatter");
 
-      await page.goto(articleRoute);
-      await page.waitForFunction(() =>
-        document.getAnimations().every((animation) => animation.playState !== "running"),
-      );
-      await setTheme(theme);
-      const article = page.locator("[data-editor-publication-article]");
-      const articleSection = article
-        .locator("h2")
-        .filter({ hasText: metadataTitle })
-        .locator("xpath=ancestor::section[1]");
-      await expect(articleSection).toHaveCount(1);
-      await articleSection.scrollIntoViewIfNeeded();
-      await screenshot(`article-category-after-${width}-${theme}`);
-      const articleHeading = articleSection.locator("h2");
-      await expect(articleHeading).toHaveText(metadataTitle);
-      const articleRow = articleSection.locator("dl dt").filter({ hasText: categoryLabel }).locator("xpath=..");
-      await expect(articleRow.locator("dd a")).toHaveAttribute("href", "/es/categorias/historia");
-      await expect(articleSection).not.toHaveAttribute("data-pagefind-ignore");
-      const articleMetrics = await readMetadata(articleHeading);
-      const { borderBlockStartWidth: tutorialRowDivider, ...tutorialRowStyle } = tutorialMetrics.row;
-      const { borderBlockStartWidth: articleRowDivider, ...articleRowStyle } = articleMetrics.row;
-      const {
-        row: _tutorialRow,
-        sectionWidth: _tutorialSection,
-        listWidth: _tutorialList,
-        ...tutorialStyle
-      } = tutorialMetrics;
-      const {
-        row: _articleRow,
-        sectionWidth: _articleSection,
-        listWidth: _articleList,
-        ...articleStyle
-      } = articleMetrics;
+      await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
+      if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+        await page.locator("#theme-toggle").click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      }
+      await expect(page.locator(".editor-metadata")).toHaveCount(0);
+      const articleCategory = page
+        .locator(".editor-publication-article__frontmatter dt")
+        .filter({ hasText: "Categoría" })
+        .locator("xpath=..");
+      await expect(articleCategory.locator("dd a")).toHaveAttribute("href", "/es/categorias/historia");
+      const articleMetrics = await readFrontmatter(".editor-publication-article__frontmatter .frontmatter");
+
+      const { boxWidth: _tutorialWidth, rowColumns: tutorialColumns, ...tutorialStyle } = tutorialMetrics;
+      const { boxWidth: _articleWidth, rowColumns: articleColumns, ...articleStyle } = articleMetrics;
       expect(articleStyle).toEqual(tutorialStyle);
-      // Row geometry that follows the page measure differs by design; the
-      // label column and value offset above must not.
-      const {
-        width: _tutorialRowWidth,
-        valueWidth: _tutorialValue,
-        columns: tutorialColumns,
-        ...tutorialRowContract
-      } = tutorialRowStyle;
-      const {
-        width: _articleRowWidth,
-        valueWidth: _articleValue,
-        columns: articleColumns,
-        ...articleRowContract
-      } = articleRowStyle;
-      expect(articleRowContract).toEqual(tutorialRowContract);
       expect(articleColumns.split(" ")[0]).toBe(tutorialColumns.split(" ")[0]);
-      expect(tutorialMetrics.listWidth).toBe(tutorialMetrics.sectionWidth);
-      expect(articleMetrics.listWidth).toBe(articleMetrics.sectionWidth);
-      expect(tutorialMetrics.listBorders.top).toBe("1px");
-      expect(tutorialRowDivider).toBe("1px");
-      expect(articleRowDivider).toBe("0px");
+      expect(articleMetrics.boxWidth).toBeCloseTo(tutorialMetrics.boxWidth, 0);
     }
   }
   expect(errors).toEqual([]);
@@ -462,10 +364,11 @@ for (const [route, title, translatedRoute] of [
     await expect(page.locator(".editor-shell__buffer")).toBeVisible();
     const article = page.locator("[data-editor-publication-article]");
     await expect(article).toBeVisible();
-    const categorySection = article.locator(".editor-metadata");
+    const categorySection = article.locator(".editor-publication-article__frontmatter .frontmatter");
     const isEnglish = route.startsWith("/en/");
-    await expect(categorySection.locator("h2")).toHaveText(isEnglish ? "Metadata" : "Metadatos");
-    await expect(categorySection.locator("dl dt")).toHaveText(isEnglish ? "Category" : "Categoría");
+    await expect(categorySection).toHaveAttribute("aria-label", isEnglish ? "Metadata" : "Metadatos");
+    await expect(article.locator(".editor-metadata")).toHaveCount(0);
+    await expect(categorySection.locator("dl dt").last()).toHaveText(isEnglish ? "Category" : "Categoría");
     const categoryValues = categorySection.locator("dl dd a[href]");
     expect(await categoryValues.count()).toBeGreaterThan(0);
     await expect(categoryValues.first()).toHaveAttribute(
@@ -485,7 +388,7 @@ for (const [route, title, translatedRoute] of [
       "datetime",
       /^2017-10-18T/,
     );
-    await expect(article.locator(".editor-publication-article__date-row")).toContainText(
+    await expect(article.locator(".editor-publication-article__frontmatter")).toContainText(
       isEnglish ? "Oct 18, 2017" : "18 oct 2017",
     );
     await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", /^https:\/\//);
@@ -493,7 +396,7 @@ for (const [route, title, translatedRoute] of [
     await expect(article.locator("[data-pagefind-meta='title']")).toHaveText(title);
     await expect(page.locator("[data-pagefind-body]")).toHaveCount(1);
     await expect(article.locator(".breadcrumbs")).toHaveAttribute("data-pagefind-ignore", "");
-    await expect(article.locator(".editor-metadata")).not.toHaveAttribute("data-pagefind-ignore");
+    await expect(categorySection).not.toHaveAttribute("data-pagefind-ignore");
     await expect(article.locator(".share")).toHaveAttribute("data-pagefind-ignore", "");
     const languageSwitch = page.locator(".editor-shell__language a");
     await expect(languageSwitch).toHaveAttribute("href", translatedRoute);
@@ -560,14 +463,11 @@ for (const [route, title, translatedRoute] of [
     };
     await assertCategoryLinksUseAccent(expectedAccent);
     const footerTreatment = await article.evaluate((element) => {
-      const categoryHeading = element.querySelector<HTMLElement>(".editor-metadata h2")!;
       const share = element.querySelector<HTMLElement>(".share")!;
       const shareHeading = share.querySelector<HTMLElement>("h2")!;
       const shareTitle = shareHeading;
       const shareTitleStyle = getComputedStyle(shareTitle);
       return {
-        categoryMarker: getComputedStyle(categoryHeading, "::before").content,
-        categoryRule: getComputedStyle(categoryHeading.parentElement!).borderBlockStartWidth,
         shareMarker: shareHeading.querySelector(".heading__marker")?.textContent?.trim(),
         shareHeadingDisplay: getComputedStyle(shareHeading).display,
         shareRule: getComputedStyle(share).borderBlockStartWidth,
@@ -577,8 +477,6 @@ for (const [route, title, translatedRoute] of [
       };
     });
     expect(footerTreatment).toEqual({
-      categoryMarker: '"## " / ""',
-      categoryRule: "1px",
       shareMarker: "##",
       shareHeadingDisplay: "block",
       shareRule: "1px",
@@ -653,7 +551,9 @@ test("article prose and closure links retain AAA contrast throughout theme trans
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(route);
-      const links = page.locator(".editor-metadata a[href], .editor-publication-article .share a[href]");
+      const links = page.locator(
+        ".editor-publication-article__frontmatter a[href], .editor-publication-article .share a[href]",
+      );
       const proseLinks = page.locator(".prose--article a[href]");
       await expect(links.first()).toBeVisible();
       await expect(proseLinks.first()).toBeVisible();
@@ -745,7 +645,7 @@ test("article prose and closure links retain AAA contrast throughout theme trans
         await checkProsePalette(`${from} settled`);
         await page.locator("#theme-toggle").click();
         await expect(page.locator("html")).toHaveAttribute("data-theme", to);
-        const target = page.locator(".editor-metadata");
+        const target = page.locator(".share");
         await target.scrollIntoViewIfNeeded();
         for (const frame of ["start", "middle", "end"] as const) {
           if (frame === "middle") await page.waitForTimeout(150);

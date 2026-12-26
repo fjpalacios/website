@@ -4,20 +4,20 @@
  *
  * Same heading language as the CV's Markdown titles: the `##` marker is part of
  * the text, the size and the colour come from the shell's buffer typography, so
- * the index and the CV cannot drift apart.
+ * the index and the CV cannot drift apart. Every buffer section title is the
+ * same size; entry sections carry their own through the entry list.
  */
 import Heading from "@components/atoms/heading/Heading.astro";
 
 interface Props {
   title: string;
-  compact?: boolean;
 }
 
-const { title, compact = false } = Astro.props;
+const { title } = Astro.props;
 ---
 
-<section class:list={["buffer-doc__section", compact && "buffer-doc__section--compact"]}>
-  <Heading level={2} size={compact ? "section-compact" : "section"}>
+<section class="buffer-doc__section">
+  <Heading level={2} className="buffer-doc__section-title">
     {title}
   </Heading>
   <div class="buffer-doc__section-body">

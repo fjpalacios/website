@@ -73,15 +73,16 @@ for (const pageSpec of pages) {
     const introToFeedGap = (firstRuleBounds?.y ?? 0) - ((introBounds?.y ?? 0) + (introBounds?.height ?? 0));
     const firstRuleToHeadingGap =
       (firstHeadingBounds?.y ?? 0) - ((firstRuleBounds?.y ?? 0) + (firstRuleBounds?.height ? 1 : 0));
+    const lastItemBounds = await feedItems.last().boundingBox();
     const lastButtonToInformationGap =
-      (informationRuleBounds?.y ?? 0) - ((lastButtonBounds?.y ?? 0) + (lastButtonBounds?.height ?? 0));
+      (informationRuleBounds?.y ?? 0) - ((lastItemBounds?.y ?? 0) + (lastItemBounds?.height ?? 0));
     console.info(
       `${pageSpec.lang} spacing: intro ${introToFeedGap}px, rule-to-heading ${firstRuleToHeadingGap}px, explanation ${lastButtonToInformationGap}px`,
     );
-    expect(Math.abs(introToFeedGap - 20)).toBeLessThanOrEqual(1);
-    expect(Math.abs(firstRuleToHeadingGap - 36)).toBeLessThanOrEqual(1);
+    expect(Math.abs(introToFeedGap - 40)).toBeLessThanOrEqual(1);
+    expect(Math.abs(firstRuleToHeadingGap - 12)).toBeLessThanOrEqual(2);
     expect(Math.abs(lastButtonToInformationGap - 40)).toBeLessThanOrEqual(2);
-    await expect(feedItems.first()).toHaveCSS("padding-block-start", "36px");
+    await expect(feedItems.first()).toHaveCSS("padding-block-start", "12px");
     for (const [index, feedItem] of (await feedItems.all()).entries()) {
       await expect.soft(feedItem.locator(".feeds-page__item-header svg")).toHaveCount(0);
       if (index > 0) await expect.soft(feedItem).toHaveCSS("padding-block-start", "12px");
@@ -90,6 +91,25 @@ for (const pageSpec of pages) {
     }
     await expect.soft(feedItems.last()).toHaveCSS("border-block-end-width", "0px");
     await expect.soft(page.locator(".feeds-page__information")).toHaveCSS("border-block-start-width", "1px");
+    const alignment = await page.evaluate(() => {
+      const intro = document.querySelector(".feeds-page > .text-area")!.getBoundingClientRect();
+      const items = [...document.querySelectorAll(".feeds-page__item")];
+      return {
+        introX: intro.x,
+        introRight: intro.right,
+        titleXs: items.map((item) => item.querySelector(".feeds-page__item-title")!.getBoundingClientRect().x),
+        buttonRights: items.map((item) => item.querySelector(".feeds-page__item-link")!.getBoundingClientRect().right),
+        urls: items.map((item) => item.querySelector(".feeds-page__item-url")?.textContent?.trim() ?? null),
+        urlSelect: items.map((item) => {
+          const url = item.querySelector(".feeds-page__item-url");
+          return url ? getComputedStyle(url).userSelect : null;
+        }),
+      };
+    });
+    for (const titleX of alignment.titleXs) expect(Math.abs(titleX - alignment.introX)).toBeLessThanOrEqual(1);
+    for (const right of alignment.buttonRights) expect(Math.abs(right - alignment.introRight)).toBeLessThanOrEqual(1);
+    expect(alignment.urls).toEqual(pageSpec.links.map(([href]) => `https://fjp.es${href}`));
+    expect(alignment.urlSelect).toEqual(["all", "all", "all"]);
     await expect(page.locator(".editor-statusline__status-file:visible")).toHaveText(pageSpec.filename);
     const switcher = page.locator(".editor-shell__language a");
     const translatedPath = pageSpec.lang === "es" ? "/en/feeds" : "/es/feeds";
@@ -108,22 +128,24 @@ for (const pageSpec of pages) {
       await page.mouse.move(0, 0);
       await expect(link).toHaveCSS("text-decoration-line", "none");
       await expect(link).toHaveCSS("border-top-width", "1px");
-      await expect(link).toHaveCSS("display", "inline-flex");
+      await expect(link).toHaveCSS("display", "flex");
       const normalBackground = await link.evaluate((element) => getComputedStyle(element).backgroundColor);
-      expect(normalBackground).toBe("rgba(0, 0, 0, 0)");
+      expect(normalBackground).toBe("rgb(17, 21, 28)");
 
       await link.hover();
       await expect(link).toHaveCSS("text-decoration-line", "none");
-      const [hoverBackground, tintBackground] = await link.evaluate((element) => {
+      const tintBackground = await link.evaluate((element) => {
         const tint = getComputedStyle(element).getPropertyValue("--editor-tint").trim();
         const probe = document.createElement("span");
         probe.style.backgroundColor = tint;
         document.body.append(probe);
         const resolvedTint = getComputedStyle(probe).backgroundColor;
         probe.remove();
-        return [getComputedStyle(element).backgroundColor, resolvedTint];
+        return resolvedTint;
       });
-      expect(hoverBackground).toBe(tintBackground);
+      await expect
+        .poll(() => link.evaluate((element) => getComputedStyle(element).backgroundColor))
+        .toBe(tintBackground);
 
       await page.mouse.move(0, 0);
       await expect(link).not.toHaveCSS("background-color", tintBackground);
@@ -144,8 +166,8 @@ for (const pageSpec of pages) {
     );
     await expect(page.locator(".feeds-page__information p")).toHaveText(
       pageSpec.lang === "es"
-        ? "RSS te permite seguir las novedades de un sitio desde un lector de feeds. Para suscribirte, copia el enlace del feed que te interese y añádelo a tu lector."
-        : "RSS lets you follow a site's updates in a feed reader. To subscribe, copy the link to the feed you want and add it to your reader.",
+        ? "RSS te permite seguir las novedades de un sitio desde un lector de feeds. Para suscribirte, copia la dirección del feed que te interese y añádela a tu lector."
+        : "RSS lets you follow a site's updates in a feed reader. To subscribe, copy the address of the feed you want and add it to your reader.",
     );
     await page.setViewportSize({ width: 320, height: 844 });
     const mobileIntro = await intro.boundingBox();
@@ -156,13 +178,14 @@ for (const pageSpec of pages) {
     const mobileIntroToFeedGap = (mobileFirstRule?.y ?? 0) - ((mobileIntro?.y ?? 0) + (mobileIntro?.height ?? 0));
     const mobileRuleToHeadingGap =
       (mobileFirstHeading?.y ?? 0) - ((mobileFirstRule?.y ?? 0) + (mobileFirstRule?.height ? 1 : 0));
+    const mobileLastItem = await feedItems.last().boundingBox();
     const mobileLastButtonToInformationGap =
-      (mobileInformationRule?.y ?? 0) - ((mobileLastButton?.y ?? 0) + (mobileLastButton?.height ?? 0));
+      (mobileInformationRule?.y ?? 0) - ((mobileLastItem?.y ?? 0) + (mobileLastItem?.height ?? 0));
     console.info(
       `${pageSpec.lang} mobile spacing: intro ${mobileIntroToFeedGap}px, rule-to-heading ${mobileRuleToHeadingGap}px, explanation ${mobileLastButtonToInformationGap}px`,
     );
-    expect(Math.abs(mobileIntroToFeedGap - 20)).toBeLessThanOrEqual(1);
-    expect(Math.abs(mobileRuleToHeadingGap - 36)).toBeLessThanOrEqual(1);
+    expect(Math.abs(mobileIntroToFeedGap - 40)).toBeLessThanOrEqual(1);
+    expect(Math.abs(mobileRuleToHeadingGap - 12)).toBeLessThanOrEqual(2);
     expect(Math.abs(mobileLastButtonToInformationGap - 40)).toBeLessThanOrEqual(2);
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

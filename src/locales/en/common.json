@@ -71,7 +71,7 @@
     "course": "Course"
   },
   "about": {
-    "me": "About me",
+    "me": "Who I am",
     "internet": "Internet"
   },
   "pagination": {
@@ -208,7 +208,10 @@
     "seriesContext": "{{series}} · {{order}}",
     "orderContext": "#{{order}}",
     "breadcrumbLabel": "Breadcrumb",
-    "readingTime": "{{minutes}} min read"
+    "readingTime": "{{minutes}} min read",
+    "date": "Date",
+    "readingLabel": "Time",
+    "summary": "Summary"
   },
   "bookStats": {
     "title": "Book Statistics",
@@ -278,7 +281,7 @@
   },
   "feeds": {
     "title": "RSS Feeds",
-    "description": "Subscribe to our RSS feeds to receive the latest updates",
+    "description": "Subscribe to the RSS feeds to receive the latest updates",
     "general": "General Feed",
     "generalDescription": "All content published on the site",
     "books": "Books Feed",
@@ -286,7 +289,7 @@
     "tutorials": "Tutorials Feed",
     "tutorialsDescription": "Tutorials about programming and software development",
     "whatIsRss": "What is RSS?",
-    "whatIsRssDescription": "RSS lets you follow a site's updates in a feed reader. To subscribe, copy the link to the feed you want and add it to your reader.",
+    "whatIsRssDescription": "RSS lets you follow a site's updates in a feed reader. To subscribe, copy the address of the feed you want and add it to your reader.",
     "subscribeButton": "Subscribe"
   },
   "consent": {
@@ -311,7 +314,7 @@
   "privacy": {
     "title": "Privacy policy",
     "description": "Privacy policy for fjp.es: what data is collected and how it is used",
-    "lastUpdated": "Last updated",
+    "lastUpdated": "Updated",
     "intro": "This policy describes what information fjp.es collects and how it is used.",
     "storageTitle": "Local storage",
     "storageText": "Your browser stores your preferences for the visual theme and the editor's keyboard shortcuts. The page language is determined by its URL and is not stored as a preference. The consent choice is stored in first-party browser storage in a versioned record that expires after 180 days. Optional Analytics and Video categories stay off until you allow them. To clear this data, remove fjp.es site data in your browser settings.",
@@ -375,8 +378,8 @@
     "metadata": "Metadata",
     "serie": "Series",
     "editions": "Editions",
-    "reviewPublishedOn": "Review published on {{date}}",
     "pages": "Pages",
+    "year": "Year",
     "buy": "Buy",
     "details": "Book details",
     "synopsis": "Synopsis",

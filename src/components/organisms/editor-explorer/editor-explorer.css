@@ -30,16 +30,12 @@
 
   .editor-explorer__file:hover {
     background: var(--editor-tint);
-    text-decoration: underline;
+    color: var(--editor-accent);
   }
 
   .editor-explorer__file:focus-visible {
     outline: var(--border-width-strong) solid var(--editor-focus);
     outline-offset: calc(var(--focus-offset) * -1);
-  }
-
-  :where(.editor-explorer--cv) .editor-explorer__file:focus-visible {
-    outline-color: currentColor;
   }
 
   .editor-explorer__file svg {

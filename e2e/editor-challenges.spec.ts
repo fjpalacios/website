@@ -72,8 +72,9 @@ test.describe("Challenges editor", () => {
         firstLinkFocused = await firstLink.evaluate((link) => document.activeElement === link);
       }
       expect(firstLinkFocused).toBe(true);
-      await expect(firstLink).toHaveCSS("outline-style", "solid");
-      await expect(firstLink).toHaveCSS("min-height", "44px");
+      await expect(directory.locator(".taxonomy-row").first()).toHaveCSS("outline-style", "solid");
+      const firstCell = await directory.locator(".taxonomy-row").first().boundingBox();
+      expect(firstCell?.height).toBeGreaterThanOrEqual(44);
       const railLink = page.locator('.editor-shell__rail a[href="/es/retos"][aria-current="page"]');
       if (width === 1440) await expect(railLink).toBeVisible();
       else await expect(railLink).toBeAttached();

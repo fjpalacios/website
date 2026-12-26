@@ -28,6 +28,12 @@ describe("editor design tokens", () => {
     }
   });
 
+  it("keeps one focus offset for every component", () => {
+    const runtime = read(RUNTIME_TOKENS);
+    expect(runtime).toContain("--focus-offset: 2px;");
+    expect(runtime).not.toContain("--focus-offset-wide");
+  });
+
   it("pins the print palette in the runtime tokens", () => {
     const runtime = read(RUNTIME_TOKENS);
     for (const declaration of [
@@ -39,6 +45,7 @@ describe("editor design tokens", () => {
       "--print-accent: #8b6914;",
       "--a4-width: 210mm;",
       "--print-frame: 296mm;",
+      "--rail-width: 248px;",
       "--rail-width-compact: 176px;",
     ]) {
       expect(runtime).toContain(declaration);

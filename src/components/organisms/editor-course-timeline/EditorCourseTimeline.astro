@@ -1,6 +1,7 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import CourseLessonRow from "@components/molecules/course-lesson-row/CourseLessonRow.astro";
 import { t } from "@locales";
 import "./editor-course-timeline.css";
 import type { CourseEntry, CourseTutorial } from "@utils/courseLessons";
@@ -17,7 +18,7 @@ interface Props {
 const { course, tutorials, totalLessons, pageTitle, lang } = Astro.props;
 const formatter = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
   day: "numeric",
-  month: "long",
+  month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
@@ -54,27 +55,17 @@ const formatter = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
   {tutorials.length ? (
     <ol class="editor-course-timeline__list" data-pagefind-ignore>
       {tutorials.map((tutorial) => (
-        <li class="editor-course-timeline__entry" data-course-lesson>
-          <div class="editor-course-timeline__content">
-            <div class="editor-course-timeline__lesson-heading">
-              <span class="editor-course-timeline__marker" aria-hidden="true"></span>
-              {tutorial.data.order !== undefined && (
-                <span class="editor-course-timeline__order" data-lesson-order>
-                  {tutorial.data.order}
-                </span>
-              )}
-              <h2 class="editor-course-timeline__lesson-title">
-                <a class="editor-course-timeline__lesson-link" href={buildTutorialUrl(lang, tutorial.data.post_slug)}>
-                  {tutorial.data.title}
-                </a>
-              </h2>
-            </div>
-            <time class="editor-course-timeline__lesson-date" datetime={tutorial.data.date.toISOString().slice(0, 10)}>
-              {formatter.format(tutorial.data.date)}
-            </time>
-            {tutorial.data.excerpt && <p class="editor-course-timeline__lesson-excerpt">{tutorial.data.excerpt}</p>}
-          </div>
-        </li>
+        <CourseLessonRow
+          order={tutorial.data.order}
+          orderLabel={`${t(lang, "courseEditor.lesson")} ${tutorial.data.order ?? ""}`}
+          title={tutorial.data.title}
+          href={buildTutorialUrl(lang, tutorial.data.post_slug)}
+          dateLabel={formatter.format(tutorial.data.date)}
+          dateTime={tutorial.data.date.toISOString().slice(0, 10)}
+          excerpt={tutorial.data.excerpt}
+          heading
+          attributes={{ "data-course-lesson": true }}
+        />
       ))}
     </ol>
   ) : (

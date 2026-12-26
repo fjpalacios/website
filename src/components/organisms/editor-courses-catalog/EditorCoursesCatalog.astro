@@ -1,11 +1,11 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import EditorCourseLesson from "@components/organisms/editor-courses-catalog/EditorCourseLesson.astro";
+import CourseLessonRow from "@components/molecules/course-lesson-row/CourseLessonRow.astro";
 import { t } from "@locales";
 import "./editor-courses-catalog.css";
 import type { CourseLessonGroup } from "@utils/courseLessons";
-import { buildCourseUrl } from "@utils/routes";
+import { buildCourseUrl, buildTutorialUrl } from "@utils/routes";
 
 import type { LanguageKey } from "@/types";
 
@@ -41,11 +41,11 @@ const title = t(lang, "pages.courses");
           data-course-group
           aria-labelledby={`course-${course.data.course_slug}`}
         >
-          <h2 class="editor-courses-catalog__group-title" id={`course-${course.data.course_slug}`}>
+          <Heading level={2} className="editor-courses-catalog__group-title" id={`course-${course.data.course_slug}`}>
             <a class="editor-courses-catalog__group-link" href={buildCourseUrl(lang, course.data.course_slug)}>
               {course.data.name}
             </a>
-          </h2>
+          </Heading>
           <p class="editor-courses-catalog__count">
             {t(
               lang,
@@ -55,7 +55,20 @@ const title = t(lang, "pages.courses");
           {tutorials.length ? (
             <ol class="editor-courses-catalog__recent">
               {tutorials.map((tutorial) => (
-                <EditorCourseLesson tutorial={tutorial} lang={lang} />
+                <CourseLessonRow
+                  order={tutorial.data.order}
+                  orderLabel={`${t(lang, "courseEditor.lesson")} ${tutorial.data.order ?? ""}`}
+                  title={tutorial.data.title}
+                  href={buildTutorialUrl(lang, tutorial.data.post_slug)}
+                  dateLabel={new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  }).format(tutorial.data.date)}
+                  dateTime={tutorial.data.date.toISOString().slice(0, 10)}
+                  attributes={{ "data-course-tutorial": true }}
+                />
               ))}
             </ol>
           ) : (
