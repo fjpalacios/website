@@ -58,19 +58,38 @@ function extractHeadings(body: string): Heading[] {
       line = line.slice(line.indexOf("*/}") + 3);
       inJsxComment = false;
     }
-    // Removing one comment can splice the halves of another opener
-    // together (<!-<!-- -->-), so repeat until the line stops changing.
-    let beforeStripping: string;
-    do {
-      beforeStripping = line;
-      line = line.replace(/<!--[\s\S]*?-->/g, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
-    } while (line !== beforeStripping);
-    if (line.includes("<!--")) {
-      line = line.slice(0, line.indexOf("<!--"));
-      inHtmlComment = true;
+    // Scan past inline comments instead of deleting them: deleting one
+    // can splice the halves of another opener together (<!-<!-- -->-),
+    // and the spliced opener still has to open a comment below.
+    let visible = "";
+    let rest = line;
+    while (rest.length > 0) {
+      const htmlOpen = rest.indexOf("<!--");
+      const jsxOpen = rest.indexOf("{/*");
+      const open = htmlOpen === -1 ? jsxOpen : jsxOpen === -1 ? htmlOpen : Math.min(htmlOpen, jsxOpen);
+      if (open === -1) {
+        visible += rest;
+        break;
+      }
+      visible += rest.slice(0, open);
+      const isHtml = open === htmlOpen;
+      const closeMarker = isHtml ? "-->" : "*/}";
+      const close = rest.indexOf(closeMarker, open + (isHtml ? 4 : 3));
+      if (close === -1) {
+        if (isHtml) inHtmlComment = true;
+        else inJsxComment = true;
+        break;
+      }
+      rest = rest.slice(close + closeMarker.length);
     }
-    if (line.includes("{/*")) {
-      line = line.slice(0, line.indexOf("{/*"));
+    line = visible;
+    const splicedHtml = line.indexOf("<!--");
+    const splicedJsx = line.indexOf("{/*");
+    if (splicedHtml !== -1 && (splicedJsx === -1 || splicedHtml < splicedJsx)) {
+      line = line.slice(0, splicedHtml);
+      inHtmlComment = true;
+    } else if (splicedJsx !== -1) {
+      line = line.slice(0, splicedJsx);
       inJsxComment = true;
     }
 
