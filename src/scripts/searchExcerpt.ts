@@ -12,7 +12,17 @@ const normalize = (value: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-const plainText = (html: string): string => html.replace(/<[^>]*>/g, "");
+// Repeated until stable: one pass can reassemble a tag out of
+// nested brackets, and the fragment match must see plain text only.
+const plainText = (html: string): string => {
+  let text = html;
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, "");
+  } while (text !== previous);
+  return text;
+};
 
 /** Removes the first `count` text characters, keeping markup intact. */
 const dropTextPrefix = (html: string, count: number): string => {
