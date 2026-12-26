@@ -20,10 +20,12 @@ export default defineConfig({
     coverage: {
       provider: "istanbul",
       reporter: ["text", "html", "lcov"],
-      // Full denominator: every src module counts, tested or not, so the
-      // percentage cannot flatter by excluding the hard parts. No hard
-      // gate; the number is a signal, not a target.
-      include: ["src/**/*.{ts,astro}"],
+      // Full denominator for TypeScript modules: every one counts, tested
+      // or not, so the percentage cannot flatter by excluding the hard
+      // parts. Astro components stay out because the Istanbul transform
+      // cannot parse uncovered .astro files; integration and e2e cover
+      // them. No hard gate; the number is a signal, not a target.
+      include: ["src/**/*.ts"],
       exclude: ["**/*.d.ts", "**/__tests__/**", "**/__mocks__/**", "src/content/**"],
     },
   },
