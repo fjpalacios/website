@@ -110,7 +110,7 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
 
       expect(layout.paddingLeft).toBe("0px");
       expect(layout.paddingRight).toBe("0px");
-      expect(layout.marginBottom).toBe("20px");
+      expect(layout.marginBottom).toBe("0px");
       expect(layout.paragraphLeft).toBeCloseTo(layout.titleLeft, 1);
       expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
     };
@@ -168,7 +168,7 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
 
       expect(layout.paddingLeft).toBe("0px");
       expect(layout.paddingRight).toBe("0px");
-      expect(layout.marginBottom).toBe("20px");
+      expect(layout.marginBottom).toBe("0px");
       expect(layout.paragraphLeft).toBeCloseTo(layout.bodyLeft, 1);
       expect(layout.bodyLeft).toBeCloseTo(layout.mastheadLeft, 1);
       expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
