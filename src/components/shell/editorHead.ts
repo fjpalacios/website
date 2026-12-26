@@ -1,6 +1,6 @@
 /**
  * Head payload shared by every page rendered through `EditorLayout.astro`
- * (odd/tasks/site-editor-shell.md, T15).
+ * .
  *
  * One document owner means one description of the head: `/cv` and the site
  * shell describe their page with this shape, so both publish the same title,
@@ -29,7 +29,7 @@ export interface EditorHead {
   image?: string;
   /** Structured data, either as an object or as already-serialized JSON. */
   jsonLd?: Record<string, unknown> | string;
-  /** Pagination relations retained from the legacy SEO component. */
+  /** Pagination relations for prev/next link tags. */
   prev?: string;
   next?: string;
 }
@@ -301,6 +301,41 @@ export function buildSiteHead(lang: LanguageKey): EditorHead {
       "@type": "WebPage",
       name: title,
       description,
+      url: canonical,
+      inLanguage: lang,
+    },
+  };
+}
+
+/**
+ * Taxonomy detail head (genre, publisher, series, challenge): same
+ * title/canonical/alternate shape for every kind, with the WebPage
+ * JSON-LD the templates publish in their schema graph.
+ */
+export function buildTaxonomyHead(
+  lang: LanguageKey,
+  options: {
+    pageTitle: string;
+    description: string;
+    pathname: string;
+    alternateUrl: string;
+    hasTargetContent: boolean;
+  },
+): EditorHead {
+  const siteUrl = t(lang, "metaData.url");
+  const title = `${options.pageTitle} - ${t(lang, "title")}`;
+  const canonical = `${siteUrl}${options.pathname.replace(/\/+$/, "")}/`;
+  return {
+    title,
+    description: options.description,
+    canonical,
+    alternates: options.hasTargetContent ? buildArticleAlternates(lang, canonical, options.alternateUrl) : [],
+    image: socialImage(siteUrl),
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: title,
+      description: options.description,
       url: canonical,
       inLanguage: lang,
     },

@@ -942,7 +942,7 @@
 # ========================================
 
 # Authors not in the specific list (preserves slug so it hits the right Astro page)
-/autor/* /es/autores/:splat 301
+/autor/* /es/autores/:splat/ 301
 # WP admin author URLs (/author/wizard_/page/77/ etc.) — no slug to preserve
 /author/* /es/autores/ 301
 
@@ -1003,13 +1003,11 @@
 /el-paquete-de-galletas /es/ 301
 /el-paquete-de-galletas/ /es/ 301
 /la-literatura-juvenil-no-merece-tanta-critica /es/ 301
-/la-literatura-juvenil-no-merece-tanta-critica/ /es/ 301
 /todo-por-culpa-de-un-mal-dia /es/ 301
 /todo-por-culpa-de-un-mal-dia/ /es/ 301
 /antes-de-morir /es/ 301
 /antes-de-morir/ /es/ 301
 /comunactivo /es/ 301
-/comunactivo/ /es/ 301
 /alicia-en-el-pais-de-las-maravillas-lewis-carroll-edicion- /es/libros/ 301
 /fonyou/fonyou /es/ 301
 /fonyou/fonyou/ /es/ 301
@@ -1027,18 +1025,18 @@
 /es/retos/reto-literario-los-155-libros-que-debes-leer-antes-de-morir/ /es/retos/155-libros/ 301
 
 # Rutas /article/ obsoletas → /tutorials/
-/en/article/* /en/tutorials/:splat 301
-/es/article/* /en/tutorials/:splat 301
+/en/article/* /en/tutorials/:splat/ 301
+/es/article/* /en/tutorials/:splat/ 301
 
 # Estantería y estadísticas con nombre de locale cruzado
-/en/books/estanteria /en/books/shelf 301
-/en/books/estanteria/ /en/books/shelf 301
-/es/libros/shelf /es/libros/estanteria 301
-/es/libros/shelf/ /es/libros/estanteria 301
-/en/books/estadisticas /en/books/stats 301
-/en/books/estadisticas/ /en/books/stats 301
-/es/libros/stats /es/libros/estadisticas 301
-/es/libros/stats/ /es/libros/estadisticas 301
+/en/books/estanteria /en/books/shelf/ 301
+/en/books/estanteria/ /en/books/shelf/ 301
+/es/libros/shelf /es/libros/estanteria/ 301
+/es/libros/shelf/ /es/libros/estanteria/ 301
+/en/books/estadisticas /en/books/stats/ 301
+/en/books/estadisticas/ /en/books/stats/ 301
+/es/libros/stats /es/libros/estadisticas/ 301
+/es/libros/stats/ /es/libros/estadisticas/ 301
 
 # Paginación ES con la palabra inglesa "page"
 /es/publicaciones/page/2 /es/publicaciones/pagina/2/ 301
@@ -1050,6 +1048,6 @@
 /es/libros/circulos-infernales/ /es/libros/circulos-infernales-de-aa-vv/ 301
 
 # Posts EN de contenido que solo existe en ES
-/en/posts/libros-leidos-durante-* /es/publicaciones/libros-leidos-durante-:splat 301
-/en/posts/reto-literario-* /es/publicaciones/reto-literario-:splat 301
-/en/challenges/* /es/retos/:splat 301
+/en/posts/libros-leidos-durante-* /es/publicaciones/libros-leidos-durante-:splat/ 301
+/en/posts/reto-literario-* /es/publicaciones/reto-literario-:splat/ 301
+/en/challenges/* /es/retos/:splat/ 301
