@@ -10,6 +10,7 @@ import rehypePrettyCode from "rehype-pretty-code";
 
 import { editorCodeTheme } from "./src/config/editor-code-theme.mjs";
 import { editorCodeTransformer } from "./src/config/editor-code-transformer.mjs";
+import { remarkCodePathTitle } from "./src/config/remark-code-path-title.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -142,6 +143,9 @@ export default defineConfig({
     // highlighter would bake literal colours instead.
     syntaxHighlight: false,
     processor: unified({
+      // A first-line path comment becomes the fence title before
+      // rehype-pretty-code reads the meta and renders the file tab.
+      remarkPlugins: [remarkCodePathTitle],
       rehypePlugins: [
         [
           rehypePrettyCode,
