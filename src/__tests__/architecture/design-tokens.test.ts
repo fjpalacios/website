@@ -44,7 +44,7 @@ describe("editor design tokens", () => {
       "--print-rule: #e2e8f0;",
       "--print-accent: #8b6914;",
       "--a4-width: 210mm;",
-      "--print-frame: 296mm;",
+      "--print-frame: 297mm;",
       "--rail-width: 248px;",
       "--rail-width-compact: 176px;",
     ]) {

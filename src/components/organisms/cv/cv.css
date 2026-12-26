@@ -374,6 +374,8 @@
       background: transparent;
     }
 
+    /* The frame is the whole A4 sheet, so the statusline footer
+       ends flush with the page edge instead of floating above it. */
     .cv__card {
       min-block-size: var(--print-frame);
       background: var(--print-paper);
