@@ -1,0 +1,28 @@
+---
+import "./frontmatter.css";
+
+interface Props {
+  ariaLabel: string;
+  items: readonly { label: string; value: string | number }[];
+  className?: string;
+}
+
+const { ariaLabel, items, className } = Astro.props;
+---
+
+<div class:list={["frontmatter", className]} aria-label={ariaLabel}>
+  <span class="frontmatter__fence" aria-hidden="true">
+    ---
+  </span>
+  <dl class="frontmatter__list">
+    {items.map((item) => (
+      <div class="frontmatter__row">
+        <dt class="frontmatter__label">{item.label}</dt>
+        <dd class="frontmatter__value">{item.value}</dd>
+      </div>
+    ))}
+  </dl>
+  <span class="frontmatter__fence" aria-hidden="true">
+    ---
+  </span>
+</div>

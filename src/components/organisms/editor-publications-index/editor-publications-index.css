@@ -1,0 +1,48 @@
+@layer organisms {
+  .editor-publications-index {
+    color: var(--editor-foreground);
+  }
+
+  .editor-publications-index__header {
+    margin-block-end: var(--space-20);
+  }
+
+  .editor-publications-index__title {
+    margin: 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+  }
+
+  .editor-publications-index__description {
+    margin-block: var(--space-8) 0;
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+  }
+
+  .editor-publications-index__list-boundary {
+    min-inline-size: 0;
+  }
+
+  /* Two equal card columns; every card starts and ends at the same x. */
+  .editor-publications-index__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor-publications-index__empty-state {
+    padding-block: var(--space-32);
+    padding-inline: var(--space-12);
+    color: var(--editor-muted);
+    text-align: center;
+  }
+
+  @media (max-width: 767px) {
+    .editor-publications-index__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

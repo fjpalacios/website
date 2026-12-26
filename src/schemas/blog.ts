@@ -29,10 +29,10 @@ const languageSchema = createLanguageEnum();
 export const booksSchema = z
   .object({
     // Basic metadata
-    title: z.string(),
-    post_slug: z.string(),
+    title: z.string().min(1),
+    post_slug: z.string().min(1),
     date: z.coerce.date(),
-    excerpt: z.string(),
+    excerpt: z.string().min(1),
     language: languageSchema,
 
     // Book-specific metadata
@@ -40,11 +40,12 @@ export const booksSchema = z
     synopsis: z.string().optional(),
     score: z.union([z.number().int().min(1).max(5), z.literal("fav")]),
     pages: z.number().positive().optional(),
+    publishedYear: z.number().int().optional(),
     isbn: z.string().optional(),
     asin: z.string().optional(),
 
     // Relationships (using strings for now, will be references later)
-    author: z.string(), // reference to authors collection
+    author: z.string().min(1), // reference to authors collection
     publisher: z.string().optional(), // reference to publishers collection
     genres: z.array(z.string().min(1)).default([]), // references to genres collection
     series: z.string().nullable().optional(), // reference to series collection

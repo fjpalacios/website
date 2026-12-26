@@ -1,0 +1,26 @@
+---
+import type { ContactItem } from "@types/content";
+import "./editor-contacts.css";
+
+interface Props {
+  items: ContactItem[];
+  label: string;
+  /** The rail compacts contacts; the mobile disclosure wraps them. */
+  variant?: "rail" | "mobile";
+}
+
+const { items, label, variant = "rail" } = Astro.props;
+---
+
+<section class:list={["editor-contacts", `editor-contacts--${variant}`]} aria-label={label}>
+  <p class="editor-contacts__title">{label}</p>
+  <ul class="editor-contacts__list">
+    {items.map((item) => (
+      <li class={`editor-contacts__item editor-contacts__item--${item.icon}`}>
+        <a class="editor-contacts__link" href={item.link} aria-label={`${item.name}: ${item.text}`}>
+          {["github", "linkedin", "x"].includes(item.icon) ? `${item.name}: ${item.text}` : item.text}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

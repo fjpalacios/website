@@ -1,0 +1,65 @@
+---
+/**
+ * AuthorsByGender - unique authors and books, by author gender.
+ */
+import Heading from "@components/atoms/heading/Heading.astro";
+
+import type { LanguageKey } from "@/config/languages";
+import { getTranslations } from "@/locales";
+import { percentOf, type AuthorsByGender } from "@/utils/blog/book-stats";
+import { buildAuthorsIndexUrl } from "@/utils/routes";
+
+interface Props {
+  authorsByGender: AuthorsByGender;
+  femaleBooks: number;
+  maleBooks: number;
+  lang: LanguageKey;
+}
+
+const { authorsByGender, femaleBooks, maleBooks, lang } = Astro.props;
+const t = getTranslations(lang);
+
+const femaleCount = authorsByGender.female.length;
+const maleCount = authorsByGender.male.length;
+const totalAuthors = femaleCount + maleCount;
+const totalBooks = femaleBooks + maleBooks;
+const femaleAuthorsPct = percentOf(femaleCount, totalAuthors);
+const femaleBooksPct = percentOf(femaleBooks, totalBooks);
+---
+
+<section class="editor-book-stats__section">
+  <Heading level={2}>{t.bookStats.authorsByGender}</Heading>
+  <div class="editor-book-stats__gender">
+    <p class="editor-book-stats__gender-line">
+      <span>
+        {t.bookStats.femaleAuthors}: <strong>{femaleCount}</strong> ({femaleAuthorsPct}%)
+      </span>
+      <span class="editor-book-stats__gender-vs" aria-hidden="true">
+        vs
+      </span>
+      <span>
+        {t.bookStats.maleAuthors}: <strong>{maleCount}</strong> ({100 - femaleAuthorsPct}%)
+      </span>
+    </p>
+    <div class="editor-book-stats__bar editor-book-stats__bar--split" aria-hidden="true">
+      <span class="editor-book-stats__bar-fill" style={`--editor-book-stats-fill: ${femaleAuthorsPct}%`}></span>
+    </div>
+    <p class="editor-book-stats__gender-line">
+      <span>
+        {t.bookStats.femaleBooks}: <strong>{femaleBooks}</strong> ({femaleBooksPct}%)
+      </span>
+      <span class="editor-book-stats__gender-vs" aria-hidden="true">
+        vs
+      </span>
+      <span>
+        {t.bookStats.maleBooks}: <strong>{maleBooks}</strong> ({100 - femaleBooksPct}%)
+      </span>
+    </p>
+    <div class="editor-book-stats__bar editor-book-stats__bar--split" aria-hidden="true">
+      <span class="editor-book-stats__bar-fill" style={`--editor-book-stats-fill: ${femaleBooksPct}%`}></span>
+    </div>
+  </div>
+  <p class="editor-book-stats__aux">
+    <a href={buildAuthorsIndexUrl(lang)}>{t.bookStats.viewAllAuthors}</a>
+  </p>
+</section>

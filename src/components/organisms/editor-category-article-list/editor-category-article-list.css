@@ -1,0 +1,5 @@
+@layer organisms {
+  .editor-category-article-list {
+    min-inline-size: 0;
+  }
+}

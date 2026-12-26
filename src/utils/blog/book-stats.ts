@@ -15,10 +15,6 @@ import type { CollectionEntry } from "astro:content";
 import { challengesConfig } from "@/config/challenges";
 import type { LanguageKey } from "@/config/languages";
 
-// ============================================================================
-// TYPE DEFINITIONS
-// ============================================================================
-
 export interface ScoreDistribution {
   fav: number;
   5: number;
@@ -65,10 +61,6 @@ export interface ChallengeProgress {
   percentage: number;
 }
 
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
 /**
  * Active challenge IDs
  */
@@ -80,10 +72,6 @@ const ACTIVE_CHALLENGE_IDS = ["stephen-king", "pesadillas", "155-libros"] as con
 const CHALLENGE_TOTALS: Record<string, number> = Object.fromEntries(
   Object.entries(challengesConfig).map(([key, config]) => [key, config.goal]),
 );
-
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
 
 /**
  * Filter books by language
@@ -103,10 +91,6 @@ function shuffleArray<T>(array: T[]): T[] {
   }
   return shuffled;
 }
-
-// ============================================================================
-// TOTAL COUNTS
-// ============================================================================
 
 /**
  * Get total number of books read in a language
@@ -223,10 +207,6 @@ export function getTotalSeries(
   return seriesInLanguage.length;
 }
 
-// ============================================================================
-// SCORE DISTRIBUTION
-// ============================================================================
-
 /**
  * Get distribution of book scores in a language
  * @param books - All books collection
@@ -256,10 +236,6 @@ export function getScoreDistribution(books: CollectionEntry<"books">[], lang: La
 
   return distribution;
 }
-
-// ============================================================================
-// AUTHORS BY GENDER
-// ============================================================================
 
 /**
  * Get all authors separated by gender, sorted by sortOrder
@@ -296,10 +272,6 @@ export function getAuthorsByGender(
 
   return { male, female };
 }
-
-// ============================================================================
-// GENRES BY TYPE
-// ============================================================================
 
 /**
  * Get all genres separated by fiction/non-fiction
@@ -387,10 +359,6 @@ export function getGenresWithCount(
 
   return { fiction: fictionResult, nonFiction: nonFictionResult };
 }
-
-// ============================================================================
-// PUBLISHERS AND SERIES WITH COUNTS
-// ============================================================================
 
 /**
  * Get all publishers with book count, sorted alphabetically
@@ -485,10 +453,6 @@ export function getSeriesWithCount(
   return result;
 }
 
-// ============================================================================
-// SPECIAL LISTS
-// ============================================================================
-
 /**
  * Get random favorite books
  * @param books - All books collection
@@ -569,10 +533,6 @@ export function getRecentBooks(
   return sorted.slice(0, limit);
 }
 
-// ============================================================================
-// ACTIVE CHALLENGES
-// ============================================================================
-
 /**
  * Get active challenges with progress
  * @param books - All books collection
@@ -611,4 +571,79 @@ export function getActiveChallenges(
   }
 
   return result;
+}
+
+/**
+ * Average score in a language. Favorites ("fav") count as 5.
+ * @returns Average rounded to one decimal, or 0 when there are no scored books
+ */
+/** Rounded percentage of part over whole; 0 when whole is empty. */
+export function percentOf(part: number, whole: number): number {
+  return whole > 0 ? Math.round((part / whole) * PERCENT) : 0;
+}
+
+const PERCENT = 100;
+const MAX_SCORE = 5;
+const MIN_SCORE = 1;
+const ONE_DECIMAL = 10;
+
+export function getAverageScore(books: CollectionEntry<"books">[], lang: LanguageKey): number {
+  const filteredBooks = filterBooksByLanguage(books, lang);
+  let sum = 0;
+  let scored = 0;
+  filteredBooks.forEach((book) => {
+    if (book.data.score === "fav") {
+      sum += MAX_SCORE;
+      scored++;
+    } else if (typeof book.data.score === "number" && book.data.score >= MIN_SCORE && book.data.score <= MAX_SCORE) {
+      sum += book.data.score;
+      scored++;
+    }
+  });
+  if (scored === 0) return 0;
+  return Math.round((sum / scored) * ONE_DECIMAL) / ONE_DECIMAL;
+}
+
+export interface BooksByYear {
+  year: number;
+  count: number;
+}
+
+/**
+ * Books grouped by review year (book.data.date), ascending.
+ */
+export function getBooksByYear(books: CollectionEntry<"books">[], lang: LanguageKey): BooksByYear[] {
+  const filteredBooks = filterBooksByLanguage(books, lang);
+  const byYear = new Map<number, number>();
+  filteredBooks.forEach((book) => {
+    const year = new Date(book.data.date).getUTCFullYear();
+    if (Number.isNaN(year)) return;
+    byYear.set(year, (byYear.get(year) ?? 0) + 1);
+  });
+  return [...byYear.entries()].map(([year, count]) => ({ year, count })).sort((a, b) => a.year - b.year);
+}
+
+/** Books whose author slug is in the given set. */
+export function countBooksByAuthorSlugs(
+  books: CollectionEntry<"books">[],
+  lang: LanguageKey,
+  authorSlugs: ReadonlySet<string>,
+): number {
+  return filterBooksByLanguage(books, lang).filter((book) => authorSlugs.has(book.data.author)).length;
+}
+
+/** Books tagged with at least one genre slug from the given set. */
+export function countBooksByGenreSlugs(
+  books: CollectionEntry<"books">[],
+  lang: LanguageKey,
+  genreSlugs: ReadonlySet<string>,
+): number {
+  return filterBooksByLanguage(books, lang).filter((book) =>
+    book.data.genres?.some((slug: string) => genreSlugs.has(slug)),
+  ).length;
+}
+
+/** Total classics in a language, without materialising a capped list. */
+export function countClassicsBooks(books: CollectionEntry<"books">[], lang: LanguageKey): number {
+  return getClassicsBooks(books, lang, Number.MAX_SAFE_INTEGER).length;
 }

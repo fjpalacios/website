@@ -1,0 +1,209 @@
+@layer organisms {
+  /* Book detail document: masthead with cover and facts, synopsis and
+     review sections on the reading measure. Prose and metadata carry
+     their own styles; this organism owns the frame around them. */
+  .editor-book {
+    display: grid;
+    gap: 0;
+    font-size: var(--text-13);
+  }
+
+  .editor-book__masthead {
+    display: grid;
+    gap: var(--space-8);
+    max-inline-size: var(--measure-reading);
+    padding-block-end: var(--space-22);
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-book__masthead-row {
+    display: grid;
+    grid-template-columns: var(--row-book-cover-column) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-22);
+  }
+
+  .editor-book__facts-column {
+    display: grid;
+    gap: var(--space-8);
+    min-inline-size: 0;
+  }
+
+  .editor-book__cover-unit {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 0;
+  }
+
+  .editor-book__cover-frame,
+  .editor-book__author-photo-frame {
+    display: inline-grid;
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--editor-accent);
+    background-color: var(--editor-surface);
+    background-image:
+      linear-gradient(90deg, var(--editor-rule) var(--border-width), transparent var(--border-width)),
+      linear-gradient(var(--editor-rule) var(--border-width), transparent var(--border-width));
+    background-size: var(--space-8) var(--space-8);
+    box-shadow: var(--space-4) var(--space-4) 0 var(--editor-rule);
+  }
+
+  .editor-book__cover {
+    display: block;
+    inline-size: var(--row-book-cover-inline);
+    block-size: var(--row-book-cover-block);
+    object-fit: cover;
+  }
+
+  .editor-book__rating {
+    display: flex;
+    justify-content: center;
+    inline-size: 100%;
+    margin-block-start: var(--space-8);
+  }
+
+  .editor-book__date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8) 0;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--editor-accent);
+  }
+
+  .editor-book__reading-time {
+    display: inline-flex;
+    min-inline-size: 0;
+    align-items: baseline;
+    color: var(--editor-accent);
+    overflow-wrap: anywhere;
+  }
+
+  .editor-book__reading-time::before {
+    content: "·" / "";
+    padding-inline: var(--space-8);
+    color: var(--editor-muted);
+  }
+
+  .editor-book [data-metadata-separator] {
+    color: var(--editor-muted);
+  }
+
+  .editor-book__facts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-inline-size: 0;
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+    overflow-wrap: anywhere;
+  }
+
+  .editor-book__facts strong {
+    color: var(--editor-foreground);
+  }
+
+  :where(.editor-book__masthead, .editor-book__author) a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+  }
+
+  :where(.editor-book__masthead, .editor-book__author) a[href]:not(:has(img, svg)):hover {
+    background-color: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  :where(.editor-book__masthead, .editor-book__author) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .editor-book__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-24);
+  }
+
+  .editor-book__section {
+    min-inline-size: 0;
+  }
+
+  .editor-book__section h2 {
+    margin: 0 0 var(--space-7);
+    font-size: var(--text-18);
+    line-height: var(--leading-tight);
+  }
+
+  .editor-book__section h2::before {
+    content: "## ";
+    color: var(--editor-accent);
+    font-family: inherit;
+    font-size: calc(var(--text-18) * 0.68);
+    font-weight: var(--weight-bold);
+    line-height: calc(var(--text-18) * 1.1);
+    vertical-align: baseline;
+  }
+
+  .editor-book__author {
+    margin-block-start: var(--space-10);
+    padding-block: var(--space-18);
+    border-block: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-book__author-copy {
+    min-inline-size: 0;
+  }
+
+  /* Biography prose: paragraphs carry no top margin so the first
+     line aligns with the portrait frame. */
+  .editor-book__author-copy p {
+    margin: 0 0 var(--space-12);
+  }
+
+  @media (max-width: 767px) {
+    .editor-book {
+      font-size: var(--text-12);
+    }
+
+    .editor-book__masthead {
+      padding-block-end: var(--space-18);
+    }
+
+    .editor-book__masthead-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-14);
+    }
+
+    .editor-book__cover-unit {
+      justify-self: start;
+      inline-size: var(--row-book-cover-unit-compact);
+    }
+
+    .editor-book__facts-column {
+      inline-size: 100%;
+    }
+
+    .editor-book__facts {
+      gap: var(--space-4) var(--space-10);
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    .editor-book__cover {
+      inline-size: var(--row-book-cover-inline-compact);
+      block-size: var(--row-book-cover-block-compact);
+    }
+
+    .editor-book__content {
+      gap: var(--space-20);
+      margin-block-start: var(--space-20);
+    }
+  }
+}

@@ -1,0 +1,116 @@
+---
+/**
+ * Posts Detail Page Template
+ * Displays a single post with metadata
+ *
+ * Used by: /en/posts/[slug]/ and /es/publicaciones/[slug]/
+ * Features: Categories, cover image, schema.org BlogPosting
+ *
+ * NOTE: This template is ONLY for the "posts" collection.
+ * Books and tutorials have their own detail pages.
+ */
+import EditorMetadata from "@components/organisms/editor-metadata/EditorMetadata.astro";
+import EditorPublicationArticle from "@components/organisms/editor-publication-article/EditorPublicationArticle.astro";
+import EditorPublicationMasthead from "@components/organisms/editor-publication-article/EditorPublicationMasthead.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import Prose from "@components/organisms/prose/Prose.astro";
+import Share from "@components/organisms/share/Share.astro";
+import { buildPostsArticleHead } from "@components/shell/editorHead";
+import { t } from "@locales";
+import { getPostCoverImage } from "@utils/imageImports";
+import { buildCategoryUrl, buildPostsIndexUrl } from "@utils/routes";
+import { getImage } from "astro:assets";
+import { render, type CollectionEntry } from "astro:content";
+
+import type { ContactItem } from "@/types/content";
+import { findCategoriesBySlug } from "@/utils/blog";
+import { getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
+import { estimateReadingTime } from "@/utils/readingTime";
+
+interface Props {
+  lang: "en" | "es";
+  postEntry: CollectionEntry<"posts">;
+  contact: ContactItem[];
+}
+
+const { lang, postEntry, contact } = Astro.props;
+const post = postEntry.data;
+const readingTime = estimateReadingTime(postEntry.body);
+const { Content } = await render(postEntry);
+
+// Get categories from taxonomy collection (filtered by language)
+const allCategories = await getCollectionByLanguage("categories", lang);
+const categories = findCategoriesBySlug(allCategories, post.categories);
+
+// Cover image with fallback (returns ImageMetadata for optimization).
+const coverImage = getPostCoverImage(post.cover);
+const optimizedCoverImage = await getImage({ src: coverImage, format: "webp" });
+const baseUrl = t(lang, "metaData.url");
+const currentUrl = new URL(Astro.url.pathname, baseUrl).href;
+const twitterUsername = t(lang, "metaData.twitterUsername");
+
+// Build JSON-LD schema for article
+const categoryLabel = t(lang, "pages.category");
+const metadataLabel = t(lang, "bookDetail.metadata");
+const articleSchema: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.title,
+  description: post.excerpt,
+  image: optimizedCoverImage.src,
+  datePublished: post.date.toISOString(),
+  author: { "@type": "Person", name: t(lang, "title") },
+  publisher: { "@type": "Person", name: t(lang, "title") },
+  inLanguage: lang,
+};
+if (post.update_date) articleSchema.dateModified = post.update_date.toISOString();
+const head = buildPostsArticleHead(
+  lang,
+  Astro.url.pathname,
+  post.title,
+  post.excerpt,
+  optimizedCoverImage.src,
+  post.i18n,
+);
+const indexUrl = `${buildPostsIndexUrl(lang)}/`;
+const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="posts"
+  activeFile={`${routedSlug}.md`}
+  publicationArticle
+  hasTargetContent={Boolean(post.i18n)}
+  translationSlug={post.i18n}
+  extraJsonLd={articleSchema}
+>
+  <EditorPublicationArticle>
+    <EditorPublicationMasthead
+      title={post.title}
+      excerpt={post.excerpt}
+      date={post.date}
+      lang={lang}
+      readingTime={readingTime}
+      indexUrl={indexUrl}
+    />
+    <Prose variant="article">
+      <Content />
+    </Prose>
+    <EditorMetadata title={metadataLabel}>
+      {categories.length > 0 && (
+        <div class="editor-metadata__row">
+          <dt>{categoryLabel}</dt>
+          <dd>
+            {categories.map((category) => (
+              <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
+            ))}
+          </dd>
+        </div>
+      )}
+    </EditorMetadata>
+    <Share title={post.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
+  </EditorPublicationArticle>
+</EditorShell>

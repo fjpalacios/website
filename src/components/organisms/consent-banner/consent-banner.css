@@ -1,0 +1,168 @@
+@layer organisms {
+  /* In-flow notice, never an overlay: the shell and the CV reserve
+     exactly one viewport for banner plus document, so showing it does
+     not shift the title. It stacks by its own width, which is the
+     viewport in the shell and the prose measure on the privacy page. */
+  .consent-banner {
+    container-type: inline-size;
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+    padding: var(--space-16);
+    border-block: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-page);
+    color: var(--editor-foreground);
+  }
+
+  .consent-banner[hidden],
+  .consent-banner__inner[hidden],
+  .consent-banner__actions[hidden],
+  .consent-banner__settings[hidden] {
+    display: none;
+  }
+
+  .consent-banner[data-consent-collapsed="true"] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .consent-banner--policy {
+    display: flow-root;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .consent-banner--policy .consent-banner__disclosure {
+    display: inline-flex;
+    margin-block-end: var(--space-16);
+  }
+
+  :where(.consent-banner--policy) .consent-banner__inner:not([hidden]) {
+    margin-block-end: var(--space-16);
+    padding: var(--space-16);
+    border-block: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-page);
+  }
+
+  .consent-banner__disclosure {
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    padding-block: var(--space-8);
+    padding-inline: var(--space-12);
+    border: var(--border-width) solid var(--editor-rule);
+    background: transparent;
+    color: var(--editor-accent);
+    font-family: var(--editor-font);
+    cursor: pointer;
+  }
+
+  .consent-banner__disclosure:hover {
+    background-color: var(--editor-tint);
+  }
+
+  .consent-banner__disclosure:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .consent-banner__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-12) var(--space-24);
+    max-inline-size: var(--measure-consent);
+    margin-inline: auto;
+  }
+
+  .consent-banner__title {
+    margin: 0 0 var(--space-4);
+    font-size: calc(var(--text-16) * 1.1);
+    font-weight: var(--weight-bold);
+  }
+
+  .consent-banner__description {
+    margin: 0 0 var(--space-4);
+  }
+
+  /* The privacy link is a standalone target, not inline prose: inline
+     boxes ignore min-height, so it needs the flex box for 44px. */
+  .consent-banner__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+  }
+
+  .consent-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .consent-banner__button {
+    min-block-size: var(--target-min);
+    padding-block: var(--space-8);
+    padding-inline: var(--space-12);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .consent-banner__button:focus-visible,
+  .consent-banner__link:focus-visible,
+  .consent-banner__input:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .consent-banner__settings {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .consent-banner__error {
+    margin-block: var(--space-8);
+  }
+
+  .consent-banner__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-block-size: var(--target-min);
+  }
+
+  .consent-banner__input {
+    inline-size: var(--space-20);
+    block-size: var(--space-20);
+    accent-color: var(--editor-accent);
+  }
+
+  /* 600px viewport minus the banner padding on both sides. */
+  @container (max-width: 568px) {
+    .consent-banner__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .consent-banner__actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .consent-banner__actions .consent-banner__button {
+      inline-size: 100%;
+    }
+  }
+
+  @media print {
+    .consent-banner {
+      display: none;
+    }
+  }
+}

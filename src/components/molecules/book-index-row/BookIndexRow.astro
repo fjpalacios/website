@@ -1,0 +1,71 @@
+---
+import OptimizedImage from "@components/atoms/optimized-image/OptimizedImage.astro";
+import { t } from "@locales";
+import { getBookCoverImage } from "@utils/imageImports";
+import { buildBookUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+import type { BookSummary } from "@/utils/blog";
+
+import "./book-index-row.css";
+
+interface Props {
+  book: BookSummary;
+  lang: LanguageKey;
+  eager?: boolean;
+  seriesContext?: boolean;
+}
+
+const { book, lang, eager = false, seriesContext = false } = Astro.props;
+const dateLabel = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+}).format(book.date);
+const cover = getBookCoverImage(book.physicalCover, lang);
+const authorSuffix = book.authorName ? (lang === "es" ? `, de ${book.authorName}` : `, by ${book.authorName}`) : "";
+const authorSeparator = lang === "es" ? ", de " : ", by ";
+const normalizeInitialSpacing = (name: string): string => name.replace(/\b(\p{Lu})\.\s+(?=\p{Lu}\.)/gu, "$1.");
+const seriesSuffixIndex = book.title.lastIndexOf(authorSeparator);
+const seriesSuffix = seriesSuffixIndex < 0 ? "" : book.title.slice(seriesSuffixIndex + authorSeparator.length);
+const hasSeriesAuthorSuffix =
+  seriesContext &&
+  Boolean(book.authorName) &&
+  seriesSuffixIndex >= 0 &&
+  normalizeInitialSpacing(seriesSuffix) === normalizeInitialSpacing(book.authorName ?? "");
+const displayTitle = seriesContext
+  ? hasSeriesAuthorSuffix
+    ? book.title.slice(0, seriesSuffixIndex)
+    : book.title
+  : authorSuffix && book.title.endsWith(authorSuffix)
+    ? book.title.slice(0, -authorSuffix.length)
+    : book.title;
+---
+
+<li class="book-index-row" data-book-row>
+  <a class="book-index-row__link" href={buildBookUrl(book.language, book.slug)}>
+    <OptimizedImage
+      src={cover}
+      alt=""
+      width={38}
+      height={56}
+      widths={[38, 76]}
+      sizes="38px"
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : "auto"}
+      class="book-index-row__cover"
+    />
+    <span class="book-index-row__book">
+      <span class="book-index-row__title">{displayTitle}</span>
+      {book.authorName && <span class="book-index-row__author">{book.authorName}</span>}
+      {seriesContext && book.series_order !== undefined && (
+        <span class="book-index-row__series-order" data-series-order={book.series_order}>
+          {t(lang, "editorPublications.orderContext").replace("{{order}}", String(book.series_order))}
+        </span>
+      )}
+    </span>
+    <time class="book-index-row__date" datetime={book.date.toISOString()}>
+      {dateLabel}
+    </time>
+  </a>
+</li>

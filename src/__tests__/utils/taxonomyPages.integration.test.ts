@@ -1,266 +1,167 @@
 /**
- * Integration tests for taxonomyPages.ts
+ * Integration tests for the taxonomy pipeline exposed by src/utils/taxonomyPages.ts
  *
- * These tests verify the i18n logic without depending on Astro's content collections.
- * Tests the bug fix for language switcher on taxonomy pages.
- *
- * Bug: hasTargetContent was checking same slug instead of i18n field value.
- *
- * Note: These tests simulate real data structures but don't require astro:content
+ * These tests cross real module boundaries: the `astro:content` collection loader is the
+ * only mock, while `@/utils/blog` summary mapping, `config/languages` (alternate language
+ * resolution), `config/pagination` and the taxonomy configs are the production ones. The
+ * fixtures describe a bilingual catalogue (ES/EN genres, books and posts) so the assertions
+ * describe what the generated taxonomy pages actually publish, not how filtering is coded.
  */
-/* eslint-disable @typescript-eslint/no-explicit-any -- Test file requires any for simulating real data */
 
-import { describe, expect, it } from "vitest";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/**
- * Mock genre data structure matching real content
- */
-interface MockGenre {
-  genre_slug: string;
-  i18n?: string;
-  name: string;
-  language: string;
+import { createMockContact } from "@/__tests__/__helpers__";
+import type { LanguageKey } from "@/types";
+import { generateTaxonomyDetailPaths, TAXONOMY_CONFIGS } from "@/utils/taxonomyPages";
+
+interface ContentOverrides {
+  title?: string;
+  date?: string;
+  categories?: string[];
+  genres?: string[];
 }
 
-/**
- * Simulates the i18n checking logic from taxonomyPages.ts:177
- */
-function checkHasTargetContent(currentItem: any, targetSlugs: Set<string>): boolean {
-  const translationSlug = currentItem.i18n;
-  // Get the slug property (could be genre_slug, category_slug, challenge_slug, etc.)
-  const slugKey = Object.keys(currentItem).find((k) => k.endsWith("_slug"));
-  const itemSlug = slugKey ? currentItem[slugKey] : "";
-  return translationSlug ? targetSlugs.has(translationSlug) : targetSlugs.has(itemSlug);
-}
+const book = (slug: string, language: LanguageKey, overrides: ContentOverrides = {}): CollectionEntry<"books"> =>
+  ({
+    id: `${slug}.mdx`,
+    collection: "books",
+    data: {
+      title: overrides.title ?? slug,
+      post_slug: slug,
+      excerpt: `Excerpt ${slug}`,
+      language,
+      date: new Date(overrides.date ?? "2024-01-01"),
+      categories: overrides.categories ?? [],
+      genres: overrides.genres ?? [],
+      challenges: [],
+      score: 4,
+    },
+  }) as unknown as CollectionEntry<"books">;
 
-describe("taxonomyPages integration - i18n logic simulation", () => {
-  // Simulated genre data (matches real content structure)
-  const mockGenres: MockGenre[] = [
-    // Spanish genres
-    { genre_slug: "ficcion", i18n: "fiction", name: "Ficción", language: "es" },
-    { genre_slug: "terror", i18n: "horror", name: "Terror", language: "es" },
-    { genre_slug: "crimen", i18n: "crime", name: "Crimen", language: "es" },
-    { genre_slug: "fantastico", i18n: "fantasy", name: "Fantástico", language: "es" },
-    { genre_slug: "suspense", i18n: "thriller", name: "Suspense", language: "es" },
-    { genre_slug: "intriga", i18n: "mystery", name: "Intriga", language: "es" },
+const post = (slug: string, language: LanguageKey, overrides: ContentOverrides = {}): CollectionEntry<"posts"> =>
+  ({
+    id: `${slug}.mdx`,
+    collection: "posts",
+    data: {
+      title: overrides.title ?? slug,
+      post_slug: slug,
+      excerpt: `Excerpt ${slug}`,
+      language,
+      date: new Date(overrides.date ?? "2024-01-01"),
+      categories: overrides.categories ?? [],
+    },
+  }) as CollectionEntry<"posts">;
 
-    // English genres
-    { genre_slug: "fiction", i18n: "ficcion", name: "Fiction", language: "en" },
-    { genre_slug: "horror", i18n: "terror", name: "Horror", language: "en" },
-    { genre_slug: "crime", i18n: "crimen", name: "Crime", language: "en" },
-    { genre_slug: "fantasy", i18n: "fantastico", name: "Fantasy", language: "en" },
-    { genre_slug: "thriller", i18n: "suspense", name: "Thriller", language: "en" },
-    { genre_slug: "mystery", i18n: "intriga", name: "Mystery", language: "en" },
-  ];
-  describe("i18n field logic - genres", () => {
-    it("should return true when i18n slug exists in target language", () => {
-      // Spanish fiction genre: { genre_slug: "ficcion", i18n: "fiction" }
-      const esGenre = mockGenres.find((g) => g.genre_slug === "ficcion");
-      const enSlugs = new Set(mockGenres.filter((g) => g.language === "en").map((g) => g.genre_slug));
+const genre = (slug: string, language: LanguageKey, i18n?: string): CollectionEntry<"genres"> =>
+  ({
+    id: `${slug}.json`,
+    collection: "genres",
+    data: { name: slug, genre_slug: slug, language, ...(i18n === undefined ? {} : { i18n }) },
+  }) as CollectionEntry<"genres">;
 
-      const hasTargetContent = checkHasTargetContent(esGenre!, enSlugs);
+const category = (slug: string, language: LanguageKey, i18n?: string): CollectionEntry<"categories"> =>
+  ({
+    id: `${slug}.json`,
+    collection: "categories",
+    data: { name: slug, category_slug: slug, language, ...(i18n === undefined ? {} : { i18n }) },
+  }) as CollectionEntry<"categories">;
 
-      expect(hasTargetContent).toBe(true);
-    });
+// Bilingual catalogue: two genres translated both ways, one genre translated but unused in
+// English, one genre that only exists in Spanish, and a book-review category on both types.
+const genres = [
+  genre("ficcion", "es", "fiction"),
+  genre("terror", "es", "horror"),
+  genre("fantastico", "es", "fantasy"),
+  genre("poesia", "es"),
+  genre("fiction", "en", "ficcion"),
+  genre("horror", "en", "terror"),
+  genre("fantasy", "en", "fantastico"),
+];
 
-    it("should return true for English genre with Spanish translation", () => {
-      // English fiction genre: { genre_slug: "fiction", i18n: "ficcion" }
-      const enGenre = mockGenres.find((g) => g.genre_slug === "fiction" && g.language === "en");
-      const esSlugs = new Set(mockGenres.filter((g) => g.language === "es").map((g) => g.genre_slug));
+const categories = [category("libros", "es", "books"), category("books", "en", "libros")];
 
-      const hasTargetContent = checkHasTargetContent(enGenre!, esSlugs);
+const books = [
+  book("apocalipsis", "es", { genres: ["ficcion", "terror"], categories: ["libros"], date: "2024-05-01" }),
+  book("it", "es", { genres: ["ficcion"], date: "2024-06-01" }),
+  book("el-resplandor", "es", { categories: ["libros"], date: "2024-07-01" }),
+  book("holly", "en", { genres: ["fiction"], date: "2025-01-01" }),
+  book("misery", "en", { genres: ["horror"], date: "2025-02-01" }),
+];
 
-      expect(hasTargetContent).toBe(true);
-    });
+const posts = [post("resena-apocalipsis", "es", { categories: ["libros"], date: "2024-04-01" })];
 
-    it("should work for horror/terror pair", () => {
-      const esGenre = mockGenres.find((g) => g.genre_slug === "terror");
-      const enSlugs = new Set(mockGenres.filter((g) => g.language === "en").map((g) => g.genre_slug));
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getCollection).mockImplementation(async (collection: string) => {
+    if (collection === "genres") return genres;
+    if (collection === "categories") return categories;
+    if (collection === "books") return books;
+    if (collection === "posts") return posts;
+    return [];
+  });
+});
 
-      expect(checkHasTargetContent(esGenre!, enSlugs)).toBe(true);
+const contact = createMockContact();
 
-      const enGenre = mockGenres.find((g) => g.genre_slug === "horror" && g.language === "en");
-      const esSlugs = new Set(mockGenres.filter((g) => g.language === "es").map((g) => g.genre_slug));
+describe("taxonomy detail pages for a bilingual catalogue", () => {
+  it("publishes the Spanish genre content as book summaries, newest first, with its translation flag", async () => {
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.genres, "es", contact);
 
-      expect(checkHasTargetContent(enGenre!, esSlugs)).toBe(true);
-    });
+    const fictionPage = paths.find((path) => path.slug === "ficcion");
 
-    it("should work for all 6 genre pairs", () => {
-      const pairs = [
-        { es: "ficcion", en: "fiction" },
-        { es: "terror", en: "horror" },
-        { es: "crimen", en: "crime" },
-        { es: "fantastico", en: "fantasy" },
-        { es: "suspense", en: "thriller" },
-        { es: "intriga", en: "mystery" },
-      ];
-
-      for (const pair of pairs) {
-        const esGenre = mockGenres.find((g) => g.genre_slug === pair.es);
-        const enGenre = mockGenres.find((g) => g.genre_slug === pair.en && g.language === "en");
-
-        const enSlugs = new Set(mockGenres.filter((g) => g.language === "en").map((g) => g.genre_slug));
-        const esSlugs = new Set(mockGenres.filter((g) => g.language === "es").map((g) => g.genre_slug));
-
-        expect(checkHasTargetContent(esGenre!, enSlugs), `${pair.es} -> ${pair.en}`).toBe(true);
-        expect(checkHasTargetContent(enGenre!, esSlugs), `${pair.en} -> ${pair.es}`).toBe(true);
-      }
-    });
-
-    it("should return false when i18n points to non-existent slug", () => {
-      const fakeGenre = {
-        genre_slug: "biografia",
-        i18n: "biography", // This doesn't exist in our mock data
-      };
-
-      const enSlugs = new Set(mockGenres.filter((g) => g.language === "en").map((g) => g.genre_slug));
-
-      expect(checkHasTargetContent(fakeGenre, enSlugs)).toBe(false);
-    });
-
-    it("should fallback to slug matching when i18n is missing", () => {
-      const genreWithoutI18n = {
-        genre_slug: "poetry",
-        // No i18n field
-      };
-
-      // Case 1: Same slug exists in target language
-      const targetSlugsWithPoetry = new Set(["poetry", "fiction"]);
-      expect(checkHasTargetContent(genreWithoutI18n, targetSlugsWithPoetry)).toBe(true);
-
-      // Case 2: Same slug doesn't exist
-      const targetSlugsWithoutPoetry = new Set(["fiction", "horror"]);
-      expect(checkHasTargetContent(genreWithoutI18n, targetSlugsWithoutPoetry)).toBe(false);
-    });
+    expect(fictionPage?.props.hasTargetContent).toBe(true);
+    expect(fictionPage?.props.totalItems).toBe(2);
+    expect(fictionPage?.props.content.map((summary) => [summary.type, summary.slug])).toEqual([
+      ["book", "it"],
+      ["book", "apocalipsis"],
+    ]);
   });
 
-  describe("Regression test: The actual bug", () => {
-    it("should NOT use same slug matching (demonstrates the bug)", () => {
-      // ES genre: ficcion
-      const esGenre = mockGenres.find((g) => g.genre_slug === "ficcion");
-      const enSlugs = new Set(mockGenres.filter((g) => g.language === "en").map((g) => g.genre_slug));
+  it("resolves the translation the other way round, from English into Spanish", async () => {
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.genres, "en", contact);
 
-      // ❌ BUGGY LOGIC: Checking if "ficcion" exists in English slugs
-      const buggyResult = enSlugs.has(esGenre!.genre_slug);
-      expect(buggyResult).toBe(false); // Bug: returns false
+    const horrorPage = paths.find((path) => path.slug === "horror");
 
-      // ✅ FIXED LOGIC: Checking if "fiction" (i18n) exists in English slugs
-      const fixedResult = checkHasTargetContent(esGenre!, enSlugs);
-      expect(fixedResult).toBe(true); // Correct: returns true
-    });
-
-    it("should verify the fix works in both directions", () => {
-      // ES -> EN
-      const esGenre = mockGenres.find((g) => g.genre_slug === "terror");
-      const enSlugs = new Set(mockGenres.filter((g) => g.language === "en").map((g) => g.genre_slug));
-
-      expect(enSlugs.has("terror")).toBe(false); // "terror" doesn't exist in EN
-      expect(enSlugs.has("horror")).toBe(true); // but "horror" does
-      expect(checkHasTargetContent(esGenre!, enSlugs)).toBe(true); // Fix uses i18n
-
-      // EN -> ES
-      const enGenre = mockGenres.find((g) => g.genre_slug === "horror" && g.language === "en");
-      const esSlugs = new Set(mockGenres.filter((g) => g.language === "es").map((g) => g.genre_slug));
-
-      expect(esSlugs.has("horror")).toBe(false); // "horror" doesn't exist in ES
-      expect(esSlugs.has("terror")).toBe(true); // but "terror" does
-      expect(checkHasTargetContent(enGenre!, esSlugs)).toBe(true); // Fix uses i18n
-    });
-
-    it("should show what would happen with the buggy code", () => {
-      const genrePairs = [
-        { es: "ficcion", en: "fiction" },
-        { es: "terror", en: "horror" },
-        { es: "crimen", en: "crime" },
-      ];
-
-      const enSlugs = new Set(mockGenres.filter((g) => g.language === "en").map((g) => g.genre_slug));
-
-      for (const pair of genrePairs) {
-        const esGenre = mockGenres.find((g) => g.genre_slug === pair.es);
-
-        // Buggy: Check if ES slug exists in EN slugs
-        const buggyCheck = enSlugs.has(pair.es);
-        expect(buggyCheck, `Bug: ${pair.es} should not be in EN slugs`).toBe(false);
-
-        // Fixed: Check if i18n value exists in EN slugs
-        const fixedCheck = checkHasTargetContent(esGenre!, enSlugs);
-        expect(fixedCheck, `Fix: ${pair.es} should find ${pair.en}`).toBe(true);
-      }
-    });
+    expect(horrorPage?.props.hasTargetContent).toBe(true);
+    expect(horrorPage?.props.content.map((summary) => summary.slug)).toEqual(["misery"]);
   });
 
-  describe("Edge cases", () => {
-    it("should handle empty i18n field", () => {
-      const genreWithEmptyI18n = {
-        genre_slug: "poetry",
-        i18n: "", // Empty string
-      };
+  it("keeps the translation flag for a genre whose translated counterpart exists but has no books", async () => {
+    // The detail-page flag tracks taxonomy existence only: the ES page links to /en/genres/fantasy
+    // because that genre is published in English, independently of how many books use it.
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.genres, "es", contact);
 
-      const targetSlugs = new Set(["fiction", "horror"]);
+    const fantasyPage = paths.find((path) => path.slug === "fantastico");
 
-      // Empty string is falsy, so should fallback to slug matching
-      const result = checkHasTargetContent(genreWithEmptyI18n, targetSlugs);
-      expect(result).toBe(false); // "poetry" not in target slugs
-    });
-
-    it("should handle undefined i18n field", () => {
-      const genreWithoutI18n = {
-        genre_slug: "fiction",
-        // i18n is undefined
-      };
-
-      const targetSlugs = new Set(["fiction", "horror"]);
-
-      // Should fallback to slug matching
-      const result = checkHasTargetContent(genreWithoutI18n, targetSlugs);
-      expect(result).toBe(true); // "fiction" is in target slugs
-    });
-
-    it("should validate all i18n references are reciprocal", () => {
-      // For each ES genre with i18n, verify EN genre points back
-      const esGenres = mockGenres.filter((g) => g.language === "es" && g.i18n);
-
-      for (const esGenre of esGenres) {
-        const enGenre = mockGenres.find((g) => g.genre_slug === esGenre.i18n && g.language === "en");
-
-        expect(enGenre, `EN genre ${esGenre.i18n} should exist`).toBeDefined();
-        expect(enGenre?.i18n, `${esGenre.i18n} should point back to ${esGenre.genre_slug}`).toBe(esGenre.genre_slug);
-      }
-    });
+    expect(fantasyPage?.props.content).toEqual([]);
+    expect(fantasyPage?.props.hasTargetContent).toBe(true);
   });
 
-  describe("Categories simulation", () => {
-    it("should work with category data structure", () => {
-      const mockCategories = [
-        { category_slug: "libros", i18n: "books", name: "Libros", language: "es" },
-        { category_slug: "tutoriales", i18n: "tutorials", name: "Tutoriales", language: "es" },
-        { category_slug: "books", i18n: "libros", name: "Books", language: "en" },
-        { category_slug: "tutorials", i18n: "tutoriales", name: "Tutorials", language: "en" },
-      ];
+  it("withholds the translation flag when the genre has no translated counterpart at all", async () => {
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.genres, "es", contact);
 
-      const enSlugs = new Set(mockCategories.filter((c) => c.language === "en").map((c) => c.category_slug));
-
-      const librosCategory = { category_slug: "libros", i18n: "books" };
-      const result = checkHasTargetContent(librosCategory, enSlugs);
-
-      expect(result).toBe(true);
-    });
+    expect(paths.find((path) => path.slug === "poesia")?.props.hasTargetContent).toBe(false);
   });
 
-  describe("Challenges simulation", () => {
-    it("should work with challenge data structure", () => {
-      const mockChallenges = [
-        { challenge_slug: "reto-lectura-2017", i18n: "2017-reading-challenge", name: "Reto 2017", language: "es" },
-        { challenge_slug: "2017-reading-challenge", i18n: "reto-lectura-2017", name: "Challenge 2017", language: "en" },
-      ];
+  it("merges posts and books for a category taxonomy page, ordered by date", async () => {
+    const paths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.categories, "es", contact);
 
-      const enSlugs = new Set(mockChallenges.filter((c) => c.language === "en").map((c) => c.challenge_slug));
+    const booksPage = paths.find((path) => path.slug === "libros");
 
-      const retoChallenge = { challenge_slug: "reto-lectura-2017", i18n: "2017-reading-challenge" };
-      const result = checkHasTargetContent(retoChallenge, enSlugs);
+    expect(booksPage?.props.totalItems).toBe(3);
+    expect(booksPage?.props.content.map((summary) => [summary.type, summary.slug])).toEqual([
+      ["book", "el-resplandor"],
+      ["book", "apocalipsis"],
+      ["post", "resena-apocalipsis"],
+    ]);
+  });
 
-      expect(result).toBe(true);
-    });
+  it("advertises the same translated genre from both language pages", async () => {
+    const spanishPaths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.genres, "es", contact);
+    const englishPaths = await generateTaxonomyDetailPaths(TAXONOMY_CONFIGS.genres, "en", contact);
+
+    expect(spanishPaths.find((path) => path.slug === "terror")?.props.hasTargetContent).toBe(true);
+    expect(englishPaths.find((path) => path.slug === "horror")?.props.hasTargetContent).toBe(true);
   });
 });

@@ -1,0 +1,39 @@
+@layer atoms {
+  .badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--space-2);
+    border: var(--border-width) solid var(--editor-rule);
+    font-size: var(--text-11);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wider);
+    /* Tracking adds space after the last glyph; indent re-centres it. */
+    text-indent: var(--tracking-wider);
+    line-height: var(--leading-snug);
+    text-align: center;
+  }
+
+  /* Fixed inline size so EN and ES occupy exactly the same box in a row. */
+  .badge--outline {
+    inline-size: var(--badge-inline-size);
+    color: var(--editor-accent);
+  }
+
+  .badge--filled {
+    padding-inline: var(--space-8);
+    border-color: var(--editor-accent);
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+  }
+
+  .badge__label {
+    position: absolute;
+    inline-size: var(--border-width);
+    block-size: var(--border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

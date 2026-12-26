@@ -1,0 +1,33 @@
+---
+import { t } from "@locales";
+import type { CourseTutorial } from "@utils/courseLessons";
+import { buildTutorialUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/types";
+interface Props {
+  tutorial: CourseTutorial;
+  lang: LanguageKey;
+}
+const { tutorial, lang } = Astro.props;
+const date = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(tutorial.data.date);
+---
+
+<li class="editor-courses-catalog__lesson" data-course-tutorial>
+  <span
+    class="editor-courses-catalog__order"
+    aria-label={`${t(lang, "courseEditor.lesson")} ${tutorial.data.order ?? ""}`}
+  >
+    {tutorial.data.order}
+  </span>
+  <a class="editor-courses-catalog__lesson-link" href={buildTutorialUrl(lang, tutorial.data.post_slug)}>
+    {tutorial.data.title}
+  </a>
+  <time class="editor-courses-catalog__lesson-date" datetime={tutorial.data.date.toISOString().slice(0, 10)}>
+    {date}
+  </time>
+</li>

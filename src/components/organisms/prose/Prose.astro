@@ -1,0 +1,43 @@
+---
+import "./prose.css";
+
+/**
+ * Rendered MDX prose for detail pages. The variant carries the rhythm
+ * each document kind already had: book synopsis/review, publication
+ * article (also privacy) and tutorial with its code blocks. Article
+ * and tutorial bodies restore their scroll position on back/forward
+ * navigation, keyed by pathname so a different article never inherits
+ * another one's offset.
+ */
+interface Props {
+  variant: "book" | "article" | "tutorial" | "privacy";
+  as?: "article" | "div";
+  html?: string;
+}
+
+const { variant, as: Tag = variant === "book" || variant === "privacy" ? "div" : "article", html } = Astro.props;
+const className = variant === "privacy" ? "prose prose--article prose--privacy" : `prose prose--${variant}`;
+const restoreScroll = variant === "article" || variant === "tutorial";
+---
+
+{html !== undefined ? (
+  <Tag class={className} set:html={html} />
+) : (
+  <Tag
+    class={className}
+    data-editor-publication-body={restoreScroll ? true : undefined}
+    data-editor-publication-pathname={restoreScroll ? Astro.url.pathname : undefined}
+  >
+    <slot />
+  </Tag>
+)}
+
+{restoreScroll && <script>
+  import { bindScrollRestore } from "@scripts/scrollRestore";
+
+  bindScrollRestore({
+    key: "editorPublicationArticleScroll",
+    markerSelector: "[data-editor-publication-body]",
+    pathnameDataset: "editorPublicationPathname",
+  });
+</script>}

@@ -31,4 +31,12 @@ const author = findAuthor(allAuthors, name);
 const authorUrl = generateAuthorUrl(author, currentLang);
 ---
 
-{authorUrl ? <a href={authorUrl}>{name}</a> : <Fragment>{name}</Fragment>}
+{authorUrl ? (
+  <a href={authorUrl}>
+    <slot>{name}</slot>
+  </a>
+) : (
+  <Fragment>
+    <slot>{name}</slot>
+  </Fragment>
+)}

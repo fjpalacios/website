@@ -1,0 +1,128 @@
+@layer molecules {
+  /* Feed rows share the meta column token, so kind and date start at
+     the same x and every title starts at the same x. */
+  .publication-row {
+    display: grid;
+    grid-template-columns: var(--row-feed-meta) minmax(0, 1fr);
+    column-gap: var(--space-16);
+    row-gap: var(--space-6);
+    min-inline-size: 0;
+    padding-block: var(--space-18);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .publication-row__meta {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
+  .publication-row__type {
+    margin-block: var(--space-2) 0;
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    line-height: var(--leading-relaxed);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .publication-row__date {
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    line-height: var(--leading-relaxed);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .publication-row__title {
+    min-inline-size: 0;
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .publication-row__title-link {
+    color: inherit;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  .publication-row__title-link:hover {
+    color: var(--editor-accent);
+  }
+
+  .publication-row__title-link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .publication-row__excerpt {
+    grid-column: 2;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+    line-height: var(--leading-prose);
+    overflow-wrap: anywhere;
+  }
+
+  /* Compact rows are title plus a right-aligned date column: the date
+     ends at the same x in every row. */
+  .publication-row--compact {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--space-8);
+    row-gap: 0;
+    padding-block: var(--space-10);
+    padding-inline: var(--space-4);
+    border-block-start: 0;
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .publication-row__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    min-inline-size: 0;
+    color: var(--editor-foreground);
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  .publication-row__link:hover {
+    color: var(--editor-accent);
+  }
+
+  .publication-row__link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .publication-row__date--compact {
+    padding-block-start: var(--space-14);
+  }
+
+  @media (max-width: 767px) {
+    .publication-row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-6);
+    }
+
+    .publication-row__meta {
+      grid-row: auto;
+    }
+
+    .publication-row__excerpt {
+      grid-column: auto;
+    }
+
+    .publication-row--compact {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+}

@@ -1,0 +1,26 @@
+---
+/**
+ * One titled section of a shell buffer.
+ *
+ * Same heading language as the CV's Markdown titles: the `##` marker is part of
+ * the text, the size and the colour come from the shell's buffer typography, so
+ * the index and the CV cannot drift apart.
+ */
+import Heading from "@components/atoms/heading/Heading.astro";
+
+interface Props {
+  title: string;
+  compact?: boolean;
+}
+
+const { title, compact = false } = Astro.props;
+---
+
+<section class:list={["buffer-doc__section", compact && "buffer-doc__section--compact"]}>
+  <Heading level={2} size={compact ? "section-compact" : "section"}>
+    {title}
+  </Heading>
+  <div class="buffer-doc__section-body">
+    <slot />
+  </div>
+</section>

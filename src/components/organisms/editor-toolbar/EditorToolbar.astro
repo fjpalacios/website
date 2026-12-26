@@ -1,0 +1,46 @@
+---
+import Icon from "@components/atoms/icon/Icon.astro";
+import { t } from "@locales";
+import "./editor-toolbar.css";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  buffersLabel: string;
+  /** The shell and the CV share the bar; density and print differ. */
+  variant?: "shell" | "cv";
+  tabs: {
+    href: string;
+    file: string;
+    variant?: "home" | "experience" | "buffer" | "detail";
+    screenOnly?: boolean;
+    current?: "location" | "page";
+  }[];
+}
+
+const { lang, buffersLabel, variant = "cv", tabs } = Astro.props;
+---
+
+<header class:list={["editor-toolbar", `editor-toolbar--${variant}`]} data-editor-toolbar data-pagefind-ignore>
+  <span class="editor-toolbar__pane-label">{t(lang, "cv.editor.label")}</span>
+  <nav class="editor-toolbar__tabs" aria-label={buffersLabel}>
+    {tabs.map((tab) => (
+      <a
+        class:list={[
+          "editor-toolbar__tab",
+          tab.variant && `editor-toolbar__tab--${tab.variant}`,
+          tab.screenOnly && "editor-toolbar__tab--screen-only",
+        ]}
+        href={tab.href}
+        aria-current={tab.current}
+      >
+        <Icon name="file-text" size="xs" />
+        {tab.file}
+      </a>
+    ))}
+  </nav>
+  <div class="editor-toolbar__actions">
+    <slot />
+  </div>
+</header>

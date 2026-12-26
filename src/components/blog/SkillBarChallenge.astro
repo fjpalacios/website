@@ -1,9 +1,8 @@
 ---
+import SkillBar from "@components/molecules/skill-bar/SkillBar.astro";
 import { getCollection } from "astro:content";
 
 import { getChallengeConfig } from "@/config/challenges";
-
-import SkillBar from "./SkillBar.astro";
 
 interface Props {
   challenge: string;

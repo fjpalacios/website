@@ -1,0 +1,15 @@
+@layer molecules {
+  .taxonomy-detail-header {
+    margin-block-end: var(--space-24);
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+  }
+
+  .taxonomy-detail-header__title {
+    margin: 0;
+    color: var(--editor-foreground);
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+  }
+}

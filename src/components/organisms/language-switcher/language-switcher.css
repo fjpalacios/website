@@ -1,0 +1,88 @@
+@layer organisms {
+  /* A standalone target at every width; inside the statusline it takes
+     the editor density instead of the standalone hover scale. */
+  .language-switcher {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    padding: var(--space-10);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    transition: transform var(--motion-slow) var(--ease-standard);
+  }
+
+  .language-switcher:where(:hover:not(:disabled)) {
+    transform: scale(1.15);
+  }
+
+  .language-switcher:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--space-4);
+  }
+
+  .language-switcher:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .language-switcher__text {
+    display: block;
+    color: var(--editor-foreground);
+    font-size: var(--text-13);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-lang);
+    line-height: var(--leading-none);
+    user-select: none;
+  }
+
+  .language-switcher--shell {
+    min-inline-size: var(--target-min);
+    padding-inline: var(--space-8);
+    color: var(--editor-accent);
+    text-decoration: none;
+  }
+
+  :where(.language-switcher--shell:hover:not(:disabled)) {
+    transform: none;
+    background: var(--editor-selection);
+  }
+
+  .language-switcher--shell:focus-visible {
+    outline-color: var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+    border-radius: var(--radius-none);
+  }
+
+  .language-switcher--shell .language-switcher__text {
+    color: var(--editor-accent);
+    font: inherit;
+    font-weight: var(--weight-bold);
+    letter-spacing: normal;
+  }
+
+  @media (min-width: 768px) {
+    .language-switcher {
+      min-inline-size: auto;
+      min-block-size: auto;
+      padding: var(--space-4);
+    }
+
+    .language-switcher__text {
+      font-size: var(--text-14);
+    }
+
+    .language-switcher--shell {
+      min-inline-size: var(--target-min);
+      min-block-size: var(--target-min);
+      padding-inline: var(--space-8);
+    }
+  }
+}

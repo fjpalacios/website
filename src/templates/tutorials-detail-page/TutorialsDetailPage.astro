@@ -1,0 +1,152 @@
+---
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import EditorTutorialMasthead from "@components/organisms/editor-tutorial-reading/EditorTutorialMasthead.astro";
+import EditorTutorialMetadata from "@components/organisms/editor-tutorial-reading/EditorTutorialMetadata.astro";
+import EditorTutorialNavigation from "@components/organisms/editor-tutorial-reading/EditorTutorialNavigation.astro";
+import EditorTutorialReading from "@components/organisms/editor-tutorial-reading/EditorTutorialReading.astro";
+import Prose from "@components/organisms/prose/Prose.astro";
+/**
+ * Tutorials Detail Page Template
+ * Displays a single tutorial with metadata and course relationship
+ *
+ * Used by: /en/tutorials/[slug]/ and /es/tutoriales/[slug]/
+ * Features: Breadcrumbs, course relationship, categories, cover image, schema.org
+ */
+import Share from "@components/organisms/share/Share.astro";
+import { buildTutorialArticleHead } from "@components/shell/editorHead";
+import { t } from "@locales";
+import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
+import { getTutorialCoverImage } from "@utils/imageImports";
+import { buildCategoryUrl, buildCourseUrl, buildTutorialsIndexUrl } from "@utils/routes";
+import { getImage } from "astro:assets";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+
+import type { ContactItem } from "@/types/content";
+import { findCategoriesBySlug } from "@/utils/blog";
+import { getCourseTutorialNavigation } from "@/utils/blog/tutorials";
+import { getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
+import { estimateReadingTime } from "@/utils/readingTime";
+
+interface Props {
+  lang: "en" | "es";
+  tutorialEntry: CollectionEntry<"tutorials">;
+  contact: ContactItem[];
+  hasTargetContent: boolean;
+}
+
+const { lang, tutorialEntry, contact, hasTargetContent } = Astro.props;
+const tutorial = tutorialEntry.data;
+const readingTime = estimateReadingTime(tutorialEntry.body);
+const { Content } = await render(tutorialEntry);
+
+const allCategories = await getCollectionByLanguage("categories", lang);
+const categories = findCategoriesBySlug(allCategories, tutorial.categories);
+const categoryLinks = categories.map((category) => ({
+  name: category.data.name,
+  url: buildCategoryUrl(lang, category.data.category_slug),
+}));
+const coverImage = getTutorialCoverImage(tutorial.cover);
+const optimizedCoverImage = await getImage({ src: coverImage, format: "webp" });
+
+const allCourses = tutorial.course ? await getCollectionByLanguage("courses", lang) : [];
+const course = tutorial.course ? allCourses.find((item) => item.data.course_slug === tutorial.course) : null;
+const courseInfo = course ? { name: course.data.name, url: buildCourseUrl(lang, course.data.course_slug) } : undefined;
+
+let previousTutorial = null;
+let nextTutorial = null;
+
+if (tutorial.course && tutorial.order !== undefined) {
+  const allTutorials = await getCollection("tutorials", (item) => {
+    return item.data.language === lang && item.data.course === tutorial.course && item.data.order !== undefined;
+  });
+  const navigation = getCourseTutorialNavigation(allTutorials, tutorial.order);
+  previousTutorial = navigation.previousTutorial;
+  nextTutorial = navigation.nextTutorial;
+}
+
+const baseUrl = t(lang, "metaData.url");
+const indexUrl = buildTutorialsIndexUrl(lang);
+const currentUrl = new URL(Astro.url.pathname, baseUrl).href;
+const twitterUsername = t(lang, "metaData.twitterUsername");
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t(lang, "pages.home"), url: `/${lang}` },
+  { label: t(lang, "pages.tutorials"), url: indexUrl },
+  { label: tutorial.title },
+];
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, baseUrl);
+const tutorialSchema: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: tutorial.title,
+  description: tutorial.excerpt,
+  image: optimizedCoverImage.src,
+  datePublished: tutorial.date.toISOString(),
+  author: {
+    "@type": "Person",
+    name: t(lang, "title"),
+  },
+  publisher: {
+    "@type": "Person",
+    name: t(lang, "title"),
+  },
+  inLanguage: lang,
+};
+
+if (tutorial.update_date) tutorialSchema.dateModified = tutorial.update_date.toISOString();
+if (course) {
+  tutorialSchema.isPartOf = {
+    "@type": "CreativeWorkSeries",
+    name: course.data.name,
+  };
+}
+
+const head = buildTutorialArticleHead(
+  lang,
+  Astro.url.pathname,
+  tutorial.title,
+  tutorial.excerpt,
+  optimizedCoverImage.src,
+  tutorial.i18n,
+  hasTargetContent,
+  tutorialSchema,
+);
+const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="tutorials"
+  activeFile={`${routedSlug}.md`}
+  publicationArticle
+  hasTargetContent={hasTargetContent}
+  translationSlug={tutorial.i18n}
+  extraJsonLd={breadcrumbSchema}
+>
+  <EditorTutorialReading>
+    <EditorTutorialMasthead
+      title={tutorial.title}
+      intro={tutorial.excerpt}
+      date={tutorial.date}
+      lang={lang}
+      indexUrl={indexUrl}
+      order={tutorial.order}
+      course={courseInfo}
+      readingTime={readingTime}
+    />
+    <Prose variant="tutorial">
+      <Content />
+    </Prose>
+    {course && (previousTutorial || nextTutorial) && (
+      <EditorTutorialNavigation
+        previousTutorial={previousTutorial}
+        nextTutorial={nextTutorial}
+        lang={lang}
+        courseName={course.data.name}
+      />
+    )}
+    <EditorTutorialMetadata lang={lang} order={tutorial.order} course={courseInfo} categories={categoryLinks} />
+    <Share title={tutorial.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
+  </EditorTutorialReading>
+</EditorShell>

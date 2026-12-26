@@ -6,7 +6,6 @@
  */
 
 export * from "./page-helpers";
-export * from "./structure-assertions";
 export * from "./test-data";
 export * from "./viewport-helpers";
 export * from "./wait-helpers";

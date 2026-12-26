@@ -1,0 +1,27 @@
+---
+import "./editor-metadata.css";
+
+/**
+ * Metadata section under a detail document: a `##` title over a
+ * definition list whose rows share one label column, so book,
+ * tutorial and publication metadata align identically. Rows are
+ * `editor-metadata__row` elements with `dt`/`dd` children.
+ */
+interface Props {
+  title: string;
+  variant?: "book";
+  pagefindIgnore?: boolean;
+}
+
+const { title, variant, pagefindIgnore = false } = Astro.props;
+---
+
+<section
+  class:list={["editor-metadata", variant && `editor-metadata--${variant}`]}
+  data-pagefind-ignore={pagefindIgnore ? true : undefined}
+>
+  <h2>{title}</h2>
+  <dl>
+    <slot />
+  </dl>
+</section>

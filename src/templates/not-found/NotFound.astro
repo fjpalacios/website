@@ -1,0 +1,81 @@
+---
+import Badge from "@components/atoms/badge/Badge.astro";
+import Heading from "@components/atoms/heading/Heading.astro";
+import Link from "@components/atoms/link/Link.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+
+import type { LanguageKey } from "@/config/languages";
+import { t } from "@/locales";
+
+import "./not-found.css";
+
+interface Props {
+  lang: LanguageKey;
+  pathname: string;
+}
+
+const { lang, pathname } = Astro.props;
+const homeUrl = `/${lang}/`;
+---
+
+<BufferFrame
+  as="article"
+  className="not-found"
+  attributes={{ "data-editor-not-found": true }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: homeUrl }, { label: "404" }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+  }}
+>
+  <Heading level={1} size="display">
+    {t(lang, "notFound.heading")}
+  </Heading>
+  <p class="not-found__subtitle">{t(lang, "notFound.subtitle")}</p>
+
+  <div class="not-found__diagnostic">
+    <p class="not-found__error">
+      <Badge variant="filled">E484</Badge>
+      <span>Can't open file</span>
+      <span class="not-found__path" data-not-found-path>
+        {pathname}
+      </span>
+    </p>
+    <p class="not-found__message">{t(lang, "notFound.message")}</p>
+  </div>
+
+  <p class="not-found__actions">
+    <Link href={homeUrl} variant="action" prefix=":e">
+      {t(lang, "notFound.button")}
+    </Link>
+  </p>
+
+  <div class="not-found__eof" aria-hidden="true">
+    <span>~</span>
+    <span>~</span>
+    <span>~</span>
+    <span>~</span>
+    <span>~</span>
+  </div>
+</BufferFrame>
+
+<script>
+  const initNotFound = (): void => {
+    const article = document.querySelector<HTMLElement>("[data-editor-not-found]");
+    if (!article || article.dataset.notFoundInitialized === "true") return;
+    article.dataset.notFoundInitialized = "true";
+
+    // The static build bakes the 404 document's own path; the
+    // diagnostic must name the route that actually went missing.
+    // No timed redirect follows: leaving is the reader's call,
+    // through the :e link above.
+    const pathElement = article.querySelector<HTMLElement>("[data-not-found-path]");
+    if (pathElement) pathElement.textContent = window.location.pathname;
+  };
+
+  document.addEventListener("astro:page-load", initNotFound);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initNotFound, { once: true });
+  } else {
+    initNotFound();
+  }
+</script>

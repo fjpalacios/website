@@ -11,7 +11,7 @@ i18n: "como-instalar-zsh-oh-my-zsh-macos"
 
 For those who don't want a headache, macOS has a few pre-installed _shell_, but as usual the default one is _bash_. And among those pre-installed _shell_ we will find _zsh_. What are the advantages and disadvantages? The advantage is that all you have to do is activate it; the obvious disadvantage: this version will never be as updated as if we install one that we can update as new versions are published. Everyone who chooses what they prefer.
 
-### Installing a newer version of zsh
+## Installing a newer version of zsh
 
 We start with this part not because we want you to realize that it's better to install the latest version (but this is true and you know it) but because once this version is installed the steps to activate one and the other are the same except for the path in which the chosen version is located, but that we'll see later.
 
@@ -46,13 +46,13 @@ Now we need to _tell_ macOS that we have a new installed _shell_ and it's safe t
 # vim /etc/shells
 ```
 
-### Setting zsh as default shell
+## Setting zsh as default shell
 
 From here the only difference between the macOS pre-installed version or installing a new one will be the _zsh_ path.
 
 Now we have two options: configure with a command to always log in with the _zsh shell_ or configure the app that we use to display the command console and log in with the specified _shell_. The first option is more efficient but everyone who chooses.
 
-#### By command
+### By command
 
 To set by default the use of _zsh_ by command would be, in case you use the default version:
 
@@ -72,7 +72,7 @@ And if in the future we want to go back to _bash_ it would be as easy as:
 $ chsh -s /bin/bash
 ```
 
-#### Configuring our application
+### Configuring our application
 
 Terminal is the default macOS app to view the command-line interface, to _tell_ it that we want to login with _zsh_ instead of _bash_ we have to go to the application preferences and, in the General tab, in the **Shells open with:** section, we select **Command (complete path)** and we write the path of the _zsh_ version that we are using, already seen it previously.
 
@@ -80,7 +80,7 @@ Although it's not the default one, iTerm2 is also a very used app for this purpo
 
 As you can see, if you use different applications, or you may install some in the future to test them, configuring each of them to log in with _zsh_ can be a bit tedious, so it's more advisable to run the previous command, which will work like a charm in any case.
 
-### Installing Oh My ZSH!
+## Installing Oh My ZSH!
 
 What makes _zsh_ what it is is to have _Oh My ZSH!_, apart from a community of developers focused on implementing new features, themes and plugins… The time has come to take full advantage of our command-line sessions! Installing _Oh My ZSH!_ is as simple as running this command:
 

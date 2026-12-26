@@ -1,0 +1,35 @@
+@layer organisms {
+  .editor-categories-index {
+    min-inline-size: 0;
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    line-height: var(--leading-body);
+  }
+
+  .editor-categories-index__header {
+    margin-block-end: var(--space-24);
+  }
+
+  .editor-categories-index__title {
+    margin: 0;
+    color: var(--editor-foreground);
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+  }
+
+  .editor-categories-index__intro {
+    margin-block: var(--space-8) 0;
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+  }
+
+  .editor-categories-index__directory {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 992px) {
+    .editor-categories-index {
+      line-height: var(--leading-relaxed);
+    }
+  }
+}

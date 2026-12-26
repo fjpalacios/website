@@ -100,6 +100,52 @@ describe("processSynopsis", () => {
     },
   );
 
+  it("renders the real Kallocaína synopsis emphasis as HTML", () => {
+    const output = processSynopsis("<em>Kallocaína</em> abre y <em>Kallocaína</em> cierra.");
+
+    expect(output).toContain("<em>Kallocaína</em>");
+  });
+
+  it("keeps allowed formatting, Markdown and line breaks while blocking unsafe markup", () => {
+    const output = processSynopsis(
+      "<strong>safe</strong><script>alert(1)</script><i onclick=alert(1)>inert</i> _markdown_\nline",
+    );
+
+    expect(output).toContain("<strong>safe</strong>");
+    expect(output).toContain("<em>");
+    expect(output).toContain("<br>");
+    expect(output).toContain("&lt;script&gt;");
+    expect(output).toContain("&lt;i onclick=alert(1)&gt;");
+  });
+
+  it.each(["<b>", "</b>", "<i>", "</i>", "<br>"])(
+    "allows only the attribute-free formatting token %s",
+    (tag: string): void => {
+      expect(processSynopsis(tag)).toContain(tag);
+    },
+  );
+
+  it("escapes comments, foreign content and attributes on otherwise allowed tags", () => {
+    const output = processSynopsis('<em title="inert">word</em><!-- hidden --><svg><text>foreign</text></svg>');
+
+    expect(output).toContain("&lt;em title=&quot;inert&quot;&gt;");
+    expect(output).toContain("&lt;!-- hidden --&gt;");
+    expect(output).toContain("&lt;svg&gt;");
+    expect(output).not.toContain("<svg");
+  });
+
+  it("renders paragraph tags without nested paragraph elements", () => {
+    expect(processSynopsis("<p>paragraph</p>")).toBe("<p>paragraph</p>");
+  });
+
+  it("does not activate shortcode-like or entity-encoded remnants", () => {
+    const output = processSynopsis('<em>safe</em> [libro titulo="1984"] &lt;em&gt;encoded');
+
+    expect(output).toContain("<em>safe</em>");
+    expect(output).toContain("[libro titulo=&quot;1984&quot;]");
+    expect(output).toContain("&lt;em&gt;encoded");
+  });
+
   it("preserves safe Markdown links", () => {
     const output = processSynopsis("[safe](https://example.com)");
 

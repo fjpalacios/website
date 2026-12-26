@@ -1,0 +1,51 @@
+---
+import "./publication-row.css";
+
+interface Props {
+  title: string;
+  href: string;
+  variant?: "feed" | "compact";
+  kind?: string;
+  dateLabel: string;
+  dateTime: string;
+  dateAriaLabel?: string;
+  excerpt?: string;
+  attributes?: Record<string, string | boolean | undefined>;
+}
+
+const { title, href, variant = "feed", kind, dateLabel, dateTime, dateAriaLabel, excerpt, attributes } = Astro.props;
+---
+
+{variant === "compact" ? (
+  <li class="publication-row publication-row--compact" {...attributes}>
+    <a class="publication-row__link" href={href}>
+      {title}
+    </a>
+    <time class="publication-row__date publication-row__date--compact" datetime={dateTime} aria-label={dateAriaLabel}>
+      {dateLabel}
+    </time>
+  </li>
+) : (
+  <article class="publication-row" {...attributes}>
+    <div class="publication-row__meta">
+      {kind && (
+        <p class="publication-row__type" data-category-type>
+          {kind}
+        </p>
+      )}
+      <time class="publication-row__date" datetime={dateTime} data-category-date>
+        {dateLabel}
+      </time>
+    </div>
+    <h2 class="publication-row__title">
+      <a class="publication-row__title-link" href={href}>
+        {title}
+      </a>
+    </h2>
+    {excerpt && (
+      <p class="publication-row__excerpt" data-category-excerpt>
+        {excerpt}
+      </p>
+    )}
+  </article>
+)}

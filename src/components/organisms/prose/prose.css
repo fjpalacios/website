@@ -1,0 +1,553 @@
+@layer organisms {
+  /* MDX prose: the rendered document body for book, article and
+     tutorial detail. Headings carry their Markdown marker as
+     decoration, sized from the 18px section scale at every level so
+     the marker never shrinks under a smaller heading. Highlighted
+     code and the injected code toolbar are generated markup this
+     organism skins; token colours arrive as editor syntax token
+     references baked in at build time. */
+  .prose {
+    max-inline-size: var(--measure-reading);
+    color: var(--editor-foreground);
+    line-height: var(--leading-prose);
+    overflow-wrap: anywhere;
+  }
+
+  .prose--article,
+  .prose--tutorial {
+    min-inline-size: 0;
+    margin: 0;
+    padding-inline: 0;
+    font-size: var(--text-13);
+  }
+
+  .prose--tutorial {
+    font-size: inherit;
+  }
+
+  .prose > :first-child {
+    margin-block-start: 0;
+  }
+
+  :where(.prose--book) > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Textual links: accent, underlined, tinted on hover. Links that
+     wrap media keep their own presentation. */
+  :where(.prose) a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+  }
+
+  :where(.prose--article, .prose--tutorial) a[href] {
+    transition:
+      color var(--motion-instant),
+      background-color var(--motion-slower) var(--ease-standard);
+  }
+
+  :where(.prose) a[href]:not(:has(img, svg)) :is(span, strong, em, b, i) {
+    color: inherit;
+  }
+
+  :where(.prose) a[href]:not(:has(img, svg)) code {
+    color: inherit;
+  }
+
+  :where(.prose) a[href]:not(:has(img, svg)):hover {
+    background-color: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  :where(.prose) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  :where(.prose--article, .prose--tutorial) :where(a) {
+    overflow-wrap: anywhere;
+  }
+
+  /* Article and tutorial headings */
+  :where(.prose--article, .prose--tutorial) :is(h2, h3, h4, h5, h6) {
+    margin-block: var(--space-20) var(--space-8);
+    font-size: var(--text-16);
+    font-weight: inherit;
+    line-height: var(--leading-normal);
+    overflow-wrap: anywhere;
+    scroll-margin-block-start: var(--space-16);
+  }
+
+  :where(.prose--article, .prose--tutorial) :is(h2, h3, h4, h5, h6)::before {
+    color: var(--editor-accent);
+    font-family: inherit;
+    font-size: calc(var(--text-18) * 0.68);
+    font-weight: var(--weight-bold);
+    line-height: calc(var(--text-18) * 0.68 * 1.1);
+    vertical-align: baseline;
+  }
+
+  :where(.prose--article, .prose--tutorial) h2 {
+    margin-block: 0 var(--space-7);
+    font-size: var(--text-18);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+  }
+
+  :where(.prose--tutorial) h2 {
+    margin-block: var(--space-24) var(--space-7);
+  }
+
+  :where(.prose--privacy) h2 {
+    font-size: var(--text-16);
+    line-height: var(--leading-normal);
+  }
+
+  :where(.prose--article, .prose--tutorial) h2::before {
+    content: "## " / "";
+  }
+
+  :where(.prose--article, .prose--tutorial) h3::before {
+    content: "### " / "";
+  }
+
+  :where(.prose--article, .prose--tutorial) h4::before {
+    content: "#### " / "";
+  }
+
+  :where(.prose--article, .prose--tutorial) h5::before {
+    content: "##### " / "";
+  }
+
+  :where(.prose--article, .prose--tutorial) h6::before {
+    content: "###### " / "";
+  }
+
+  :where(.prose--article, .prose--tutorial) :is(p, ul, ol, blockquote) {
+    margin-block: 0 var(--space-16);
+  }
+
+  :where(.prose--article, .prose--tutorial) :is(img, video, iframe) {
+    max-inline-size: 100%;
+  }
+
+  :where(.prose--article, .prose--tutorial) pre {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  /* Book prose rhythm: sibling blocks breathe by 12px and the
+     synopsis/review headings sit on the article scale. */
+  :where(.prose--book) :is(p + p, ul + p, p + ul) {
+    margin-block-start: var(--space-12);
+  }
+
+  :where(.prose--book) :is(h3, h4) {
+    margin: var(--space-20) 0 var(--space-8);
+    font-size: var(--text-16);
+    font-weight: inherit;
+    line-height: var(--leading-normal);
+  }
+
+  :where(.prose--book) :is(h3, h4)::before {
+    color: var(--editor-accent);
+    font-family: inherit;
+    font-size: calc(var(--text-18) * 0.68);
+    font-weight: var(--weight-bold);
+    line-height: calc(var(--text-18) * 1.1);
+    vertical-align: baseline;
+  }
+
+  :where(.prose--book) h3::before {
+    content: "### " / "";
+  }
+
+  :where(.prose--book) h4::before {
+    content: "#### " / "";
+  }
+
+  /* Blockquote: a decorative opening quote in the margin, the cite
+     right-aligned under the text. */
+  .prose blockquote {
+    position: relative;
+    display: flow-root;
+    margin: var(--space-quote-block) 0 var(--space-20);
+    padding: var(--space-quote-block) var(--space-40);
+    border: none;
+    color: var(--editor-foreground);
+    font-style: normal;
+    line-height: var(--leading-quote);
+  }
+
+  .prose blockquote::before {
+    content: "\201C";
+    position: absolute;
+    inset-block-start: calc(var(--space-15) * -1);
+    inset-inline-start: 0;
+    display: block;
+    color: var(--editor-accent);
+    font-family: var(--font-serif);
+    font-size: var(--text-quote-mark);
+    font-style: italic;
+  }
+
+  .prose blockquote p {
+    margin: 0;
+    padding: 1vh 0 0 2vh;
+    text-align: left;
+  }
+
+  .prose blockquote cite {
+    display: block;
+    margin-block-start: calc(var(--space-7) * -1);
+    color: var(--editor-muted);
+    font-style: normal;
+    text-align: right;
+  }
+
+  /* Tutorial code blocks: highlighted markup plus the toolbar the
+     document script injects. The frame reserves the toolbar height
+     above the code and the line-number gutter on the inline start.
+     Token colours need no rules here: the theme emits references to
+     the editor syntax tokens, so this file owns only the frame. */
+  :where(.prose--tutorial) figure[data-rehype-pretty-code-figure] {
+    margin: 0;
+  }
+
+  :where(.prose--tutorial) pre[data-language] {
+    position: relative;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin: var(--space-20) 0;
+    padding-block-start: var(--space-64);
+    padding-inline-start: var(--space-64);
+    padding-inline-end: var(--space-20);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    color: var(--editor-foreground);
+    overflow-x: hidden;
+    overscroll-behavior-inline: contain;
+  }
+
+  :where(.prose--tutorial) pre[data-language][data-nowrap] {
+    overflow-x: auto;
+  }
+
+  :where(.prose--tutorial) pre[data-language]:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  :where(.prose--tutorial) pre[data-language] code {
+    counter-reset: code-line;
+    font-family: var(--font-code);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+  }
+
+  /* A fence title reads as the open file tab above the frame; the
+     toolbar keeps the language and the copy action. */
+  :where(.prose--tutorial) figcaption[data-rehype-pretty-code-title] {
+    box-sizing: border-box;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block-start: var(--space-20);
+    padding-block: var(--space-8);
+    padding-inline: var(--space-20);
+    border: var(--border-width) solid var(--editor-rule);
+    border-block-end: var(--border-width-strong) solid var(--editor-accent);
+    background: var(--editor-tint);
+    color: var(--editor-foreground);
+    font-family: var(--font-code);
+    font-size: calc(var(--text-16) * 0.75);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  :where(.prose--tutorial figure:has(> figcaption[data-rehype-pretty-code-title])) pre[data-language] {
+    margin-block-start: 0;
+  }
+
+  /* Marked lines and words from the fence meta: a tint wash that
+     keeps the token colours and the exact line metrics. */
+  :where(.prose--tutorial) [data-highlighted-line] {
+    background: var(--editor-tint);
+    box-shadow: inset var(--border-width-strong) 0 var(--editor-accent);
+  }
+
+  :where(.prose--tutorial pre:has([data-highlighted-line])) [data-line]:not([data-highlighted-line]) {
+    opacity: 0.82;
+  }
+
+  :where(.prose--tutorial) [data-highlighted-line]::before {
+    background: var(--editor-tint);
+  }
+
+  :where(.prose--tutorial) mark[data-highlighted-chars] {
+    padding-inline: var(--space-2);
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+    font-weight: var(--weight-bold);
+  }
+
+  :where(.prose--tutorial) pre:not([data-language]) code {
+    color: var(--editor-syntax-plain-block);
+  }
+
+  :where(html[data-theme="light"]) :where(.prose--tutorial) pre[data-language] {
+    background: var(--editor-canvas);
+  }
+
+  :where(html[data-theme="light"]) :where(.prose--tutorial) pre:not([data-language]) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  :where(html[data-theme="light"]) :where(.prose--tutorial) pre:not([data-language]) code {
+    color: var(--editor-accent);
+  }
+
+  /* Tutorial tables scroll inside the measure instead of widening it. */
+  :where(.prose--tutorial) table {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin-block: var(--space-24);
+    border: var(--border-width) solid var(--editor-rule);
+    border-inline-end: 0;
+    border-collapse: collapse;
+    overflow-x: auto;
+    overflow-wrap: normal;
+  }
+
+  :where(.prose--tutorial) :is(th, td) {
+    min-inline-size: 0;
+    padding: var(--space-8);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  :where(.prose--tutorial) thead th {
+    color: var(--editor-muted);
+    font-weight: var(--weight-bold);
+  }
+
+  :where(.prose--tutorial) .code-toolbar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 10;
+    box-sizing: border-box;
+    display: flex;
+    inline-size: 100%;
+    block-size: var(--space-40);
+    min-block-size: var(--row-code-toolbar);
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    padding-block: var(--space-4);
+    padding-inline: var(--space-20);
+    border-block-end: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+  }
+
+  :where(html[data-theme="light"]) :where(.prose--tutorial) .code-toolbar {
+    border-color: var(--editor-rule);
+    background: var(--editor-surface);
+  }
+
+  :where(.prose--tutorial) .code-language-label {
+    color: var(--editor-foreground);
+    font-family: var(--font-code);
+    font-size: calc(var(--text-16) * 0.75);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  :where(html[data-theme="light"]) :where(.prose--tutorial) .code-language-label {
+    color: var(--editor-foreground);
+  }
+
+  /* Soft wrap with breakindent: wrapped continuations align with
+     the line's own indentation, the number stays in its gutter. */
+  :where(.prose--tutorial) [data-line] {
+    position: relative;
+    display: block;
+    min-block-size: 1lh;
+    padding-inline-start: calc(var(--line-indent) * var(--code-indent-unit));
+    text-indent: calc(var(--line-indent) * var(--code-indent-unit) * -1);
+  }
+
+  :where(.prose--tutorial) pre[data-nowrap] [data-line] {
+    padding-inline-start: 0;
+    text-indent: 0;
+  }
+
+  :where(.prose--tutorial) pre[data-nowrap] code {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
+  :where(.prose--tutorial) [data-line]::before {
+    counter-increment: code-line;
+    content: counter(code-line);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--space-64) * -1);
+    inline-size: var(--space-40);
+    padding-inline-end: var(--space-16);
+    border-inline-end: var(--border-width) solid var(--editor-rule);
+    color: var(--editor-muted);
+    font-weight: var(--weight-regular);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    user-select: none;
+  }
+
+  :where(.prose--tutorial) .code-copy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    padding-inline: var(--space-8);
+    cursor: pointer;
+    inline-size: auto;
+    block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    border: var(--border-width) solid var(--editor-accent);
+    border-radius: var(--radius-none);
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+    transition-property: background-color, border-color, color, transform;
+  }
+
+  :where(html[data-theme="light"]) :where(.prose--tutorial) .code-copy-button {
+    border-color: var(--editor-rule);
+    background: var(--editor-surface);
+    color: var(--editor-accent);
+  }
+
+  :where(.prose--tutorial) .code-copy-button.copied {
+    color: var(--editor-syntax-copied);
+  }
+
+  :where(.prose--tutorial) .code-copy-button:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  :where(.prose--tutorial) .code-copy-button:hover {
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+  }
+
+  :where(.prose--tutorial) .code-copy-label:empty {
+    display: none;
+  }
+
+  :where(.prose--tutorial) .code-fold-button {
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-12);
+    border: var(--border-width) solid var(--editor-rule);
+    background: transparent;
+    color: var(--editor-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  :where(.prose--tutorial) .code-fold-button:hover {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  :where(.prose--tutorial) .code-fold-button:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  :where(.prose--tutorial) pre[data-folded="true"] {
+    max-block-size: calc(var(--row-code-toolbar) + 16lh);
+    overflow-y: hidden;
+  }
+
+  :where(.prose--tutorial) [data-diff="added"] {
+    background: var(--editor-diff-added-bg);
+  }
+
+  :where(.prose--tutorial) [data-diff="removed"] {
+    background: var(--editor-diff-removed-bg);
+  }
+
+  :where(.prose--tutorial) pre[data-terminal] {
+    padding-inline-start: var(--space-20);
+  }
+
+  :where(.prose--tutorial) pre[data-terminal] [data-line]::before {
+    content: "$";
+    position: static;
+    display: inline-block;
+    inline-size: var(--space-16);
+    padding-inline-end: 0;
+    border-inline-end: 0;
+    color: var(--editor-accent);
+    font-weight: var(--weight-bold);
+    text-align: left;
+  }
+
+  @media print {
+    :where(.prose--tutorial) pre[data-folded="true"] {
+      max-block-size: none;
+      overflow-y: visible;
+    }
+  }
+
+  @media (min-width: 768px) {
+    :where(.prose--tutorial) .code-language-label {
+      font-size: calc(var(--text-16) * 0.8);
+    }
+  }
+
+  @media (min-width: 992px) {
+    :where(.prose--tutorial) pre[data-language] {
+      padding-inline-start: var(--space-80);
+    }
+
+    :where(.prose--tutorial) .code-toolbar {
+      block-size: var(--space-48);
+    }
+
+    :where(.prose--tutorial) [data-line]::before {
+      inset-inline-start: calc(var(--space-80) * -1);
+      inline-size: var(--space-48);
+      padding-inline-end: var(--space-20);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .prose--article {
+      font-size: var(--text-12);
+    }
+
+    :where(.prose--tutorial) h2 {
+      margin-block-start: var(--space-20);
+    }
+  }
+}

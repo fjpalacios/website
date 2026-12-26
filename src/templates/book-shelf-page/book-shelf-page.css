@@ -1,0 +1,76 @@
+@layer templates {
+  .book-shelf-page {
+    color: var(--editor-foreground);
+    font-size: var(--text-14);
+    line-height: var(--leading-relaxed);
+  }
+
+  /* Rows live inside a section; the breadcrumb link above them keeps
+     the breadcrumbs molecule's own focus ring. */
+  .book-shelf-page__section a:focus-visible,
+  .book-shelf-page__summary:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .book-shelf-page__section {
+    margin-block-start: var(--space-32);
+  }
+
+  .book-shelf-page__count {
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Other-language reviews fold like a Vim fold: the summary carries
+     the section heading and a marker that rotates when open. */
+  .book-shelf-page__summary {
+    display: flex;
+    min-block-size: var(--target-min);
+    align-items: center;
+    gap: var(--space-8);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .book-shelf-page__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .book-shelf-page__summary::before {
+    content: "▸";
+    color: var(--editor-accent);
+    transition: transform var(--motion-base) var(--ease-standard);
+  }
+
+  .book-shelf-page__summary:hover {
+    background: var(--editor-tint);
+  }
+
+  .book-shelf-page__fold[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  /* The summary heading mirrors the section Heading (18px, gold
+     ## marker) without nesting an h2 inside <summary>, which would
+     lose the heading role. */
+  .book-shelf-page__summary .book-shelf-page__section-heading {
+    font-size: var(--text-18);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+  }
+
+  .book-shelf-page__section-marker {
+    color: var(--editor-accent);
+    font-size: 68%;
+    vertical-align: 0.15em;
+  }
+
+  .book-shelf-page__rows {
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+}

@@ -1,0 +1,128 @@
+---
+/**
+ * Taxonomy List Grouped - Generic component for all taxonomies
+ * Displays items grouped alphabetically by first letter in a library-style grid layout
+ * Supports sortName field for complex names (like authors with last names)
+ */
+import TaxonomyRow from "@components/molecules/taxonomy-row/TaxonomyRow.astro";
+import "./taxonomy-list-grouped.css";
+import type { CollectionEntry } from "astro:content";
+
+import { getUrlSegment, type LanguageKey, type RouteKey } from "@/config/languages";
+
+interface Props {
+  items: Array<{
+    item: CollectionEntry<"authors" | "books" | "categories" | "genres" | "publishers" | "series" | "challenges">;
+    count: number;
+  }>;
+  title: string;
+  lang: LanguageKey;
+  routeKey: RouteKey;
+  slugField: string;
+  countLabels?: { singular: string; plural: string };
+  variant?: "directory" | "category";
+  // The letter is a section heading: h2 under the page h1, or h3 when
+  // the caller already introduces the directory with its own h2. The
+  // class owns the size either way, so the level is purely semantic.
+  headingLevel?: 2 | 3;
+}
+
+const { items, lang, routeKey, slugField, countLabels, variant = "directory", headingLevel = 2 } = Astro.props;
+const LetterTag = headingLevel === 3 ? "h3" : "h2";
+
+const itemsWithContent = items.filter(({ count }) => count > 0);
+const basePath = getUrlSegment(lang, routeKey);
+
+// Pre-calculate translations for count labels based on taxonomy type
+let countSingular: string;
+let countPlural: string;
+
+// Map routeKey to the appropriate translation key
+const taxonomyTypeMap: Record<string, { singular: string; plural: string }> = {
+  courses: { singular: "tutorial", plural: "tutoriales" },
+  categories: { singular: "publicación", plural: "publicaciones" },
+  genres: { singular: "libro", plural: "libros" },
+  publishers: { singular: "libro", plural: "libros" },
+  series: { singular: "libro", plural: "libros" },
+  challenges: { singular: "libro", plural: "libros" },
+  authors: { singular: "libro", plural: "libros" },
+};
+
+// For English
+const taxonomyTypeMapEn: Record<string, { singular: string; plural: string }> = {
+  courses: { singular: "tutorial", plural: "tutorials" },
+  categories: { singular: "post", plural: "posts" },
+  genres: { singular: "book", plural: "books" },
+  publishers: { singular: "book", plural: "books" },
+  series: { singular: "book", plural: "books" },
+  challenges: { singular: "book", plural: "books" },
+  authors: { singular: "book", plural: "books" },
+};
+
+const typeMap = lang === "es" ? taxonomyTypeMap : taxonomyTypeMapEn;
+const typeKey = typeMap[routeKey] || { singular: "libro", plural: "libros" };
+
+countSingular = typeKey.singular;
+countPlural = typeKey.plural;
+
+// Helper function to get first letter for grouping
+function getInitialLetter(
+  item: CollectionEntry<"authors" | "books" | "categories" | "genres" | "publishers" | "series" | "challenges">,
+): string {
+  // Use sortName if available (for authors), otherwise use name
+  const nameForSorting = item.data.sortName || item.data.name;
+
+  // Remove any comma and get first word
+  const cleanName = nameForSorting.replace(",", "").trim();
+  const parts = cleanName.split(/\s+/);
+  const firstWord = parts[0];
+
+  return firstWord.charAt(0).toUpperCase();
+}
+
+// Sort by sortName (if exists) or name
+const sortedItems = [...itemsWithContent].sort((a, b) => {
+  const aSort = a.item.data.sortName || a.item.data.name;
+  const bSort = b.item.data.sortName || b.item.data.name;
+  return aSort.localeCompare(bSort);
+});
+
+// Group by first letter
+const groupedItems = sortedItems.reduce(
+  (acc, item) => {
+    const initial = getInitialLetter(item.item);
+    if (!acc[initial]) {
+      acc[initial] = [];
+    }
+    acc[initial].push(item);
+    return acc;
+  },
+  {} as Record<string, typeof sortedItems>,
+);
+
+// Sort letters alphabetically
+const sortedLetters = Object.keys(groupedItems).sort();
+---
+
+<section class:list={["taxonomy-list-grouped", variant === "category" && "taxonomy-list-grouped--category"]}>
+  {sortedLetters.map((letter) => (
+    <div class="taxonomy-list-grouped__section">
+      <LetterTag class="taxonomy-list-grouped__section-header">{letter}</LetterTag>
+      <div class="taxonomy-list-grouped__items">
+        {groupedItems[letter].map(({ item, count }) => {
+          const slug = item.data[slugField];
+          const countLabel =
+            count === 1 ? (countLabels?.singular ?? countSingular) : (countLabels?.plural ?? countPlural);
+          return (
+            <TaxonomyRow
+              name={item.data.name}
+              href={`/${lang}/${basePath}/${slug}`}
+              countLabel={`(${count} ${countLabel})`}
+              variant={variant}
+            />
+          );
+        })}
+      </div>
+    </div>
+  ))}
+</section>

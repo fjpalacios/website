@@ -48,7 +48,7 @@ export function getTranslations(lang: string): Translations {
  * @example
  * t("es", "nav.about") // Returns "Sobre mí"
  * t("en", "nav.about") // Returns "About"
- * t("en", "badges.course", { name: "Git Basics" }) // Returns "Course: Git Basics"
+ * t("en", "rating.outOfFive", { score: "4" }) // Returns "Rated 4 out of 5 stars"
  */
 export function t(lang: string, key: string, params?: Record<string, string>): string {
   const trans = getTranslations(lang);

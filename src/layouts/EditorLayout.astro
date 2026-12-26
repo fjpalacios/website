@@ -1,0 +1,137 @@
+---
+/**
+ * EditorLayout - the only document owner for editor pages.
+ *
+ * One layout, not an imitation of one: `/cv` and every page that renders the
+ * editor shell share this document, so they share the stylesheet entry, the
+ * theme pre-paint, ClientRouter, Umami and the code-copy runtime. What varies is
+ * only the head payload passed as props plus which buffer is open.
+ *
+ * The cascade layer order is declared inline at the top of the head:
+ * Astro hoists component styles above bundled ones, and the first
+ * layer mentioned anywhere fixes the order for the whole document,
+ * so the statement must precede every component stylesheet. Tokens
+ * and the document base follow; components carry their own colocated
+ * CSS.
+ */
+import "@/styles/tokens.css";
+import "@/styles/base.css";
+import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
+import DocumentScripts from "@components/shell/DocumentScripts.astro";
+import type { EditorHead } from "@components/shell/editorHead";
+import { getOGLocale } from "@config/languages";
+import { t } from "@locales";
+import { serializeJsonForHtml } from "@utils/serializeJsonForHtml";
+import { ClientRouter } from "astro:transitions";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props extends EditorHead {
+  lang: LanguageKey;
+  /** Font preloaded before first paint; `false` skips the tag. */
+  fontPreload?: string | false;
+  /** Single-document pages opt out: their scripts do not re-init on a route change. */
+  transitions?: boolean;
+  /** Class applied to `<html>`; the site shell uses `shell-doc`. */
+  documentClass?: string;
+  /** Class applied to `<body>`; the CV uses `cv__page`. */
+  bodyClass?: string;
+  /** EditorShell mounts its consent notice inside the flex shell. */
+  shellConsent?: boolean;
+  icon?: string;
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonical,
+  robots,
+  alternates = [],
+  type = "website",
+  image,
+  jsonLd,
+  fontPreload = "/fonts/NotoSansMono-Latin.woff2",
+  transitions = true,
+  documentClass,
+  bodyClass,
+  shellConsent = false,
+  icon = "/favicon.ico",
+} = Astro.props;
+
+// Locale and Twitter handle are the same on every page of a language, so they
+// are derived here instead of being repeated in each payload.
+const ogLocale = getOGLocale(lang);
+const twitterSite = t(lang, "metaData.twitterUsername");
+const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJsonForHtml(jsonLd) : undefined;
+---
+
+<!doctype html>
+<html lang={lang} class={documentClass}>
+  <head>
+    <meta charset="UTF-8" />
+    <style is:inline>
+      @layer tokens, base, atoms, molecules, organisms, templates;
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    <link rel="canonical" href={canonical} />
+    {Astro.props.prev && <link rel="prev" href={Astro.props.prev} />}
+    {Astro.props.next && <link rel="next" href={Astro.props.next} />}
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    ))}
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={ogLocale} />
+    {image && <meta property="og:image" content={image} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={twitterSite} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {image && <meta name="twitter:image" content={image} />}
+
+    {fontPreload && <link rel="preload" href={fontPreload} as="font" type="font/woff2" crossorigin />}
+    <link rel="icon" type="image/x-icon" href={icon} />
+
+    <!-- Site-wide tags the layout does not own (feeds, theme colours, JSON-LD) -->
+    <slot name="head" />
+
+    {transitions && <ClientRouter />}
+    <title>{title}</title>
+
+    <!-- Pagefind CSS (loaded on demand) -->
+    <!-- Pagefind JS will be loaded dynamically when search modal opens -->
+
+    <script is:inline>
+      // Prevent FOUC (Flash of Unstyled Content) by applying theme before render.
+      // Runs synchronously in <head>: html is available, body is not yet.
+      (function () {
+        const apply = () => {
+          const theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+        };
+        apply();
+        // A view-transition swap replaces the html attributes with the
+        // incoming document's, which carries no data-theme.
+        document.addEventListener("astro:after-swap", apply);
+      })();
+    </script>
+
+    {jsonLdMarkup && <script type="application/ld+json" set:html={jsonLdMarkup}></script>}
+  </head>
+  <body data-lang={lang} class={bodyClass}>
+    <!-- Screen reader announcements for code copy actions -->
+    <div id="code-copy-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+    {!shellConsent && <ConsentBanner lang={lang} />}
+    <slot />
+    <DocumentScripts lang={lang} />
+  </body>
+</html>

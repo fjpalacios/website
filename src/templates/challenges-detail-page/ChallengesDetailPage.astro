@@ -1,0 +1,114 @@
+---
+/**
+ * Challenge detail pages in the shared editor shell.
+ */
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import TaxonomyDetailHeader from "@components/molecules/taxonomy-detail-header/TaxonomyDetailHeader.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import EditorTaxonomyBooks from "@components/organisms/editor-taxonomy-books/EditorTaxonomyBooks.astro";
+import { buildTaxonomyHead } from "@components/shell/editorHead";
+import { getAlternateLang, getUrlSegment } from "@config/languages";
+import { t } from "@locales";
+import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
+import { buildChallengeUrl, buildChallengesIndexUrl } from "@utils/routes";
+import type { CollectionEntry } from "astro:content";
+
+import type { ContactItem } from "@/types/content";
+import type { BookSummary } from "@/utils/blog";
+import type { Language } from "@/utils/routes";
+import { generateItemListSchema } from "@/utils/schemas/itemList";
+
+interface Props {
+  lang: Language;
+  taxonomyItem: CollectionEntry<"challenges">;
+  content: BookSummary[];
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  contact: ContactItem[];
+  hasTargetContent: boolean;
+}
+
+const {
+  lang,
+  taxonomyItem: challenge,
+  content,
+  currentPage,
+  totalPages,
+  totalItems,
+  contact,
+  hasTargetContent,
+} = Astro.props;
+const pageTitle = `${t(lang, "pages.challenge")}: ${challenge.data.name}`;
+const basePath = buildChallengeUrl(lang, challenge.data.challenge_slug);
+const siteUrl = t(lang, "metaData.url");
+const alternateLang = getAlternateLang(lang);
+const alternateUrl = `${siteUrl}${buildChallengeUrl(alternateLang, challenge.data.i18n ?? challenge.data.challenge_slug)}/`;
+const translationKey = totalItems === 1 ? "taxonomy.challenge.bookCount_one" : "taxonomy.challenge.bookCount_other";
+const fallbackDescription = t(lang, translationKey)
+  .replace("{{count}}", totalItems.toString())
+  .replace("{{name}}", challenge.data.name);
+const description = challenge.data.description || fallbackDescription;
+const head = buildTaxonomyHead(lang, {
+  pageTitle,
+  description,
+  pathname: Astro.url.pathname,
+  alternateUrl,
+  hasTargetContent,
+});
+const webPageSchema = head.jsonLd;
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t(lang, "pages.home"), url: `/${lang}` },
+  { label: t(lang, "pages.challenges"), url: buildChallengesIndexUrl(lang) },
+  { label: challenge.data.name },
+];
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
+const itemListSchema = generateItemListSchema(
+  content.map((item) => {
+    const schemaType = item.type === "book" ? "Book" : item.type === "tutorial" ? "TechArticle" : "BlogPosting";
+    const routeKey = item.type === "book" ? "books" : item.type === "tutorial" ? "tutorials" : "posts";
+    return {
+      name: item.title,
+      url: `/${lang}/${getUrlSegment(lang, routeKey)}/${item.slug}/`,
+      type: schemaType,
+      description: item.excerpt,
+    };
+  }),
+  Astro.site ? Astro.site.toString() : "https://fjp.es",
+);
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="challenges"
+  activeFile={`${challenge.data.challenge_slug}.md`}
+  hasTargetContent={hasTargetContent}
+  translationSlug={challenge.data.i18n}
+  extraJsonLd={{ "@context": "https://schema.org", "@graph": [webPageSchema, itemListSchema, breadcrumbSchema] }}
+>
+  <BufferFrame
+    as="article"
+    attributes={{ "data-editor-challenges-detail": true }}
+    breadcrumbs={{
+      items: [
+        { label: t(lang, "pages.home"), url: `/${lang}/` },
+        { label: t(lang, "pages.challenges"), url: buildChallengesIndexUrl(lang) },
+        { label: challenge.data.name },
+      ],
+      ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+      pagefindIgnore: true,
+    }}
+  >
+    <TaxonomyDetailHeader name={challenge.data.name} pageTitle={pageTitle} description={description} />
+    <EditorTaxonomyBooks
+      books={content}
+      lang={lang}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      basePath={basePath}
+      indexPagination
+    />
+  </BufferFrame>
+</EditorShell>

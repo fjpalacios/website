@@ -21,4 +21,3 @@
 export * from "./mockData";
 
 // Test Assertions
-export * from "./assertions";

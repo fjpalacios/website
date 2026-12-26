@@ -1,0 +1,19 @@
+---
+import "./taxonomy-row.css";
+
+interface Props {
+  name: string;
+  href: string;
+  countLabel: string;
+  variant?: "directory" | "category";
+}
+
+const { name, href, countLabel, variant = "directory" } = Astro.props;
+---
+
+<div class:list={["taxonomy-row", variant === "category" && "taxonomy-row--category"]}>
+  <a href={href} class:list={["taxonomy-row__name", variant === "category" && "taxonomy-row__name--category"]}>
+    {name}
+  </a>
+  <span class="taxonomy-row__count">{countLabel}</span>
+</div>

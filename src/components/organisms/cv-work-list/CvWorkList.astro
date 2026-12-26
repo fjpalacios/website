@@ -1,0 +1,29 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import "./cv-work-list.css";
+
+import type { LanguagesListItem } from "@/types/content";
+
+interface Props {
+  id: string;
+  title: string;
+  items: readonly LanguagesListItem[];
+}
+
+const { id, title, items } = Astro.props;
+---
+
+<section class="cv-work-list" aria-labelledby={id}>
+  <Heading level={2} size="section-compact" id={id} tabindex="-1" className="cv-work-list__section-title">
+    {title}
+  </Heading>
+  <ul class="cv-work-list__list">
+    {items.map((item) => (
+      <li>
+        <h3 class="cv-work-list__name">{item.url ? <a href={item.url}>{item.name}</a> : item.name}</h3>
+        <p set:html={item.desc} />
+        <p class="cv-work-list__stack">{item.languages.join(" \u00B7 ")}</p>
+      </li>
+    ))}
+  </ul>
+</section>

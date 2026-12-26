@@ -1,0 +1,99 @@
+/*
+ * Document base for editor pages: the reset, the font and the rules
+ * that belong to the document itself rather than to any component.
+ * Component geometry lives with each component.
+ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  @font-face {
+    font-family: "Noto Sans Mono";
+    src: url("/fonts/NotoSansMono-Latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400 700;
+    /* `swap` rather than `block`: shell pages are Lighthouse-audited and
+       must paint text during the webfont load; both end on the same
+       self-hosted face, so neither screen nor print metrics move. */
+    font-display: swap;
+  }
+
+  /* Screen reader only: visually hidden but accessible. */
+  .sr-only {
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    padding: 0;
+    margin: calc(var(--border-width) * -1);
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* The shell owns scrolling, so the document neither scrolls nor
+     reserves a scrollbar gutter at any width. */
+  .shell-doc {
+    block-size: 100%;
+    overflow-y: hidden;
+    scrollbar-gutter: auto;
+    background: var(--editor-page);
+  }
+
+  .shell-doc body {
+    margin: 0;
+    min-block-size: 100%;
+    color: var(--editor-foreground);
+    /* Phones get the 16px base size small screens need to stay readable
+       (WCAG 1.4.4); the chrome sets its own size and keeps its density. */
+    font: var(--text-16) / var(--leading-body) var(--editor-font);
+  }
+
+  @media (min-width: 768px) {
+    .shell-doc body {
+      font-size: var(--text-14);
+    }
+  }
+
+  /* The local Astro toolbar is not part of the editor chrome. */
+  .shell-doc astro-dev-toolbar,
+  .cv__page astro-dev-toolbar {
+    display: none;
+  }
+
+  /* Suppress transitions for the two paints surrounding a theme
+     mutation; normal interaction transitions return as soon as the new
+     palette has painted. */
+  html[data-theme-switching],
+  html[data-theme-switching] body,
+  html[data-theme-switching] :is(.editor-shell, .cv),
+  html[data-theme-switching] :is(.editor-shell, .cv) * {
+    transition: none !important;
+  }
+
+  /* One visible focus ring for every interactive element; components
+     may offset it, never remove it (WCAG 2.4.7 / 1.4.11). */
+  .shell-doc :focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* View transitions are motion too: the token scale cannot reach the
+     pseudo-elements the router animates. */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+
+  @media print {
+    .shell-doc {
+      overflow: visible;
+    }
+  }
+}

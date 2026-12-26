@@ -15,17 +15,17 @@ Ahora que sabéis [qué es Git](/es/tutoriales/que-es-git/) seguro que tenéis m
 
 A lo largo de este curso no vamos a usar entorno gráfico para trabajar con Git, porque la terminal es muchísimo más potente y nos da acceso a todo; en los entornos gráficos disponibles siempre hay un acceso directo a la terminal, porque son conscientes de que no es posible exprimir a fondo Git si no es de esta forma. No obstante, tenéis que saber que existen interfaces gráficas, como la que a mi juicio es más bonita, [GitHub Desktop](https://desktop.github.com/) (sólo disponible para Mac y Windows), que como su nombre indica, está creada por GitHub; con ella es posibles gestionar repositorios locales o repositorios remotos pero sólo cuando el remoto sea GitHub. Hay muchas alternativas, pero enseñar las _GUI_ para Git no es el objetivo de este curso.
 
-### Instalación en Linux
+## Instalación en Linux
 
 En Linux lo más sencillo es dejarle la tarea de instalación a nuestro gestor de paquetes (aptitude/apt, pacman y portage por nombrar algunos) ya que con un simple comando lo tendremos instalado. ¿El _problema_? Que cada distribución utiliza su propio gestor de paquetes y el comando con el que se _interactúa_ con él no es estándar. Y digo _problema_ porque asumo que si utilizáis Linux es porque estáis familiarizado con el gestor de paquetes que corresponda. En todos los gestores de paquetes el paquete para instalar Git, como no podría ser de otra forma, se llama `git` y es fácil de encontrar, pero no obstante repasemos las principales _distros_.
 
-#### Debian
+### Debian
 
 ```bash
 # apt install git
 ```
 
-#### Ubuntu
+### Ubuntu
 
 ```bash
 # apt install git
@@ -39,19 +39,19 @@ Pero si queréis la última versión _no-estable_ disponible podéis añadir un 
 # apt install git
 ```
 
-#### openSUSE
+### openSUSE
 
 ```bash
 # zypper install git
 ```
 
-#### Arch Linux
+### Arch Linux
 
 ```bash
 # pacman -S git
 ```
 
-#### Gentoo
+### Gentoo
 
 ```bash
 # emerge --ask --verbose dev-vcs/git
@@ -59,7 +59,7 @@ Pero si queréis la última versión _no-estable_ disponible podéis añadir un 
 
 Si la distribución (o sabor) que uséis no aparece aquí damos por hecho que sabéis cómo compilar y trabajar con la consola y encontráis la forma de instalarla.
 
-### Instalación en macOS
+## Instalación en macOS
 
 Desde hace algunas versiones, en macOS se pueden instalar las herramientas para desarrolladores de Apple, y entre ellas se encuentra Git, aunque una versión algo desactualizada. Si queréis saber si la tenéis instalada ya sólo tenéis que abrir la terminal y escribir:
 
@@ -83,7 +83,7 @@ $ brew install git
 
 _Et voilà!_
 
-### Instalación en Windows
+## Instalación en Windows
 
 Git está creado para ser ejecutado y disfrutado en entornos Unix, por lo que al Windows no ser uno de ellos la instalación y su uso es un poco diferente internamente, así que la instalación que hagamos en realidad instalará un _emulador_ de terminal Unix para poder hacer uso de Git. No obstante, en las últimas versiones, durante la instalación podemos elegir (y viene por defecto seleccionado) que el uso del comando git esté disponible desde la consola de comandos del sistema (`cmd.exe`), así que aunque Git trabaja de forma diferente internamente en Windows, el usuario no llega a apreciar la diferencia.
 
@@ -95,7 +95,7 @@ $ git --version
 
 Si nos muestra la versión de Git instalada es que todo funcionó bien.
 
-### Configuraciones iniciales
+## Configuraciones iniciales
 
 Estas configuraciones, y en realidad todo lo que viene a partir de ahora, es común para Git sea cual sea el sistema operativo que tengas instalado, ya que la única diferencia que existe entre ellos es cómo hacer la instalaicón.
 

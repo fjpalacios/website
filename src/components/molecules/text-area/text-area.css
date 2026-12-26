@@ -1,0 +1,6 @@
+@layer molecules {
+  .text-area {
+    max-inline-size: var(--measure-reading);
+    overflow-wrap: anywhere;
+  }
+}

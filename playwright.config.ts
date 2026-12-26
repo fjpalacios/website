@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:4321",
+    baseURL: "http://127.0.0.1:4323",
     trace: "on-first-retry",
   },
 
@@ -16,46 +16,22 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: [
-        "**/responsive.spec.ts",
-        "**/visual-regression.spec.ts",
-        "**/bookshelf.spec.ts",
-        "**/dev-server-routing.spec.ts",
-      ],
+      testIgnore: ["**/visual-regression.spec.ts", "**/dev-server-routing.spec.ts"],
+      grepInvert: /visual:/,
     },
     {
       name: "visual-regression",
+      // A pixel diff is a finding, not flakiness to retry away.
+      retries: 0,
       use: { ...devices["Desktop Chrome"] },
       testMatch: ["**/visual-regression.spec.ts", "**/bookshelf.spec.ts"],
-    },
-    {
-      name: "mobile-iphone12",
-      use: { ...devices["iPhone 12"] },
-      testMatch: "**/responsive.spec.ts",
-    },
-    {
-      name: "mobile-iphoneSE",
-      use: { ...devices["iPhone SE"] },
-      testMatch: "**/responsive.spec.ts",
-    },
-    {
-      name: "tablet-ipad",
-      use: { ...devices["iPad (gen 7)"] },
-      testMatch: "**/responsive.spec.ts",
-    },
-    {
-      name: "desktop-large",
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1920, height: 1080 },
-      },
-      testMatch: "**/responsive.spec.ts",
+      grep: /visual:|visual regression/,
     },
   ],
 
   webServer: {
-    command: "bun run preview",
-    url: "http://localhost:4321",
-    reuseExistingServer: !process.env.CI,
+    command: "bun x astro preview --host 127.0.0.1 --port 4323",
+    url: "http://127.0.0.1:4323",
+    reuseExistingServer: false,
   },
 });

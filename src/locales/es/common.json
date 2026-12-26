@@ -1,6 +1,5 @@
 {
   "title": "Francisco Javier Palacios Pérez",
-  "titleAbbreviated": "Fco. Javier Palacios Pérez",
   "subtitle": "Desarrollador de software",
   "metaData": {
     "url": "https://fjp.es",
@@ -12,6 +11,29 @@
     "toSpanish": "Cambia a español",
     "switchTheme": "Cambia tema",
     "search": "Buscar"
+  },
+  "shell": {
+    "skipToContent": "Saltar al contenido",
+    "explorer": "Explorador",
+    "explorerLabel": "EXPLORADOR",
+    "status": "Estado",
+    "buffers": "Búferes",
+    "shortcuts": "Atajos",
+    "toggleShortcuts": "Activar o desactivar atajos de teclado",
+    "shortcutHelp": "?: Ayuda",
+    "shortcutDialogTitle": "Atajos de teclado",
+    "closeShortcutHelp": "Cerrar",
+    "help": {
+      "panes": "Enfocar explorador / búfer",
+      "history": "Atrás / adelante en el historial",
+      "exploreOrScroll": "Recorrer enlaces del explorador o desplazar el panel",
+      "endStart": "Ir al final / inicio",
+      "cycleTabs": "Pestaña siguiente / anterior",
+      "selectTab": "Ir a pestaña por posición",
+      "pageScroll": "Desplazar una página",
+      "openHelp": "Abrir esta ayuda",
+      "closeHelp": "Cerrar la ayuda"
+    }
   },
   "resume": {
     "me": "Sobre mí",
@@ -48,24 +70,6 @@
     "courses": "Cursos",
     "course": "Curso"
   },
-  "routes": {
-    "posts": "publicaciones",
-    "tutorials": "tutoriales",
-    "books": "libros",
-    "shelf": "estanteria",
-    "stats": "estadisticas",
-    "feeds": "feeds",
-    "categories": "categorias",
-    "genres": "generos",
-    "publishers": "editoriales",
-    "series": "series",
-    "challenges": "retos",
-    "authors": "autores",
-    "author": "autor",
-    "courses": "cursos",
-    "about": "acerca-de",
-    "privacy": "privacidad"
-  },
   "about": {
     "me": "Sobre mí",
     "internet": "Internet"
@@ -77,12 +81,45 @@
     "prev": "« Anterior"
   },
   "allCategories": "Todas las categorías",
+  "editorCategories": {
+    "indexIntro": "Explora las publicaciones, tutoriales y reseñas del sitio por tema."
+  },
   "allGenres": "Todos los géneros",
   "allPublishers": "Todas las editoriales",
   "allSeries": "Todas las series",
   "allChallenges": "Todos los retos",
   "allAuthors": "Todos los autores",
   "allCourses": "Todos los cursos",
+  "courseEditor": {
+    "catalogIntro": "Lecciones recientes agrupadas por curso, con su orden curricular y fecha de publicación.",
+    "lesson": "Lección",
+    "publishedLessonOne": "{{count}} lección publicada",
+    "publishedLessonOther": "{{count}} lecciones publicadas",
+    "noLessons": "Todavía no hay lecciones publicadas para este curso."
+  },
+  "publisherEditor": {
+    "indexIntro": "Editoriales con reseñas de libros publicadas."
+  },
+  "genreEditor": {
+    "indexIntro": "Géneros con reseñas de libros publicadas."
+  },
+  "seriesEditor": {
+    "indexIntro": "Series con reseñas de libros publicadas."
+  },
+  "challengeEditor": {
+    "indexIntro": "Retos con reseñas de libros publicadas."
+  },
+  "authorEditor": {
+    "indexIntro": "Autores con reseñas de libros publicadas.",
+    "directoryLabel": "Autores ordenados alfabéticamente",
+    "review": "reseña",
+    "reviews": "reseñas",
+    "countOne": "{{count}} reseña",
+    "countOther": "{{count}} reseñas",
+    "biography": "Biografía",
+    "reviewsHeading": "Reseñas",
+    "noReviews": "No hay reseñas disponibles para este autor."
+  },
   "bookCount": {
     "singular": "libro",
     "plural": "libros"
@@ -110,7 +147,9 @@
   },
   "codeBlock": {
     "copy": "Copiar código",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "expand": "Mostrar todo",
+    "collapse": "Ocultar"
   },
   "book": {
     "spoilerAlert": "Atención, <em>spoiler</em>",
@@ -150,6 +189,27 @@
     "fiction": "Ficción",
     "nonFiction": "No ficción"
   },
+  "editorBooks": {
+    "auxAria": "Más secciones de libros"
+  },
+  "editorTutorials": {
+    "backToIndex": "Volver a Tutoriales"
+  },
+  "editorPublications": {
+    "kind": {
+      "post": "Artículo",
+      "tutorial": "Tutorial",
+      "book": "Reseña"
+    },
+    "courseContext": "{{course}} · {{order}}",
+    "tutorialCourseContext": "Lección {{order}} · {{course}}",
+    "tutorialCourseOnly": "{{course}}",
+    "tutorialOrderOnly": "Lección {{order}}",
+    "seriesContext": "{{series}} · {{order}}",
+    "orderContext": "n.º {{order}}",
+    "breadcrumbLabel": "Migas de pan",
+    "readingTime": "{{minutes}} min de lectura"
+  },
   "bookStats": {
     "title": "Estadísticas de libros",
     "description": "Análisis y estadísticas de todos los libros leídos",
@@ -173,9 +233,9 @@
     "nonFiction": "No ficción",
     "booksInTotal": "libros en total",
     "topNOfTotal": "Top {n} de {total}",
-    "viewAllGenres": "VER TODOS LOS GÉNEROS",
-    "viewAllPublishers": "VER TODAS LAS EDITORIALES",
-    "viewAllSeries": "VER TODAS LAS SERIES",
+    "viewAllGenres": "Ver todos los géneros",
+    "viewAllPublishers": "Ver todas las editoriales",
+    "viewAllSeries": "Ver todas las series",
     "publishersAndSeries": "Editoriales y Series",
     "publishers": "Editoriales",
     "publisherSingular": "editorial",
@@ -187,7 +247,7 @@
     "randomFavorites": "Favoritos aleatorios",
     "randomFavoritesSubtitle": "5 de {total} libros favoritos",
     "fiveStars": "Otros 5 estrellas",
-    "fiveStarsSubtitle": "5 de {total} libros con 5⭐",
+    "fiveStarsSubtitle": "5 de {total} libros con 5 estrellas",
     "classics": "Clásicos reseñados",
     "classicsSubtitle": "5 de {total} libros clásicos",
     "recentBooks": "Últimas incorporaciones",
@@ -200,15 +260,21 @@
     "totalSeries": "Total de series",
     "maleAuthors": "Autores",
     "femaleAuthors": "Autoras",
-    "completedBooks": "libros completados",
     "of": "de",
-    "readChallengePost": "Leer post",
-    "viewAllChallenges": "Ver todos los retos"
+    "viewAllChallenges": "Ver todos los retos",
+    "averageScore": "Nota media",
+    "favoritesPercent": "% favoritos",
+    "booksByYear": "Libros por año",
+    "booksByYearNote": "Según la fecha de la reseña",
+    "femaleBooks": "Libros de autoras",
+    "maleBooks": "Libros de autores",
+    "onlyInSpanish": "Estas estadísticas solo están disponibles en español por ahora.",
+    "viewSpanishStats": "Ver las estadísticas en español",
+    "viewAllAuthors": "Ver todos los autores"
   },
   "courseNavigation": {
     "previous": "Tutorial anterior",
-    "next": "Siguiente tutorial",
-    "continue": "Continúa aprendiendo"
+    "next": "Siguiente tutorial"
   },
   "feeds": {
     "title": "Feeds RSS",
@@ -220,13 +286,26 @@
     "tutorials": "Feed de Tutoriales",
     "tutorialsDescription": "Tutoriales sobre programación y desarrollo de software",
     "whatIsRss": "¿Qué es RSS?",
-    "whatIsRssDescription": "RSS es una tecnología que te permite suscribirte a sitios web y recibir actualizaciones automáticamente. Puedes usar lectores como Feedly, Inoreader o NewsBlur para gestionar tus suscripciones.",
+    "whatIsRssDescription": "RSS te permite seguir las novedades de un sitio desde un lector de feeds. Para suscribirte, copia el enlace del feed que te interese y añádelo a tu lector.",
     "subscribeButton": "Suscribirse"
   },
+  "consent": {
+    "title": "Preferencias de privacidad",
+    "description": "Elige si se pueden cargar analíticas opcionales y vídeos. Puedes seguir navegando en cualquier caso.",
+    "acceptAll": "Aceptar todo",
+    "rejectAll": "Rechazar todo",
+    "settings": "Configuración",
+    "configure": "Configurar",
+    "privacyChoices": "Preferencias de privacidad",
+    "save": "Guardar preferencias",
+    "saveError": "No se han podido guardar tus preferencias. Las funciones opcionales siguen desactivadas.",
+    "privacy": "Privacidad",
+    "analytics": "Analíticas: Umami y Cloudflare",
+    "videos": "Vídeos incrustados: YouTube",
+    "videoDescription": "El panel tiene una opción separada para YouTube. Al activarla, se podrán reproducir los vídeos sin volver a dar permiso en cada uno; por defecto quedan bloqueados.",
+    "watchOnYouTube": "Ver en YouTube"
+  },
   "footer": {
-    "navigation": "Navegación del sitio",
-    "allRightsReserved": "Todos los derechos reservados",
-    "builtWith": "Hecho con",
     "privacy": "Política de privacidad"
   },
   "privacy": {
@@ -235,29 +314,32 @@
     "lastUpdated": "Última actualización",
     "intro": "Esta política describe qué información recoge fjp.es y cómo se utiliza.",
     "storageTitle": "Almacenamiento local",
-    "storageText": "Esta web guarda en tu navegador únicamente dos preferencias que tú mismo configuras: el tema visual (claro u oscuro) y el idioma preferido. Estos datos no salen de tu dispositivo y no son accesibles por terceros.",
+    "storageText": "El navegador guarda tus preferencias de tema visual y de atajos de teclado del editor. El idioma de la página lo determina su URL y no se guarda como preferencia. La elección de consentimiento se guarda en el almacenamiento local propio del navegador, en un registro versionado que caduca a los 180 días. Las categorías opcionales de Analítica y Vídeo siguen desactivadas hasta que las permitas. Para borrar estos datos, elimina los datos del sitio fjp.es desde la configuración del navegador.",
     "analyticsTitle": "Analítica web",
-    "analyticsText": "Se usa Umami para medir el tráfico de la web. Umami no utiliza cookies, no rastrea usuarios individuales y no construye perfiles. Los datos recogidos son agregados y anónimos (páginas visitadas, referrers, tipo de dispositivo). El script se carga desde",
+    "analyticsText": "En la navegación normal, la web envía manualmente a Umami Cloud una vista de página solo mientras el permiso de Analítica está activo. La medición incluye el dominio, el idioma del navegador, la página de referencia, la resolución de pantalla, el título, la URL y el identificador del sitio. Umami indica que procesa la dirección IP junto con el agente de usuario para generar un identificador de sesión; la IP no se almacena como campo en los registros de analítica estándar. Al retirar Analítica, se detienen las futuras vistas manuales de Umami; esto no revierte el tráfico ya transmitido. Puedes volver a abrir Preferencias de privacidad en cualquier momento para retirar cada permiso por separado. El script se carga desde",
     "cloudflareTitle": "Cloudflare Web Analytics",
-    "cloudflareText": "Esta web está alojada en Cloudflare Pages, que puede inyectar su propio beacon de analítica. Al igual que Umami, no utiliza cookies ni identificadores persistentes.",
+    "cloudflareText": "La web está alojada en Cloudflare Pages y usa Cloudflare Web Analytics para medir las visitas y el rendimiento.",
     "thirdPartyTitle": "Servicios de terceros",
-    "youtubeText": "Algunas páginas pueden incluir vídeos de YouTube incrustados. El iframe de YouTube solo se carga si haces clic en el reproductor; hasta entonces, únicamente se carga la miniatura del vídeo desde",
+    "youtubeText": "La miniatura de YouTube se solicita a i.ytimg.com solo con el permiso de Vídeo. El iframe de youtube.com se carga únicamente al pulsar Reproducir de forma deliberada. El enlace explícito a YouTube abre la plataforma en otra pestaña. Al retirar el permiso de Vídeo, se eliminan el reproductor y la miniatura y se impiden futuras cargas opcionales; no se puede deshacer el tráfico ya transmitido.",
     "contactTitle": "Contacto",
-    "contactText": "Para cualquier consulta sobre esta política puedes escribir a"
+    "contactText": "El responsable del sitio es Francisco Javier Palacios Pérez. Para consultas, incluidas las relativas a tus datos, puedes escribir a",
+    "rightsText": "El mensaje se utilizará para responderte. Cuando proceda, puedes ejercer tus derechos de acceso, rectificación, supresión, limitación del tratamiento, oposición y portabilidad, y presentar una reclamación ante la"
   },
   "search": {
     "modalTitle": "Buscar en el sitio",
     "closeButton": "Cerrar búsqueda",
-    "placeholder": "Buscar autores...",
+    "placeholder": "Busca cualquier cosa...",
     "clearButton": "Limpiar",
     "loadMore": "Cargar más resultados",
     "label": "Buscar en este sitio",
     "filters": "Filtros",
     "noResults": "No se encontraron autores",
-    "authors": "Buscar autores",
+    "authors": "Busca cualquier cosa...",
     "manyResults": "{{count}} resultados",
     "oneResult": "{{count}} resultado",
-    "searching": "Buscando..."
+    "searching": "Buscando...",
+    "unavailable": "La búsqueda no está disponible ahora mismo. Inténtalo de nuevo en unos minutos.",
+    "unavailableDev": "La búsqueda no está disponible en local: el índice de Pagefind falta o está desactualizado. Genera el índice con «bun run build» y reinicia el servidor de desarrollo."
   },
   "paginator": {
     "prev": "« Anterior",
@@ -277,11 +359,6 @@
     "outOfFive": "Puntuación {{score}} de 5 estrellas",
     "favoriteText": "Favorito"
   },
-  "badges": {
-    "course": "Curso: {{name}}",
-    "series": "Series: {{name}}",
-    "tutorialOrder": "Tutorial {{order}}"
-  },
   "breadcrumbs": {
     "ariaLabel": "migas de pan"
   },
@@ -289,6 +366,16 @@
     "title": "Colabora"
   },
   "bookDetail": {
+    "authorMale": "El autor",
+    "authorFemale": "La autora",
+    "publisher": "Editorial",
+    "category": "Categoría",
+    "genre": "Género",
+    "review": "Reseña",
+    "metadata": "Metadatos",
+    "serie": "Serie",
+    "editions": "Ediciones",
+    "reviewPublishedOn": "Reseña publicada el {{date}}",
     "pages": "Páginas",
     "buy": "Comprar",
     "details": "Detalles del libro",
@@ -317,7 +404,6 @@
     "heading": "404",
     "subtitle": "Página no encontrada",
     "message": "Lo sentimos, la página que buscas no existe o ha sido movida.",
-    "redirect": "Serás redirigido a la página de inicio en {{seconds}} segundos...",
     "button": "Ir a la página de inicio ahora"
   },
   "shelf": {
@@ -327,9 +413,33 @@
     "digital": "Libros digitales",
     "intro": "Esta es mi colección personal de libros. Algunos de ellos tienen reseña en el blog, y están enlazados para que puedas leerla.",
     "withReview": "Con reseña",
-    "reviewsOtherLanguages": "Reseñas en otros idiomas"
+    "reviewsOtherLanguages": "Reseñas en otros idiomas",
+    "total": "Total",
+    "reviewLanguage": "Idioma de la reseña: {{lang}}"
   },
   "cv": {
+    "editor": {
+      "explorer": "Explorador del CV",
+      "label": "EXPLORADOR",
+      "buffers": "Búferes del CV",
+      "shortcuts": "Activar o desactivar atajos de teclado",
+      "contact": "Contacto",
+      "previous": "Anteriores",
+      "expFile": "experiencia.md",
+      "skillsFile": "tecnologias.md",
+      "projectsFile": "proyectos.md",
+      "freelanceFile": "freelance.md",
+      "eduFile": "formacion.md",
+      "contactFile": "contacto.md",
+      "volunteeringFile": "voluntariado.md",
+      "talksFile": "charlas.md",
+      "aboutFile": "sobre-mi.md",
+      "languages": "Lenguajes",
+      "backend": "Backend y web",
+      "infra": "Infraestructura",
+      "testing": "Pruebas",
+      "pageKeys": "Espacio/Mayús+Espacio"
+    },
     "title": "Currículum Vitae",
     "description": "Currículum Vitae de Francisco Javier Palacios Pérez, Desarrollador de Software",
     "sections": {

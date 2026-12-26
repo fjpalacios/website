@@ -1,0 +1,82 @@
+---
+/**
+ * Courses List Page Template
+ *
+ * Displays all courses with tutorial counts, sorted alphabetically.
+ * Used by the unified router for both EN and ES variants.
+ */
+
+import EditorCoursesCatalog from "@components/organisms/editor-courses-catalog/EditorCoursesCatalog.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import type { EditorHead } from "@components/shell/editorHead";
+import { t } from "@locales";
+import { getCollection, type CollectionEntry } from "astro:content";
+
+import { getAlternateLang, getUrlSegment } from "@/config/languages";
+import type { ContactItem } from "@/types/content";
+import { groupRecentCourseLessons } from "@/utils/courseLessons";
+import type { Language } from "@/utils/routes";
+import { generateItemListSchema } from "@/utils/schemas/itemList";
+
+interface Props {
+  lang: Language;
+  itemsWithContent: Array<{
+    item: CollectionEntry<"courses">;
+    count: number;
+  }>;
+  contact: ContactItem[];
+  hasTargetContent: boolean;
+}
+
+const { lang, itemsWithContent, contact, hasTargetContent } = Astro.props;
+
+const pageTitle = t(lang, "pages.courses");
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
+const pageDescription = t(lang, "allCourses");
+const tutorials = await getCollection("tutorials");
+const courseGroups = groupRecentCourseLessons(
+  itemsWithContent.map(({ item }) => item),
+  tutorials,
+  lang,
+);
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const head: EditorHead = {
+  title: fullTitle,
+  description: pageDescription,
+  canonical,
+  alternates: [
+    { hreflang: lang, href: canonical },
+    { hreflang: alternateLang, href: `${siteUrl}/${alternateLang}/${getUrlSegment(alternateLang, "courses")}/` },
+  ],
+  image: `${siteUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description: pageDescription,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="courses"
+  activeFile={lang === "es" ? "cursos.md" : "courses.md"}
+  hasTargetContent={hasTargetContent}
+  extraJsonLd={generateItemListSchema(
+    itemsWithContent.map(({ item }) => ({
+      name: item.data.name,
+      url: `${Astro.url.pathname.replace(/\/+$/, "")}/${item.data.course_slug}/`,
+      description: "description" in item.data ? item.data.description : undefined,
+    })),
+    t(lang, "metaData.url"),
+  )}
+>
+  <EditorCoursesCatalog groups={courseGroups} lang={lang} />
+</EditorShell>

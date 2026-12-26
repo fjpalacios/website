@@ -1,0 +1,218 @@
+@layer organisms {
+  /* The editor shell document: chrome rows around a workspace whose
+     rail and buffer scroll independently from 992px, while below that
+     the workspace is the single scroll area. */
+  .editor-shell {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--editor-canvas);
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    font-size: var(--text-12);
+    line-height: var(--leading-body);
+  }
+
+  .editor-shell__skip {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    padding-block: var(--space-10);
+    padding-inline: var(--space-14);
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+    transform: translateY(-120%);
+  }
+
+  .editor-shell__skip:focus {
+    transform: translateY(0);
+  }
+
+  .editor-shell__language {
+    display: flex;
+    margin-inline-start: auto;
+    border-inline-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-shell__workspace {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .editor-shell__workspace,
+  .editor-shell__rail,
+  .editor-shell__buffer {
+    scrollbar-width: none;
+  }
+
+  /* Chromium and WebKit paint a classic scrollbar that Firefox already
+     overlays and hides; wheel, trackpad, keyboard and anchors scroll. */
+  @supports selector(::-webkit-scrollbar) {
+    .editor-shell__workspace::-webkit-scrollbar,
+    .editor-shell__rail::-webkit-scrollbar,
+    .editor-shell__buffer::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .editor-shell__rail {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+    overflow-x: auto;
+    padding-inline: var(--space-4);
+    border-block-end: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    font-size: var(--text-11);
+    white-space: nowrap;
+  }
+
+  .editor-shell__rail:focus-visible,
+  .editor-shell__rail:focus-within {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  .editor-shell__buffer {
+    --editor-shell-buffer-block-start: var(--space-16);
+
+    padding-block: var(--editor-shell-buffer-block-start) var(--space-32);
+    padding-inline: var(--space-20);
+    background: var(--editor-canvas);
+    color: var(--editor-foreground);
+  }
+
+  /* A framed document carries its own padding; the buffer is only its
+     scroll container, so the two never stack. */
+  .editor-shell__buffer:has(> [data-buffer-frame]) {
+    padding: 0;
+  }
+
+  /* Tutorial documents reserve a focus border on the buffer; the
+     frame padding absorbs it so the breadcrumb stays aligned. */
+  :where(.editor-shell__buffer:has([data-editor-tutorial-reading])) {
+    border-block: var(--border-width-strong) solid transparent;
+  }
+
+  :where(.editor-shell__buffer:has([data-editor-tutorial-reading])):focus-visible {
+    border-block-color: var(--editor-focus);
+  }
+
+  .editor-shell__buffer:focus-visible,
+  .editor-shell__buffer:focus-within {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  .editor-shell__buffer :where(#home-summary-buffer, #home-experience-buffer) {
+    scroll-margin-block-start: calc(var(--editor-shell-buffer-block-start) + var(--target-min) + var(--border-width));
+  }
+
+  @media screen and (max-width: 991px) {
+    .editor-shell__rail {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .editor-shell {
+      font-size: var(--text-13);
+    }
+
+    .editor-shell__language {
+      margin-inline-start: 0;
+    }
+
+    .editor-shell__buffer {
+      --editor-shell-buffer-block-start: var(--space-24);
+
+      padding-block: var(--editor-shell-buffer-block-start) var(--space-40);
+      padding-inline: var(--space-28);
+    }
+  }
+
+  @media (min-width: 992px) {
+    .editor-shell {
+      font-size: var(--text-14);
+      line-height: var(--leading-relaxed);
+    }
+
+    .editor-shell__workspace {
+      display: grid;
+      grid-template-columns: var(--rail-width) minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .editor-shell__rail {
+      display: block;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: var(--space-16);
+      border-block-end: 0;
+      border-inline-end: var(--border-width) solid var(--editor-rule);
+      font-size: var(--text-14);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .editor-shell__buffer {
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding-block: var(--editor-shell-buffer-block-start);
+      padding-inline: var(--space-32);
+    }
+
+    .editor-shell__buffer :where(#home-summary-buffer, #home-experience-buffer) {
+      scroll-margin-block-start: var(--editor-shell-buffer-block-start);
+    }
+  }
+
+  /* Print keeps the document flow and drops the chrome. */
+  @media print {
+    .editor-shell {
+      position: static;
+      display: block;
+      overflow: visible;
+      background: transparent;
+      color: inherit;
+    }
+
+    .editor-shell__skip {
+      display: none;
+    }
+
+    .editor-shell__rail {
+      display: block;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      white-space: normal;
+      outline: 0;
+    }
+
+    .editor-shell__workspace {
+      display: block;
+      overflow: visible;
+    }
+
+    .editor-shell__buffer {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+  }
+}

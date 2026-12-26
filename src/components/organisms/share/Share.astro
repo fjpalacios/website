@@ -1,0 +1,32 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+
+import { getDefaultLanguageCode, type LanguageKey } from "@/config/languages";
+import shareEn from "@/content/static/share/en";
+import shareEs from "@/content/static/share/es";
+import { t } from "@/locales";
+import { buildShareMessage } from "@/utils/share";
+
+import "./share.css";
+
+interface Props {
+  title: string;
+  url: string;
+  lang: LanguageKey;
+  twitterUsername: string;
+}
+
+const { title, url, lang, twitterUsername } = Astro.props;
+
+const shareContentMap: Record<LanguageKey, string> = {
+  es: shareEs,
+  en: shareEn,
+};
+const shareContent = shareContentMap[lang] ?? shareContentMap[getDefaultLanguageCode()];
+const message = buildShareMessage(shareContent, title, url, twitterUsername);
+---
+
+<section class="share" data-pagefind-ignore>
+  <Heading level={2}>{t(lang, "share.title")}</Heading>
+  <div class="share__body" set:html={message} />
+</section>

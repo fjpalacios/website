@@ -1,0 +1,59 @@
+@layer molecules {
+  /* Directory rows stack name over count inside equal grid columns, so
+     every name and every count starts at the same x in its column. */
+  .taxonomy-row {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+  }
+
+  .taxonomy-row__name {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    min-inline-size: 0;
+    color: var(--editor-foreground);
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  .taxonomy-row__name:hover {
+    color: var(--editor-accent);
+  }
+
+  .taxonomy-row__name:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset-wide);
+  }
+
+  .taxonomy-row__count {
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Category rows put the count in its own right-aligned column, so
+     counts end at the same x whatever the digits. */
+  .taxonomy-row--category {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-16);
+    row-gap: var(--space-8);
+  }
+
+  .taxonomy-row__name--category {
+    font-size: var(--text-18);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+  }
+
+  @media (max-width: 767px) {
+    .taxonomy-row--category {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+  }
+}

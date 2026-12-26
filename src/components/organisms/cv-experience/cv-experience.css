@@ -1,0 +1,145 @@
+@layer organisms {
+  /* Inside the CV sheet the detail buffer stays hidden until its
+     fragment is targeted; embedded in the home buffer the wrapper
+     owns that toggle, so the rule is scoped to the sheet. */
+  :where([data-cv]) .cv-experience--detail {
+    display: none;
+  }
+
+  :where([data-cv]) .cv-experience--detail:target {
+    scroll-margin-block-start: var(--cv-buffer-padding-block);
+  }
+
+  .cv-experience__section-title {
+    margin-block-end: var(--space-7);
+  }
+
+  .cv-experience__timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-inline-start: var(--border-width) solid var(--editor-rule);
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .cv-experience__timeline:has(+ .cv-experience__previous) {
+    border-block-end: 0;
+  }
+
+  .cv-experience__job-header {
+    display: flex;
+    flex-flow: column wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+  }
+
+  .cv-experience__job-company {
+    margin: 0;
+    font-size: var(--text-14);
+  }
+
+  .cv-experience__job-company a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cv-experience__job-company a:hover,
+  .cv-experience__job-company a:focus-visible {
+    text-decoration: underline;
+  }
+
+  .cv-experience__job-role,
+  .cv-experience__job-dates,
+  .cv-experience__job-location,
+  .cv-experience__stack,
+  .cv-experience__previous {
+    color: var(--editor-muted);
+  }
+
+  /* The current job is always the first row, so its dates carry the
+     accent without reaching into the row molecule's own classes. */
+  :where(.cv-experience__timeline > :first-child) .cv-experience__job-dates {
+    color: var(--editor-accent);
+  }
+
+  .cv-experience__job-dates,
+  .cv-experience__job-location {
+    font-size: var(--text-11);
+  }
+
+  .cv-experience__job-role,
+  .cv-experience__job-dates,
+  .cv-experience__job-desc,
+  .cv-experience__stack,
+  .cv-experience__previous {
+    margin: 0;
+  }
+
+  .cv-experience__stack {
+    font-size: var(--text-11);
+    line-height: var(--leading-stack);
+  }
+
+  .cv-experience__previous {
+    padding-block: var(--space-10) var(--space-5);
+    padding-inline-end: 0;
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    font-size: var(--text-11);
+  }
+
+  @media screen {
+    :where([data-cv]:has([data-cv-buffer-detail]:target)) .cv-experience--detail {
+      display: block;
+    }
+
+    :where([data-cv]) .cv-experience--detail:focus-visible {
+      outline: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cv-experience__job-header {
+      flex-direction: row;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .cv-experience__job-desc {
+      max-inline-size: var(--measure-cv-job);
+    }
+  }
+
+  @media print {
+    .cv-experience__section-title {
+      break-after: avoid;
+    }
+
+    .cv-experience__timeline,
+    .cv-experience__previous {
+      border-color: var(--print-rule);
+    }
+
+    .cv-experience__job-role,
+    .cv-experience__job-dates,
+    .cv-experience__job-location,
+    .cv-experience__stack,
+    .cv-experience__previous {
+      color: var(--print-muted);
+    }
+
+    :where(.cv-experience__timeline > :first-child) .cv-experience__job-dates {
+      color: var(--print-accent);
+    }
+  }
+}
+
+@layer organisms {
+  @media (max-width: 767px) {
+    .cv-experience__job-company a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+  }
+}

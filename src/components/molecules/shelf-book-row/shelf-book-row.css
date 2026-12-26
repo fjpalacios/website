@@ -1,0 +1,93 @@
+@layer molecules {
+  /* Title, author, series and badge columns are shared tokens: every
+     author, series and badge sits at the same x whatever the title
+     length, linked or not. */
+  .shelf-book-row {
+    --shelf-book-row-title-rule: var(--editor-rule);
+
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .shelf-book-row__book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--row-badge);
+    grid-template-areas:
+      "title badge"
+      "author author"
+      "series series";
+    column-gap: var(--space-12);
+    row-gap: var(--space-2);
+    min-block-size: var(--target-min);
+    align-items: baseline;
+    padding-block: var(--space-10);
+    padding-inline: var(--space-12);
+    color: var(--editor-foreground);
+    text-decoration: none;
+  }
+
+  .shelf-book-row__book--link:hover {
+    --shelf-book-row-title-rule: var(--editor-accent);
+
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  .shelf-book-row__book--link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  .shelf-book-row__title {
+    grid-area: title;
+    overflow-wrap: anywhere;
+    font-weight: var(--weight-bold);
+  }
+
+  .shelf-book-row__title--link {
+    text-decoration: underline;
+    text-decoration-color: var(--shelf-book-row-title-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  /* Books without a review recede: muted title, same weight. */
+  .shelf-book-row__title--muted {
+    color: var(--editor-muted);
+  }
+
+  .shelf-book-row__author {
+    grid-area: author;
+    overflow-wrap: anywhere;
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+  }
+
+  .shelf-book-row__series {
+    grid-area: series;
+    overflow-wrap: anywhere;
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+    font-style: italic;
+  }
+
+  .shelf-book-row__series:empty {
+    display: none;
+  }
+
+  /* Placement only: the badge itself is the Badge atom. */
+  .shelf-book-row__badge {
+    grid-area: badge;
+    justify-self: end;
+  }
+
+  @media (min-width: 992px) {
+    .shelf-book-row__book {
+      grid-template-columns: minmax(0, 1fr) var(--row-author) var(--row-series) var(--row-badge);
+      grid-template-areas: "title author series badge";
+      column-gap: var(--space-16);
+    }
+
+    .shelf-book-row__series:empty {
+      display: block;
+    }
+  }
+}

@@ -1,0 +1,63 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
+import { t } from "@locales";
+import { formatPublicationDate } from "@utils/publicationDates";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  title: string;
+  intro: string;
+  date: Date;
+  lang: LanguageKey;
+  indexUrl: string;
+  order?: number;
+  course?: { name: string; url: string };
+  readingTime?: number;
+}
+
+const { title, intro, date, lang, indexUrl, order, course, readingTime } = Astro.props;
+const lessonLabel =
+  order === undefined ? undefined : t(lang, "editorPublications.tutorialOrderOnly", { order: String(order) });
+---
+
+<Breadcrumbs
+  items={[
+    { label: t(lang, "pages.home"), url: `/${lang}` },
+    { label: t(lang, "pages.tutorials"), url: indexUrl },
+    { label: title },
+  ]}
+  ariaLabel={t(lang, "breadcrumbs.ariaLabel")}
+  pagefindIgnore
+/>
+
+<header class="editor-tutorial-reading__masthead">
+  <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+    {title}
+  </span>
+  <Heading level={1}>{title}</Heading>
+  <p class="editor-tutorial-reading__intro">{intro}</p>
+  <div class="editor-tutorial-reading__metadata">
+    <span class="editor-tutorial-reading__metadata-item">
+      <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
+    </span>
+    {lessonLabel && (
+      <span class="editor-tutorial-reading__metadata-item" data-tutorial-order>
+        {lessonLabel}
+      </span>
+    )}
+    {course && (
+      <span class="editor-tutorial-reading__metadata-item">
+        <a data-tutorial-course-name href={course.url}>
+          {course.name}
+        </a>
+      </span>
+    )}
+    {readingTime !== undefined && (
+      <span class="editor-tutorial-reading__metadata-item" data-reading-time data-pagefind-ignore>
+        {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
+      </span>
+    )}
+  </div>
+</header>

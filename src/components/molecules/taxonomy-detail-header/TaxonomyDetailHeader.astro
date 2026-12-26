@@ -1,0 +1,24 @@
+---
+import "./taxonomy-detail-header.css";
+import Heading from "@components/atoms/heading/Heading.astro";
+
+interface Props {
+  name: string;
+  pageTitle: string;
+  description: string;
+}
+
+const { name, pageTitle, description } = Astro.props;
+---
+
+<span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
+  {pageTitle}
+</span>
+<header class="taxonomy-detail-header">
+  <Heading level={1} className="taxonomy-detail-header__title">
+    {name}
+  </Heading>
+</header>
+<p class="sr-only" aria-hidden="true">
+  {description}
+</p>

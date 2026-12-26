@@ -1,0 +1,259 @@
+@layer organisms {
+  /* The Vim statusline: mode, branch, open buffer and encoding keep
+     one row in the shell and the CV, compacting on small screens. */
+  .editor-statusline {
+    display: flex;
+    flex: none;
+    min-block-size: var(--target-min);
+    align-items: stretch;
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    color: var(--editor-chrome-foreground);
+    font-size: var(--text-10);
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+  }
+
+  .editor-statusline__mode,
+  .editor-statusline__branch,
+  .editor-statusline__status-file,
+  .editor-statusline__encoding,
+  .editor-statusline__folio {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    padding-inline: var(--space-8);
+  }
+
+  .editor-statusline__mode {
+    padding-inline-end: var(--space-16);
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+    clip-path: polygon(0 0, calc(100% - var(--space-7)) 0, 100% 50%, calc(100% - var(--space-7)) 100%, 0 100%);
+  }
+
+  .editor-statusline__branch,
+  .editor-statusline__folio {
+    color: var(--editor-accent);
+  }
+
+  .editor-statusline__branch svg {
+    inline-size: var(--space-13);
+    block-size: var(--space-13);
+  }
+
+  .editor-statusline__folio,
+  .editor-statusline__status-file {
+    border-inline-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-statusline__folio--switch {
+    text-decoration: none;
+  }
+
+  .editor-statusline__folio--switch:hover,
+  .editor-statusline__folio--switch:focus-visible {
+    background: var(--editor-selection);
+    color: var(--editor-accent);
+  }
+
+  .editor-statusline__encoding,
+  .editor-statusline__folio {
+    margin-inline-start: auto;
+  }
+
+  .editor-statusline__encoding,
+  .editor-statusline__folio--print-only,
+  .editor-statusline__status-file--detail {
+    display: none;
+  }
+
+  /* The detail buffer replaces the summary name while it is open;
+     print always names the summary document. */
+  @media screen {
+    :where([data-cv]:has([data-cv-buffer-detail]:target)) .editor-statusline__status-file--summary,
+    :where([data-editor-shell][data-active-buffer="experience"]) .editor-statusline__status-file--summary,
+    :where([data-editor-shell]:has(#home-experience-buffer:target)) .editor-statusline__status-file--summary {
+      display: none;
+    }
+
+    :where([data-cv]:has([data-cv-buffer-detail]:target)) .editor-statusline__status-file--detail,
+    :where([data-editor-shell][data-active-buffer="experience"]) .editor-statusline__status-file--detail,
+    :where([data-editor-shell]:has(#home-experience-buffer:target)) .editor-statusline__status-file--detail {
+      display: flex;
+    }
+  }
+
+  .editor-statusline__shortcut-help {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    padding-block: var(--space-4);
+    padding-inline: var(--space-8);
+    border: 0;
+    border-inline-start: var(--border-width) solid var(--editor-rule);
+    background: transparent;
+    color: var(--editor-accent);
+    font-family: var(--font-courier);
+    font-size: var(--text-9);
+    font-weight: inherit;
+    line-height: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .editor-statusline__shortcut-help:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  .editor-statusline__shortcut-help:disabled {
+    visibility: hidden;
+  }
+
+  @media (scripting: enabled) {
+    .editor-statusline__shortcut-help:disabled {
+      visibility: visible;
+    }
+  }
+
+  /* Placement and size only: the frame, header and close
+     come from the editor-dialog molecule. */
+  .editor-statusline__shortcut-dialog {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    inline-size: min(var(--measure-dialog), calc(100vw - var(--space-32)));
+    max-block-size: calc(100dvh - var(--space-32));
+    margin: 0;
+    overflow: auto;
+    white-space: normal;
+    transform: translate(-50%, -50%);
+  }
+
+  .editor-statusline__shortcut-list {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor-statusline__shortcut {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, var(--row-shortcut-key)) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-8);
+  }
+
+  .editor-statusline__shortcut-key,
+  .editor-statusline__shortcut-description {
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* The key column carries the accent, like the search result rail. */
+  .editor-statusline__shortcut-key {
+    color: var(--editor-accent);
+    font-weight: var(--weight-bold);
+  }
+
+  .editor-statusline__shortcuts {
+    flex: none;
+    margin-inline-start: auto;
+    inline-size: var(--space-72);
+    padding-inline: var(--space-8);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+  }
+
+  .editor-statusline__shortcuts[aria-pressed="false"] {
+    border-color: var(--editor-accent);
+    background: var(--editor-tint);
+    color: var(--editor-muted);
+  }
+
+  .editor-statusline__shortcuts:disabled {
+    visibility: hidden;
+  }
+
+  @media screen and (max-width: 767px) {
+    .editor-statusline {
+      flex-wrap: nowrap;
+      min-inline-size: 0;
+    }
+
+    .editor-statusline__branch {
+      display: none;
+    }
+
+    .editor-statusline__status-file {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+      border-inline-start: 0;
+    }
+
+    .editor-statusline__status-file--summary,
+    .editor-statusline__status-file--detail {
+      flex: 1 1 0;
+    }
+
+    .editor-statusline__status-file > span {
+      display: block;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .editor-statusline__shortcut-help,
+    .editor-statusline__folio--switch {
+      flex: none;
+      min-inline-size: var(--target-min);
+      margin-inline-start: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .editor-statusline__encoding {
+      display: flex;
+    }
+
+    .editor-statusline__folio {
+      margin-inline-start: 0;
+    }
+  }
+
+  @media print {
+    .editor-statusline--shell {
+      display: none;
+    }
+
+    .editor-statusline--cv {
+      min-block-size: var(--space-28);
+    }
+
+    .editor-statusline__screen-only {
+      display: none;
+    }
+
+    .editor-statusline__folio--print-only {
+      display: flex;
+    }
+
+    .editor-statusline__encoding {
+      display: flex;
+    }
+
+    .editor-statusline__folio {
+      margin-inline-start: 0;
+    }
+  }
+}

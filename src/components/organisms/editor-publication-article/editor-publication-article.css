@@ -1,0 +1,67 @@
+@layer organisms {
+  /* Publication detail document: masthead on the reading measure,
+     then the prose body and metadata carry their own styles. */
+  .editor-publication-article {
+    color: var(--editor-foreground);
+  }
+
+  .editor-publication-article__masthead {
+    min-inline-size: 0;
+    margin-block-end: var(--space-20);
+  }
+
+  .editor-publication-article__title-measure {
+    max-inline-size: var(--measure-reading);
+    margin-block-end: var(--space-8);
+    font-size: var(--text-13);
+  }
+
+  .editor-publication-article__excerpt {
+    max-inline-size: var(--measure-reading);
+    margin: 0 0 var(--space-16);
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+    line-height: var(--leading-prose);
+    overflow-wrap: anywhere;
+  }
+
+  .editor-publication-article__date-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8) 0;
+    max-inline-size: var(--measure-reading);
+    padding-block: var(--space-10);
+    border-block: var(--border-width) solid var(--editor-rule);
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+  }
+
+  .editor-publication-article__date-row time {
+    color: var(--editor-accent);
+    font-size: var(--text-11);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editor-publication-article__reading-time {
+    display: inline-flex;
+    min-inline-size: 0;
+    align-items: baseline;
+    color: var(--editor-accent);
+    font-size: var(--text-11);
+    overflow-wrap: anywhere;
+  }
+
+  .editor-publication-article__reading-time::before {
+    content: "·" / "";
+    padding-inline: var(--space-8);
+    color: var(--editor-muted);
+  }
+
+  @media (max-width: 767px) {
+    .editor-publication-article__excerpt,
+    .editor-publication-article__date-row {
+      font-size: var(--text-12);
+    }
+  }
+}

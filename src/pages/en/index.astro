@@ -1,51 +1,65 @@
 ---
-import BasicList from "@components/BasicList.astro";
-import LanguagesList from "@components/LanguagesList.astro";
-import LatestPosts from "@components/LatestPosts.astro";
-import TextArea from "@components/TextArea.astro";
-import Title from "@components/Title.astro";
+import BufferActivity from "@components/organisms/buffer-doc/BufferActivity.astro";
+import BufferDoc from "@components/organisms/buffer-doc/BufferDoc.astro";
+import BufferEntries from "@components/organisms/buffer-doc/BufferEntries.astro";
+import BufferSection from "@components/organisms/buffer-doc/BufferSection.astro";
+import BufferText from "@components/organisms/buffer-text/BufferText.astro";
+import CvExperience from "@components/organisms/cv-experience/CvExperience.astro";
+import CvHeader from "@components/organisms/cv-header/CvHeader.astro";
+import CvWorkList from "@components/organisms/cv-work-list/CvWorkList.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
 import { resume } from "@content/en/resume";
-import Layout from "@layouts/Layout.astro";
 import { t } from "@locales";
 import { getContact } from "@utils/content/contact";
+import { getEditorExperience } from "@utils/content/editorExperience";
 
 const lang = "en";
 const contact = getContact(lang);
+const experience = getEditorExperience(resume);
 ---
 
-<Layout lang={lang} contact={contact}>
-  <main class="resume">
-    <h1 class="sr-only">{t(lang, "title")}</h1>
-    <LatestPosts limit={4} lang={lang} />
-    <section class="resume__main-block">
-      <Title title={t(lang, "resume.me")} />
-      <TextArea text={resume.me} />
-    </section>
-    <section class="resume__grid">
-      <section class="resume__grid__experience">
-        <Title title={t(lang, "resume.experience")} />
-        <BasicList data={resume.experience} />
-      </section>
-      <section class="resume__grid__education">
-        <Title title={t(lang, "resume.education")} />
-        <BasicList data={resume.education} />
-      </section>
-      <section class="resume__grid__freelance">
-        <Title title={t(lang, "resume.freelance")} />
-        <LanguagesList data={resume.freelance} />
-      </section>
-      <section class="resume__grid__projects">
-        <Title title={t(lang, "resume.projects")} />
-        <LanguagesList data={resume.projects} />
-      </section>
-      <section class="resume__grid__volunteering">
-        <Title title={t(lang, "resume.volunteering")} />
-        <LanguagesList data={resume.volunteering} />
-      </section>
-      <section class="resume__grid__talks">
-        <Title title={t(lang, "resume.talks")} />
-        <BasicList data={resume.talks} />
-      </section>
-    </section>
-  </main>
-</Layout>
+<EditorShell lang={lang} contact={contact}>
+  <BufferDoc variant="summary" id="home-summary-buffer">
+    <CvHeader lang={lang} />
+    <BufferActivity lang={lang} />
+    <div data-pagefind-ignore>
+      <CvExperience
+        lang={lang}
+        jobs={experience.summary}
+        history={experience.history}
+        sectionId="home-experience-summary"
+        showLocation
+      />
+    </div>
+    <div class="buffer-doc__columns buffer-doc__columns--work">
+      <CvWorkList
+        id="home-projects-title"
+        title={t(lang, "cv.sections.projects")}
+        items={[...resume.projects].reverse()}
+      />
+      <CvWorkList id="home-freelance-title" title={t(lang, "cv.sections.freelance")} items={resume.freelance} />
+    </div>
+    <BufferSection title={t(lang, "cv.sections.education")} compact>
+      <BufferEntries items={resume.education} />
+    </BufferSection>
+    <div class="buffer-doc__columns">
+      <BufferSection title={t(lang, "cv.sections.volunteering")} compact>
+        <BufferEntries items={resume.volunteering} />
+      </BufferSection>
+      <BufferSection title={t(lang, "cv.sections.talks")} compact>
+        <BufferEntries items={resume.talks} />
+      </BufferSection>
+    </div>
+    <BufferSection title={t(lang, "resume.me")} compact>
+      <BufferText text={resume.me} />
+      <div class="buffer-doc__vim-eof" data-pagefind-ignore aria-hidden="true">
+        <span>~</span>
+        <span>~</span>
+        <span>~</span>
+      </div>
+    </BufferSection>
+  </BufferDoc>
+  <BufferDoc variant="experience-detail">
+    <CvExperience lang={lang} jobs={experience.detail} bufferId="home-experience-buffer" focusOnTarget={false} />
+  </BufferDoc>
+</EditorShell>

@@ -1,0 +1,208 @@
+@layer organisms {
+  /* The home buffer document: masthead, sections with `##` titles,
+     entries as name plus muted metadata plus prose, separated by one
+     hairline with 12px of breathing room around it. */
+  .buffer-doc {
+    display: grid;
+    gap: 0;
+  }
+
+  .buffer-doc > * + * {
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-12);
+  }
+
+  :where(.buffer-doc--summary) > .buffer-doc__section:first-of-type {
+    border-block-start: 0;
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .buffer-doc__section {
+    display: grid;
+    gap: 0;
+  }
+
+  .buffer-doc__section-body {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .buffer-doc__vim-eof {
+    display: grid;
+    margin-block-start: var(--space-12);
+    color: var(--editor-muted);
+    opacity: 0.45;
+  }
+
+  .buffer-doc__columns {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  .buffer-doc__timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .buffer-doc__job-header {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+  }
+
+  .buffer-doc__timeline + .buffer-doc__more {
+    margin-block-start: var(--space-10);
+  }
+
+  .buffer-doc__entries {
+    display: grid;
+    gap: var(--space-10);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .buffer-doc__entry {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "name"
+      "meta"
+      "text";
+    gap: var(--space-2);
+  }
+
+  .buffer-doc__entry + .buffer-doc__entry {
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    padding-block-start: var(--space-10);
+  }
+
+  .buffer-doc__entry-name {
+    grid-area: name;
+    margin: 0;
+    font-size: var(--text-14);
+    overflow-wrap: anywhere;
+  }
+
+  .buffer-doc__entry-name a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .buffer-doc__entry-name a:hover,
+  .buffer-doc__entry-name a:focus-visible {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .buffer-doc__entry-meta {
+    grid-area: meta;
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+  }
+
+  .buffer-doc__entry-text {
+    grid-area: text;
+    margin: 0;
+  }
+
+  .buffer-doc__entry-text p {
+    margin: 0;
+  }
+
+  .buffer-doc__entry-text p + p {
+    margin-block-start: var(--space-6);
+  }
+
+  .buffer-doc__entry-text a {
+    color: var(--editor-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--space-2);
+  }
+
+  .buffer-doc__more {
+    margin: 0;
+    font-size: var(--text-11);
+  }
+
+  .buffer-doc__more a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    color: var(--editor-accent);
+    text-decoration: none;
+  }
+
+  .buffer-doc__more a:hover,
+  .buffer-doc__more a:focus-visible {
+    text-decoration: underline;
+  }
+
+  /* The home summary and experience buffers swap in place, driven by
+     the shell state hook. */
+  :where([data-editor-shell]:has(#home-experience-buffer)) .buffer-doc--experience-detail {
+    display: none;
+  }
+
+  :where([data-editor-shell]:has(#home-experience-buffer:target)) .buffer-doc--summary,
+  :where([data-editor-shell][data-active-buffer="experience"]) .buffer-doc--summary {
+    display: none;
+  }
+
+  :where([data-editor-shell]:has(#home-experience-buffer:target)) .buffer-doc--experience-detail,
+  :where([data-editor-shell][data-active-buffer="experience"]) .buffer-doc--experience-detail {
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .buffer-doc__job-header {
+      flex-direction: row;
+    }
+
+    .buffer-doc__columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      column-gap: var(--space-32);
+    }
+
+    .buffer-doc__columns--work {
+      gap: var(--space-32);
+    }
+
+    .buffer-doc__columns--work > section {
+      display: grid;
+      align-content: start;
+      gap: 0;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .buffer-doc__entry-text {
+      max-inline-size: var(--measure-cv-job);
+    }
+  }
+
+  @media print {
+    .buffer-doc a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    .buffer-doc__entry + .buffer-doc__entry {
+      border-block-start-color: var(--print-rule);
+    }
+  }
+}

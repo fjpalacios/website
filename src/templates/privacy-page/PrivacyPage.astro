@@ -1,0 +1,113 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
+import EditorPublicationArticle from "@components/organisms/editor-publication-article/EditorPublicationArticle.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import Prose from "@components/organisms/prose/Prose.astro";
+import { buildArticleAlternates, buildSiteHead } from "@components/shell/editorHead";
+import { getAlternateLang } from "@config/languages";
+import { t } from "@locales";
+import type { ContactItem } from "@types/contact";
+import type { Language } from "@types/i18n";
+import { getPublicationDateDisplay } from "@utils/dateFormat";
+
+interface Props {
+  lang: Language;
+  contact: ContactItem[];
+}
+
+const { lang, contact } = Astro.props;
+const title = t(lang, "privacy.title");
+const description = t(lang, "privacy.description");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname}`;
+const alternateLang = getAlternateLang(lang);
+const pageTitle = `${title} - ${t(lang, "title")}`;
+const head = {
+  ...buildSiteHead(lang),
+  title: pageTitle,
+  description,
+  canonical,
+  alternates: buildArticleAlternates(
+    lang,
+    canonical,
+    `${siteUrl}/${alternateLang}/${alternateLang === "es" ? "privacidad" : "privacy"}/`,
+  ),
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: pageTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+
+const lastUpdated = "2026-03-02";
+const contactEmail = "javi@fjp.es";
+const contactSubject = encodeURIComponent(
+  lang === "es" ? "Consulta sobre política de privacidad - fjp.es" : "Privacy policy enquiry - fjp.es",
+);
+const updatedDate = getPublicationDateDisplay(new Date(lastUpdated), lang);
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeFile="privacy.md"
+  hasTargetContent={true}
+  inlineConsentInPage={true}
+>
+  <EditorPublicationArticle as="article">
+    <header class="editor-publication-article__masthead">
+      <div class="editor-publication-article__title-measure">
+        <Heading level={1}>{title}</Heading>
+      </div>
+      <div class="editor-publication-article__date-row">
+        <time datetime={updatedDate.datetime} aria-label={updatedDate.aria}>
+          {updatedDate.visual}
+        </time>
+      </div>
+    </header>
+
+    <Prose variant="privacy">
+      <p>{t(lang, "privacy.intro")}</p>
+      <ConsentBanner lang={lang} policy />
+
+      <h2>{t(lang, "privacy.storageTitle")}</h2>
+      <p>{t(lang, "privacy.storageText")}</p>
+
+      <h2>{t(lang, "privacy.analyticsTitle")}</h2>
+      <p>
+        {t(lang, "privacy.analyticsText") + " "}
+        <a href="https://cloud.umami.is" rel="noopener noreferrer" target="_blank">
+          cloud.umami.is
+        </a>
+        .
+      </p>
+
+      <h2>{t(lang, "privacy.cloudflareTitle")}</h2>
+      <p>{t(lang, "privacy.cloudflareText")}</p>
+
+      <h2>{t(lang, "privacy.thirdPartyTitle")}</h2>
+      <p>
+        {t(lang, "privacy.youtubeText") + " "}
+        <a href="https://i.ytimg.com" rel="noopener noreferrer" target="_blank">
+          i.ytimg.com
+        </a>
+        .
+      </p>
+
+      <h2>{t(lang, "privacy.contactTitle")}</h2>
+      <p>
+        {t(lang, "privacy.contactText")} <a href={`mailto:${contactEmail}?subject=${contactSubject}`}>{contactEmail}</a>
+        . {t(lang, "privacy.rightsText")}{" "}
+        <a href="https://www.aepd.es/" rel="noopener noreferrer" target="_blank">
+          AEPD
+        </a>
+        .
+      </p>
+    </Prose>
+  </EditorPublicationArticle>
+</EditorShell>

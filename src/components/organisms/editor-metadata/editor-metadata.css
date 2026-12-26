@@ -1,0 +1,97 @@
+@layer organisms {
+  /* One metadata table for every detail document: same measure, same
+     label column, same row rhythm. The book title sits on the 18px
+     section scale; tutorial and publication titles on the article
+     scale. */
+  .editor-metadata {
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-28);
+    padding-block-start: var(--space-16);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    font-size: var(--text-13);
+  }
+
+  .editor-metadata h2 {
+    margin: 0 0 var(--space-7);
+    font-size: var(--text-16);
+    line-height: var(--leading-normal);
+  }
+
+  .editor-metadata h2::before {
+    content: "## " / "";
+    color: var(--editor-accent);
+    font-size: calc(var(--text-16) * 0.68);
+  }
+
+  .editor-metadata--book h2 {
+    font-size: var(--text-18);
+    line-height: var(--leading-tight);
+  }
+
+  .editor-metadata--book h2::before {
+    font-size: calc(var(--text-18) * 0.68);
+  }
+
+  .editor-metadata dl {
+    margin: 0;
+    border: var(--border-width) solid var(--editor-rule);
+    border-inline-end: 0;
+  }
+
+  .editor-metadata__row {
+    display: grid;
+    grid-template-columns: var(--row-meta-label) minmax(0, 1fr);
+    gap: var(--space-12);
+    padding: var(--space-5) 0 var(--space-5) var(--space-5);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    overflow-wrap: anywhere;
+  }
+
+  .editor-metadata__row:first-child {
+    border-block-start: 0;
+  }
+
+  .editor-metadata dt {
+    color: var(--editor-muted);
+  }
+
+  .editor-metadata dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-12);
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  :where(.editor-metadata) a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+    transition: none;
+  }
+
+  :where(.editor-metadata) a[href]:not(:has(img, svg)):hover {
+    background-color: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  :where(.editor-metadata) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (max-width: 767px) {
+    .editor-metadata {
+      font-size: var(--text-12);
+    }
+
+    .editor-metadata__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+  }
+}

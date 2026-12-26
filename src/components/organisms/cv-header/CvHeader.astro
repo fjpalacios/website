@@ -1,0 +1,29 @@
+---
+import { t } from "@locales";
+import "./cv-header.css";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  profile?: string;
+  /**
+   * Document mastheads stay `h1`; an embedded copy of the same header must not be a
+   * second heading for the page, only its text.
+   */
+  as?: "h1" | "div";
+}
+
+const { lang, profile, as: NameTag = "h1" } = Astro.props;
+---
+
+<header class="cv-header">
+  <p class="cv-header__title">
+    <span aria-hidden="true" data-pagefind-ignore>
+      #
+    </span>{" "}
+    {t(lang, "subtitle")}
+  </p>
+  <NameTag class="cv-header__name">{t(lang, "title")}</NameTag>
+  {profile && <p class="cv-header__profile">{profile}</p>}
+</header>

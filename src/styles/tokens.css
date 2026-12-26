@@ -1,0 +1,298 @@
+/*
+ * Design tokens: the single runtime source for the editor design
+ * language. Architecture tests pin the palette values.
+ *
+ * Type and spacing steps carry their pixel value (--text-12,
+ * --space-8) because the editor scale is exact, not a fluid
+ * hierarchy: a step means that size.
+ *
+ * Breakpoints cannot be custom properties in media queries, so the
+ * only allowed literals are min-width 768px / 992px / 1200px and
+ * max-width 767px / 991px / 1199px.
+ *
+ * The layer order is declared inline in the document head, before
+ * any component stylesheet can fix it by accident. Unlayered CSS
+ * beats layered CSS, so component styles always live in their layer.
+ */
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+
+    /* Colour — editor palette, dark (default) */
+    --editor-page: #11151c;
+    --editor-canvas: #1a1a2e;
+    --editor-surface: #11151c;
+    --editor-foreground: #ffffff;
+    --editor-chrome-foreground: #ffffff;
+    --editor-muted: #e2e8f0;
+    --editor-rule: #64748b;
+    --editor-accent: #efbb35;
+    --editor-accent-contrast: #11151c;
+    --editor-selection: #1a1a2e;
+    --editor-tint: rgba(239, 187, 53, 0.15);
+    --editor-focus: rgba(239, 187, 53, 0.65);
+    --editor-favorite: #ef4444;
+    --editor-backdrop: rgba(0, 0, 0, 0.72);
+    --editor-diff-added-bg: #1d2b1a;
+    --editor-diff-removed-bg: #331d24;
+
+    /* Colour — video facade (constant across themes) */
+    --embed-surface: #000000;
+    --embed-foreground: #ffffff;
+    --embed-control: #212121;
+    --embed-accent: #ff0000;
+    --embed-shadow: rgba(0, 0, 0, 0.1);
+
+    /* Colour — paper palette for the printed CV */
+    --print-ink: #1a1a2e;
+    --print-paper: #ffffff;
+    --print-rail: #f0f2f5;
+    --print-muted: #4a5568;
+    --print-rule: #e2e8f0;
+    --print-accent: #8b6914;
+    --editor-color-scheme: dark;
+
+    --font-mono: "Noto Sans Mono", "Courier New", monospace;
+    --font-code: "Fira Code", Consolas, Monaco, "Courier New", monospace;
+    --font-serif: Georgia, serif;
+    --font-courier: "Courier New", monospace;
+    --editor-font: var(--font-mono);
+    --text-9: 9px;
+    --text-10: 10px;
+    --text-11: 11px;
+    --text-12: 12px;
+    --text-13: 13px;
+    --text-14: 14px;
+    --text-15: 15px;
+    --text-16: 16px;
+    --text-18: 18px;
+    --text-20: 20px;
+    --text-24: 24px;
+    --text-28: 28px;
+    --text-30: 30px;
+    --text-heading: clamp(18px, 2vw, 22px);
+    --text-display: clamp(40px, 10vw, 72px);
+    --leading-none: 1;
+    --leading-tight: 1.1;
+    --leading-snug: 1.3;
+    --leading-body: 1.38;
+    --leading-normal: 1.4;
+    --leading-relaxed: 1.5;
+    --leading-prose: 1.65;
+    --leading-card-title: 1.45;
+    --leading-quote: 1.45;
+    --leading-card-excerpt: 1.55;
+    --leading-name: 1.08;
+    --leading-stack: 1.25;
+    --leading-about: 1.6;
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --tracking-tight: -0.025em;
+    --tracking-wide: 0.05em;
+    --tracking-wider: 0.08em;
+    --tracking-lang: 0.5px;
+
+    --space-1: 1px;
+    --space-2: 2px;
+    --space-3: 3px;
+    --space-4: 4px;
+    --space-5: 5px;
+    --space-6: 6px;
+    --space-7: 7px;
+    --space-8: 8px;
+    --space-10: 10px;
+    --space-12: 12px;
+    --space-13: 13px;
+    --space-14: 14px;
+    --space-15: 15px;
+    --space-16: 16px;
+    --space-18: 18px;
+    --space-20: 20px;
+    --space-22: 22px;
+    --space-24: 24px;
+    --space-28: 28px;
+    --space-30: 30px;
+    --space-32: 32px;
+    --space-34: 34px;
+    --space-36: 36px;
+    --space-40: 40px;
+    --space-42: 42px;
+    --space-48: 48px;
+    --space-52: 52px;
+    --space-56: 56px;
+    --space-64: 64px;
+    --space-72: 72px;
+    --space-80: 80px;
+    --measure-frame: 1000px;
+    --badge-inline-size: 4ch;
+    --frontmatter-label: 24ch;
+    --frontmatter-value: 6ch;
+    --measure-narrow: 76ch;
+    --measure-reading: 84ch;
+    --measure-cv-job: 80ch;
+    --measure-dialog: 448px;
+    --measure-search: 672px;
+    --measure-consent: 1200px;
+    --measure-embed: 600px;
+    --measure-embed-wide: 720px;
+    --measure-embed-widest: 750px;
+
+    /* Syntax roles for highlighted code; the theme references these
+       tokens, so dark, light and print share one highlighting pass.
+       The copied state keeps the accent. */
+    --editor-syntax-comment: #a8b6c8;
+    --editor-syntax-keyword: #66d9ef;
+    --editor-syntax-function: #e6db74;
+    --editor-syntax-string: #a6e22e;
+    --editor-syntax-number: #fd971f;
+    --editor-syntax-copied: #efbb35;
+    --editor-syntax-plain-block: #8be9fd;
+
+    --motion-instant: 0s;
+    --motion-faster: 100ms;
+    --motion-fast: 120ms;
+    --motion-base: 160ms;
+    --motion-slow: 200ms;
+    --motion-slower: 300ms;
+    --motion-book: 500ms;
+    --motion-search: 150ms;
+    --ease-standard: ease;
+    --ease-out: ease-out;
+    --ease-book: cubic-bezier(0.25, 0.25, 0.75, 0.75);
+
+    /* Row columns — exact tracks so equivalent rows align */
+    --row-index: 42px;
+    --row-index-compact: 36px;
+    --row-author: 24ch;
+    --row-stat-label: 96px;
+    --row-stat-label-wide: 160px;
+    --row-stat-label-widest: 240px;
+    --row-stat-count: 10ch;
+    --row-stat-count-wide: 16ch;
+    --row-meta-label: minmax(90px, 150px);
+    --row-rail-desktop: 24px;
+    --row-cover-inline: 38px;
+    --row-cover-block: 56px;
+    --row-cover-inline-compact: 36px;
+    --row-cover-block-compact: 50px;
+    --row-series: 22ch;
+    --row-badge: 5ch;
+    --row-feed-meta: 112px;
+    --row-author-photo: 74px;
+    --row-author-photo-inline: 64px;
+    --row-author-photo-block: 80px;
+    --row-author-photo-inline-compact: 48px;
+    --row-author-photo-block-compact: 60px;
+    --row-stat-value: 3ch;
+    --row-stat-sep: 1ch;
+    --row-stat-pct: 4ch;
+    --row-stat-value-wide: 7ch;
+    --row-stat-pct-wide: 6ch;
+    --row-bar-block: 10px;
+    --row-index-block: 66px;
+    --row-index-block-compact: 68px;
+    --row-book-cover-column: 114px;
+    --row-book-cover-inline: 100px;
+    --row-book-cover-block: 150px;
+    --row-book-cover-inline-compact: 78px;
+    --row-book-cover-block-compact: 116px;
+    --row-book-cover-unit-compact: 88px;
+    --row-code-toolbar: 53px;
+    --line-indent: 0;
+    --code-indent-unit: 1ch;
+    --text-quote-mark: 80px;
+    --space-quote-block: 0.25em;
+
+    --rail-width: clamp(208px, 20vw, 248px);
+    --rail-width-compact: 176px;
+    --row-shortcut-key: 128px;
+    --a4-width: 210mm;
+    --print-frame: 296mm;
+    --target-min: 44px;
+    --border-width: 1px;
+    --border-width-strong: 2px;
+    --focus-offset: 2px;
+    --focus-offset-wide: 3px;
+    --radius-none: 0;
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
+  }
+
+  @media print {
+    :root {
+      color-scheme: light;
+      --editor-page: #ffffff;
+      --editor-canvas: #ffffff;
+      --editor-surface: #f0f2f5;
+      --editor-foreground: #1a1a2e;
+      --editor-chrome-foreground: #1a1a2e;
+      --editor-muted: #3f4c5c;
+      --editor-rule: #64748b;
+      --editor-accent: #5c470d;
+      --editor-accent-contrast: #ffffff;
+      --editor-selection: #fff8e5;
+      --editor-tint: #fff8e5;
+      --editor-focus: #5c470d;
+      --editor-favorite: #991b1b;
+      --editor-diff-added-bg: #e3efe4;
+      --editor-diff-removed-bg: #f9e2e2;
+      --editor-color-scheme: light;
+      --editor-syntax-comment: #3f4c5c;
+      --editor-syntax-keyword: #6b21a8;
+      --editor-syntax-string: #14532d;
+      --editor-syntax-function: #1e40af;
+      --editor-syntax-number: #7c2d12;
+      --editor-syntax-plain: #1a1a2e;
+      --editor-syntax-copied: #14532d;
+    }
+  }
+
+  @media screen {
+    html[data-theme="light"] {
+      color-scheme: light;
+      --editor-page: #ffffff;
+      --editor-canvas: #ffffff;
+      --editor-surface: #f0f2f5;
+      --editor-foreground: #1a1a2e;
+      --editor-chrome-foreground: #1a1a2e;
+      --editor-muted: #3f4c5c;
+      --editor-rule: #4a5568;
+      --editor-accent: #5c470d;
+      --editor-accent-contrast: #ffffff;
+      --editor-selection: #fff8e5;
+      --editor-tint: #fff8e5;
+      --editor-focus: #5c470d;
+      --editor-favorite: #991b1b;
+      --editor-diff-added-bg: #e3efe4;
+      --editor-diff-removed-bg: #f9e2e2;
+      --editor-color-scheme: light;
+      --embed-shadow: rgba(0, 0, 0, 0.05);
+
+      --editor-syntax-comment: #3f4c5c;
+      --editor-syntax-keyword: #6b21a8;
+      --editor-syntax-string: #14532d;
+      --editor-syntax-function: #1e40af;
+      --editor-syntax-number: #7c2d12;
+      --editor-syntax-plain: #1a1a2e;
+      --editor-syntax-copied: #14532d;
+    }
+  }
+
+  /* Reduced motion is honoured here, once, through the motion
+     tokens instead of per component. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --motion-faster: 0.01ms;
+      --motion-fast: 0.01ms;
+      --motion-base: 0.01ms;
+      --motion-slow: 0.01ms;
+      --motion-slower: 0.01ms;
+      --motion-book: 0.01ms;
+      --motion-search: 0.01ms;
+    }
+  }
+}

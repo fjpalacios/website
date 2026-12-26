@@ -1,469 +1,204 @@
-/**
- * Visual Regression Tests - Hybrid Approach
- *
- * IMPORTANT: This file uses a HYBRID approach to visual testing:
- *
- * ✅ VISUAL TESTS (screenshots) for:
- *    - Static pages (404, About, Feeds)
- *    - UI Components (Header, Footer, Search Modal, Theme Toggle)
- *    - Specific content details (one book, one tutorial - won't change)
- *
- * ❌ NO VISUAL TESTS for:
- *    - Homepage (has "latest 5 books" - changes frequently)
- *    - Listing pages (books, tutorials, posts - content changes)
- *    - Taxonomy pages with dynamic content
- *    → These are tested with STRUCTURE TESTS in structure-dynamic-content.spec.ts
- *
- * Why this approach?
- * - Visual tests break every time content is added/changed
- * - Structure tests validate functionality without caring about exact pixels
- * - This approach keeps tests stable while maintaining quality
- *
- * See: docs/VISUAL_REGRESSION_STRATEGY.md
- *
- * @group e2e
- * @group visual
- * @group regression
- */
+import { test, expect, type Page } from "./fixtures";
+import { STABLE_CONTENT, VIEWPORTS, type ViewportKey } from "./helpers";
 
-import { test, expect } from "@playwright/test";
+type Theme = "light" | "dark";
 
-import {
-  VIEWPORTS,
-  STABLE_CONTENT,
-  waitForPageStable,
-  activateDarkTheme,
-  openSearchModal,
-  setViewport,
-} from "./helpers";
+// The site defaults to dark and shows the consent banner until a choice is
+// stored, so both are pinned before navigation: a snapshot named "light"
+// must render light, and page snapshots must not be mostly banner. The
+// banner gets its own snapshot below.
+async function openPage(
+  page: Page,
+  url: string,
+  viewport: ViewportKey,
+  theme: Theme,
+  consent: "decided" | "undecided" = "decided",
+): Promise<void> {
+  await page.setViewportSize(VIEWPORTS[viewport]);
+  await page.addInitScript(
+    ({ theme: pinnedTheme, consent: pinnedConsent }) => {
+      localStorage.setItem("theme", pinnedTheme);
+      if (pinnedConsent === "decided") {
+        localStorage.setItem(
+          "fjp-consent",
+          JSON.stringify({
+            version: 1,
+            analytics: false,
+            videos: false,
+            expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+          }),
+        );
+      }
+    },
+    { theme, consent },
+  );
+  await page.goto(url);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  if (consent === "decided") {
+    await expect(page.locator("[data-consent-banner]")).toBeHidden();
+  }
+  await page.evaluate(() => document.fonts.ready);
+}
 
-// ============================================================================
-// STATIC PAGES - VISUAL TESTS
-// ============================================================================
+const fullPage = { fullPage: true, animations: "disabled" } as const;
+const element = { animations: "disabled" } as const;
 
-test.describe("Visual Regression - Static Pages", () => {
-  test.describe("404 Page", () => {
-    for (const [name] of Object.entries(VIEWPORTS)) {
-      test(`404 page ${name}`, async ({ page }) => {
-        await setViewport(page, name as keyof typeof VIEWPORTS);
-        await page.goto("/this-page-does-not-exist");
-        await waitForPageStable(page);
+test.describe("visual: static pages", () => {
+  for (const viewport of Object.keys(VIEWPORTS) as ViewportKey[]) {
+    test(`404 ${viewport}`, async ({ page }) => {
+      await openPage(page, "/this-page-does-not-exist", viewport, "dark");
+      await expect(page).toHaveScreenshot(`404-${viewport}.png`, fullPage);
+    });
+  }
 
-        // Stop the auto-redirect countdown interval and freeze the text
-        // so the snapshot is deterministic regardless of timing
-        await page.evaluate(() => {
-          const el = document.getElementById("redirect-text");
-          if (el) el.textContent = "";
-        });
-
-        await expect(page).toHaveScreenshot(`404-${name}.png`, {
-          fullPage: true,
-          animations: "disabled",
-          mask: [page.locator("#redirect-text")],
-        });
-      });
-    }
+  test("about desktop light", async ({ page }) => {
+    await openPage(page, "/es/acerca-de", "desktop", "light");
+    await expect(page).toHaveScreenshot("about-desktop-light.png", fullPage);
   });
 
-  test.describe("About Page", () => {
-    test("about page desktop light", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es/acerca-de");
-      await waitForPageStable(page);
-
-      await expect(page).toHaveScreenshot("about-desktop-light.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
-
-    test("about page desktop dark", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es/acerca-de");
-      await waitForPageStable(page);
-      await activateDarkTheme(page);
-
-      await expect(page).toHaveScreenshot("about-desktop-dark.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
-
-    test("about page mobile", async ({ page }) => {
-      await setViewport(page, "mobile");
-      await page.goto("/es/acerca-de");
-      await waitForPageStable(page);
-
-      await expect(page).toHaveScreenshot("about-mobile-light.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
+  test("about desktop dark", async ({ page }) => {
+    await openPage(page, "/es/acerca-de", "desktop", "dark");
+    await expect(page).toHaveScreenshot("about-desktop-dark.png", fullPage);
   });
 
-  test.describe("Feeds Page", () => {
-    test("feeds page desktop light", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es/feeds");
-      await waitForPageStable(page);
-
-      await expect(page).toHaveScreenshot("feeds-desktop-light.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
-  });
-});
-
-// ============================================================================
-// SPECIFIC CONTENT PAGES - VISUAL TESTS
-// These test ONE specific piece of content that won't change
-// ============================================================================
-
-test.describe("Visual Regression - Stable Content", () => {
-  test.describe("Book Detail - Stable Example", () => {
-    const bookUrl = STABLE_CONTENT.books.es.url;
-
-    test("book detail desktop light", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto(bookUrl);
-      await waitForPageStable(page);
-
-      await expect(page).toHaveScreenshot("book-detail-stable-desktop-light.png", {
-        fullPage: true,
-        animations: "disabled",
-        maxDiffPixelRatio: 0.02,
-      });
-    });
-
-    test("book detail desktop dark", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto(bookUrl);
-      await waitForPageStable(page);
-      await activateDarkTheme(page);
-
-      await expect(page).toHaveScreenshot("book-detail-stable-desktop-dark.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
-
-    test("book detail mobile", async ({ page }) => {
-      await setViewport(page, "mobile");
-      await page.goto(bookUrl);
-      await waitForPageStable(page);
-
-      await expect(page).toHaveScreenshot("book-detail-stable-mobile-light.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
+  test("about mobile light", async ({ page }) => {
+    await openPage(page, "/es/acerca-de", "mobile", "light");
+    await expect(page).toHaveScreenshot("about-mobile-light.png", fullPage);
   });
 
-  test.describe("Tutorial Detail - Stable Example", () => {
-    const tutorialUrl = STABLE_CONTENT.tutorials.es.url;
-
-    test("tutorial detail desktop light", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto(tutorialUrl);
-      await waitForPageStable(page);
-
-      await expect(page).toHaveScreenshot("tutorial-detail-stable-desktop-light.png", {
-        fullPage: true,
-        animations: "disabled",
-        maxDiffPixelRatio: 0.02,
-      });
-    });
-
-    test("tutorial detail desktop dark", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto(tutorialUrl);
-      await waitForPageStable(page);
-      await activateDarkTheme(page);
-
-      await expect(page).toHaveScreenshot("tutorial-detail-stable-desktop-dark.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
+  test("feeds desktop light", async ({ page }) => {
+    await openPage(page, "/es/feeds", "desktop", "light");
+    await expect(page).toHaveScreenshot("feeds-desktop-light.png", fullPage);
   });
 
-  test.describe("Post Detail - Stable Example", () => {
-    const postUrl = STABLE_CONTENT.posts.es.url;
-
-    test("post detail desktop light", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto(postUrl);
-      await waitForPageStable(page);
-
-      await expect(page).toHaveScreenshot("post-detail-stable-desktop-light.png", {
-        fullPage: true,
-        animations: "disabled",
-        maxDiffPixelRatio: 0.02,
-      });
-    });
-
-    test("post detail desktop dark", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto(postUrl);
-      await waitForPageStable(page);
-      await activateDarkTheme(page);
-
-      await expect(page).toHaveScreenshot("post-detail-stable-desktop-dark.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
-
-    test("post detail mobile", async ({ page }) => {
-      await setViewport(page, "mobile");
-      await page.goto(postUrl);
-      await waitForPageStable(page);
-
-      await expect(page).toHaveScreenshot("post-detail-stable-mobile-light.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
-  });
-});
-
-// ============================================================================
-// UI COMPONENTS - VISUAL TESTS
-// These components are static and should look consistent
-// ============================================================================
-
-test.describe("Visual Regression - UI Components", () => {
-  test.describe("Header Component", () => {
-    test("header desktop light", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es");
-      await waitForPageStable(page);
-
-      const header = page.locator("header");
-      await expect(header).toHaveScreenshot("header-desktop-light.png", {
-        animations: "disabled",
-      });
-    });
-
-    test("header desktop dark", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es");
-      await waitForPageStable(page);
-      await activateDarkTheme(page);
-
-      const header = page.locator("header");
-      await expect(header).toHaveScreenshot("header-desktop-dark.png", {
-        animations: "disabled",
-      });
-    });
-
-    test("header mobile light", async ({ page }) => {
-      await setViewport(page, "mobile");
-      await page.goto("/es");
-      await waitForPageStable(page);
-
-      const header = page.locator("header");
-      await expect(header).toHaveScreenshot("header-mobile-light.png", {
-        animations: "disabled",
-      });
-    });
-  });
-
-  test.describe("Footer Component", () => {
-    test("footer desktop light", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es");
-      await waitForPageStable(page);
-
-      // Use main footer with .footer class (not section footers)
-      const footer = page.locator("footer.footer");
-      await expect(footer).toHaveScreenshot("footer-desktop-light.png", {
-        animations: "disabled",
-      });
-    });
-
-    test("footer desktop dark", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es");
-      await waitForPageStable(page);
-      await activateDarkTheme(page);
-
-      // Use main footer with .footer class (not section footers)
-      const footer = page.locator("footer.footer");
-      await expect(footer).toHaveScreenshot("footer-desktop-dark.png", {
-        animations: "disabled",
-      });
-    });
-  });
-
-  test.describe("Search Modal Component", () => {
-    test("search modal desktop light", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es");
-      await waitForPageStable(page);
-      await openSearchModal(page);
-
-      const modal = page.locator(".search-modal");
-      await expect(modal).toHaveScreenshot("search-modal-desktop-light.png", {
-        animations: "disabled",
-      });
-    });
-
-    test("search modal desktop dark", async ({ page }) => {
-      await setViewport(page, "desktop");
-      await page.goto("/es");
-      await waitForPageStable(page);
-      await activateDarkTheme(page);
-      await openSearchModal(page);
-
-      const modal = page.locator(".search-modal");
-      await expect(modal).toHaveScreenshot("search-modal-desktop-dark.png", {
-        animations: "disabled",
-      });
-    });
-
-    test("search modal mobile light", async ({ page }) => {
-      await setViewport(page, "mobile");
-      await page.goto("/es");
-      await waitForPageStable(page);
-      await openSearchModal(page);
-
-      const modal = page.locator(".search-modal");
-      await expect(modal).toHaveScreenshot("search-modal-mobile-light.png", {
-        animations: "disabled",
-      });
-    });
-  });
-});
-
-// ============================================================================
-// HOMEPAGE - VISUAL TESTS WITH MASKING
-// Mask dynamic "latest books" section, test static parts
-// ============================================================================
-
-test.describe("Visual Regression - Homepage (Partial)", () => {
-  test("homepage hero section desktop", async ({ page }) => {
-    await setViewport(page, "desktop");
-    await page.goto("/es");
-    await waitForPageStable(page);
-
-    // Take screenshot but mask dynamic content
-    await expect(page).toHaveScreenshot("homepage-hero-desktop.png", {
-      fullPage: false, // Only above the fold
+  test("homepage desktop light", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "light");
+    // The first buffer section lists the latest publications, which change
+    // with every new post; mask that section and keep the rest exact.
+    await expect(page).toHaveScreenshot("homepage-desktop-light.png", {
       animations: "disabled",
-      mask: [page.locator(".latest-books, .recent-books").first(), page.locator(".book-card, article")],
-    });
-  });
-
-  test("homepage static sections (no dynamic content)", async ({ page }) => {
-    await setViewport(page, "desktop");
-    await page.goto("/es");
-    await waitForPageStable(page);
-
-    // Test header + hero only (static parts)
-    await expect(page).toHaveScreenshot("homepage-static-sections.png", {
-      fullPage: false,
-      animations: "disabled",
-      clip: { x: 0, y: 0, width: 1920, height: 800 }, // Above the fold
-      mask: [page.locator(".latest-books, .book-card")],
+      mask: [page.locator(".buffer-doc__section").first()],
     });
   });
 });
 
-// ============================================================================
-// LISTING PAGES - COMPONENT-LEVEL VISUAL TESTS
-// Don't test full page (content changes), only UI chrome
-// ============================================================================
+test.describe("visual: stable content pages", () => {
+  const pages = [
+    ["book-detail-stable", STABLE_CONTENT.books.es.url],
+    ["tutorial-detail-stable", STABLE_CONTENT.tutorials.es.url],
+    ["post-detail-stable", STABLE_CONTENT.posts.es.url],
+  ] as const;
 
-test.describe("Visual Regression - Listing Page Chrome", () => {
-  test("books listing header and navigation", async ({ page }) => {
-    await setViewport(page, "desktop");
-    await page.goto("/es/libros");
-    await waitForPageStable(page);
-
-    // Test page header/title area only (not the book grid)
-    const headerArea = page.locator("main > :not(.book-grid)").first();
-    await expect(headerArea).toHaveScreenshot("listing-header.png", {
-      animations: "disabled",
+  for (const [name, url] of pages) {
+    test(`${name} desktop light`, async ({ page }) => {
+      await openPage(page, url, "desktop", "light");
+      await expect(page).toHaveScreenshot(`${name}-desktop-light.png`, fullPage);
     });
+
+    test(`${name} desktop dark`, async ({ page }) => {
+      await openPage(page, url, "desktop", "dark");
+      await expect(page).toHaveScreenshot(`${name}-desktop-dark.png`, fullPage);
+    });
+  }
+
+  test("book-detail-stable mobile light", async ({ page }) => {
+    await openPage(page, STABLE_CONTENT.books.es.url, "mobile", "light");
+    await expect(page).toHaveScreenshot("book-detail-stable-mobile-light.png", fullPage);
   });
 
-  test("pagination component", async ({ page }) => {
-    await setViewport(page, "desktop");
-    await page.goto("/es/libros");
-    await waitForPageStable(page);
+  test("post-detail-stable mobile light", async ({ page }) => {
+    await openPage(page, STABLE_CONTENT.posts.es.url, "mobile", "light");
+    await expect(page).toHaveScreenshot("post-detail-stable-mobile-light.png", fullPage);
+  });
+});
 
-    // Test pagination UI if it exists
-    const pagination = page.locator(".pagination, .paginator");
-    const exists = await pagination.isVisible().catch(() => false);
+test.describe("visual: shell chrome", () => {
+  test("toolbar desktop light", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "light");
+    await expect(page.locator("[data-editor-toolbar]")).toHaveScreenshot("toolbar-desktop-light.png", element);
+  });
 
-    if (exists) {
-      await expect(pagination).toHaveScreenshot("pagination-component.png", {
-        animations: "disabled",
+  test("toolbar desktop dark", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "dark");
+    await expect(page.locator("[data-editor-toolbar]")).toHaveScreenshot("toolbar-desktop-dark.png", element);
+  });
+
+  test("toolbar mobile light", async ({ page }) => {
+    await openPage(page, "/es", "mobile", "light");
+    await expect(page.locator("[data-editor-toolbar]")).toHaveScreenshot("toolbar-mobile-light.png", element);
+  });
+
+  test("statusline desktop light", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "light");
+    await expect(page.locator("[data-editor-statusline]")).toHaveScreenshot("statusline-desktop-light.png", element);
+  });
+
+  test("statusline desktop dark", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "dark");
+    await expect(page.locator("[data-editor-statusline]")).toHaveScreenshot("statusline-desktop-dark.png", element);
+  });
+
+  test("consent banner desktop light", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "light", "undecided");
+    await expect(page.locator("[data-consent-banner]")).toHaveScreenshot("consent-banner-desktop-light.png", element);
+  });
+
+  for (const [name, viewport, theme] of [
+    ["search-modal-desktop-light", "desktop", "light"],
+    ["search-modal-desktop-dark", "desktop", "dark"],
+    ["search-modal-mobile-light", "mobile", "light"],
+  ] as const) {
+    test(name, async ({ page }) => {
+      await openPage(page, "/es", viewport, theme);
+      await page.locator("#search-toggle").click();
+      await expect(page.locator(".pagefind-ui__search-input")).toBeVisible();
+      // The modal overlays the homepage, whose latest-publications
+      // section changes with every new post.
+      await expect(page.locator(".search-modal")).toHaveScreenshot(`${name}.png`, {
+        ...element,
+        mask: [page.locator(".buffer-doc__section").first()],
       });
-    }
-  });
-});
-
-// ============================================================================
-// THEME TOGGLE - VISUAL TESTS
-// ============================================================================
-
-test.describe("Visual Regression - Theme Toggle", () => {
-  test("theme toggle light mode", async ({ page }) => {
-    await setViewport(page, "desktop");
-    await page.goto("/es");
-    await waitForPageStable(page);
-
-    const toggle = page.locator("#theme-toggle, .theme-toggle");
-    await expect(toggle).toHaveScreenshot("theme-toggle-light.png", {
-      animations: "disabled",
     });
+  }
+
+  test("theme toggle light", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "light");
+    await expect(page.locator("#theme-toggle")).toHaveScreenshot("theme-toggle-light.png", element);
   });
 
-  test("theme toggle dark mode", async ({ page }) => {
-    await setViewport(page, "desktop");
-    await page.goto("/es");
-    await waitForPageStable(page);
-    await activateDarkTheme(page);
-
-    const toggle = page.locator("#theme-toggle, .theme-toggle");
-    await expect(toggle).toHaveScreenshot("theme-toggle-dark.png", {
-      animations: "disabled",
-    });
+  test("theme toggle dark", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "dark");
+    await expect(page.locator("#theme-toggle")).toHaveScreenshot("theme-toggle-dark.png", element);
   });
-});
 
-// ============================================================================
-// LANGUAGE SWITCHER - VISUAL TESTS
-// ============================================================================
-
-test.describe("Visual Regression - Language Switcher", () => {
-  test("language switcher enabled state", async ({ page }) => {
-    await setViewport(page, "desktop");
-    await page.goto("/es");
-    await waitForPageStable(page);
-
+  test("language switcher enabled", async ({ page }) => {
+    await openPage(page, "/es", "desktop", "light");
     const switcher = page.locator(".language-switcher");
-    await expect(switcher).toHaveScreenshot("language-switcher-enabled.png", {
-      animations: "disabled",
-    });
+    await expect(switcher).toBeEnabled();
+    await expect(switcher).toHaveScreenshot("language-switcher-enabled.png", element);
   });
 
-  test("language switcher disabled state", async ({ page }) => {
-    await setViewport(page, "desktop");
-    // Go to page without translation
-    await page.goto("/es/libros");
-    await waitForPageStable(page);
-
+  test("language switcher disabled", async ({ page }) => {
+    await openPage(page, "/es/libros", "desktop", "light");
     const switcher = page.locator(".language-switcher");
-    const isDisabled = await switcher.isDisabled();
+    await expect(switcher).toBeDisabled();
+    await expect(switcher).toHaveScreenshot("language-switcher-disabled.png", element);
+  });
+});
 
-    if (isDisabled) {
-      await expect(switcher).toHaveScreenshot("language-switcher-disabled.png", {
-        animations: "disabled",
-      });
-    }
+test.describe("visual: listing chrome", () => {
+  test("books listing header desktop light", async ({ page }) => {
+    await openPage(page, "/es/libros", "desktop", "light");
+    await expect(page.locator(".editor-books-index__header")).toHaveScreenshot(
+      "books-listing-header-desktop-light.png",
+      element,
+    );
+  });
+
+  test("pagination desktop light", async ({ page }) => {
+    await openPage(page, "/es/libros", "desktop", "light");
+    const pagination = page.locator(".paginator");
+    await expect(pagination).toBeVisible();
+    await expect(pagination).toHaveScreenshot("pagination-desktop-light.png", element);
   });
 });

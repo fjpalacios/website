@@ -1,0 +1,44 @@
+@layer organisms {
+  /* One share block for book, post and tutorial: the same rule, measure
+     and heading scale wherever the reader finishes the piece. */
+  .share {
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-28);
+    padding-block-start: var(--space-16);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    color: var(--editor-foreground);
+    font-size: var(--text-13);
+    line-height: var(--leading-relaxed);
+  }
+
+  .share__body {
+    overflow-wrap: anywhere;
+  }
+
+  /* The share message arrives as generated HTML, so its links are
+     skinned here with the same textual treatment as prose links. */
+  :where(.share__body) a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+    transition: none;
+  }
+
+  :where(.share__body) a[href]:not(:has(img, svg)):hover {
+    background-color: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  :where(.share__body) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (max-width: 767px) {
+    .share {
+      font-size: var(--text-12);
+    }
+  }
+}

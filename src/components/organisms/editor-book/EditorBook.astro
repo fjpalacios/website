@@ -1,0 +1,20 @@
+---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+
+import type { BreadcrumbItem } from "@/utils/breadcrumb";
+
+import "./editor-book.css";
+
+interface Props {
+  breadcrumbs: {
+    items: readonly BreadcrumbItem[];
+    ariaLabel: string;
+  };
+}
+
+const { breadcrumbs } = Astro.props;
+---
+
+<BufferFrame as="article" className="editor-book" breadcrumbs={breadcrumbs}>
+  <slot />
+</BufferFrame>

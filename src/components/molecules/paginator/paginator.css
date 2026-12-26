@@ -1,0 +1,123 @@
+@layer molecules {
+  /* One pagination treatment for every index, centred at every width:
+     prev/next always render (disabled at the ends) so the control row
+     keeps its shape on every page, and every control carries the full
+     target size. */
+  .paginator {
+    margin-block-start: var(--space-32);
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+  }
+
+  .paginator__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+
+  .paginator__pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+
+  .paginator__button {
+    display: inline-flex;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--space-8);
+    border: var(--border-width) solid var(--editor-rule);
+    color: inherit;
+    text-decoration: none;
+    transition: none;
+  }
+
+  .paginator__page {
+    display: inline-flex;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--space-8);
+    border: var(--border-width) solid var(--editor-rule);
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition: none;
+  }
+
+  .paginator__button:hover {
+    background: var(--editor-tint);
+    color: var(--editor-foreground);
+  }
+
+  .paginator__page:hover {
+    background: var(--editor-tint);
+    color: var(--editor-foreground);
+  }
+
+  .paginator__button:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .paginator__page:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .paginator__page--current {
+    border-color: var(--editor-accent);
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+    font-weight: var(--weight-bold);
+  }
+
+  .paginator__page--current:hover {
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+  }
+
+  .paginator__button--disabled {
+    color: var(--editor-muted);
+    opacity: 0.55;
+  }
+
+  .paginator__button--disabled:hover {
+    background: transparent;
+    color: var(--editor-muted);
+  }
+
+  .paginator__ellipsis {
+    display: inline-flex;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .paginator__info {
+    margin-block-start: var(--space-8);
+    color: var(--editor-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  @media (max-width: 767px) {
+    .paginator__button {
+      padding-inline: var(--space-6);
+      font-size: var(--text-10);
+    }
+
+    .paginator__page {
+      padding-inline: var(--space-6);
+      font-size: var(--text-10);
+    }
+  }
+}

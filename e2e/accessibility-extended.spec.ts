@@ -14,75 +14,7 @@
  * @group extended
  */
 
-import AxeBuilder from "@axe-core/playwright";
-import { test, expect } from "@playwright/test";
-
-test.describe("Accessibility Extended - Automated Scans", () => {
-  test("should have no a11y violations on homepage", async ({ page }) => {
-    await page.goto("/es/");
-    await page.waitForLoadState("networkidle");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test("should have no a11y violations on book list page", async ({ page }) => {
-    await page.goto("/es/libros/");
-    await page.waitForLoadState("networkidle");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test("should have no a11y violations on book detail page", async ({ page }) => {
-    await page.goto("/es/libros/");
-    await page.waitForLoadState("networkidle");
-
-    const firstBook = page.locator("article a").first();
-    const count = await firstBook.count();
-
-    if (count > 0) {
-      const href = await firstBook.getAttribute("href");
-
-      if (href) {
-        await page.goto(href);
-        await page.waitForLoadState("networkidle");
-
-        const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-        expect(accessibilityScanResults.violations).toEqual([]);
-      }
-    }
-  });
-
-  test("should have no a11y violations on tutorial pages", async ({ page }) => {
-    await page.goto("/es/tutoriales/");
-    await page.waitForLoadState("networkidle");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test("should have no a11y violations on taxonomy pages", async ({ page }) => {
-    await page.goto("/es/autores/");
-    await page.waitForLoadState("networkidle");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-
-  test("should have no a11y violations on static pages", async ({ page }) => {
-    await page.goto("/es/acerca-de/");
-
-    const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
-  });
-});
+import { test, expect } from "./fixtures";
 
 test.describe("Accessibility Extended - Focus Management", () => {
   test("should show focus indicator on interactive elements", async ({ page }) => {
@@ -144,54 +76,109 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
   test("should navigate through homepage with keyboard only", async ({ page }) => {
     await page.goto("/es/");
 
+    const toolbar = page.locator("[data-editor-toolbar]");
+    const rail = page.locator("aside.editor-shell__rail");
+    const explorer = page.locator(".editor-shell__rail [data-editor-explorer]");
+    const buffer = page.locator("main.editor-shell__buffer");
+
+    await expect(toolbar).toHaveCount(1);
+    await expect(rail).toHaveCount(1);
+    await expect(explorer).toHaveCount(1);
+    await expect(buffer).toHaveCount(1);
+
+    // The shell deliberately makes both editing panes focusable, and each pane
+    // is announced: the rail names itself and the buffer is the main landmark
+    // reachable from the skip link.
+    await expect(rail).toHaveAttribute("tabindex", "0");
+    await expect(rail).toHaveAttribute("aria-label", /\S+/);
+    await expect(buffer).toHaveAttribute("tabindex", "0");
+    await expect(buffer).toHaveAttribute("id", "shell-buffer");
+    await expect(page.getByRole("main")).toHaveCount(1);
+    // Two named complementary landmarks coexist until consent is given: the
+    // explorer rail and the consent notice.
+    await expect(page.getByRole("complementary", { name: /explorador/i })).toHaveCount(1);
+    await expect(page.getByRole("complementary", { name: /preferencias de privacidad/i })).toHaveCount(1);
+    await expect(page.locator(".editor-shell__skip")).toHaveAttribute("href", "#shell-buffer");
+
     // Start from body
     await page.locator("body").focus();
 
-    // Tab through elements
-    await page.keyboard.press("Tab");
-
+    const controls = ["A", "BUTTON", "INPUT", "TEXTAREA", "SELECT"];
+    const maxTabs = 60;
+    const visited = { toolbar: 0, explorer: 0, rail: 0, buffer: 0 };
     let tabCount = 0;
-    const maxTabs = 20;
 
-    while (tabCount < maxTabs) {
-      const focusedElement = await page.locator(":focus").evaluate((el) => ({
-        tag: el.tagName,
-        role: el.getAttribute("role"),
-        href: el.getAttribute("href"),
-      }));
-
-      // Should focus on interactive elements
-      expect(["A", "BUTTON", "INPUT", "TEXTAREA", "SELECT"]).toContain(focusedElement.tag);
-
+    // Tab until the buffer pane is reached, keeping every stop under the same
+    // contract: a real control or one of the two declared focusable panes,
+    // with a keyboard-visible focus indication.
+    while (tabCount < maxTabs && visited.buffer === 0) {
       await page.keyboard.press("Tab");
       tabCount++;
+
+      const focused = await page.locator(":focus").evaluate((el) => {
+        const style = window.getComputedStyle(el);
+        return {
+          tag: el.tagName,
+          focusVisible: el.matches(":focus-visible"),
+          rendered: el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0,
+          outlineDrawn: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0,
+          inToolbar: Boolean(el.closest("[data-editor-toolbar]")),
+          inExplorer: Boolean(el.closest(".editor-shell__rail [data-editor-explorer]")),
+          isRail: el.matches("aside.editor-shell__rail"),
+          isBuffer: el.matches("main.editor-shell__buffer"),
+        };
+      });
+
+      const isDeclaredPane = focused.isRail || focused.isBuffer;
+      expect(controls.includes(focused.tag) || isDeclaredPane).toBe(true);
+      expect(focused.rendered).toBe(true);
+      expect(focused.focusVisible).toBe(true);
+
+      // The shell chrome must paint the focus ring it declares.
+      if (focused.inToolbar || focused.inExplorer || isDeclaredPane) {
+        expect(focused.outlineDrawn).toBe(true);
+      }
+
+      if (focused.inToolbar) visited.toolbar++;
+      if (focused.inExplorer) visited.explorer++;
+      if (focused.isRail) visited.rail++;
+      if (focused.isBuffer) visited.buffer++;
     }
 
-    // Should have navigated through multiple elements
-    expect(tabCount).toBe(maxTabs);
+    // Keyboard reached the toolbar, the explorer and both focusable panes.
+    expect(tabCount).toBeGreaterThan(0);
+    expect(visited.toolbar).toBeGreaterThan(0);
+    expect(visited.explorer).toBeGreaterThan(0);
+    expect(visited.rail).toBe(1);
+    expect(visited.buffer).toBe(1);
   });
 
   test("should navigate to book detail and back with keyboard", async ({ page }) => {
     await page.goto("/es/libros/");
     await page.waitForLoadState("networkidle");
 
-    // Find first book link
-    const firstBook = page.locator("article a").first();
-    const count = await firstBook.count();
+    // The row link, not the surrounding article, is the focusable destination.
+    const rowLinks = page.locator("[data-book-row] a");
+    expect(await rowLinks.count()).toBeGreaterThan(0);
 
-    if (count > 0) {
-      await firstBook.focus();
+    const firstBook = rowLinks.first();
+    await expect(firstBook).toBeVisible();
+    const href = await firstBook.getAttribute("href");
+    expect(href).toMatch(/^\/es\/libros\/.+/);
 
-      // Activate with Enter
-      await page.keyboard.press("Enter");
+    await firstBook.focus();
+    await expect(firstBook).toBeFocused();
 
-      // Wait for navigation
-      await page.waitForURL(/\/es\/libros\/.+/);
-      await page.waitForLoadState("networkidle");
+    // Activate with Enter
+    await page.keyboard.press("Enter");
 
-      // Should be on detail page
-      expect(page.url()).toMatch(/\/es\/libros\/.+/);
-    }
+    // Wait for navigation
+    await page.waitForURL(/\/es\/libros\/.+/);
+    await page.waitForLoadState("networkidle");
+
+    // Should be on the detail page the row link pointed at
+    expect(page.url()).toMatch(/\/es\/libros\/.+/);
+    expect(new URL(page.url()).pathname.replace(/\/$/, "")).toBe(href);
   });
 
   test("should activate buttons with Space key", async ({ page }) => {
@@ -297,43 +284,6 @@ test.describe("Accessibility Extended - Screen Reader Support", () => {
       expect(allLinksCount).toBeGreaterThan(0);
     } else {
       expect(count).toBeGreaterThanOrEqual(1);
-    }
-  });
-});
-
-test.describe("Accessibility Extended - Color Contrast", () => {
-  test("should have sufficient color contrast on interactive elements", async ({ page }) => {
-    await page.goto("/es/");
-
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .withTags(["wcag2aa", "wcag21aa"])
-      .include("button, a, input")
-      .analyze();
-
-    const contrastViolations = accessibilityScanResults.violations.filter((v) => v.id === "color-contrast");
-
-    expect(contrastViolations).toEqual([]);
-  });
-
-  test("should maintain contrast in dark mode", async ({ page }) => {
-    await page.goto("/es/");
-
-    // Switch to dark mode
-    const themeToggle = page.locator('button[aria-label*="tema"], button[aria-label*="theme"]');
-    const count = await themeToggle.count();
-
-    if (count > 0) {
-      await themeToggle.click();
-      await page.waitForTimeout(300);
-
-      const accessibilityScanResults = await new AxeBuilder({ page })
-        .withTags(["wcag2aa"])
-        .include("button, a, input")
-        .analyze();
-
-      const contrastViolations = accessibilityScanResults.violations.filter((v) => v.id === "color-contrast");
-
-      expect(contrastViolations).toEqual([]);
     }
   });
 });

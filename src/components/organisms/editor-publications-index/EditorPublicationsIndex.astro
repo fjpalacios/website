@@ -1,0 +1,95 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import Paginator from "@components/molecules/paginator/Paginator.astro";
+import PublicationCard from "@components/molecules/publication-card/PublicationCard.astro";
+import { t } from "@locales";
+import "./editor-publications-index.css";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ContentSummary } from "@/utils/blog";
+
+interface Props {
+  publications: ContentSummary[];
+  lang: LanguageKey;
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+  displayTitle?: string;
+  breadcrumbTitle?: string;
+  tutorialContext?: boolean;
+  emptyText?: string;
+  description?: string;
+  ignoreEmptyState?: boolean;
+}
+
+const title = t(Astro.props.lang, "pages.posts");
+const {
+  publications,
+  lang,
+  currentPage,
+  totalPages,
+  basePath,
+  displayTitle,
+  breadcrumbTitle = title,
+  tutorialContext = false,
+  emptyText,
+  description,
+  ignoreEmptyState = false,
+} = Astro.props;
+const resolvedEmptyText = emptyText ?? t(lang, "emptyState.posts");
+const resolvedDescription = description ?? t(lang, "pageDescriptions.posts");
+---
+
+<BufferFrame
+  as="article"
+  className="editor-publications-index"
+  attributes={{
+    "data-editor-publications-index": true,
+    "data-editor-publications-pathname": Astro.url.pathname,
+  }}
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: breadcrumbTitle }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+  }}
+>
+  <header class="editor-publications-index__header">
+    <Heading level={1} className="editor-publications-index__title">
+      {displayTitle ?? title}
+    </Heading>
+    <p class="editor-publications-index__description">{resolvedDescription}</p>
+  </header>
+
+  <div class="editor-publications-index__list-boundary">
+    {publications.length > 0 ? (
+      <div data-pagefind-ignore>
+        <ol class="editor-publications-index__grid" aria-label={resolvedDescription}>
+          {publications.map((publication, index) => (
+            <PublicationCard
+              publication={publication}
+              lang={lang}
+              eager={index === 0}
+              tutorialContext={tutorialContext}
+            />
+          ))}
+        </ol>
+      </div>
+    ) : (
+      <div class="editor-publications-index__empty-state" data-pagefind-ignore={ignoreEmptyState || undefined}>
+        <p>{resolvedEmptyText}</p>
+      </div>
+    )}
+    <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
+  </div>
+</BufferFrame>
+
+<script>
+  import { bindScrollRestore } from "@scripts/scrollRestore";
+
+  bindScrollRestore({
+    key: "editorPublicationsIndexScroll",
+    markerSelector: "[data-editor-publications-index]",
+    pathnameDataset: "editorPublicationsPathname",
+    viewTransitions: true,
+  });
+</script>

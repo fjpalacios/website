@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     globals: true,
+    allowOnly: false,
     environment: "happy-dom",
     pool: "forks",
     setupFiles: ["./src/__tests__/setup.ts"],
@@ -13,20 +14,19 @@ export default defineConfig({
       "**/dist/**",
       "**/e2e/**",
       "**/*.config.*",
-      "src/__tests__/components/JsonLd.integration.test.ts",
+      // Astro-rendered and pipeline integration tests run under vitest.astro.config.ts.
+      "**/*.integration.test.ts",
     ],
     coverage: {
       provider: "istanbul",
       reporter: ["text", "html", "lcov"],
-      exclude: [
-        "node_modules/",
-        "dist/",
-        "e2e/",
-        "**/*.config.*",
-        "**/*.d.ts",
-        "**/__tests__/**",
-        "**/utils/routes.ts", // Route definitions are tested via E2E, not unit tests
-      ],
+      // Full denominator for TypeScript modules: every one counts, tested
+      // or not, so the percentage cannot flatter by excluding the hard
+      // parts. Astro components stay out because the Istanbul transform
+      // cannot parse uncovered .astro files; integration and e2e cover
+      // them. No hard gate; the number is a signal, not a target.
+      include: ["src/**/*.ts"],
+      exclude: ["**/*.d.ts", "**/__tests__/**", "**/__mocks__/**", "src/content/**"],
     },
   },
   resolve: {

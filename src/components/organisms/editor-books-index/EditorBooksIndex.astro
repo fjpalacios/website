@@ -1,0 +1,81 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import Icon from "@components/atoms/icon/Icon.astro";
+import BookIndexRow from "@components/molecules/book-index-row/BookIndexRow.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import Paginator from "@components/molecules/paginator/Paginator.astro";
+import { t } from "@locales";
+import "./editor-books-index.css";
+
+import type { LanguageKey } from "@/config/languages";
+import type { BookSummary } from "@/utils/blog";
+
+interface Props {
+  books: BookSummary[];
+  lang: LanguageKey;
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+  shelfUrl: string;
+  statsUrl: string;
+}
+
+const { books, lang, currentPage, totalPages, basePath, shelfUrl, statsUrl } = Astro.props;
+const title = t(lang, "pages.books");
+const shelfLabel = t(lang, "bookStats.viewShelf");
+const statsLabel = t(lang, "bookStats.viewStats");
+---
+
+<BufferFrame
+  className="editor-books-index"
+  breadcrumbs={{
+    items: [{ label: t(lang, "pages.home"), url: `/${lang}/` }, { label: title }],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+  }}
+>
+  <header class="editor-books-index__header">
+    <Heading level={1} className="editor-books-index__title">
+      {title}
+    </Heading>
+    <nav class="editor-books-index__aux" aria-label={t(lang, "editorBooks.auxAria")} data-editor-books-aux>
+      <a class="editor-books-index__aux-link" href={shelfUrl}>
+        <Icon name="book-open" size="sm" aria-hidden="true" />
+        <span>{shelfLabel}</span>
+      </a>
+      <a class="editor-books-index__aux-link" href={statsUrl}>
+        <Icon name="target" size="sm" aria-hidden="true" />
+        <span>{statsLabel}</span>
+      </a>
+    </nav>
+  </header>
+
+  <article data-editor-books-index data-editor-books-pathname={Astro.url.pathname}>
+    <div class="editor-books-index__list-boundary" data-pagefind-ignore>
+      {books.length > 0 ? (
+        <>
+          <ol class="editor-books-index__rows" aria-label={t(lang, "pageDescriptions.books")}>
+            {books.map((book, index) => (
+              <BookIndexRow book={book} lang={lang} eager={index === 0} />
+            ))}
+          </ol>
+          <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
+        </>
+      ) : (
+        <div class="editor-books-index__empty">
+          <p>{t(lang, "emptyState.books")}</p>
+        </div>
+      )}
+    </div>
+  </article>
+</BufferFrame>
+
+<script>
+  import { bindScrollRestore } from "@scripts/scrollRestore";
+
+  bindScrollRestore({
+    key: "editorBooksIndexScroll",
+    markerSelector: "[data-editor-books-index]",
+    pathnameDataset: "editorBooksPathname",
+    viewTransitions: true,
+  });
+</script>

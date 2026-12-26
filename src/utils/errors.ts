@@ -9,10 +9,6 @@
 
 import type { z } from "zod";
 
-// ============================================================================
-// ROUTING ERRORS
-// ============================================================================
-
 /**
  * Error thrown when route parsing fails
  *
@@ -61,10 +57,6 @@ export class TemplateNotFoundError extends Error {
   }
 }
 
-// ============================================================================
-// VALIDATION ERRORS
-// ============================================================================
-
 /**
  * Error thrown when component props fail Zod validation
  *
@@ -91,10 +83,6 @@ export class PropsValidationError extends Error {
     this.name = "PropsValidationError";
   }
 }
-
-// ============================================================================
-// ASSET ERRORS
-// ============================================================================
 
 /**
  * Error thrown when a static image is not found in the build
