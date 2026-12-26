@@ -147,7 +147,9 @@
   },
   "codeBlock": {
     "copy": "Copy code",
-    "copied": "Copied"
+    "copied": "Copied",
+    "expand": "Show all",
+    "collapse": "Hide"
   },
   "book": {
     "spoilerAlert": "Spoiler alert",
