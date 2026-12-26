@@ -14,22 +14,22 @@ test.describe("Code Blocks", () => {
   });
 
   test("should render code blocks with syntax highlighting", async ({ page }) => {
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const count = await codeBlocks.count();
 
     expect(count).toBeGreaterThan(0);
 
-    // Verify first code block has Prism classes
+    // Verify first code block carries its language and line markup
     const firstBlock = codeBlocks.first();
-    await expect(firstBlock).toHaveClass(/language-/);
+    await expect(firstBlock).toHaveAttribute("data-language", /.+/);
 
-    // Verify syntax highlighting tokens exist
-    const tokens = firstBlock.locator(".token");
+    // Verify syntax highlighting tokens exist, coloured from tokens
+    const tokens = firstBlock.locator("code span[style*='--editor-']");
     await expect(tokens.first()).toBeVisible();
   });
 
   test("should display code toolbar with language label", async ({ page }) => {
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
 
     // Check toolbar exists
@@ -46,7 +46,7 @@ test.describe("Code Blocks", () => {
   });
 
   test("should display copy button in toolbar", async ({ page }) => {
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
     const toolbar = firstBlock.locator(".code-toolbar");
 
@@ -67,7 +67,7 @@ test.describe("Code Blocks", () => {
     // Grant clipboard permissions
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
     const copyButton = firstBlock.locator(".code-copy-button");
 
@@ -91,24 +91,26 @@ test.describe("Code Blocks", () => {
   });
 
   test("should display line numbers", async ({ page }) => {
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
 
-    // Check for line number elements
-    const lineNumbers = firstBlock.locator(".line-number");
-    const count = await lineNumbers.count();
+    // Lines are numbered by a CSS counter on each line element
+    const lines = firstBlock.locator("[data-line]");
+    const count = await lines.count();
 
     expect(count).toBeGreaterThan(0);
 
-    // Verify first line number has the line attribute
-    const firstLine = lineNumbers.first();
-    const lineAttr = await firstLine.getAttribute("line");
-    expect(lineAttr).toBe("1");
+    const counter = await lines.first().evaluate((el) => {
+      const pseudo = window.getComputedStyle(el, "::before");
+      return { content: pseudo.content, increment: pseudo.counterIncrement };
+    });
+    expect(counter.increment).toContain("code-line");
+    expect(counter.content).toContain("counter(code-line)");
   });
 
   test("should render all code blocks on tutorial page", async ({ page }) => {
     // This tutorial has 7 code blocks (shell, git, html)
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const count = await codeBlocks.count();
 
     expect(count).toBe(7);
@@ -127,7 +129,7 @@ test.describe("Code Blocks", () => {
     await page.waitForLoadState("networkidle");
 
     // Verify code blocks still have toolbars after navigation
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const count = await codeBlocks.count();
 
     if (count > 0) {
@@ -138,7 +140,7 @@ test.describe("Code Blocks", () => {
   });
 
   test("should maintain proper z-index stacking (toolbar above code)", async ({ page }) => {
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
     const toolbar = firstBlock.locator(".code-toolbar");
 
@@ -150,7 +152,7 @@ test.describe("Code Blocks", () => {
   });
 
   test("should have accessible copy button", async ({ page }) => {
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
     const copyButton = firstBlock.locator(".code-copy-button");
 
@@ -188,7 +190,7 @@ test.describe("Code Blocks - Theme Support", () => {
     await page.goto("/es/tutoriales/primeros-pasos-con-git");
     await page.waitForLoadState("networkidle");
 
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
 
     // Check background color is dark (primary color)
@@ -212,7 +214,7 @@ test.describe("Code Blocks - Theme Support", () => {
     expect(bodyClass).toContain("light");
 
     // Code blocks should still be visible and functional
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
     const toolbar = firstBlock.locator(".code-toolbar");
     await expect(toolbar).toBeVisible();
@@ -227,7 +229,7 @@ test.describe("Code Blocks - Theme Support", () => {
     await themeButton.click();
     await page.waitForTimeout(300);
 
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
 
     // Check toolbar border
@@ -239,7 +241,7 @@ test.describe("Code Blocks - Theme Support", () => {
     expect(toolbarBorderBottom).not.toBe("transparent");
 
     // Check line number border
-    const lineNumber = firstBlock.locator(".line-number").first();
+    const lineNumber = firstBlock.locator("[data-line]").first();
     const lineNumberBorderRight = await lineNumber.evaluate((el) => {
       const pseudoElement = window.getComputedStyle(el, "::before");
       return pseudoElement.borderRightColor;
@@ -259,7 +261,7 @@ test.describe("Code Blocks - Theme Support", () => {
     await themeButton.click();
     await page.waitForTimeout(300);
 
-    const codeBlocks = page.locator('pre[class*="language-"]');
+    const codeBlocks = page.locator("pre[data-language]");
     const firstBlock = codeBlocks.first();
     const copyButton = firstBlock.locator(".code-copy-button");
 

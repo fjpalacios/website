@@ -63,7 +63,7 @@
       "stylelint --allow-empty-input",
       "prettier --write"
     ],
-    "*.{json,scss,md}": [
+    "*.{json,md}": [
       "prettier --write"
     ]
   },
@@ -75,8 +75,8 @@
     "astro": "7.5.2",
     "get-tsconfig": "5.0.0-beta.7",
     "marked": "^18.4.2",
-    "rehype-prism-plus": "^2.0.2",
-    "sass": "^1.109.0"
+    "rehype-pretty-code": "^0.14.6",
+    "shiki": "^4.8.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -112,7 +112,6 @@
     "zod": "^4.6.7"
   },
   "trustedDependencies": [
-    "@parcel/watcher",
     "unrs-resolver"
   ],
   "engines": {
