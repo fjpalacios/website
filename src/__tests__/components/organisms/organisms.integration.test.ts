@@ -165,7 +165,25 @@ describe("index organisms", () => {
     const sections = document.querySelectorAll(".taxonomy-list-grouped__section");
     expect(sections).toHaveLength(2);
     expect(sections[0].querySelector(".taxonomy-list-grouped__section-header")?.textContent).toBe("A");
+    // Letters follow the page h1 directly on most indexes, so they are
+    // the section level; an h3 here would skip h2 in the outline.
+    expect(sections[0].querySelector("h2.taxonomy-list-grouped__section-header")).not.toBeNull();
+    expect(document.querySelector("h3.taxonomy-list-grouped__section-header")).toBeNull();
     expect(document.querySelectorAll(".taxonomy-row")).toHaveLength(2);
+  });
+
+  it("drops taxonomy letters to h3 when an h2 already introduces the directory", async () => {
+    const items = [{ item: { data: { name: "Orwell, George", author_slug: "george-orwell" } }, count: 2 }];
+    const document = await render(TaxonomyListGrouped, {
+      items,
+      title: "Autores",
+      lang: "es",
+      routeKey: "authors",
+      slugField: "author_slug",
+      headingLevel: 3,
+    });
+    expect(document.querySelector("h3.taxonomy-list-grouped__section-header")?.textContent).toBe("O");
+    expect(document.querySelector("h2.taxonomy-list-grouped__section-header")).toBeNull();
   });
 });
 
@@ -196,6 +214,11 @@ describe("ConsentBanner", () => {
   it("starts hidden with accept, reject and configure as separate choices", async () => {
     const document = await render(ConsentBanner, { lang: "es" });
     const banner = document.querySelector("aside.consent-banner[data-consent-banner]");
+    // The banner sits before the page h1 in the DOM: its title labels
+    // the aside without entering the heading outline ahead of the h1.
+    expect(banner?.getAttribute("aria-labelledby")).toBe("consent-title");
+    expect(banner?.querySelector("p.consent-banner__title#consent-title")?.textContent?.trim()).toBeTruthy();
+    expect(banner?.querySelector("h1, h2, h3, h4, h5, h6")).toBeNull();
     expect(banner?.hasAttribute("hidden")).toBe(true);
     expect(banner?.querySelector("[data-consent-accept]")).not.toBeNull();
     expect(banner?.querySelector("[data-consent-reject]")).not.toBeNull();
@@ -291,6 +314,12 @@ describe("organism stylesheet contracts", () => {
     const css = organismCss("consent-banner");
     expect(css).toContain("container-type: inline-size");
     expect(css).toMatch(/@container \(max-width: \d+px\)/);
+  });
+
+  it("keeps the consent title bold now that it is a paragraph, not a heading", () => {
+    expect(organismCss("consent-banner")).toMatch(
+      /\.consent-banner__title\s*\{[^}]*font-weight: var\(--weight-bold\)/s,
+    );
   });
 
   it("keeps the CV print frame and the shared viewport with the banner", () => {
