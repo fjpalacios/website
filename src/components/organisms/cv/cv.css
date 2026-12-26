@@ -166,7 +166,6 @@
   .cv__buffer {
     --cv-buffer-padding-block: var(--space-16);
 
-    order: -1;
     padding-block: var(--cv-buffer-padding-block);
   }
 
@@ -258,7 +257,12 @@
       overflow: visible;
     }
 
+    /* The buffer precedes the rail in the DOM so its h1 opens the
+       heading outline; placement, not source order, keeps the rail
+       on the left. */
     .cv__sidebar {
+      grid-row: 1;
+      grid-column: 1;
       padding: var(--space-12);
       overflow: auto;
       border-block-start: 0;
@@ -267,7 +271,8 @@
     }
 
     .cv__buffer {
-      order: 0;
+      grid-row: 1;
+      grid-column: 2;
       padding-inline: var(--space-28) var(--space-20);
       overflow: auto;
       overscroll-behavior: contain;
@@ -353,6 +358,8 @@
     }
 
     .cv__sidebar {
+      grid-row: 1;
+      grid-column: 1;
       padding: var(--space-12);
       border-block-start: 0;
       border-inline-end: var(--border-width) solid var(--print-rule);
@@ -360,7 +367,8 @@
     }
 
     .cv__buffer {
-      order: 0;
+      grid-row: 1;
+      grid-column: 2;
       padding-inline: var(--space-28) var(--space-20);
     }
 

@@ -5,7 +5,8 @@ import { expect, test, type Page } from "./fixtures";
 // of each shape that can break the outline: the consent banner that sits
 // before the h1 in the DOM, the grouped taxonomy indexes (letters under
 // the h1, and under a screen-reader h2 on the authors index), and MDX
-// bodies whose first heading must be the section level.
+// bodies whose first heading must be the section level, and the CV, whose
+// sidebar sections are h2 in a rail that renders left of the h1.
 const ROUTES = [
   "/es/",
   "/es/categorias/",
@@ -18,6 +19,8 @@ const ROUTES = [
   "/es/publicaciones/presentacion-curso-nodejs-para-backend/",
   "/es/tutoriales/como-instalar-git-linux-macos-windows/",
   "/es/libros/1984-de-george-orwell/",
+  "/es/cv/",
+  "/en/cv/",
 ] as const;
 
 async function headingLevels(page: Page): Promise<number[]> {

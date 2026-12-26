@@ -88,6 +88,72 @@ const { summary: jobs, history } = experience;
     </EditorToolbar>
 
     <div class="cv__workspace">
+      <main class="cv__buffer" data-editor-pane id={summaryFile.id} tabindex="0">
+        <div class="cv__buffer-summary">
+          <CvHeader lang={lang} profile={resume.profile} />
+
+          <CvExperience lang={lang} jobs={jobs} history={history} />
+
+          <div class="cv__work">
+            <CvWorkList
+              id="cv-projects-title"
+              title={t(lang, "cv.sections.projects")}
+              items={[...resume.projects].reverse()}
+            />
+            <CvWorkList id="cv-freelance-title" title={t(lang, "cv.sections.freelance")} items={resume.freelance} />
+          </div>
+
+          <div class="cv__work cv__appendix cv__screen-only">
+            <section aria-labelledby="cv-vol-title">
+              <Heading level={2} size="section-compact" id="cv-vol-title" tabindex="-1" className="cv__section-title">
+                {t(lang, "cv.sections.volunteering")}
+              </Heading>
+              <ul class="cv-work-list__list">
+                {resume.volunteering.map((entry) => (
+                  <li>
+                    <p class="cv-work-list__name">
+                      <strong>{entry.name}</strong>
+                    </p>
+                    <p>{entry.desc}</p>
+                    <p class="cv-work-list__stack">{entry.dates}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-labelledby="cv-talks-title">
+              <Heading level={2} size="section-compact" id="cv-talks-title" tabindex="-1" className="cv__section-title">
+                {t(lang, "cv.sections.talks")}
+              </Heading>
+              <ul class="cv-work-list__list">
+                {resume.talks.map((entry) => (
+                  <li>
+                    <p class="cv-work-list__name">
+                      <strong>{entry.name}</strong>
+                    </p>
+                    <p>{entry.desc}</p>
+                    <p class="cv-work-list__stack">
+                      {entry.location} &middot; {entry.dates}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section class="cv__about-section" aria-labelledby="cv-about-title">
+              <Heading level={2} size="section-compact" id="cv-about-title" tabindex="-1" className="cv__section-title">
+                {t(lang, "resume.me")}
+              </Heading>
+              <div class="cv__about" set:html={resume.me} />
+            </section>
+          </div>
+        </div>
+        <CvExperience lang={lang} jobs={experience.detail} bufferId={experienceFile.id} />
+        <div class="cv__vim-eof cv__screen-only" aria-hidden="true">
+          <span>~</span>
+          <span>~</span>
+          <span>~</span>
+        </div>
+      </main>
+
       <aside
         class="cv__sidebar"
         data-cv-sidebar
@@ -169,72 +235,6 @@ const { summary: jobs, history } = experience;
           </address>
         </section>
       </aside>
-
-      <main class="cv__buffer" data-editor-pane id={summaryFile.id} tabindex="0">
-        <div class="cv__buffer-summary">
-          <CvHeader lang={lang} profile={resume.profile} />
-
-          <CvExperience lang={lang} jobs={jobs} history={history} />
-
-          <div class="cv__work">
-            <CvWorkList
-              id="cv-projects-title"
-              title={t(lang, "cv.sections.projects")}
-              items={[...resume.projects].reverse()}
-            />
-            <CvWorkList id="cv-freelance-title" title={t(lang, "cv.sections.freelance")} items={resume.freelance} />
-          </div>
-
-          <div class="cv__work cv__appendix cv__screen-only">
-            <section aria-labelledby="cv-vol-title">
-              <Heading level={2} size="section-compact" id="cv-vol-title" tabindex="-1" className="cv__section-title">
-                {t(lang, "cv.sections.volunteering")}
-              </Heading>
-              <ul class="cv-work-list__list">
-                {resume.volunteering.map((entry) => (
-                  <li>
-                    <p class="cv-work-list__name">
-                      <strong>{entry.name}</strong>
-                    </p>
-                    <p>{entry.desc}</p>
-                    <p class="cv-work-list__stack">{entry.dates}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section aria-labelledby="cv-talks-title">
-              <Heading level={2} size="section-compact" id="cv-talks-title" tabindex="-1" className="cv__section-title">
-                {t(lang, "cv.sections.talks")}
-              </Heading>
-              <ul class="cv-work-list__list">
-                {resume.talks.map((entry) => (
-                  <li>
-                    <p class="cv-work-list__name">
-                      <strong>{entry.name}</strong>
-                    </p>
-                    <p>{entry.desc}</p>
-                    <p class="cv-work-list__stack">
-                      {entry.location} &middot; {entry.dates}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section class="cv__about-section" aria-labelledby="cv-about-title">
-              <Heading level={2} size="section-compact" id="cv-about-title" tabindex="-1" className="cv__section-title">
-                {t(lang, "resume.me")}
-              </Heading>
-              <div class="cv__about" set:html={resume.me} />
-            </section>
-          </div>
-        </div>
-        <CvExperience lang={lang} jobs={experience.detail} bufferId={experienceFile.id} />
-        <div class="cv__vim-eof cv__screen-only" aria-hidden="true">
-          <span>~</span>
-          <span>~</span>
-          <span>~</span>
-        </div>
-      </main>
     </div>
 
     <EditorStatusline lang={lang} file={summaryFile.label} detailFile={experienceFile.label} variant="cv">
