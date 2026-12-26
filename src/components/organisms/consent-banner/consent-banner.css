@@ -80,6 +80,7 @@
   .consent-banner__title {
     margin: 0 0 var(--space-4);
     font-size: calc(var(--text-16) * 1.1);
+    font-weight: var(--weight-bold);
   }
 
   .consent-banner__description {

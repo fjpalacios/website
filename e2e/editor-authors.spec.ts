@@ -444,7 +444,7 @@ test.describe("Authors editor", () => {
 
     const publisher = page.locator(".taxonomy-row").filter({ has: page.getByRole("link", { name: "Acantilado" }) });
     await expect(publisher).toContainText("(2 libros)");
-    await expect(page.locator(".taxonomy-list-grouped h3.taxonomy-list-grouped__section-header").first()).toBeVisible();
+    await expect(page.locator(".taxonomy-list-grouped h2.taxonomy-list-grouped__section-header").first()).toBeVisible();
   });
 
   test("English index preserves its real empty state and does not invent English author routes", async ({ page }) => {

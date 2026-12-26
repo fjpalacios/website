@@ -32,9 +32,11 @@ const { lang, policy = false } = Astro.props;
   )}
   <div class="consent-banner__inner" data-consent-inner>
     <div class="consent-banner__copy">
-      <h2 class="consent-banner__title" id="consent-title">
+      {/* A paragraph, not a heading: the banner precedes the page h1 in
+          the DOM, and the title only has to label the aside. */}
+      <p class="consent-banner__title" id="consent-title">
         {t(lang, "consent.title")}
-      </h2>
+      </p>
       <p class="consent-banner__description">{t(lang, "consent.description")}</p>
       {!policy && (
         <a class="consent-banner__link" href={lang === "es" ? "/es/privacidad/" : "/en/privacy/"}>
