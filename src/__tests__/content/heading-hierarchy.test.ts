@@ -58,7 +58,13 @@ function extractHeadings(body: string): Heading[] {
       line = line.slice(line.indexOf("*/}") + 3);
       inJsxComment = false;
     }
-    line = line.replace(/<!--[\s\S]*?-->/g, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+    // Removing one comment can splice the halves of another opener
+    // together (<!-<!-- -->-), so repeat until the line stops changing.
+    let beforeStripping: string;
+    do {
+      beforeStripping = line;
+      line = line.replace(/<!--[\s\S]*?-->/g, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+    } while (line !== beforeStripping);
     if (line.includes("<!--")) {
       line = line.slice(0, line.indexOf("<!--"));
       inHtmlComment = true;
@@ -113,6 +119,10 @@ describe("MDX heading hierarchy", () => {
       "{/*",
       "#### also commented out",
       "*/}",
+      "",
+      "<!-<!-- -->-",
+      "#### spliced comment opener",
+      "-->",
       "",
       "### Subsection",
     ].join("\n");
