@@ -24,13 +24,23 @@
     box-shadow: inset var(--border-width-strong) 0 var(--editor-accent);
   }
 
-  /* A role under its company: no number of its own, indented by
-     exactly one rail plus its gap, and flush with the parent
-     content's right edge so both dates share one column. */
+  /* The last nested row already carries the bottom step; the
+     container adds no second one under it, so the gap to the next
+     job matches the gap between flat jobs. */
+  .entry-row--grouped {
+    padding-block-end: 0;
+  }
+
+  /* A role under its company: no number of its own, its text
+     indented by exactly one rail plus its gap and flush with the
+     parent content's right edge so both dates share one column.
+     The border box starts a row padding earlier, where the
+     explorer guide runs, so the current role's accent rail paints
+     over the guide instead of through its first letters. */
   .entry-row--nested {
     grid-template-columns: minmax(0, 1fr);
-    margin-inline-start: calc(var(--row-rail-desktop) + var(--space-8));
-    padding-inline: 0;
+    margin-inline-start: calc(var(--row-rail-desktop) + var(--space-8) - var(--space-14));
+    padding-inline: var(--space-14) 0;
   }
 
   .entry-row__number {
@@ -92,6 +102,14 @@
     .entry-row__slot {
       position: relative;
       z-index: 1;
+      /* Roles without a link of their own must not punch a dead
+         hole in the company row's stretched link; a real nested
+         link takes its own pointer back. */
+      pointer-events: none;
+    }
+
+    .entry-row__name-link--nested {
+      pointer-events: auto;
     }
   }
 
@@ -105,10 +123,29 @@
     outline-offset: calc(var(--focus-offset) * -1);
   }
 
+  :where(.entry-row--nested):has(:where(.entry-row__name-link--nested):hover),
+  :where(.entry-row--nested):has(:where(.entry-row__name-link--nested):focus-visible) {
+    background: var(--editor-tint);
+  }
+
   .entry-row__name-link:hover,
   .entry-row__name-link:focus-visible {
     color: var(--editor-accent);
     text-decoration-color: currentColor;
+  }
+
+  .entry-row__name-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-8);
+    min-inline-size: 0;
+  }
+
+  .entry-row__name-meta {
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: var(--text-11);
   }
 
   .entry-row__name-link:focus-visible {
@@ -179,8 +216,8 @@
     }
 
     .entry-row--nested {
-      margin-inline-start: calc(var(--row-rail-desktop) + var(--space-6));
-      padding-inline: 0;
+      margin-inline-start: calc(var(--row-rail-desktop) + var(--space-6) - var(--space-10));
+      padding-inline: var(--space-10) 0;
     }
   }
 
@@ -189,13 +226,20 @@
   @media print {
     .entry-row {
       column-gap: 0;
-      padding-block: var(--space-7);
+      padding-block: var(--space-8);
       padding-inline: var(--space-5) var(--space-10);
       border-block-start-color: var(--print-rule);
     }
 
+    /* Sub-entries print on the same step as jobs, so every header
+       keeps the same air above it on the sheet. */
     .entry-row--nested {
-      padding-inline: 0;
+      padding-block: var(--space-8);
+      padding-inline: var(--space-14) 0;
+    }
+
+    .entry-row--grouped {
+      padding-block-end: 0;
     }
 
     .entry-row__name,
@@ -205,6 +249,7 @@
 
     .entry-row__dates,
     .entry-row__meta,
+    .entry-row__name-meta,
     .entry-row__stack {
       color: var(--print-muted);
     }

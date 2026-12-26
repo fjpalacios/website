@@ -12,16 +12,21 @@ import "./entry-row.css";
  * one rail, which is how roles sit under their company. The
  * highlighted row is opt-in per section: it marks the entry that
  * is current in time (the latest publication, the current job),
- * not merely the first one listed.
+ * not merely the first one listed. Name meta rides beside the
+ * name, outside the heading, for a fact that belongs to the entry
+ * itself (a multi-role company's location) rather than to a line
+ * of its own.
  */
 interface Props {
   number?: number;
   current?: boolean;
   nested?: boolean;
+  grouped?: boolean;
   printPlain?: boolean;
   headingLevel?: 3 | 4;
   name: string;
   url?: string;
+  nameMeta?: string;
   dates?: string;
   dateTime?: string;
   dateLabel?: string;
@@ -35,9 +40,11 @@ const {
   number,
   current = false,
   nested = false,
+  grouped = false,
   printPlain = false,
   headingLevel = 3,
   name,
+  nameMeta,
   url,
   dates,
   dateTime,
@@ -58,6 +65,7 @@ const hasSlot = Astro.slots.has("default");
     nested && "entry-row--nested",
     printPlain && "entry-row--print-plain",
     url && "entry-row--linked",
+    grouped && "entry-row--grouped",
     hasSlot && "entry-row--has-slot",
   ]}
 >
@@ -75,15 +83,22 @@ const hasSlot = Astro.slots.has("default");
   )}
   <div class="entry-row__content">
     <div class:list={["entry-row__header", printPlain && "entry-row__header--print-plain"]}>
-      <NameTag class:list={["entry-row__name", printPlain && "entry-row__name--print-plain"]}>
-        {url ? (
-          <a class:list={["entry-row__name-link", nested && "entry-row__name-link--nested"]} href={url}>
-            {name}
-          </a>
-        ) : (
-          name
+      <div class="entry-row__name-group">
+        <NameTag class:list={["entry-row__name", printPlain && "entry-row__name--print-plain"]}>
+          {url ? (
+            <a class:list={["entry-row__name-link", nested && "entry-row__name-link--nested"]} href={url}>
+              {name}
+            </a>
+          ) : (
+            name
+          )}
+        </NameTag>
+        {nameMeta && (
+          <p class="entry-row__name-meta">
+            <span aria-hidden="true">·</span> {nameMeta}
+          </p>
         )}
-      </NameTag>
+      </div>
       {dates && (
         <p class:list={["entry-row__dates", current && "entry-row__dates--current"]}>
           {dateTime ? (
@@ -98,7 +113,7 @@ const hasSlot = Astro.slots.has("default");
     </div>
     {meta && (
       <p class="entry-row__meta">
-        <MetaLine segments={meta.split(" \u00B7 ")} />
+        <MetaLine segments={meta.split(" · ")} />
       </p>
     )}
     {descriptionHtml ? (

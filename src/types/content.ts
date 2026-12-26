@@ -32,6 +32,7 @@ export interface LanguagesListItem {
 
 export interface ResumeRole {
   title: string;
+  current?: boolean;
   url?: string;
   location?: string;
   dates: string;

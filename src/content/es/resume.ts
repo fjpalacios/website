@@ -1,23 +1,43 @@
 import type { ResumeData } from "@/types/content";
 
 export const resume: ResumeData = {
-  profile: "Autodidacta. Automatizo plataformas y procesos con Python, TypeScript y Docker.",
+  profile: "Autodidacta. Arquitectura frontend y rendimiento web; automatizo lo demás.",
   experience: [
     {
       name: "UST España & LATAM",
-      stack: ["Python", "Bash", "StackStorm", "Dolphin", "PagerDuty API", "MQTT", "Linux"],
       url: "https://www.ust.com/",
       location: "Madrid (remoto)",
-      role: "Automatización y Plataformas",
       dates: "Dic 2024 - Presente",
-      desc: "Automatización operativa con StackStorm y Dolphin. Integraciones con PagerDuty y MQTT para responder a incidencias.",
-      extendedDesc: `Automatización de procesos operativos y de plataforma mediante los motores StackStorm y Dolphin, con el objetivo de transformar tareas manuales y repetitivas en flujos orquestados, auditables y fácilmente escalables. Diseño y desarrollo de automatismos principalmente en Python (tipado) y Bash Scripting, poniendo el foco en la fiabilidad, la trazabilidad y la reducción de tiempos de respuesta ante incidencias.<br/><br/>
+      desc: "",
+      roles: [
+        {
+          title: "Arquitectura Frontend",
+          current: true,
+          dates: "Feb 2026 - Presente",
+          desc: "Arquitectura frontend para un grupo editorial de ámbito nacional: rendimiento publicitario, observabilidad con New Relic y cobertura electoral por configuración.",
+          extendedDesc: `Arquitectura frontend en UST para un grupo editorial de ámbito nacional. Definición de la estrategia de rendimiento y del criterio de medición del stack cliente de publicidad y consentimiento, con responsabilidad sobre el diagnóstico de Core Web Vitals en producción, la investigación aplicada de nuevas áreas y la plataforma de cobertura electoral del grupo.<br/><br/>
+      Construcción de un laboratorio de rendimiento reproducible sobre la librería de publicidad propia: builds instrumentados que no alteran el comportamiento, aislamiento de una variable por experimento, validación del consentimiento antes de la subasta y captura de trazas de tareas largas con Playwright. Las prioridades salen de la evidencia medida y quedan ordenadas en un PRD de rendimiento y un backlog de investigación. En la misma línea, auditoría y retirada de preloads innecesarios en las cabeceras del grupo, en coordinación con la estrategia de caché del Service Worker, para que el navegador no descargue por adelantado recursos que la página no necesita.<br/><br/>
+      Refactor integral del frontend de cobertura electoral: de una implementación por convocatoria a una plataforma dirigida por configuración, con perfiles de elección reutilizables, validación de la configuración en el arranque y contexto resuelto por petición. Rutas, años y funcionalidades pasan a ser datos y el código heredado de convocatorias anteriores se retira. Hito destacado: una convocatoria nueva se resuelve reemplazando entradas de configuración, mientras la cobertura de pruebas rechaza literales de campañas antiguas y verifica que cada URL y cada módulo configurados respondan.<br/><br/>
+      Observabilidad en New Relic del stack publicitario y editorial: políticas de alerta y condiciones NRQL por cabecera provisionadas con Terraform, monitores sintéticos de publicidad, sitemap, robots, datos estructurados y flujo de suscriptor, y dashboards de seguimiento. Diseño del monitor de cookies previas al consentimiento y análisis de incidencias de ratio de tracking segmentadas por contexto de identidad y estado de consentimiento. Investigación de áreas nuevas: evaluación de alternativas de detección de bloqueadores frente a la solución del proveedor de anuncios, con conclusión de no sustituirla; prueba de concepto de yield-to-main para reducir el bloqueo del hilo principal durante la inicialización; y auditoría de terceros cargados antes del consentimiento.<br/><br/>
+      Principales lenguajes de programación: JavaScript/TypeScript (Node.js) y Bash Scripting.<br/>
+      Principales herramientas y plataformas: Webpack, Playwright, Chrome DevTools Protocol, New Relic (NRQL, Synthetics, Terraform), Prebid, Google Ad Manager.<br/>
+      Pilares del trabajo: rendimiento y Core Web Vitals, observabilidad, investigación aplicada y documentación de decisiones.`,
+          stack: ["TypeScript", "Webpack", "Playwright", "New Relic", "Terraform", "Prebid"],
+        },
+        {
+          title: "Automatización y Plataformas",
+          dates: "Dic 2024 - Ene 2026",
+          desc: "Automatización operativa con StackStorm y Dolphin. Integraciones con PagerDuty y MQTT para responder a incidencias.",
+          extendedDesc: `Automatización de procesos operativos y de plataforma mediante los motores StackStorm y Dolphin, con el objetivo de transformar tareas manuales y repetitivas en flujos orquestados, auditables y fácilmente escalables. Diseño y desarrollo de automatismos principalmente en Python (tipado) y Bash Scripting, poniendo el foco en la fiabilidad, la trazabilidad y la reducción de tiempos de respuesta ante incidencias.<br/><br/>
       Integración profunda con la API de PagerDuty para orquestar webhooks, obtener estadísticas y métricas operativas y alimentar paneles y flujos de alerta que permitan tomar decisiones en tiempo casi real. Creación de automatismos basados en eventos mediante la suscripción a topics de servidores MQTT, de forma que determinados cambios en la infraestructura disparan acciones correctivas o preventivas sin intervención humana.<br/><br/>
       Documentación detallada de procesos y flujos de automatización, definiendo estándares, buenas prácticas y convenciones para que otros equipos puedan entender, reutilizar y extender el trabajo realizado. Implementación de baterías de tests unitarios en scripts complejos, críticos y de alto impacto, siguiendo una filosofía muy cercana a TDD siempre que es posible: cuanto más automatizado y probado, mejor duerme todo el mundo.<br/><br/>
       Trabajo diario en estrecha colaboración con equipos de desarrollo y de sistemas, buscando que la automatización no sea solo "hacer scripts", sino una forma de alinear cómo se diseñan los procesos, cómo se monitorizan y cómo se reaccionan las incidencias. El objetivo: menos tareas manuales, menos errores humanos y más tiempo para que los equipos dediquen su energía a aportar valor y no a apagar fuegos.<br/><br/>
       Principales lenguajes de programación: Python (tipado) y Bash Scripting.<br/>
       Principales herramientas y plataformas: StackStorm, Dolphin, PagerDuty (API), MQTT, Linux.<br/>
       Pilares del trabajo: automatización, observabilidad, testing y documentación.`,
+          stack: ["Python", "Bash", "StackStorm", "Dolphin", "PagerDuty API", "MQTT", "Linux"],
+        },
+      ],
     },
     {
       name: "Glue Digital",

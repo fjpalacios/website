@@ -15,6 +15,11 @@ const EXAMPLES = [
     experience: "experiencia.md",
     subtitle: "# Desarrollador de software",
     extended: "Automatización de procesos operativos y de plataforma mediante los motores StackStorm y Dolphin",
+    currentRole: "Arquitectura Frontend",
+    previousRole: "Automatización y Plataformas",
+    ustLocation: "Madrid (remoto)",
+    glueMeta: "Full Stack Developer \u00B7 Vigo (remoto)",
+    profile: "Autodidacta. Arquitectura frontend y rendimiento web; automatizo lo demás.",
     previous: "Anteriores",
     switchLabel: "Cambia a Inglés",
     cvTitle: "Currículum Vitae — Francisco Javier Palacios Pérez",
@@ -27,6 +32,11 @@ const EXAMPLES = [
     experience: "experience.md",
     subtitle: "# Software Developer",
     extended: "Automation of operational and platform processes using StackStorm and Dolphin engines",
+    currentRole: "Frontend Architecture",
+    previousRole: "Automation & Platforms",
+    ustLocation: "Madrid (remote)",
+    glueMeta: "Full Stack Developer \u00B7 Vigo (remote)",
+    profile: "Self-taught. Frontend architecture and web performance; I automate the rest.",
     previous: "Earlier",
     switchLabel: "Switch to Spanish language",
     cvTitle: "Curriculum Vitae — Francisco Javier Palacios Pérez",
@@ -41,6 +51,11 @@ for (const {
   experience,
   subtitle,
   extended,
+  currentRole,
+  previousRole,
+  ustLocation,
+  glueMeta,
+  profile,
   previous,
   extraFiles,
   switchLabel,
@@ -147,6 +162,58 @@ for (const {
       await expect(page.locator("#cv-about-title")).toBeFocused();
       await expect(page.locator("#cv-about-title")).toBeInViewport();
       await expect(filename).toHaveText("cv.md");
+    });
+
+    test("nests both UST roles under one company row with dates on one column", async ({ page }) => {
+      await page.setViewportSize(DESKTOP_VIEWPORT);
+      const ust = page.locator(".cv-experience .entry-row").first();
+      await expect(ust.getByRole("heading", { level: 3, name: "UST España & LATAM" })).toBeVisible();
+      await expect(ust.getByRole("heading", { level: 4, name: currentRole })).toBeVisible();
+      await expect(ust.getByRole("heading", { level: 4, name: previousRole })).toBeVisible();
+      // Only the current role carries the highlight, never the company.
+      await expect(ust.locator(".entry-row--current")).toHaveCount(1);
+      await expect(ust.locator(".entry-row--current h4")).toHaveText(currentRole);
+      const dateRights = await page.evaluate(() =>
+        [...document.querySelectorAll(".cv-experience .entry-row")]
+          .slice(0, 4)
+          .map(
+            (row) =>
+              row
+                .querySelector(":scope > .entry-row__content > .entry-row__header .entry-row__dates")!
+                .getBoundingClientRect().right,
+          ),
+      );
+      expect(Math.max(...dateRights) - Math.min(...dateRights)).toBeLessThanOrEqual(1);
+      // Location sits beside the company name on the same line, and
+      // flat jobs keep theirs on the role line.
+      const location = ust.locator(":scope > .entry-row__content > .entry-row__header .entry-row__name-meta");
+      await expect(location).toContainText(ustLocation);
+      const [nameBox, locationBox] = await Promise.all([
+        ust.getByRole("heading", { level: 3, name: "UST España & LATAM" }).boundingBox(),
+        location.boundingBox(),
+      ]);
+      expect(locationBox!.x).toBeGreaterThan(nameBox!.x + nameBox!.width);
+      expect(
+        Math.abs(locationBox!.y + locationBox!.height / 2 - (nameBox!.y + nameBox!.height / 2)),
+      ).toBeLessThanOrEqual(2);
+      await expect(page.locator(".cv-experience .entry-row__meta").first()).toHaveText(glueMeta);
+      // Every job header keeps the same air above it: the first nested
+      // role, the second one and the flat jobs all step alike.
+      const gaps = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll(".cv-experience .entry-row")].slice(0, 6);
+        const header = (row: Element) =>
+          row.querySelector(":scope > .entry-row__content > .entry-row__header")!.getBoundingClientRect();
+        const stack = (row: Element) =>
+          row.querySelector(":scope > .entry-row__content > .entry-row__stack")!.getBoundingClientRect();
+        return [
+          header(rows[1]).top - header(rows[0]).bottom,
+          header(rows[2]).top - stack(rows[1]).bottom,
+          header(rows[3]).top - stack(rows[2]).bottom,
+          header(rows[4]).top - stack(rows[3]).bottom,
+          header(rows[5]).top - stack(rows[4]).bottom,
+        ];
+      });
+      for (const gap of gaps) expect(Math.abs(gap - 29)).toBeLessThanOrEqual(1);
     });
 
     test("keeps the same space above the title when opening either buffer", async ({ page }) => {
@@ -1132,6 +1199,30 @@ for (const {
       await expect(tab).toHaveCSS("color", "rgb(26, 26, 46)");
       await expect(page.locator(".editor-statusline__mode")).toHaveText("NORMAL");
       await expect(page.locator(".cv-header__profile")).toBeVisible();
+      await expect(page.locator(".cv-header__profile")).toHaveText(profile);
+      await expect(page.locator(".cv-experience .entry-row__name-meta").first()).toContainText(ustLocation);
+      await expect(page.locator(".cv-experience .entry-row__meta").first()).toHaveText(glueMeta);
+      const printGaps = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll(".cv-experience .entry-row")].slice(0, 6);
+        const header = (row: Element) =>
+          row.querySelector(":scope > .entry-row__content > .entry-row__header")!.getBoundingClientRect();
+        const stack = (row: Element) =>
+          row.querySelector(":scope > .entry-row__content > .entry-row__stack")!.getBoundingClientRect();
+        const statusline = document.querySelector(".editor-statusline")!.getBoundingClientRect();
+        return {
+          gaps: [
+            header(rows[1]).top - header(rows[0]).bottom,
+            header(rows[2]).top - stack(rows[1]).bottom,
+            header(rows[3]).top - stack(rows[2]).bottom,
+            header(rows[4]).top - stack(rows[3]).bottom,
+            header(rows[5]).top - stack(rows[4]).bottom,
+          ],
+          statuslineBottom: statusline.bottom,
+        };
+      });
+      for (const gap of printGaps.gaps) expect(Math.abs(gap - 17)).toBeLessThanOrEqual(1);
+      // The statusline footer ends flush with the A4 page edge.
+      expect(Math.abs(printGaps.statuslineBottom - A4_HEIGHT_PX)).toBeLessThanOrEqual(1);
       await expect(page.locator("#cv-about-title")).toBeHidden();
       await expect(page.getByRole("heading", { level: 3, name: "Avantio" })).toBeVisible();
       await expect(page.getByText("sargantanacode.es", { exact: true })).toBeVisible();
@@ -1154,22 +1245,10 @@ for (const {
       expect(evidence.fontFamily).toContain(FONT);
       expect(evidence.loaded).toBe(true);
 
-      for (const includeSampleRole of [false, true]) {
-        if (includeSampleRole) {
-          await page
-            .locator(".entry-row")
-            .nth(1)
-            .evaluate((role) => {
-              const sample = role.cloneNode(true) as HTMLElement;
-              const company = sample.querySelector("h3");
-              if (company) company.textContent = "Sample fifth role";
-              role.parentElement?.append(sample);
-            });
-          await expect(page.getByRole("heading", { name: "Sample fifth role" })).toBeVisible();
-        }
-        const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-        expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
-      }
+      // The sheet budget is the real content: both UST roles spend
+      // the headroom a hypothetical fifth job used to fit in.
+      const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+      expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
     });
   });
 }

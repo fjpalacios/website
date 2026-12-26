@@ -225,6 +225,19 @@ describe("EntryRow", () => {
     expect(row?.querySelector(".entry-row__stack")?.textContent?.trim()).toBe("Python \u00B7 Bash");
   });
 
+  it("renders name meta beside the name, outside the heading", async () => {
+    const document = await render(EntryRow, {
+      number: 1,
+      name: "UST",
+      nameMeta: "Madrid (remoto)",
+      dates: "Dic 2024 - Presente",
+    });
+    const header = document.querySelector(".entry-row__header");
+    expect(header?.querySelector("h3.entry-row__name")?.textContent?.trim()).toBe("UST");
+    expect(header?.querySelector(".entry-row__name-meta")?.textContent).toContain("Madrid (remoto)");
+    expect(document.querySelector(".entry-row__meta")).toBeNull();
+  });
+
   it("renders a publication date as time and plain description text", async () => {
     const document = await render(EntryRow, {
       number: 2,
@@ -342,12 +355,18 @@ describe("row stylesheet contracts", () => {
     expect(css).toMatch(/\.entry-row__name-link:hover/);
     // Only the current row carries the accent date.
     expect(css).toMatch(/\.entry-row__dates--current\s*\{[^}]*color: var\(--editor-accent\)/s);
-    // Nested roles indent by exactly one rail plus its gap.
+    // Nested role text indents by exactly one rail plus its gap;
+    // the border box starts a row padding earlier, on the guide,
+    // so the current accent rail never strikes the first letters.
     expect(css).toMatch(
-      /\.entry-row--nested\s*\{[^}]*margin-inline-start: calc\(var\(--row-rail-desktop\) \+ var\(--space-8\)\)/s,
+      /\.entry-row--nested\s*\{[^}]*margin-inline-start: calc\(var\(--row-rail-desktop\) \+ var\(--space-8\) - var\(--space-14\)\)[^}]*padding-inline: var\(--space-14\) 0/s,
     );
     // Print keeps the compact padding the one-page CV is fitted with.
-    expect(css).toMatch(/@media print\s*\{[\s\S]*padding-block: var\(--space-7\)/);
+    expect(css).toMatch(/@media print\s*\{[\s\S]*padding-block: var\(--space-8\)/);
+    // Nested roles print with the same step as flat jobs, and the
+    // company container adds no second bottom padding under them.
+    expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row--nested\s*\{[^}]*padding-block: var\(--space-8\)/s);
+    expect(css).toMatch(/\.entry-row--grouped\s*\{[^}]*padding-block-end: 0/s);
     expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row__name[^}]*\{[^}]*min-block-size: 0/s);
     expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row--print-plain\s*\{[^}]*padding: 0/s);
     expect(css).toMatch(/@media print\s*\{[\s\S]*\.entry-row__number--print-plain\s*\{[^}]*display: none/s);

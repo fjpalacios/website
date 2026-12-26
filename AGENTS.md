@@ -240,12 +240,20 @@ writing, instead of copying the neighbour.
   where it identifies the work.
 - **Current is a state, hover is a surface.** The entry that is
   current in time (the latest publication on the first index page
-  and on the home buffer, the current job) carries the accent rail
+  and on the home buffer, the current role) carries the accent rail
   on its left edge and the accent date — and number, where the row
   is numbered — with no fill. Hover and focus are the tint surface
   with the accent title, and nothing else is tinted at rest, so a
   tinted row can only mean the pointer or the keyboard is on it.
   A current row under the pointer shows both marks at once.
+  Roles nested under a company hang from the explorer guide — one
+  hairline a row padding left of their text, dates flush with the
+  company column — and the company container itself is never the
+  current mark: only the current role's rail, painted over the
+  guide, and its date carry the accent. Location always shows: a
+  flat job keeps it on the role line, a multi-role company carries
+  it beside the company name, and every job header — flat, first
+  role or next role — keeps the same air above it.
 - **No anchor keeps the browser link colour.** Generated Markdown,
   legacy lists and runtime results (Pagefind) join the family their
   context already speaks — textual in a paragraph, quiet for a

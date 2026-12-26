@@ -803,6 +803,7 @@ for (const lang of ["es", "en"] as const) {
           const row = entry.getBoundingClientRect();
           return {
             firstOfList: entry.previousElementSibling === null,
+            nested: entry.classList.contains("entry-row--nested"),
             left: row.left,
             expectedLeft: timelineRect.left + border,
             right: row.right,
@@ -887,7 +888,10 @@ for (const lang of ["es", "en"] as const) {
           experienceRows: experienceRows.map((row) => ({
             heading: row.querySelector("h3")?.textContent?.trim(),
             date: row.querySelector(".entry-row__dates")?.textContent?.trim(),
-            role: row.querySelector(".entry-row__meta")?.textContent?.trim(),
+            role: row.querySelector(":scope > .entry-row__content > .entry-row__meta")?.textContent?.trim(),
+            location: row
+              .querySelector(":scope > .entry-row__content > .entry-row__header .entry-row__name-meta")
+              ?.textContent?.trim(),
             description: row.querySelector(".entry-row__desc")?.textContent?.trim(),
             stack: row.querySelector(".entry-row__stack")?.textContent?.trim(),
           })),
@@ -984,12 +988,15 @@ for (const lang of ["es", "en"] as const) {
       }, lang);
       expect(documentLayout.about.original).toBe(cvAbout);
       expect(documentLayout.experienceRows).toHaveLength(4);
-      expect(documentLayout.experienceRows.every((row) => row.heading && row.date && row.role && row.description)).toBe(
-        true,
-      );
+      expect(documentLayout.experienceRows.every((row) => row.heading && row.date && row.description)).toBe(true);
       const ust = documentLayout.experienceRows.find((row) => row.heading?.includes("UST España & LATAM"));
-      expect(ust?.stack).toContain("StackStorm");
-      expect(ust?.role).toContain(lang === "es" ? "Madrid (remoto)" : "Madrid (remote)");
+      expect(ust?.stack).toContain("Webpack");
+      // The multi-role company carries its location beside its name;
+      // flat jobs keep theirs on the role line.
+      expect(ust?.location).toContain(lang === "es" ? "Madrid (remoto)" : "Madrid (remote)");
+      expect(ust?.role).toBeUndefined();
+      const glue = documentLayout.experienceRows.find((row) => row.heading?.includes("Glue Digital"));
+      expect(glue?.role).toContain(lang === "es" ? "Vigo (remoto)" : "Vigo (remote)");
       const jepsi = documentLayout.experienceRows.find((row) => row.heading?.includes("Jepsi"));
       expect(jepsi).toBeUndefined();
       const fullWidth = documentLayout.timelineEdges.filter((edge) => edge.width === documentLayout.doc.width);
@@ -1004,8 +1011,15 @@ for (const lang of ["es", "en"] as const) {
       expect(documentLayout.highlights).toHaveLength(2);
       for (const highlight of documentLayout.highlights) {
         expect(highlight.firstOfList).toBe(true);
-        expect(highlight.left).toBe(highlight.expectedLeft);
-        expect(highlight.right).toBe(highlight.timelineRight);
+        if (highlight.nested) {
+          // The current role hangs from the guide inside its company
+          // row, inset by the company padding on the right.
+          expect(highlight.left).toBeGreaterThan(highlight.expectedLeft);
+          expect(highlight.timelineRight - highlight.right).toBe(14);
+        } else {
+          expect(highlight.left).toBe(highlight.expectedLeft);
+          expect(highlight.right).toBe(highlight.timelineRight);
+        }
       }
       expect(documentLayout.dividers[0]).toBe("0px");
       expect(documentLayout.dividers.slice(1).every((width) => width === "1px")).toBe(true);
@@ -1038,7 +1052,19 @@ for (const lang of ["es", "en"] as const) {
                 ?.textContent?.replace(/^##\s*/, "")
                 .trim();
               const first = section.querySelector(":scope ol.entry-list > .entry-row");
-              return heading && first ? [{ heading, current: first.classList.contains("entry-row--current") }] : [];
+              // The current mark may sit on a role nested inside the
+              // first row; the company container itself stays plain.
+              const currents = section.querySelectorAll(".entry-row--current");
+              return heading && first
+                ? [
+                    {
+                      heading,
+                      current: currents.length > 0,
+                      currentCount: currents.length,
+                      firstCurrent: first.classList.contains("entry-row--current"),
+                    },
+                  ]
+                : [];
             }),
           scope,
         );
@@ -1051,7 +1077,9 @@ for (const lang of ["es", "en"] as const) {
       const home = await firstRowStates(".buffer-doc--summary");
       expect(home.filter((section) => section.current)).toHaveLength(2);
       expect(home[0].current, "latest publication is highlighted").toBe(true);
-      expect(home[1].current, "current job is highlighted").toBe(true);
+      expect(home[1].current, "current role is highlighted").toBe(true);
+      expect(home[1].currentCount, "only the current role carries the mark").toBe(1);
+      expect(home[1].firstCurrent, "the company container stays plain").toBe(false);
       for (const section of home.slice(2)) {
         expect(section.current, `${section.heading} first row stays plain`).toBe(false);
       }
@@ -1062,7 +1090,9 @@ for (const lang of ["es", "en"] as const) {
       ).toBe(true);
       const cv = await firstRowStates(".cv__buffer-summary, .cv__sidebar");
       expect(cv.filter((section) => section.current)).toHaveLength(1);
-      expect(cv[0].current, "CV current job is highlighted").toBe(true);
+      expect(cv[0].current, "CV current role is highlighted").toBe(true);
+      expect(cv[0].currentCount, "only the current role carries the mark").toBe(1);
+      expect(cv[0].firstCurrent, "the company container stays plain").toBe(false);
       for (const section of cv.slice(1)) {
         expect(section.current, `CV ${section.heading} first row stays plain`).toBe(false);
       }

@@ -196,10 +196,10 @@ test("CV experience and project rows link and hover as a whole row", async ({ pa
   const row = page.locator(".cv-experience .entry-row").first();
   const link = row.locator(".entry-row__name-link");
   await expect(row.locator("a")).toHaveCount(1);
-  await hoverPoint(page, row.locator(".entry-row__stack"), 0.5, 0.5);
+  await hoverPoint(page, row.locator(".entry-row__stack").first(), 0.5, 0.5);
   const hovered = await rowState(row, link);
   expect(hovered.rowBackground).not.toBe("rgba(0, 0, 0, 0)");
-  await clickPoint(page, row.locator(".entry-row__desc"), 0.5, 0.5);
+  await clickPoint(page, row.locator(".entry-row__desc").first(), 0.5, 0.5);
   await expect(page).toHaveURL("https://www.ust.com/");
 });
 

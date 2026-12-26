@@ -278,14 +278,19 @@ describe("CV organisms", () => {
 
   it("renders experience rows with the current job marked and the detail buffer id", async () => {
     const jobs = [
-      { name: "UST", dates: "2024", role: "Dev", desc: "Actual" },
-      { name: "Glue", dates: "2020", role: "Dev", desc: "Antes" },
+      { name: "UST", dates: "2024", role: "Dev", location: "Madrid (remoto)", desc: "Actual" },
+      { name: "Glue", dates: "2020", role: "Dev", location: "Vigo (remoto)", desc: "Antes" },
     ];
     const document = await render(CvExperience, { lang: "es", jobs, bufferId: "cv-experience-buffer" });
     const section = document.querySelector("section#cv-experience-buffer.cv-experience--detail");
     expect(section).not.toBeNull();
     expect(section?.querySelectorAll(".entry-list > .entry-row")).toHaveLength(2);
     expect(section?.querySelector(".entry-row--current .entry-row__name")?.textContent).toContain("UST");
+    // A flat job keeps its location on the role line, where it always was.
+    expect([...(section?.querySelectorAll(".entry-row__meta") ?? [])].map((meta) => meta.textContent?.trim())).toEqual([
+      "Dev \u00B7 Madrid (remoto)",
+      "Dev \u00B7 Vigo (remoto)",
+    ]);
     expect(section?.getAttribute("tabindex")).toBe("-1");
   });
 
@@ -294,10 +299,11 @@ describe("CV organisms", () => {
       {
         name: "UST",
         dates: "2024 - Presente",
+        location: "Madrid (remoto)",
         role: "Automatización",
         desc: "Resumen",
         roles: [
-          { title: "Platform Lead", dates: "2025 - Presente", desc: "Lidera.", stack: ["Python"] },
+          { title: "Platform Lead", dates: "2025 - Presente", desc: "Lidera.", stack: ["Python"], current: true },
           { title: "Automation Engineer", dates: "2024 - 2025", desc: "Automatiza.", stack: ["Bash"] },
         ],
       },
@@ -306,6 +312,12 @@ describe("CV organisms", () => {
     const rows = document.querySelectorAll(".entry-list > .entry-row");
     expect(rows).toHaveLength(1);
     expect(rows[0].querySelector("h3.entry-row__name")?.textContent?.trim()).toBe("UST");
+    // A multi-role company carries its location beside its name, not
+    // on a meta line of its own above the roles.
+    expect(
+      rows[0].querySelector(":scope > .entry-row__content > .entry-row__header .entry-row__name-meta")?.textContent,
+    ).toContain("Madrid (remoto)");
+    expect(rows[0].querySelector(":scope > .entry-row__content > .entry-row__meta")).toBeNull();
     const roles = rows[0].querySelectorAll(".cv-experience__roles > .entry-row--nested");
     expect(roles).toHaveLength(2);
     expect([...roles].map((role) => role.querySelector("h4")?.textContent?.trim())).toEqual([
@@ -313,6 +325,30 @@ describe("CV organisms", () => {
       "Automation Engineer",
     ]);
     expect(roles[0].querySelector(".entry-row__dates")?.textContent?.trim()).toBe("2025 - Presente");
+    // The company row is the container; only the current role is marked.
+    expect(rows[0].classList.contains("entry-row--current")).toBe(false);
+    expect(roles[0].classList.contains("entry-row--current")).toBe(true);
+    expect(roles[0].querySelector(".entry-row__dates--current")).not.toBeNull();
+    expect(roles[1].classList.contains("entry-row--current")).toBe(false);
+    roles.forEach((role) => expect(role.querySelector(".entry-row__number")).toBeNull());
+  });
+
+  it("draws the explorer guide down the nested roles", () => {
+    const css = organismCss("cv-experience");
+    expect(css).toMatch(
+      /\.cv-experience__roles::before\s*\{[^}]*border-inline-start: var\(--border-width\) solid var\(--editor-rule\)/s,
+    );
+    expect(css).toMatch(
+      /@media print\s*\{[\s\S]*\.cv-experience__roles::before[^}]*border-inline-start-color: var\(--print-rule\)/s,
+    );
+    // The first role keeps the same air above it as a flat job keeps
+    // above its header: one row padding on screen, one print step.
+    expect(css).toMatch(
+      /@media screen\s*\{[\s\S]*\.cv-experience__roles\s*\{[^}]*margin-block-start: var\(--space-14\)/s,
+    );
+    expect(css).toMatch(
+      /@media print\s*\{[\s\S]*\.cv-experience__roles\s*\{[^}]*margin-block-start: var\(--space-8\)/s,
+    );
   });
 
   it("renders every resume list through the same numbered entry rows", async () => {

@@ -15,9 +15,21 @@
   }
 
   .cv-experience__roles {
+    position: relative;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /* The explorer guide: one hairline down the roles, a row padding
+     left of their text, so the company reads as the folder and the
+     roles as its files. It spans the whole list, gaps included. */
+  .cv-experience__roles::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--row-rail-desktop) + var(--space-8) - var(--space-14));
+    border-inline-start: var(--border-width) solid var(--editor-rule);
+    content: "";
   }
 
   /* The previous-jobs line starts in the entries' content column
@@ -35,8 +47,10 @@
       margin-block-end: var(--space-20);
     }
 
+    /* One row padding above the first role, so its header keeps
+       the same air as a flat job's header keeps above itself. */
     .cv-experience__roles {
-      margin-block-start: var(--space-8);
+      margin-block-start: var(--space-14);
     }
 
     :where([data-cv]:has([data-cv-buffer-detail]:target)) .cv-experience--detail {
@@ -49,12 +63,26 @@
   }
 
   @media (max-width: 767px) {
+    .cv-experience__roles::before {
+      inset-inline-start: calc(var(--row-rail-desktop) + var(--space-6) - var(--space-10));
+    }
+
     .cv-experience__previous {
       padding-inline-start: calc(var(--space-10) + var(--row-rail-desktop) + var(--space-6));
     }
   }
 
   @media print {
+    /* One print step above the first role, matching the step
+       every other job header keeps above itself. */
+    .cv-experience__roles {
+      margin-block-start: var(--space-8);
+    }
+
+    .cv-experience__roles::before {
+      border-inline-start-color: var(--print-rule);
+    }
+
     .cv-experience__section-title {
       break-after: avoid;
     }

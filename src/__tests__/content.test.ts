@@ -1,3 +1,4 @@
+import { CV_SKILL_GROUPS } from "@content/cv/skills";
 import { about as aboutEn } from "@content/en/about";
 import { contact as contactEn } from "@content/en/contact";
 import { resume as resumeEn } from "@content/en/resume";
@@ -62,6 +63,80 @@ describe("Bilingual resume and about content", () => {
       resume.projects.forEach(({ languages }) => {
         expect(languages.length).toBeGreaterThan(0);
       });
+    });
+  });
+});
+
+describe("CV profile, locations and technologies", () => {
+  it("leads with frontend architecture and performance in both languages", () => {
+    expect(resumeEs.profile).toBe("Autodidacta. Arquitectura frontend y rendimiento web; automatizo lo demás.");
+    expect(resumeEn.profile).toBe("Self-taught. Frontend architecture and web performance; I automate the rest.");
+  });
+
+  it("keeps a location or remote note on every job in both languages", () => {
+    expect(resumeEs.experience.map((job) => job.location)).toEqual([
+      "Madrid (remoto)",
+      "Vigo (remoto)",
+      "Valencia (remoto)",
+      "Paterna",
+      "Murcia (remoto)",
+      "Buñol",
+      "Castellón (remoto)",
+    ]);
+    expect(resumeEn.experience.map((job) => job.location)).toEqual([
+      "Madrid (remote)",
+      "Vigo (remote)",
+      "Valencia (remote)",
+      "Paterna",
+      "Murcia (remote)",
+      "Buñol",
+      "Castellón (remote)",
+    ]);
+  });
+
+  it("puts the current role's stack first in the technology groups", () => {
+    expect(CV_SKILL_GROUPS.backend.slice(0, 3)).toEqual(["React", "Webpack", "Prebid"]);
+    expect(CV_SKILL_GROUPS.infra[0]).toBe("New Relic");
+    expect(CV_SKILL_GROUPS.infra).toContain("Terraform");
+    expect(CV_SKILL_GROUPS.testing).toContain("Playwright");
+  });
+});
+
+describe("UST nested roles", () => {
+  it("keeps one company entry with the current role first in both languages", () => {
+    const expected = [
+      {
+        resume: resumeEs,
+        dates: "Dic 2024 - Presente",
+        titles: ["Arquitectura Frontend", "Automatización y Plataformas"],
+        roleDates: ["Feb 2026 - Presente", "Dic 2024 - Ene 2026"],
+      },
+      {
+        resume: resumeEn,
+        dates: "Dec 2024 - Present",
+        titles: ["Frontend Architecture", "Automation & Platforms"],
+        roleDates: ["Feb 2026 - Present", "Dec 2024 - Jan 2026"],
+      },
+    ];
+    expected.forEach(({ resume, dates, titles, roleDates }) => {
+      const [ust] = resume.experience;
+      expect(ust.name).toBe("UST España & LATAM");
+      expect(ust.dates).toBe(dates);
+      expect(ust.roles?.map((role) => role.title)).toEqual(titles);
+      expect(ust.roles?.map((role) => role.dates)).toEqual(roleDates);
+      expect(ust.roles?.map((role) => role.current ?? false)).toEqual([true, false]);
+    });
+  });
+
+  it("keeps the new role anonymised, unquantified and covering preloads and the Service Worker", () => {
+    [resumeEs, resumeEn].forEach((resume) => {
+      const [current] = resume.experience[0].roles ?? [];
+      const text = `${current.desc} ${current.extendedDesc ?? ""}`;
+      expect(text).toContain("preload");
+      expect(text).toContain("Service Worker");
+      expect(text).not.toMatch(/\b\d+\s*ms\b/i);
+      expect(text).not.toMatch(/cámaras|chambers|escrutinio|scrutiny|simulacros|rehearsals/i);
+      expect(text).not.toMatch(/seis controladores|six page controllers|dieciséis plantillas|sixteen templates/i);
     });
   });
 });

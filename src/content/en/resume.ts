@@ -1,23 +1,43 @@
 import type { ResumeData } from "@/types/content";
 
 export const resume: ResumeData = {
-  profile: "Self-taught. I automate platforms and processes with Python, TypeScript and Docker.",
+  profile: "Self-taught. Frontend architecture and web performance; I automate the rest.",
   experience: [
     {
       name: "UST España & LATAM",
-      stack: ["Python", "Bash", "StackStorm", "Dolphin", "PagerDuty API", "MQTT", "Linux"],
       url: "https://www.ust.com/",
       location: "Madrid (remote)",
-      role: "Automation & Platforms",
       dates: "Dec 2024 - Present",
-      desc: "Operations automation with StackStorm and Dolphin. PagerDuty and MQTT integrations for incident response.",
-      extendedDesc: `Automation of operational and platform processes using StackStorm and Dolphin engines, aimed at transforming manual and repetitive tasks into orchestrated, auditable, and easily scalable workflows. Design and development of automation primarily in Python (typed) and Bash Scripting, with a strong focus on reliability, traceability, and reducing response times to incidents.<br/><br/>
+      desc: "",
+      roles: [
+        {
+          title: "Frontend Architecture",
+          current: true,
+          dates: "Feb 2026 - Present",
+          desc: "Frontend architecture for a national editorial group: advertising performance, observability with New Relic and configuration-driven election coverage.",
+          extendedDesc: `Frontend architecture at UST for a national editorial group. Definition of the performance strategy and measurement criteria for the client-side advertising and consent stack, with responsibility for diagnosing Core Web Vitals in production, for applied research into new areas and for the group's election coverage platform.<br/><br/>
+      Building a reproducible performance laboratory on top of the in-house advertising library: instrumented builds that change no behaviour, one isolated variable per experiment, consent validation before the auction and long-task trace capture with Playwright. Priorities come from measured evidence and are ordered by a performance PRD and a research backlog. Along the same lines, auditing and removing unnecessary preloads across the group's titles, in step with the Service Worker caching strategy, so the browser does not download ahead of time resources the page does not need.<br/><br/>
+      Full refactor of the election coverage frontend: from a per-campaign implementation to a configuration-driven platform with reusable election profiles, boot-time configuration validation and per-request context resolution. Routes, years and features become data, and code inherited from previous campaigns is retired. Milestone: a new campaign is resolved by replacing configuration entries, while the test suite rejects literals from past campaigns and verifies that every configured URL and module responds.<br/><br/>
+      Observability in New Relic for the advertising and editorial stack: per-title alert policies and NRQL conditions provisioned with Terraform, synthetic monitors for advertising, sitemap, robots, structured data and subscriber flow, and tracking dashboards. Design of the pre-consent cookie monitor and analysis of tracking-ratio incidents segmented by identity context and consent state. Research into new areas: evaluation of ad-blocker detection alternatives against the ad provider's solution, with the conclusion that it should not be replaced; a yield-to-main proof of concept to reduce main-thread blocking during initialisation; and an audit of third parties loaded before consent.<br/><br/>
+      Main programming languages: JavaScript/TypeScript (Node.js) and Bash Scripting.<br/>
+      Main tools and platforms: Webpack, Playwright, Chrome DevTools Protocol, New Relic (NRQL, Synthetics, Terraform), Prebid, Google Ad Manager.<br/>
+      Work pillars: performance and Core Web Vitals, observability, applied research and decision documentation.`,
+          stack: ["TypeScript", "Webpack", "Playwright", "New Relic", "Terraform", "Prebid"],
+        },
+        {
+          title: "Automation & Platforms",
+          dates: "Dec 2024 - Jan 2026",
+          desc: "Operations automation with StackStorm and Dolphin. PagerDuty and MQTT integrations for incident response.",
+          extendedDesc: `Automation of operational and platform processes using StackStorm and Dolphin engines, aimed at transforming manual and repetitive tasks into orchestrated, auditable, and easily scalable workflows. Design and development of automation primarily in Python (typed) and Bash Scripting, with a strong focus on reliability, traceability, and reducing response times to incidents.<br/><br/>
       Deep integration with the PagerDuty API to orchestrate webhooks, retrieve statistics and operational metrics, and feed dashboards and alert flows that enable near real-time decision-making. Creation of event-driven automation by subscribing to MQTT server topics, so that certain infrastructure changes trigger corrective or preventive actions without human intervention.<br/><br/>
       Detailed documentation of processes and automation flows, defining standards, best practices, and conventions so that other teams can understand, reuse, and extend the work done. Implementation of comprehensive unit test batteries in complex, critical, and high-impact scripts, following a philosophy very close to TDD whenever possible: the more automated and tested, the better everyone sleeps.<br/><br/>
       Daily work in close collaboration with development and systems teams, seeking automation not just as "writing scripts," but as a way to align how processes are designed, monitored, and how incidents are handled. The goal: fewer manual tasks, fewer human errors, and more time for teams to dedicate their energy to adding value rather than firefighting.<br/><br/>
       Main programming languages: Python (typed) and Bash Scripting.<br/>
       Main tools and platforms: StackStorm, Dolphin, PagerDuty (API), MQTT, Linux.<br/>
       Work pillars: automation, observability, testing, and documentation.`,
+          stack: ["Python", "Bash", "StackStorm", "Dolphin", "PagerDuty API", "MQTT", "Linux"],
+        },
+      ],
     },
     {
       name: "Glue Digital",

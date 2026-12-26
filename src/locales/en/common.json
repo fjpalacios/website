@@ -438,7 +438,7 @@
       "talksFile": "talks.md",
       "aboutFile": "about.md",
       "languages": "Languages",
-      "backend": "Backend and web",
+      "backend": "Web and backend",
       "infra": "Infrastructure",
       "testing": "Testing",
       "pageKeys": "Space/Shift+Space"
