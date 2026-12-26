@@ -10,8 +10,20 @@
     scroll-margin-block-start: var(--cv-buffer-padding-block);
   }
 
+  .cv-experience__section-title {
+    margin-block-end: var(--space-7);
+  }
+
   .cv-experience__timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     border-inline-start: var(--border-width) solid var(--editor-rule);
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .cv-experience__timeline:has(+ .cv-experience__previous) {
+    border-block-end: 0;
   }
 
   .cv-experience__job-header {
@@ -23,10 +35,12 @@
   }
 
   .cv-experience__job-company {
+    margin: 0;
     font-size: var(--text-14);
   }
 
   .cv-experience__job-company a {
+    color: inherit;
     text-decoration: none;
   }
 
@@ -54,9 +68,12 @@
     font-size: var(--text-11);
   }
 
+  .cv-experience__job-role,
+  .cv-experience__job-dates,
   .cv-experience__job-desc,
-  .cv-experience__stack {
-    margin-block-start: var(--space-2);
+  .cv-experience__stack,
+  .cv-experience__previous {
+    margin: 0;
   }
 
   .cv-experience__stack {

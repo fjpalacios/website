@@ -1,4 +1,10 @@
 ---
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import EditorTutorialMasthead from "@components/organisms/editor-tutorial-reading/EditorTutorialMasthead.astro";
+import EditorTutorialMetadata from "@components/organisms/editor-tutorial-reading/EditorTutorialMetadata.astro";
+import EditorTutorialNavigation from "@components/organisms/editor-tutorial-reading/EditorTutorialNavigation.astro";
+import EditorTutorialReading from "@components/organisms/editor-tutorial-reading/EditorTutorialReading.astro";
+import Prose from "@components/organisms/prose/Prose.astro";
 /**
  * Tutorials Detail Page Template
  * Displays a single tutorial with metadata and course relationship
@@ -6,14 +12,8 @@
  * Used by: /en/tutorials/[slug]/ and /es/tutoriales/[slug]/
  * Features: Breadcrumbs, course relationship, categories, cover image, schema.org
  */
-import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import Share from "@components/molecules/share/Share.astro";
-import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import Share from "@components/organisms/share/Share.astro";
 import { buildTutorialArticleHead } from "@components/shell/editorHead";
-import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
-import EditorTutorialMasthead from "@components/shell/EditorTutorialMasthead.astro";
-import EditorTutorialMetadata from "@components/shell/EditorTutorialMetadata.astro";
-import EditorTutorialNavigation from "@components/shell/EditorTutorialNavigation.astro";
 import { t } from "@locales";
 import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
 import { getTutorialCoverImage } from "@utils/imageImports";
@@ -125,7 +125,7 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
   translationSlug={tutorial.i18n}
   extraJsonLd={breadcrumbSchema}
 >
-  <BufferFrame className="editor-tutorial-reading" attributes={{ "data-editor-tutorial-reading": true }}>
+  <EditorTutorialReading>
     <EditorTutorialMasthead
       title={tutorial.title}
       intro={tutorial.excerpt}
@@ -136,9 +136,9 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
       course={courseInfo}
       readingTime={readingTime}
     />
-    <EditorPublicationArticle variant="tutorial">
+    <Prose variant="tutorial">
       <Content />
-    </EditorPublicationArticle>
+    </Prose>
     {course && (previousTutorial || nextTutorial) && (
       <EditorTutorialNavigation
         previousTutorial={previousTutorial}
@@ -149,5 +149,5 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
     )}
     <EditorTutorialMetadata lang={lang} order={tutorial.order} course={courseInfo} categories={categoryLinks} />
     <Share title={tutorial.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
-  </BufferFrame>
+  </EditorTutorialReading>
 </EditorShell>

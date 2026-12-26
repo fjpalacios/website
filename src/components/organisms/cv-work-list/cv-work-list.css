@@ -2,6 +2,13 @@
   .cv-work-list__list {
     display: grid;
     gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cv-work-list p {
+    margin: 0;
   }
 
   .cv-work-list__list > li {
@@ -9,10 +16,12 @@
   }
 
   .cv-work-list__name {
+    margin: 0;
     font-size: var(--text-12);
   }
 
   .cv-work-list__name a {
+    color: inherit;
     text-decoration: none;
   }
 
@@ -22,7 +31,6 @@
   }
 
   .cv-work-list__stack {
-    margin-block-start: var(--space-2);
     color: var(--editor-muted);
     font-size: var(--text-11);
     line-height: var(--leading-stack);

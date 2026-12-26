@@ -130,4 +130,8 @@
       color: inherit;
     }
   }
+
+  :where([data-editor-shell][data-editor-route="posts"]) .editor-contacts__link {
+    transition: none;
+  }
 }

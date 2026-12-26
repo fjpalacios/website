@@ -18,7 +18,7 @@ interface Props {
 const { title, excerpt, date, lang, readingTime, indexUrl } = Astro.props;
 ---
 
-<header class="editor-publication-masthead">
+<header class="editor-publication-article__masthead">
   <Breadcrumbs
     items={[
       { label: t(lang, "pages.home"), url: `/${lang}/` },
@@ -31,18 +31,18 @@ const { title, excerpt, date, lang, readingTime, indexUrl } = Astro.props;
   <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
     {title}
   </span>
-  <div class="editor-publication-masthead__title-measure">
+  <div class="editor-publication-article__title-measure">
     <Heading level={1}>{title}</Heading>
   </div>
   {excerpt?.trim() && (
-    <p class="editor-publication-masthead__excerpt" data-pagefind-ignore>
+    <p class="editor-publication-article__excerpt" data-pagefind-ignore>
       {excerpt}
     </p>
   )}
-  <div class="editor-publication-masthead__date-row">
+  <div class="editor-publication-article__date-row">
     <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
     {readingTime !== undefined && (
-      <span class="editor-publication-masthead__reading-time" data-reading-time data-pagefind-ignore>
+      <span class="editor-publication-article__reading-time" data-reading-time data-pagefind-ignore>
         {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
       </span>
     )}

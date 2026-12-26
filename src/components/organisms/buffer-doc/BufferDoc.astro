@@ -1,0 +1,14 @@
+---
+import "./buffer-doc.css";
+
+interface Props {
+  variant: "summary" | "experience-detail";
+  id?: string;
+}
+
+const { variant, id } = Astro.props;
+---
+
+<div class:list={["buffer-doc", `buffer-doc--${variant}`]} id={id}>
+  <slot />
+</div>

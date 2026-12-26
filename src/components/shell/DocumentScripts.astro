@@ -1,12 +1,8 @@
 ---
 /**
- * Document scripts every editor page needs after the markup (T15).
- *
- * Same behaviour as the copies `Layout.astro` renders for the legacy chrome:
- * Umami's manual pageview on view-transition navigation, the code-block
- * translations and the copy-button installer for Prism blocks. The old chrome
- * keeps its own copy so pages that do not opt into the editor layout render
- * byte-identically until it is deleted (S12).
+ * Document scripts every editor page needs after the markup: Umami's
+ * manual pageview on view-transition navigation, the code-block
+ * translations and the copy-button installer for highlighted code blocks.
  */
 import { TIMINGS } from "@config/timings";
 import { t } from "@locales";
@@ -39,10 +35,10 @@ const { lang } = Astro.props;
     `}
 ></script>
 <script>
-  // Add copy buttons and language labels to Prism code blocks
+  // Add copy buttons and language labels to highlighted code blocks
   (function () {
     function setupCodeBlocks() {
-      const codeBlocks = document.querySelectorAll('pre[class*="language-"]');
+      const codeBlocks = document.querySelectorAll("pre[data-language]");
 
       // Get translations from global scope
       const i18n = window.__CODE_BLOCK_I18N__ || { copyText: "Copy code", copiedText: "Copied" };
@@ -55,9 +51,7 @@ const { lang } = Astro.props;
         }
 
         try {
-          // Extract language from class
-          const languageClass = Array.from(pre.classList).find((cls) => cls.startsWith("language-"));
-          const language = languageClass ? languageClass.replace("language-", "") : "text";
+          const language = pre.getAttribute("data-language") || "text";
 
           // Create language label
           const langLabel = document.createElement("span");

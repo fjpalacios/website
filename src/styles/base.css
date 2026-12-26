@@ -1,8 +1,7 @@
 /*
  * Document base for editor pages: the reset, the font and the rules
  * that belong to the document itself rather than to any component.
- * Component geometry lives with each component; prose and detail
- * templates still arrive through the legacy entry until they migrate.
+ * Component geometry lives with each component.
  */
 @layer base {
   *,

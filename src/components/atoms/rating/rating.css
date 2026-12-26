@@ -2,20 +2,25 @@
   .rating {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-8);
+    gap: 0;
   }
 
   .rating__stars {
     display: flex;
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
 
   .rating__icon--filled {
     color: var(--editor-accent);
+    fill: currentColor;
+    stroke: none;
   }
 
   .rating__icon--empty {
-    color: inherit;
+    color: var(--editor-muted);
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.5;
   }
 
   .rating__icon--favorite {

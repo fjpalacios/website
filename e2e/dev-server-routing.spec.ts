@@ -85,7 +85,7 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
       await expect(articleTitle).toHaveCount(1);
       await expect(articleTitle).toContainText("Llamar a otros servicios");
 
-      const layout = await page.locator(".editor-tutorial-reading__body").evaluate((body) => {
+      const layout = await page.locator(".prose--tutorial").evaluate((body) => {
         const paragraph = body.querySelector("p");
         if (!paragraph) throw new Error("Tutorial article content is incomplete");
 
@@ -140,9 +140,9 @@ test.describe("Dev server - catch-all routing (regression #16949)", () => {
       await expect(articleTitle).toHaveCount(1);
       await expect(articleTitle).toContainText("Presentación del curso Node.js");
 
-      const layout = await page.locator(".editor-publication-article__body").evaluate((body) => {
+      const layout = await page.locator(".prose--article").evaluate((body) => {
         const paragraph = body.querySelector("p");
-        const masthead = document.querySelector(".editor-publication-masthead");
+        const masthead = document.querySelector(".editor-publication-article__masthead");
         if (!paragraph || !masthead) throw new Error("Publication article content is incomplete");
 
         const legacyStyle = document.createElement("style");

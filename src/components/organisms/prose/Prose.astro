@@ -1,20 +1,38 @@
 ---
+import "./prose.css";
+
+/**
+ * Rendered MDX prose for detail pages. The variant carries the rhythm
+ * each document kind already had: book synopsis/review, publication
+ * article (also privacy) and tutorial with its code blocks. Article
+ * and tutorial bodies restore their scroll position on back/forward
+ * navigation, keyed by pathname so a different article never inherits
+ * another one's offset.
+ */
 interface Props {
-  variant?: "tutorial";
+  variant: "book" | "article" | "tutorial" | "privacy";
+  as?: "article" | "div";
+  html?: string;
 }
 
-const { variant } = Astro.props;
+const { variant, as: Tag = variant === "book" || variant === "privacy" ? "div" : "article", html } = Astro.props;
+const className = variant === "privacy" ? "prose prose--article prose--privacy" : `prose prose--${variant}`;
+const restoreScroll = variant === "article" || variant === "tutorial";
 ---
 
-<article
-  class:list={["editor-publication-article__body", "text-area", variant && "editor-tutorial-reading__body"]}
-  data-editor-publication-body
-  data-editor-publication-pathname={Astro.url.pathname}
->
-  <slot />
-</article>
+{html !== undefined ? (
+  <Tag class={className} set:html={html} />
+) : (
+  <Tag
+    class={className}
+    data-editor-publication-body={restoreScroll ? true : undefined}
+    data-editor-publication-pathname={restoreScroll ? Astro.url.pathname : undefined}
+  >
+    <slot />
+  </Tag>
+)}
 
-<script>
+{restoreScroll && <script>
   interface ArticleScrollState {
     pathname: string;
     top: number;
@@ -26,8 +44,8 @@ const { variant } = Astro.props;
   }
 
   const getScrollTarget = (): HTMLElement | null => {
-    const buffer = document.querySelector<HTMLElement>(".shell__buffer");
-    const workspace = document.querySelector<HTMLElement>(".shell__workspace");
+    const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+    const workspace = document.querySelector<HTMLElement>(".editor-shell__workspace");
     if (buffer && workspace && getComputedStyle(buffer).overflowY === "auto") return buffer;
     return workspace;
   };
@@ -72,4 +90,4 @@ const { variant } = Astro.props;
     if (!event.persisted && navigation?.type !== "back_forward") return;
     restoreArticleScroll();
   });
-</script>
+</script>}

@@ -159,13 +159,26 @@ export function extractSelectorClasses(css: string): string[] {
 
 const STATE_CLASS = /^(?:is|has)-[a-z0-9-]+$/;
 
+const PROSE_FOREIGN_CLASSES = new Set([
+  "code-toolbar",
+  "code-language-label",
+  "code-copy-button",
+  "code-copy-button__icon",
+  "copied",
+]);
+
 export function ownBlockViolations(cssPath: string, css: string): string[] {
   const block = (cssPath.split("/").pop() ?? "").replace(/\.(css|scss)$/, "").replace(/^_/, "");
   return extractSelectorClasses(css).filter((name) => {
     const own = name === block || name.startsWith(`${block}__`) || name.startsWith(`${block}--`);
     // Pagefind's generated DOM is third-party markup the search modal
-    // must skin; no other foreign block gets this pass.
-    const thirdParty = block === "search-modal" && (name === "pagefind-ui" || name.startsWith("pagefind-ui__"));
+    // must skin, and the injected code toolbar is generated markup
+    // the prose organism must skin; highlighted code itself is
+    // selected by data attributes, so no other foreign block gets
+    // this pass.
+    const thirdParty =
+      (block === "search-modal" && (name === "pagefind-ui" || name.startsWith("pagefind-ui__"))) ||
+      (block === "prose" && PROSE_FOREIGN_CLASSES.has(name));
     return !own && !thirdParty && !STATE_CLASS.test(name);
   });
 }

@@ -6,12 +6,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import PublicationRow from "@components/molecules/publication-row/PublicationRow.astro";
-import Share from "@components/molecules/share/Share.astro";
 import ShelfBookRow from "@components/molecules/shelf-book-row/ShelfBookRow.astro";
 import StatRow from "@components/molecules/stat-row/StatRow.astro";
 import TaxonomyRow from "@components/molecules/taxonomy-row/TaxonomyRow.astro";
 import TextArea from "@components/molecules/text-area/TextArea.astro";
 import TimelineRow from "@components/molecules/timeline-row/TimelineRow.astro";
+import Share from "@components/organisms/share/Share.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

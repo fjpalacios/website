@@ -67,28 +67,28 @@ for (const lesson of lessons) {
     await expect(article.locator("[data-tutorial-metadata] dt").nth(2)).toHaveText(
       lesson.route.startsWith("/es/") ? "Categoría" : "Category",
     );
-    await expect(article.locator(".editor-tutorial-masthead__intro")).toHaveText(lesson.intro);
-    await expect(article.locator(".editor-tutorial-masthead__eyebrow")).toHaveCount(0);
-    await expect(article.locator(".editor-tutorial-masthead__metadata")).toContainText(
+    await expect(article.locator(".editor-tutorial-reading__intro")).toHaveText(lesson.intro);
+    await expect(article.locator(".editor-tutorial-reading__masthead__eyebrow")).toHaveCount(0);
+    await expect(article.locator(".editor-tutorial-reading__metadata")).toContainText(
       lesson.route.startsWith("/es/") ? "Lección 4" : "Lesson 4",
     );
-    await expect(article.locator(".editor-tutorial-masthead__metadata a")).toHaveAttribute("href", lesson.courseUrl);
-    await expect(article.locator(".editor-tutorial-masthead__metadata a")).toHaveText(lesson.course);
+    await expect(article.locator(".editor-tutorial-reading__metadata a")).toHaveAttribute("href", lesson.courseUrl);
+    await expect(article.locator(".editor-tutorial-reading__metadata a")).toHaveText(lesson.course);
     expect(
       await article
-        .locator(".editor-tutorial-masthead__metadata-item + .editor-tutorial-masthead__metadata-item")
+        .locator(".editor-tutorial-reading__metadata-item + .editor-tutorial-reading__metadata-item")
         .evaluateAll((items) => items.map((item) => getComputedStyle(item, "::before").content)),
     ).toEqual(['"·" / ""', '"·" / ""', '"·" / ""']);
-    await expect(article.locator(".editor-tutorial-masthead__metadata")).not.toContainText(/category|categoría/i);
-    await expect(article.locator(".editor-tutorial-masthead__eyebrow")).toHaveCount(0);
-    await expect(article.locator(".editor-tutorial-masthead time")).toBeVisible();
-    const articleBody = article.locator(".editor-publication-article__body");
+    await expect(article.locator(".editor-tutorial-reading__metadata")).not.toContainText(/category|categoría/i);
+    await expect(article.locator(".editor-tutorial-reading__masthead__eyebrow")).toHaveCount(0);
+    await expect(article.locator(".editor-tutorial-reading__masthead time")).toBeVisible();
+    const articleBody = article.locator(".prose--tutorial");
     const courseNavigation = article.locator("[data-tutorial-navigation]");
     const returnLink = article.locator("[data-tutorial-back-to-index]");
     await expect(articleBody).toContainText(lesson.section);
     expect(
       await article.evaluate((root) => {
-        const body = root.querySelector(".editor-publication-article__body");
+        const body = root.querySelector(".prose--tutorial");
         const navigation = root.querySelector("[data-tutorial-navigation]");
         const follows = (first: Element | null, second: Element | null) =>
           Boolean(first && second && first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -103,10 +103,11 @@ for (const lesson of lessons) {
     });
     await expect(returnLink).toHaveCount(0);
     await expect(article.locator("[data-tutorial-outline], .editor-tutorial-outline")).toHaveCount(0);
-    await expect(article.locator(".editor-publication-article__body pre code").first()).toContainText(lesson.code);
-    await expect(
-      article.locator(".editor-publication-article__body h2[id], .editor-publication-article__body h3[id]").first(),
-    ).toHaveAttribute("id", /.+/);
+    await expect(article.locator(".prose--tutorial pre code").first()).toContainText(lesson.code);
+    await expect(article.locator(".prose--tutorial h2[id], .prose--tutorial h3[id]").first()).toHaveAttribute(
+      "id",
+      /.+/,
+    );
     const breadcrumbs = article.locator(".breadcrumbs a");
     await breadcrumbs.first().focus();
     await page.keyboard.press("Tab");
@@ -155,7 +156,7 @@ for (const lesson of lessons) {
 
     await page.setViewportSize({ width: 320, height: 844 });
     expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
-    const code = article.locator(".editor-publication-article__body pre").first();
+    const code = article.locator(".prose--tutorial pre").first();
     await expect(code).toBeVisible();
     await expect(code.locator(".code-copy-button")).toBeVisible();
     const codeWidth = await code.evaluate((element) => ({ client: element.clientWidth, scroll: element.scrollWidth }));
@@ -168,7 +169,7 @@ for (const lesson of lessons) {
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.locator(".editor-shell__buffer").evaluate((buffer) => (buffer.scrollTop = 0));
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-reading.png`, fullPage: true });
-      await page.locator(".editor-publication-article__body pre").first().scrollIntoViewIfNeeded();
+      await page.locator(".prose--tutorial pre").first().scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-code.png`, fullPage: true });
       await page.locator("[data-tutorial-metadata]").scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${captures}/${prefix}-1440-dark-bottom.png`, fullPage: true });
@@ -215,7 +216,7 @@ test("tutorial masthead, metadata, and course-navigation links share accent ink 
       return color;
     });
     const groups = [
-      page.locator(".editor-tutorial-masthead__metadata a[href]"),
+      page.locator(".editor-tutorial-reading__metadata a[href]"),
       page.locator("[data-tutorial-metadata] a[href]"),
       page.locator("[data-tutorial-navigation] a[href]"),
     ];
@@ -258,7 +259,7 @@ test("tutorial masthead, metadata, and course-navigation links share accent ink 
 test("tutorial prose links, including the inline code inside them, share the accent ink", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/es/tutoriales/funciones-python/");
-  const linkedCode = page.locator(".editor-publication-article__body a[href] code").first();
+  const linkedCode = page.locator(".prose--tutorial a[href] code").first();
   await expect(linkedCode).toContainText("append()");
 
   for (const theme of ["dark", "light"] as const) {
@@ -273,7 +274,7 @@ test("tutorial prose links, including the inline code inside them, share the acc
       code: getComputedStyle(code).color,
       link: getComputedStyle(code.closest("a")!).color,
       decoration: getComputedStyle(code.closest("a")!).textDecorationColor,
-      unlinkedCode: getComputedStyle(document.querySelector(".editor-publication-article__body pre code")!).color,
+      unlinkedCode: getComputedStyle(document.querySelector(".prose--tutorial pre code")!).color,
     }));
     expect(colors.code).toBe(colors.link);
     expect(colors.decoration).toBe(colors.link);
@@ -287,7 +288,7 @@ test("tutorial prose links, including the inline code inside them, share the acc
       probe.remove();
       return color;
     });
-    const proseInk = await page.locator(".editor-publication-article__body a[href]").evaluateAll((links) =>
+    const proseInk = await page.locator(".prose--tutorial a[href]").evaluateAll((links) =>
       links
         .filter((link) => link.textContent?.trim())
         .map((link) => {
@@ -318,14 +319,14 @@ test("tutorial H2 visible spacing matches the canonical Books review heading", a
     const bookGaps = await page.locator(".editor-book__review h2").evaluate((heading) => {
       const section = heading.closest("section")!;
       const previousSection = section.previousElementSibling!;
-      const firstParagraph = section.querySelector(".editor-book__prose p")!;
+      const firstParagraph = section.querySelector(".prose--book p")!;
       return {
         before: heading.getBoundingClientRect().top - previousSection.getBoundingClientRect().bottom,
         after: firstParagraph.getBoundingClientRect().top - heading.getBoundingClientRect().bottom,
       };
     });
     await page.goto("/es/tutoriales/que-es-javascript-y-por-que-nodejs/");
-    const tutorialGaps = await page.locator(".editor-publication-article__body h2").evaluateAll((headings) =>
+    const tutorialGaps = await page.locator(".prose--tutorial h2").evaluateAll((headings) =>
       headings.flatMap((heading) => {
         const previous = heading.previousElementSibling;
         const next = heading.nextElementSibling;
@@ -354,7 +355,7 @@ test("tutorial reading measure and typography match the rendered Books prose", a
       await page.screenshot({ path: `${captures}/books-header-${width}.png`, fullPage: true });
     }
     const book = await page
-      .locator(".editor-book__prose")
+      .locator(".prose--book")
       .first()
       .evaluate((element) => {
         const style = getComputedStyle(element);
@@ -370,7 +371,7 @@ test("tutorial reading measure and typography match the rendered Books prose", a
     if (captures && (width === 320 || width === 1440)) {
       await page.screenshot({ path: `${captures}/tutorial-header-${width}.png`, fullPage: true });
     }
-    const tutorial = await page.locator(".editor-publication-article__body").evaluate((element) => {
+    const tutorial = await page.locator(".prose--tutorial").evaluate((element) => {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
       return {
@@ -400,7 +401,7 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
   expect(Math.abs(pairedNavigation.leftGap)).toBeLessThanOrEqual(1);
   expect(Math.abs(pairedNavigation.rightGap)).toBeLessThanOrEqual(1);
   expect(pairedNavigation.cardGap).toBeGreaterThanOrEqual(16);
-  const tutorialMeasure = await page.locator(".editor-publication-article__body").evaluate((element) => {
+  const tutorialMeasure = await page.locator(".prose--tutorial").evaluate((element) => {
     const style = getComputedStyle(element);
     const probe = document.createElement("span");
     Object.assign(probe.style, {
@@ -416,7 +417,7 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
     const width = (target: Element | null) => target?.getBoundingClientRect().width ?? 0;
     return {
       expected,
-      intro: width(document.querySelector(".editor-tutorial-masthead__intro")),
+      intro: width(document.querySelector(".editor-tutorial-reading__intro")),
       navigation: width(document.querySelector("[data-tutorial-navigation]")),
       metadata: width(document.querySelector("[data-tutorial-metadata]")),
       share: width(document.querySelector(".share .share__body")),
@@ -425,22 +426,20 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
   for (const key of ["intro", "navigation", "metadata", "share"] as const) {
     expect(tutorialMeasure[key]).toBeCloseTo(tutorialMeasure.expected, 0);
   }
-  const tutorialHeadings = await page
-    .locator(".editor-publication-article__body h2, .editor-publication-article__body h3")
-    .evaluateAll((elements) =>
-      elements.slice(0, 2).map((element) => {
-        const style = getComputedStyle(element);
-        const marker = getComputedStyle(element, "::before");
-        return {
-          size: style.fontSize,
-          lineHeight: style.lineHeight,
-          weight: style.fontWeight,
-          family: style.fontFamily,
-          markerSize: marker.fontSize,
-          markerColor: marker.color,
-        };
-      }),
-    );
+  const tutorialHeadings = await page.locator(".prose--tutorial h2, .prose--tutorial h3").evaluateAll((elements) =>
+    elements.slice(0, 2).map((element) => {
+      const style = getComputedStyle(element);
+      const marker = getComputedStyle(element, "::before");
+      return {
+        size: style.fontSize,
+        lineHeight: style.lineHeight,
+        weight: style.fontWeight,
+        family: style.fontFamily,
+        markerSize: marker.fontSize,
+        markerColor: marker.color,
+      };
+    }),
+  );
   await page.goto("/es/libros/el-amante-japones-de-isabel-allende/");
   const bookHeadings = await page.locator(".editor-book__section h2, .editor-book__review h3").evaluateAll((elements) =>
     elements.slice(0, 2).map((element) => {
@@ -458,7 +457,7 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
   );
   expect(tutorialHeadings).toEqual(bookHeadings);
   await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-  const code = page.locator(".editor-publication-article__body pre").first();
+  const code = page.locator(".prose--tutorial pre").first();
   const codeStyle = await code.evaluate((element) => {
     const style = getComputedStyle(element);
     const toolbar = element.querySelector(".code-toolbar");
@@ -510,7 +509,7 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
   for (const theme of ["dark", "light"] as const) {
     if (theme === "light") await page.locator("#theme-toggle").click();
     const contrast = await code
-      .locator(".token")
+      .locator("code span[style]")
       .first()
       .evaluate((token) => {
         const rgb = (value: string) =>
@@ -603,7 +602,7 @@ test("formatted tutorial code keeps its header at the top of the code block", as
   });
   await page.goto("/es/tutoriales/llamar-a-otros-servicios");
   const block = page
-    .locator(".editor-publication-article__body pre[class*=language-]")
+    .locator(".prose--tutorial pre[data-language]")
     .filter({
       has: page.locator(".code-toolbar"),
     })
@@ -633,12 +632,13 @@ test("formatted tutorial code keeps its header at the top of the code block", as
         const buttonRect = button.getBoundingClientRect();
         const buttonStyle = getComputedStyle(button);
         const preStyle = getComputedStyle(pre);
-        const lineNumbers = [...pre.querySelectorAll<HTMLElement>(".code-line.line-number")];
-        const tokenColor = (selector: string, text: string) => {
-          const token = [...pre.querySelectorAll<HTMLElement>(selector)].find((element) =>
-            element.textContent?.includes(text),
+        const lineNumbers = [...pre.querySelectorAll<HTMLElement>("[data-line]")];
+        const tokenColor = (syntaxToken: string, text: string) => {
+          const element = [...pre.querySelectorAll<HTMLElement>("code span[style]")].find(
+            (candidate) =>
+              candidate.getAttribute("style")?.includes(`var(${syntaxToken})`) && candidate.textContent?.includes(text),
           );
-          return token ? getComputedStyle(token).color : null;
+          return element ? getComputedStyle(element).color : null;
         };
         return {
           toolbarPosition: getComputedStyle(toolbar).position,
@@ -669,8 +669,8 @@ test("formatted tutorial code keeps its header at the top of the code block", as
           scrollWidth: pre.scrollWidth,
           clientWidth: pre.clientWidth,
           pageWidth: pre.ownerDocument.documentElement.scrollWidth,
-          lines: lineNumbers.map((line) => ({
-            number: line.getAttribute("line"),
+          lines: lineNumbers.map((line, index) => ({
+            number: String(index + 1),
             text: line.textContent,
             display: getComputedStyle(line).display,
             position: getComputedStyle(line).position,
@@ -678,10 +678,10 @@ test("formatted tutorial code keeps its header at the top of the code block", as
             markerBorder: getComputedStyle(line, "::before").borderInlineEndWidth,
           })),
           tokenColors: {
-            keyword: tokenColor(".token.keyword", "const"),
-            awaitKeyword: tokenColor(".token.keyword", "await"),
-            function: tokenColor(".token.function", "fetch"),
-            string: tokenColor(".token.string", "localhost:3401/precio"),
+            keyword: tokenColor("--editor-syntax-keyword", "const"),
+            awaitKeyword: tokenColor("--editor-syntax-keyword", "await"),
+            function: tokenColor("--editor-syntax-function", "fetch"),
+            string: tokenColor("--editor-syntax-string", "localhost:3401/precio"),
             body: getComputedStyle(pre.querySelector("code")!).color,
           },
         };
@@ -711,7 +711,7 @@ test("formatted tutorial code keeps its header at the top of the code block", as
       );
       expect(geometry.labelFontSize, `${theme} ${width}px label typography`).toBe(width < 768 ? "12px" : "12.8px");
       expect(geometry.lines.map((line) => line.number)).toEqual(["1", "2"]);
-      expect(geometry.lines.map((line) => line.marker)).toEqual(['"1"', '"2"']);
+      expect(geometry.lines.map((line) => line.marker)).toEqual(["counter(code-line)", "counter(code-line)"]);
       expect(geometry.lines.every((line) => line.display === "block" && line.position === "relative")).toBe(true);
       expect(geometry.lines.every((line) => line.markerBorder === "1px")).toBe(true);
       expect(geometry.paddingLeft).toBeGreaterThanOrEqual(width < 768 ? 64 : 80);
@@ -751,7 +751,7 @@ test("formatted tutorial code keeps its header after same-document navigation", 
     .click();
   await expect(page).toHaveURL(/\/es\/tutoriales\/llamar-a-otros-servicios\/?$/);
   const block = page
-    .locator(".editor-publication-article__body pre[class*=language-]")
+    .locator(".prose--tutorial pre[data-language]")
     .filter({
       has: page.locator(".code-toolbar"),
     })
@@ -761,10 +761,10 @@ test("formatted tutorial code keeps its header after same-document navigation", 
   await expect(block.locator(".code-toolbar")).toHaveCSS("position", "absolute");
   await expect(block.locator(".code-language-label")).toHaveCSS("text-transform", "uppercase");
   await expect(block.locator(".code-toolbar")).toHaveCSS("border-bottom-width", "1px");
-  await expect(block.locator(".code-line.line-number")).toHaveCount(2);
+  await expect(block.locator("[data-line]")).toHaveCount(2);
   expect(
     await block
-      .locator(".token.keyword")
+      .locator("code span[style*='--editor-syntax-keyword']")
       .first()
       .evaluate((token) => getComputedStyle(token).color),
   ).not.toBe(await block.locator("code").evaluate((code) => getComputedStyle(code).color));
@@ -787,7 +787,7 @@ test("formatted tutorial code keeps its header after same-document navigation", 
 test("tutorial masthead, date rule, and Share rule align to the Books reading measure", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-  const measure = await page.locator(".editor-publication-article__body").evaluate((prose) => {
+  const measure = await page.locator(".prose--tutorial").evaluate((prose) => {
     const style = getComputedStyle(prose);
     const probe = document.createElement("span");
     Object.assign(probe.style, {
@@ -803,9 +803,9 @@ test("tutorial masthead, date rule, and Share rule align to the Books reading me
     const width = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().width;
     return {
       expected,
-      masthead: width(".editor-tutorial-masthead"),
-      title: width(".editor-tutorial-masthead h1"),
-      dateRule: width(".editor-tutorial-masthead__metadata"),
+      masthead: width(".editor-tutorial-reading__masthead"),
+      title: width(".editor-tutorial-reading__masthead h1"),
+      dateRule: width(".editor-tutorial-reading__metadata"),
       shareRule: width(".share"),
       prose: prose.getBoundingClientRect().width,
     };
@@ -819,9 +819,7 @@ test("generated lesson outline is absent while heading anchors remain", async ({
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
   await expect(page.locator("[data-tutorial-outline], .editor-tutorial-outline")).toHaveCount(0);
-  await expect(
-    page.locator(".editor-publication-article__body h2[id], .editor-publication-article__body h3[id]").first(),
-  ).toHaveAttribute("id", /.+/);
+  await expect(page.locator(".prose--tutorial h2[id], .prose--tutorial h3[id]").first()).toHaveAttribute("id", /.+/);
   expect(await page.locator("html").evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
@@ -890,7 +888,7 @@ test("lessons without course order have no course navigation", async ({ page }) 
   );
   await expect(page.locator("[data-tutorial-course], [data-tutorial-course-name]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-order], [data-tutorial-order-metadata]")).toHaveCount(0);
-  await expect(page.locator(".editor-tutorial-masthead__metadata-item")).toHaveCount(2);
+  await expect(page.locator(".editor-tutorial-reading__metadata-item")).toHaveCount(2);
   await expect(page.locator("[data-tutorial-navigation]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-back-to-index], [data-tutorial-outline]")).toHaveCount(0);
 });
@@ -899,7 +897,7 @@ test("native heading IDs remain available without a generated outline on mobile"
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
   await expect(page.locator("[data-tutorial-outline], .editor-tutorial-outline")).toHaveCount(0);
-  const heading = page.locator(".editor-publication-article__body h2[id]").first();
+  const heading = page.locator(".prose--tutorial h2[id]").first();
   const id = await heading.getAttribute("id");
   expect(id).toBeTruthy();
   await page.evaluate((target) => document.getElementById(target)?.scrollIntoView(), id!);
@@ -950,7 +948,7 @@ test("tutorial H1 uses the same decorative marker as Markdown H2", async ({ page
     const style = getComputedStyle(heading);
     return { fontSize: style.fontSize, lineHeight: style.lineHeight, fontWeight: style.fontWeight };
   });
-  await expect(page.locator(".editor-publication-article__body h2").first()).toBeVisible();
+  await expect(page.locator(".prose--tutorial h2").first()).toBeVisible();
   expect(headingMetrics.fontSize).toBe("22px");
 });
 
@@ -959,12 +957,12 @@ test("tutorial selected-pane focus border remains visible across the sticky code
   await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
   const buffer = page.locator(".editor-shell__buffer");
   const article = page.locator("[data-editor-tutorial-reading]");
-  await article.locator(".editor-publication-article__body pre").first().scrollIntoViewIfNeeded();
+  await article.locator(".prose--tutorial pre").first().scrollIntoViewIfNeeded();
   await buffer.focus();
   await expect(buffer).toBeFocused();
   const evidence = await page.evaluate(() => {
     const pane = document.querySelector<HTMLElement>(".editor-shell__buffer")!;
-    const toolbar = document.querySelector<HTMLElement>(".editor-publication-article__body .code-toolbar")!;
+    const toolbar = document.querySelector<HTMLElement>(".prose--tutorial .code-toolbar")!;
     pane.scrollTop = 226;
     let paneRect = pane.getBoundingClientRect();
     let toolbarRect = toolbar.getBoundingClientRect();
@@ -995,11 +993,11 @@ test("real Markdown tables and plain multiline output remain readable in both th
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/es/tutoriales/que-es-javascript-y-por-que-nodejs/");
-  const table = page.locator(".editor-publication-article__body table").first();
+  const table = page.locator(".prose--tutorial table").first();
   await expect(table).toBeVisible();
   await expect(table.locator("th").first()).toBeVisible();
   const metadataSeparator = await page
-    .locator("[data-tutorial-metadata] .editor-book__metadata-row:nth-child(2)")
+    .locator("[data-tutorial-metadata] .editor-metadata__row:nth-child(2)")
     .evaluate((row) => {
       const style = getComputedStyle(row);
       return { width: style.borderBlockStartWidth, color: style.borderBlockStartColor };
@@ -1070,7 +1068,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
     .toBe("1px");
   const lightSeparators = await table.evaluate((element) => {
     const cell = getComputedStyle(element.querySelector("tbody tr:first-child td")!);
-    const metadataRow = document.querySelector("[data-tutorial-metadata] .editor-book__metadata-row:nth-child(2)")!;
+    const metadataRow = document.querySelector("[data-tutorial-metadata] .editor-metadata__row:nth-child(2)")!;
     const metadata = getComputedStyle(metadataRow);
     return {
       cellWidth: cell.borderTopWidth,
@@ -1094,7 +1092,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
   ]) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(route);
-    const code = page.locator(".editor-publication-article__body pre").first();
+    const code = page.locator(".prose--tutorial pre").first();
     const colors = await code.evaluate((element) => {
       const rgb = (value: string) =>
         value
@@ -1109,10 +1107,10 @@ test("real Markdown tables and plain multiline output remain readable in both th
         0.2126 * linear(color[0]!) + 0.7152 * linear(color[1]!) + 0.0722 * linear(color[2]!);
       const backgroundColor = getComputedStyle(element).backgroundColor;
       const background = luminance(rgb(backgroundColor));
-      const tokens = [...element.querySelectorAll(".token")].map((token) => {
+      const tokens = [...element.querySelectorAll("code span[style]")].map((token) => {
         const foreground = luminance(rgb(getComputedStyle(token).color));
         return {
-          classes: (token as HTMLElement).className,
+          classes: (token as HTMLElement).getAttribute("style") ?? "",
           contrast: (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05),
         };
       });
@@ -1123,7 +1121,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
     expect(new Set(colors.tokens.map((token) => token.classes)).size).toBeGreaterThanOrEqual(2);
     expect(Math.min(...colors.tokens.map((token) => token.contrast))).toBeGreaterThanOrEqual(4.5);
     if (route.includes("async-await-en-practica")) {
-      const plainOutput = page.locator(".editor-publication-article__body pre:not(:has(.code-toolbar)) code").first();
+      const plainOutput = page.locator(".prose--tutorial pre:not(:has(.code-toolbar)) code").first();
       await expect(plainOutput).toBeVisible();
       await expect(plainOutput).toContainText("dentro: 10");
       const plainBlock = plainOutput.locator("..");
@@ -1192,7 +1190,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
       await expect(plainBlock.locator("code")).toBeVisible();
       expect(await page.locator("html").evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
     } else if (route.includes("que-es-javascript")) {
-      const plainOutput = page.locator(".editor-publication-article__body pre:not(:has(.code-toolbar)) code").first();
+      const plainOutput = page.locator(".prose--tutorial pre:not(:has(.code-toolbar)) code").first();
       await expect(plainOutput).toBeVisible();
       await expect(plainOutput).toHaveCSS("color", "rgb(103, 78, 15)");
       const plainStyle = await plainOutput.locator("..").evaluate((element) => ({

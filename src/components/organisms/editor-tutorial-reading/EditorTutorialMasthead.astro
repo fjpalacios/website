@@ -32,30 +32,30 @@ const lessonLabel =
   pagefindIgnore
 />
 
-<header class="editor-tutorial-masthead">
+<header class="editor-tutorial-reading__masthead">
   <span class="sr-only" data-pagefind-meta="title" aria-hidden="true">
     {title}
   </span>
   <Heading level={1}>{title}</Heading>
-  <p class="editor-tutorial-masthead__intro">{intro}</p>
-  <div class="editor-tutorial-masthead__metadata">
-    <span class="editor-tutorial-masthead__metadata-item">
+  <p class="editor-tutorial-reading__intro">{intro}</p>
+  <div class="editor-tutorial-reading__metadata">
+    <span class="editor-tutorial-reading__metadata-item">
       <time datetime={date.toISOString()}>{formatPublicationDate(date, lang)}</time>
     </span>
     {lessonLabel && (
-      <span class="editor-tutorial-masthead__metadata-item" data-tutorial-order>
+      <span class="editor-tutorial-reading__metadata-item" data-tutorial-order>
         {lessonLabel}
       </span>
     )}
     {course && (
-      <span class="editor-tutorial-masthead__metadata-item">
+      <span class="editor-tutorial-reading__metadata-item">
         <a data-tutorial-course-name href={course.url}>
           {course.name}
         </a>
       </span>
     )}
     {readingTime !== undefined && (
-      <span class="editor-tutorial-masthead__metadata-item" data-reading-time data-pagefind-ignore>
+      <span class="editor-tutorial-reading__metadata-item" data-reading-time data-pagefind-ignore>
         {t(lang, "editorPublications.readingTime", { minutes: String(readingTime) })}
       </span>
     )}

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Astro static site. Bilingual (ES/EN), book reviews + blog. TypeScript strict, Atomic Design with pure CSS (legacy BEM SCSS coexists), TDD. Lighthouse 100, WCAG AAA.
+Astro static site. Bilingual (ES/EN), book reviews + blog. TypeScript strict, Atomic Design with pure CSS, TDD. Lighthouse 100, WCAG AAA.
 
 ---
 
@@ -44,8 +44,7 @@ src/
 │   ├── atoms/           # Atomic Design
 │   ├── molecules/       #   each piece: PascalCase .astro + colocated kebab-case .css
 │   ├── organisms/
-│   ├── blog/ shell/     # Legacy component groups
-│   └── *.astro          # Legacy root components
+│   └── blog/ shell/     # MDX embeds and document helpers
 ├── templates/           # Page templates, one kebab folder each (same colocation rule)
 ├── content/             # MDX collections: books, authors, posts, tutorials…
 │   └── config.ts        # Zod schemas for all collections
@@ -53,11 +52,7 @@ src/
 ├── pages/               # Routes — [lang]/[...route].astro (dynamic bilingual)
 ├── styles/
 │   ├── tokens.css       # Design tokens (pure CSS) + the @layer order
-│   ├── base.css         # Document base (reset, font, shell document)
-│   ├── components/      # Legacy per-component SCSS (kebab-case, BEM)
-│   ├── design/          # Legacy compile-time Sass values
-│   ├── _mixins.scss
-│   └── _variables.scss
+│   └── base.css         # Document base (reset, font, shell document)
 ├── utils/               # Pure typed helpers (camelCase)
 ├── config/              # App-wide config: nav, routing, i18n
 ├── constants/           # UPPER_SNAKE_CASE constants
@@ -99,7 +94,7 @@ Order (enforced by ESLint `import/order`): **builtin → external → `@/` alias
 | --------------- | -------------------------- | ----------------------------------- |
 | Components      | PascalCase `.astro`        | `AuthorInfo.astro`                  |
 | Utils / helpers | camelCase `.ts`            | `bookLinkHelpers.ts`                |
-| CSS/SCSS files  | kebab-case, colocated      | `rating.css` next to `Rating.astro` |
+| CSS files       | kebab-case, colocated      | `rating.css` next to `Rating.astro` |
 | CSS classes     | BEM                        | `book-list__title--active`          |
 | Constants       | UPPER_SNAKE_CASE           | `MAX_BOOKS_PER_PAGE`                |
 | Test files      | `*.test.ts` next to source | `Rating.test.ts`                    |
@@ -107,35 +102,40 @@ Order (enforced by ESLint `import/order`): **builtin → external → `@/` alias
 ### Styles — Atomic Design, pure CSS
 
 Decision (2026-12-23, recorded here because the repo has no ADR folder):
-new styling is **pure CSS**, not SCSS. Context: the editor shell needs
+styling is **pure CSS**, not SCSS. Context: the editor shell needs
 exact row alignment and a token system; Sass compile-time values cannot
-switch themes at runtime and the legacy SCSS hardcodes sizes and
-uses `!important`. Consequences: tokens are custom
-properties, nesting is only for states, and the `sass` dependency dies
-with the last legacy partial.
+switch themes at runtime. Consequences: tokens are custom
+properties, nesting is only for states, and there is no `sass`
+dependency.
 
 - **Tokens**: `src/styles/tokens.css` is the single runtime source
   (colour `--editor-*`, `--text-*`, `--space-*`, `--measure-*`,
-  `--syntax-*`, `--motion-*`, `--row-*`). New code uses tokens for
+  `--editor-syntax-*`, `--motion-*`, `--row-*`). New code uses tokens for
   colours and sizes; literal lengths/hex in colocated CSS fail Stylelint.
   Breakpoints cannot be custom properties: the only allowed literals
   are min-width 768/992/1200px and max-width 767/991/1199px.
 - **Cascade**: `@layer tokens, base, atoms, molecules, organisms,
-templates;` is declared once, in `tokens.css`. Every component
-  stylesheet wraps its rules in its level's layer. Legacy SCSS stays
-  unlayered — unlayered CSS beats layered CSS, so a component must
-  not carry both: its legacy stylesheet is deleted in the same change
-  that adds its layered CSS.
+templates;` is declared once, inline at the top of the document
+  head in `EditorLayout.astro`, because Astro hoists component styles
+  above bundled ones and the first layer mentioned fixes the order.
+  Every component
+  stylesheet wraps its rules in its level's layer. Unlayered CSS
+  beats layered CSS, so no component stylesheet stays unlayered.
 - **Colocation**: a component's CSS lives next to it
   (`atoms/rating/Rating.astro` + `rating.css`), is imported only by
   that component, and selects only its own BEM block
   (`block__element--modifier`, flat; nesting only for states).
   Templates follow the same rule. Scoped `<style>` is not the general
-  pattern: MDX slots and Pagefind do not inherit Astro scope. The one
-  exception is `organisms/search-modal/search-modal.css`: Pagefind
-  renders its own DOM with an unlayered stylesheet, so that file may
-  select `pagefind-ui*` classes and carry counted `!important`
-  declarations, capped in the architecture tests. Cross-organism
+  pattern: MDX slots and Pagefind do not inherit Astro scope. Two
+  exceptions skin generated DOM: `organisms/search-modal/search-modal.css`
+  may select `pagefind-ui*` classes and carry counted `!important`
+  declarations (Pagefind ships an unlayered stylesheet), and
+  `organisms/prose/prose.css` may select the injected code-toolbar
+  classes. Both lists are capped in the architecture tests and
+  Stylelint. Code highlighting is build-time only: the theme in
+  `src/config/editor-code-theme.mjs` references `--editor-syntax-*`
+  tokens, so highlighted spans carry token references, never literal
+  colours, and prose.css owns only the code frame. Cross-organism
   state uses data hooks (`data-editor-shell`, `data-cv`,
   `data-buffer-frame`), never another block's classes.
 - **Editor dialogs**: search and shortcut help share the
@@ -148,13 +148,10 @@ templates;` is declared once, in `tokens.css`. Every component
   result titles.
 - **Guardrails**: `bun run lint:css` (Stylelint, component CSS) plus
   `src/__tests__/architecture/architecture.test.ts` (reachability,
-  undefined tokens, cross-component CSS imports, layer order, legacy
-  allowances). Legacy allowances are listed in that test and may only
-  shrink.
-- **Legacy SCSS**: no new SCSS, no new `!important`, no new imports of
-  `src/styles/components/*`. Existing partials keep working until
-  replaced by colocated CSS; `src/styles/design/_tokens.scss` holds
-  compile-time values and must not drift from `tokens.css`.
+  undefined tokens, cross-component CSS imports, layer order,
+  `!important` counts). The only `!important` left is the search
+  modal's Pagefind override and the document base theme-swap guard,
+  both counted in that test.
 - **Zero inline styles** in `.astro` files (custom ESLint rule enforces this)
 
 ### Error Handling

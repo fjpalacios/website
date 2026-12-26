@@ -17,13 +17,13 @@ if (!previousTutorial && !nextTutorial) return null;
 ---
 
 <nav
-  class="editor-tutorial-navigation"
+  class="editor-tutorial-reading__navigation"
   data-tutorial-navigation
   aria-label={`${courseName} ${t(lang, "pages.course")}`}
 >
   {previousTutorial && (
     <a
-      class="editor-tutorial-navigation__link"
+      class="editor-tutorial-reading__navigation-link"
       data-direction="previous"
       href={buildTutorialUrl(lang, previousTutorial.slug)}
     >
@@ -34,7 +34,11 @@ if (!previousTutorial && !nextTutorial) return null;
     </a>
   )}
   {nextTutorial && (
-    <a class="editor-tutorial-navigation__link" data-direction="next" href={buildTutorialUrl(lang, nextTutorial.slug)}>
+    <a
+      class="editor-tutorial-reading__navigation-link"
+      data-direction="next"
+      href={buildTutorialUrl(lang, nextTutorial.slug)}
+    >
       <span>{t(lang, "courseNavigation.next")}</span>
       <strong>
         {nextTutorial.order} · {nextTutorial.title}

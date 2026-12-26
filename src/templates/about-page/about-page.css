@@ -36,11 +36,11 @@
   }
 
   .about-page__section-title {
-    margin: 0;
+    margin: 0 0 var(--space-7);
     color: var(--editor-foreground);
-    font-size: var(--text-16);
+    font-size: var(--text-18);
     font-weight: var(--weight-bold);
-    line-height: var(--leading-normal);
+    line-height: var(--leading-tight);
     overflow-wrap: anywhere;
   }
 

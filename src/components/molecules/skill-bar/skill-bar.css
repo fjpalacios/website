@@ -1,0 +1,40 @@
+@layer molecules {
+  /* Challenge/year progress bar embedded from MDX, styled like the
+     book-stats bars: editor accent fill on a canvas track. */
+  .skill-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-6) var(--space-12);
+    align-items: baseline;
+    margin-block: var(--space-24);
+  }
+
+  .skill-bar__text {
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .skill-bar__box {
+    grid-column: 1 / -1;
+    block-size: var(--space-10);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-canvas);
+  }
+
+  .skill-bar__level {
+    block-size: 100%;
+    inline-size: var(--skill-bar-width, 0%);
+    background: var(--editor-accent);
+  }
+
+  .skill-bar__percent {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    color: var(--editor-accent);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+}

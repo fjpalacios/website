@@ -6,40 +6,18 @@ import { describe, it, expect } from "vitest";
 /**
  * Architecture Test: Editor design tokens
  *
- * The "Búfer activo" language is shared between the CV and, later, the site
- * shell (odd/tasks/site-editor-shell.md). Its palette, geometry and typography
- * live in src/styles/design/_tokens.scss, so a page stylesheet that keeps its
- * own literals silently forks the design system.
+ * The "Búfer activo" language is shared between the CV and the site
+ * shell. Its palette, geometry and typography live in
+ * src/styles/tokens.css, so a component stylesheet that keeps its own
+ * literals silently forks the design system.
  */
 
-const TOKENS = join(process.cwd(), "src/styles/design/_tokens.scss");
 const RUNTIME_TOKENS = join(process.cwd(), "src/styles/tokens.css");
 const CV = join(process.cwd(), "src/components/organisms/cv/cv.css");
 
 const read = (path: string): string => readFileSync(path, "utf8");
 
 describe("editor design tokens", () => {
-  it("defines the shared palette, geometry and typography in one module", () => {
-    const tokens = read(TOKENS);
-    for (const name of [
-      "$accent:",
-      "$accent-ink:",
-      "$surface:",
-      "$ink:",
-      "$muted:",
-      "$line:",
-      "$paper:",
-      "$rail-paper:",
-      "$tint:",
-      "$rail-width:",
-      "$a4-width:",
-      "$print-frame:",
-      "$font:",
-    ]) {
-      expect(tokens).toContain(name);
-    }
-  });
-
   it("keeps the CV organism free of palette and geometry literals", () => {
     const cv = read(CV);
     expect(cv).toContain("@layer organisms {");
@@ -50,7 +28,7 @@ describe("editor design tokens", () => {
     }
   });
 
-  it("pins the print palette in the runtime tokens to the Sass values", () => {
+  it("pins the print palette in the runtime tokens", () => {
     const runtime = read(RUNTIME_TOKENS);
     for (const declaration of [
       "--print-ink: #1a1a2e;",

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 const MOLECULE_CSS = path.resolve(__dirname, "../../components/molecules/author-info/author-info.css");
 const PAGE_STYLES = [
-  "../../styles/components/editor-book.scss",
+  "../../components/organisms/editor-book/editor-book.css",
   "../../templates/authors-detail-page/authors-detail-page.css",
 ];
 

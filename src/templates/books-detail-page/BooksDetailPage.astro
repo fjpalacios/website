@@ -4,12 +4,13 @@
  * their existing templates and layouts.
  */
 import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
-import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import Share from "@components/molecules/share/Share.astro";
+import EditorBook from "@components/organisms/editor-book/EditorBook.astro";
+import EditorBookMasthead from "@components/organisms/editor-book/EditorBookMasthead.astro";
+import EditorBookRating from "@components/organisms/editor-book/EditorBookRating.astro";
+import EditorMetadata from "@components/organisms/editor-metadata/EditorMetadata.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
-import EditorBookMasthead from "@components/shell/EditorBookMasthead.astro";
-import EditorBookMetadata from "@components/shell/EditorBookMetadata.astro";
-import EditorBookRating from "@components/shell/EditorBookRating.astro";
+import Prose from "@components/organisms/prose/Prose.astro";
+import Share from "@components/organisms/share/Share.astro";
 import { buildArticleAlternates } from "@components/shell/editorHead";
 import { getAlternateLang, type LanguageKey } from "@config/languages";
 import { t } from "@locales";
@@ -172,9 +173,7 @@ const activeFile = book.post_slug + ".md";
   hasTargetContent={hasTargetContent}
   extraJsonLd={breadcrumbSchema}
 >
-  <BufferFrame
-    as="article"
-    className="editor-book"
+  <EditorBook
     breadcrumbs={{
       items: [
         { label: t(lang, "pages.home"), url: "/" + lang + "/" },
@@ -247,11 +246,11 @@ const activeFile = book.post_slug + ".md";
       <section class="editor-book__section editor-book__synopsis">
         <h2>{synopsisLabel}</h2>
         {Synopsis ? (
-          <div class="editor-book__prose">
+          <Prose variant="book">
             <Synopsis />
-          </div>
+          </Prose>
         ) : (
-          <div class="editor-book__prose" set:html={synopsisHtml} />
+          <Prose variant="book" html={synopsisHtml} />
         )}
       </section>
       {author && authorHasBio && (
@@ -267,15 +266,15 @@ const activeFile = book.post_slug + ".md";
       )}
       <section class="editor-book__section editor-book__review">
         <h2>{reviewLabel}</h2>
-        <div class="editor-book__prose">
+        <Prose variant="book">
           <Content />
-        </div>
+        </Prose>
       </section>
     </div>
 
-    <EditorBookMetadata title={metadataLabel}>
+    <EditorMetadata title={metadataLabel} variant="book" pagefindIgnore>
       {(author || book.author) && (
-        <div class="editor-book__metadata-row">
+        <div class="editor-metadata__row">
           <dt>{authorLabel}</dt>
           <dd>
             {author ? <a href={buildAuthorUrl(lang, author.data.author_slug)}>{author.data.name}</a> : book.author}
@@ -283,7 +282,7 @@ const activeFile = book.post_slug + ".md";
         </div>
       )}
       {publisher && (
-        <div class="editor-book__metadata-row">
+        <div class="editor-metadata__row">
           <dt>{publisherLabel}</dt>
           <dd>
             <a href={buildPublisherUrl(lang, publisher.data.publisher_slug)}>{publisher.data.name}</a>
@@ -291,7 +290,7 @@ const activeFile = book.post_slug + ".md";
         </div>
       )}
       {series && book.series_order && (
-        <div class="editor-book__metadata-row">
+        <div class="editor-metadata__row">
           <dt>{seriesLabel}</dt>
           <dd>
             <a href={buildSeriesUrl(lang, series.data.series_slug)}>
@@ -301,7 +300,7 @@ const activeFile = book.post_slug + ".md";
         </div>
       )}
       {categories.length > 0 && (
-        <div class="editor-book__metadata-row">
+        <div class="editor-metadata__row">
           <dt>{categoryLabel}</dt>
           <dd>
             {categories.map((category, index) => (
@@ -318,7 +317,7 @@ const activeFile = book.post_slug + ".md";
         </div>
       )}
       {genres.length > 0 && (
-        <div class="editor-book__metadata-row">
+        <div class="editor-metadata__row">
           <dt>{genreLabel}</dt>
           <dd>
             {genres.map((genre, index) => (
@@ -334,8 +333,8 @@ const activeFile = book.post_slug + ".md";
           </dd>
         </div>
       )}
-    </EditorBookMetadata>
+    </EditorMetadata>
 
     <Share title={book.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
-  </BufferFrame>
+  </EditorBook>
 </EditorShell>

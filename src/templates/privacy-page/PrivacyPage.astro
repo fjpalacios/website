@@ -1,8 +1,9 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
-import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
 import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
+import EditorPublicationArticle from "@components/organisms/editor-publication-article/EditorPublicationArticle.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import Prose from "@components/organisms/prose/Prose.astro";
 import { buildArticleAlternates, buildSiteHead } from "@components/shell/editorHead";
 import { getAlternateLang } from "@config/languages";
 import { t } from "@locales";
@@ -58,19 +59,19 @@ const updatedDate = getPublicationDateDisplay(new Date(lastUpdated), lang);
   hasTargetContent={true}
   inlineConsentInPage={true}
 >
-  <BufferFrame as="article" className="editor-publication-article privacy-page">
-    <header class="editor-publication-masthead">
-      <div class="editor-publication-masthead__title-measure">
+  <EditorPublicationArticle as="article">
+    <header class="editor-publication-article__masthead">
+      <div class="editor-publication-article__title-measure">
         <Heading level={1}>{title}</Heading>
       </div>
-      <div class="editor-publication-masthead__date-row">
+      <div class="editor-publication-article__date-row">
         <time datetime={updatedDate.datetime} aria-label={updatedDate.aria}>
           {updatedDate.visual}
         </time>
       </div>
     </header>
 
-    <div class="editor-publication-article__body text-area privacy-page__body">
+    <Prose variant="privacy">
       <p>{t(lang, "privacy.intro")}</p>
       <ConsentBanner lang={lang} policy />
 
@@ -107,6 +108,6 @@ const updatedDate = getPublicationDateDisplay(new Date(lastUpdated), lang);
         </a>
         .
       </p>
-    </div>
-  </BufferFrame>
+    </Prose>
+  </EditorPublicationArticle>
 </EditorShell>

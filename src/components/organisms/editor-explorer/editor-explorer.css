@@ -181,4 +181,8 @@
       border-inline-start-color: var(--print-rule);
     }
   }
+
+  :where([data-editor-shell][data-editor-route="posts"]) .editor-explorer__file {
+    transition: none;
+  }
 }

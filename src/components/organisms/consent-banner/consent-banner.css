@@ -9,9 +9,9 @@
     max-block-size: none;
     overflow: visible;
     padding: var(--space-16);
-    border-block: var(--border-width) solid var(--border-dark, var(--editor-rule));
-    background: var(--background, var(--editor-page));
-    color: var(--text, var(--editor-foreground));
+    border-block: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-page);
+    color: var(--editor-foreground);
   }
 
   .consent-banner[hidden],
@@ -44,8 +44,8 @@
   :where(.consent-banner--policy) .consent-banner__inner:not([hidden]) {
     margin-block-end: var(--space-16);
     padding: var(--space-16);
-    border-block: var(--border-width) solid var(--border-dark, var(--editor-rule));
-    background: var(--background, var(--editor-page));
+    border-block: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-page);
   }
 
   .consent-banner__disclosure {
@@ -105,24 +105,16 @@
     min-block-size: var(--target-min);
     padding-block: var(--space-8);
     padding-inline: var(--space-12);
-    border: var(--border-width) solid var(--border-dark, var(--editor-rule));
-    background: var(--primary, var(--editor-surface));
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
     color: inherit;
     cursor: pointer;
-  }
-
-  body[class~="light"] .consent-banner__button {
-    color: var(--background);
-  }
-
-  body[class~="light"] .consent-banner__error {
-    color: var(--editor-foreground);
   }
 
   .consent-banner__button:focus-visible,
   .consent-banner__link:focus-visible,
   .consent-banner__input:focus-visible {
-    outline: var(--border-width-strong) solid var(--accent, var(--editor-focus));
+    outline: var(--border-width-strong) solid var(--editor-focus);
     outline-offset: var(--focus-offset-wide);
   }
 
@@ -148,7 +140,7 @@
   .consent-banner__input {
     inline-size: var(--space-20);
     block-size: var(--space-20);
-    accent-color: var(--accent, var(--editor-accent));
+    accent-color: var(--editor-accent);
   }
 
   /* 600px viewport minus the banner padding on both sides. */

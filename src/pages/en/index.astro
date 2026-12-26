@@ -1,12 +1,13 @@
 ---
+import BufferActivity from "@components/organisms/buffer-doc/BufferActivity.astro";
+import BufferDoc from "@components/organisms/buffer-doc/BufferDoc.astro";
+import BufferEntries from "@components/organisms/buffer-doc/BufferEntries.astro";
+import BufferSection from "@components/organisms/buffer-doc/BufferSection.astro";
 import BufferText from "@components/organisms/buffer-text/BufferText.astro";
 import CvExperience from "@components/organisms/cv-experience/CvExperience.astro";
 import CvHeader from "@components/organisms/cv-header/CvHeader.astro";
 import CvWorkList from "@components/organisms/cv-work-list/CvWorkList.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
-import BufferActivity from "@components/shell/BufferActivity.astro";
-import BufferEntries from "@components/shell/BufferEntries.astro";
-import BufferSection from "@components/shell/BufferSection.astro";
 import { resume } from "@content/en/resume";
 import { t } from "@locales";
 import { getContact } from "@utils/content/contact";
@@ -18,7 +19,7 @@ const experience = getEditorExperience(resume);
 ---
 
 <EditorShell lang={lang} contact={contact}>
-  <div class="buffer-doc home-summary-buffer" id="home-summary-buffer">
+  <BufferDoc variant="summary" id="home-summary-buffer">
     <CvHeader lang={lang} />
     <BufferActivity lang={lang} />
     <div data-pagefind-ignore>
@@ -57,8 +58,8 @@ const experience = getEditorExperience(resume);
         <span>~</span>
       </div>
     </BufferSection>
-  </div>
-  <div class="buffer-doc home-experience-detail">
+  </BufferDoc>
+  <BufferDoc variant="experience-detail">
     <CvExperience lang={lang} jobs={experience.detail} bufferId="home-experience-buffer" focusOnTarget={false} />
-  </div>
+  </BufferDoc>
 </EditorShell>

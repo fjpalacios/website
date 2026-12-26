@@ -218,4 +218,8 @@
       color: var(--editor-foreground);
     }
   }
+
+  :where([data-editor-shell][data-editor-route="posts"]) .editor-toolbar__tab {
+    transition: none;
+  }
 }

@@ -311,7 +311,7 @@ test.describe("privacy consent choices", () => {
         const clip = await page.evaluate(() => {
           const button = document.querySelector<HTMLElement>("[data-consent-toggle]");
           const bannerElement = document.querySelector<HTMLElement>("[data-consent-banner]");
-          const heading = document.querySelector<HTMLElement>(".privacy-page__body > h2");
+          const heading = document.querySelector<HTMLElement>(".prose--privacy > h2");
           if (!button || !bannerElement || !heading) throw new Error("Privacy disclosure crop target is missing");
           const buttonRect = button.getBoundingClientRect();
           const bannerRect = bannerElement.getBoundingClientRect();
@@ -332,7 +332,7 @@ test.describe("privacy consent choices", () => {
       expect(collapsed).toBeDefined();
       const collapsedGap = await page.evaluate(() => {
         const button = document.querySelector<HTMLElement>("[data-consent-toggle]");
-        const heading = document.querySelector<HTMLElement>(".privacy-page__body > h2");
+        const heading = document.querySelector<HTMLElement>(".prose--privacy > h2");
         if (!button || !heading) throw new Error("Privacy disclosure gap target is missing");
         return heading.getBoundingClientRect().top - button.getBoundingClientRect().bottom;
       });
@@ -368,7 +368,7 @@ test.describe("privacy consent choices", () => {
       }
       const expandedGap = await page.evaluate(() => {
         const inner = document.querySelector<HTMLElement>("[data-consent-banner] .consent-banner__inner");
-        const heading = document.querySelector<HTMLElement>(".privacy-page__body > h2");
+        const heading = document.querySelector<HTMLElement>(".prose--privacy > h2");
         if (!inner || !heading) throw new Error("Expanded privacy disclosure gap target is missing");
         return heading.getBoundingClientRect().top - inner.getBoundingClientRect().bottom;
       });

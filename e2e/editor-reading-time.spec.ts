@@ -78,19 +78,19 @@ for (const item of cases) {
         };
       }, item.kind);
       if (item.kind === "article") {
-        await expect(page.locator(".editor-publication-masthead__date-row time")).toHaveAttribute(
+        await expect(page.locator(".editor-publication-article__date-row time")).toHaveAttribute(
           "datetime",
           /^2017-10-18T/,
         );
         expect(placement.beforeText).toMatch(/18 oct 2017|Oct 18, 2017/);
-        expect(placement.parentClass).toContain("editor-publication-masthead__date-row");
+        expect(placement.parentClass).toContain("editor-publication-article__date-row");
       } else if (item.kind === "tutorial") {
-        const metadata = page.locator(".editor-tutorial-masthead__metadata");
+        const metadata = page.locator(".editor-tutorial-reading__metadata");
         await expect(metadata.locator("time")).toBeVisible();
         expect(
-          await metadata.locator(".editor-tutorial-masthead__metadata-item").last().getAttribute("data-reading-time"),
+          await metadata.locator(".editor-tutorial-reading__metadata-item").last().getAttribute("data-reading-time"),
         ).not.toBeNull();
-        expect(placement.className).toContain("editor-tutorial-masthead__metadata-item");
+        expect(placement.className).toContain("editor-tutorial-reading__metadata-item");
         expect(placement.beforeText).toMatch(/Lesson 4|Lección 4|Node\.js/);
       } else {
         await expect(page.locator(".editor-book__date time")).toHaveAttribute("datetime", "2017-12-30");
@@ -113,9 +113,9 @@ for (const item of cases) {
         }
         const date = page.locator(
           item.kind === "article"
-            ? ".editor-publication-masthead__date-row time"
+            ? ".editor-publication-article__date-row time"
             : item.kind === "tutorial"
-              ? ".editor-tutorial-masthead__metadata time"
+              ? ".editor-tutorial-reading__metadata time"
               : ".editor-book__date time",
         );
         const [dateColor, readingTimeColor, accent] = await Promise.all([

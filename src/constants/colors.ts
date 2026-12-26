@@ -1,6 +1,5 @@
 /**
  * Color constants for use in TypeScript/Astro components
- * These match the CSS variables defined in src/styles/_variables.scss
  */
 
 export const SKILL_COLORS = {

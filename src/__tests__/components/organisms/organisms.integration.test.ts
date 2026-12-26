@@ -5,15 +5,19 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import SkillBar from "@components/molecules/skill-bar/SkillBar.astro";
 import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
 import CvExperience from "@components/organisms/cv-experience/CvExperience.astro";
 import CvHeader from "@components/organisms/cv-header/CvHeader.astro";
 import EditorExplorer from "@components/organisms/editor-explorer/EditorExplorer.astro";
+import EditorMetadata from "@components/organisms/editor-metadata/EditorMetadata.astro";
 import EditorPublicationsIndex from "@components/organisms/editor-publications-index/EditorPublicationsIndex.astro";
 import EditorStatusline from "@components/organisms/editor-statusline/EditorStatusline.astro";
 import EditorTaxonomyDirectory from "@components/organisms/editor-taxonomy-directory/EditorTaxonomyDirectory.astro";
 import EditorToolbar from "@components/organisms/editor-toolbar/EditorToolbar.astro";
+import Prose from "@components/organisms/prose/Prose.astro";
 import SearchModal from "@components/organisms/search-modal/SearchModal.astro";
+import Spoiler from "@components/organisms/spoiler/Spoiler.astro";
 import TaxonomyListGrouped from "@components/organisms/taxonomy-list-grouped/TaxonomyListGrouped.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
@@ -294,5 +298,60 @@ describe("organism stylesheet contracts", () => {
     expect(css).toContain("@page");
     expect(css).toMatch(/\.cv__page\s*\{[^}]*display: flex;[^}]*flex-direction: column;/s);
     expect(css).toContain("block-size: 100dvh");
+  });
+});
+
+describe("Prose", () => {
+  it("renders the article variant with its scroll-restore hooks", async () => {
+    const document = await render(Prose, { variant: "article" }, "<p>Hola</p>");
+    const article = document.querySelector("article.prose.prose--article");
+    expect(article).not.toBeNull();
+    expect(article?.hasAttribute("data-editor-publication-body")).toBe(true);
+    expect(article?.querySelector("p")?.textContent).toBe("Hola");
+  });
+
+  it("renders book prose from raw synopsis HTML without scroll hooks", async () => {
+    const document = await render(Prose, { variant: "book", html: "<p>Sinopsis</p>" });
+    const prose = document.querySelector("div.prose.prose--book");
+    expect(prose?.hasAttribute("data-editor-publication-body")).toBe(false);
+    expect(prose?.querySelector("p")?.textContent).toBe("Sinopsis");
+  });
+
+  it("frames highlighted code and numbers its lines without !important", () => {
+    const css = organismCss("prose");
+    expect(css).toContain("pre[data-language]");
+    expect(css).toContain("counter(code-line)");
+    expect(css).toContain("var(--editor-syntax-copied)");
+    expect(css).not.toContain(".token");
+    expect(css).not.toContain("!important");
+  });
+});
+
+describe("EditorMetadata", () => {
+  it("renders the shared metadata table with its rows", async () => {
+    const document = await render(
+      EditorMetadata,
+      { title: "Metadatos", variant: "book", pagefindIgnore: true },
+      '<div class="editor-metadata__row"><dt>Autor</dt><dd>Orwell</dd></div>',
+    );
+    const section = document.querySelector("section.editor-metadata.editor-metadata--book");
+    expect(section?.hasAttribute("data-pagefind-ignore")).toBe(true);
+    expect(section?.querySelector("h2")?.textContent).toBe("Metadatos");
+    expect(section?.querySelector(".editor-metadata__row dt")?.textContent).toBe("Autor");
+  });
+});
+
+describe("SkillBar and Spoiler", () => {
+  it("renders the progress bar with its width custom property", async () => {
+    const document = await render(SkillBar, { text: "2016", width: 50 });
+    const bar = document.querySelector(".skill-bar");
+    expect(bar?.getAttribute("role")).toBe("progressbar");
+    expect(bar?.getAttribute("style")).toContain("--skill-bar-width: 50%");
+    expect(bar?.querySelector(".skill-bar__percent")?.textContent).toContain("50");
+  });
+
+  it("renders the spoiler warning before the masked text", async () => {
+    const document = await render(Spoiler, {}, "final secreto");
+    expect(document.querySelector(".spoiler")?.textContent).toContain("final secreto");
   });
 });

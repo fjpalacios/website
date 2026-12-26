@@ -142,7 +142,7 @@ for (const pageCase of pages) {
         const referenceClip = await page.locator(".editor-tutorial-reading").evaluate((node) => {
           const rect = node.getBoundingClientRect();
           const breadcrumbs = node.querySelector(".breadcrumbs");
-          const masthead = node.querySelector(".editor-tutorial-masthead");
+          const masthead = node.querySelector(".editor-tutorial-reading__masthead");
           if (!breadcrumbs || !masthead) throw new Error("Expected tutorial breadcrumb and masthead");
           const breadcrumbRect = breadcrumbs.getBoundingClientRect();
           const mastheadRect = masthead.getBoundingClientRect();

@@ -13,7 +13,7 @@ const routes = [
 test("Todo esto te daré renders both book citations as styled blockquotes", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/es/libros/todo-esto-te-dare-de-dolores-redondo/");
-  const body = page.locator(".editor-book__prose").last();
+  const body = page.locator(".prose--book").last();
   const quoteText = "Todo esto te daré si postrándote ante mí me adoras. —Mateo 4:9";
   const quotes = body.locator("blockquote");
 
@@ -48,8 +48,10 @@ for (const route of routes) {
     const shell = page.locator(".editor-shell");
     const label = route.includes("/libros/") ? "book" : route.includes("/tutoriales/") ? "tutorial" : "publication";
     const body = route.includes("/libros/")
-      ? page.locator(".editor-book__prose").last()
-      : page.locator(".editor-publication-article__body");
+      ? page.locator(".prose--book").last()
+      : route.includes("/tutoriales/")
+        ? page.locator(".prose--tutorial")
+        : page.locator(".prose--article");
     await expect(shell).toBeVisible();
     await expect(body).toBeVisible();
     if (route.includes("/1984-de-george-orwell/")) {

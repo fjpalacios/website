@@ -100,6 +100,16 @@
     padding: 0;
   }
 
+  /* Tutorial documents reserve a focus border on the buffer; the
+     frame padding absorbs it so the breadcrumb stays aligned. */
+  :where(.editor-shell__buffer:has([data-editor-tutorial-reading])) {
+    border-block: var(--border-width-strong) solid transparent;
+  }
+
+  :where(.editor-shell__buffer:has([data-editor-tutorial-reading])):focus-visible {
+    border-block-color: var(--editor-focus);
+  }
+
   .editor-shell__buffer:focus-visible,
   .editor-shell__buffer:focus-within {
     outline: var(--border-width-strong) solid var(--editor-focus);

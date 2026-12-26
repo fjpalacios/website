@@ -123,7 +123,7 @@ for (const lang of ["es", "en"] as const) {
       await summaryTab.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/#home-summary-buffer$/);
-      await expect(page.locator(".home-summary-buffer")).toBeVisible();
+      await expect(page.locator(".buffer-doc--summary")).toBeVisible();
       await expect(summaryTab).toHaveAttribute("aria-current", "location");
       await expect(experienceTab).not.toHaveAttribute("aria-current", /.+/);
       await expect(page.locator(".editor-toolbar__tab[aria-current]")).toHaveCount(1);
@@ -136,7 +136,7 @@ for (const lang of ["es", "en"] as const) {
       await expect(page.locator(".editor-toolbar__tab[aria-current]")).toHaveCount(1);
       await page.goBack();
       await expect(page).not.toHaveURL(/#home-experience-buffer$/);
-      await expect(page.locator(".home-summary-buffer")).toBeVisible();
+      await expect(page.locator(".buffer-doc--summary")).toBeVisible();
       await expect(summaryTab).toHaveAttribute("aria-current", "location");
       await expect(page.locator(".editor-toolbar__tab[aria-current]")).toHaveCount(1);
       await page.goForward();
@@ -154,7 +154,7 @@ for (const lang of ["es", "en"] as const) {
       await page.locator(".editor-toolbar__tab--home").click();
       await expect(page).toHaveURL(/#home-summary-buffer$/);
       expect(new URL(page.url()).pathname).toBe(detailPath);
-      await expect(page.locator(".home-summary-buffer")).toBeVisible();
+      await expect(page.locator(".buffer-doc--summary")).toBeVisible();
       await expect(detail).toBeHidden();
 
       await page.goto(`/${lang}/${lang === "es" ? "acerca-de" : "about"}`);
@@ -198,7 +198,7 @@ for (const lang of ["es", "en"] as const) {
     test("restores the experience buffer when returning from publications", async ({ page }) => {
       const summaryTab = page.locator(".editor-toolbar__tab--home");
       const experienceTab = page.locator(".editor-toolbar__tab--experience");
-      const summary = page.locator(".home-summary-buffer");
+      const summary = page.locator(".buffer-doc--summary");
       const experience = page.locator("#home-experience-buffer");
       const activeTabs = page.locator(".editor-toolbar__tabs a[aria-current]");
       const publicationsTab = page.locator(
@@ -285,7 +285,7 @@ for (const lang of ["es", "en"] as const) {
       const page = await context.newPage();
       await page.goto(`${HOME[lang]}#home-experience-buffer`);
       await expect(page.locator("#home-experience-buffer")).toBeVisible();
-      await expect(page.locator(".home-summary-buffer")).toBeHidden();
+      await expect(page.locator(".buffer-doc--summary")).toBeHidden();
       await expect(page.locator("button.editor-statusline__shortcut-help")).toBeHidden();
       await page.goto(HOME[lang]);
       await page.getByRole("link", { name: lang === "es" ? "experiencia.md" : "experience.md" }).click();
@@ -293,7 +293,7 @@ for (const lang of ["es", "en"] as const) {
       await expect(page.locator("#home-experience-buffer")).toBeVisible();
       await page.locator(".editor-toolbar__tab--home").click();
       await expect(page).toHaveURL(/#home-summary-buffer$/);
-      await expect(page.locator(".home-summary-buffer")).toBeVisible();
+      await expect(page.locator(".buffer-doc--summary")).toBeVisible();
       await expect(page.locator("#home-experience-buffer")).toBeHidden();
       await context.close();
     });
@@ -727,7 +727,7 @@ for (const lang of ["es", "en"] as const) {
             (document.querySelector("[data-shell-rail] .editor-explorer__file") as HTMLElement).getBoundingClientRect()
               .height,
           ),
-          headings: [...document.querySelectorAll("main .home-summary-buffer h2")].map((heading) => {
+          headings: [...document.querySelectorAll("main .buffer-doc--summary h2")].map((heading) => {
             const style = getComputedStyle(heading);
             const marker = heading.querySelector(":scope > span[aria-hidden='true']")?.textContent?.trim();
             return {
@@ -787,17 +787,17 @@ for (const lang of ["es", "en"] as const) {
 
       const masthead = await page.evaluate(() => {
         const heading = document.querySelector("main h1");
-        const subtitle = document.querySelector("main .home-summary-buffer header > p");
+        const subtitle = document.querySelector("main .buffer-doc--summary header > p");
         return { name: heading?.textContent?.trim() ?? "", subtitle: subtitle?.textContent?.trim() ?? "" };
       });
       expect(masthead.name).toBe("Francisco Javier Palacios Pérez");
       expect(masthead.subtitle).toMatch(/^(# |Desarrollador|Software Developer)/);
 
       const levels = await page.evaluate(() => ({
-        posts: [...document.querySelectorAll("main .home-summary-buffer h3")].map(
+        posts: [...document.querySelectorAll("main .buffer-doc--summary h3")].map(
           (heading) => heading.textContent?.trim() ?? "",
         ),
-        sections: [...document.querySelectorAll("main .home-summary-buffer h2")].filter((heading) =>
+        sections: [...document.querySelectorAll("main .buffer-doc--summary h2")].filter((heading) =>
           /^##\s\S/.test((heading.textContent ?? "").trim()),
         ).length,
       }));
@@ -810,13 +810,13 @@ for (const lang of ["es", "en"] as const) {
 
       const documentLayout = await page.evaluate(() => {
         const doc = document.querySelector(".buffer-doc")!.getBoundingClientRect();
-        const sections = [...document.querySelectorAll(".home-summary-buffer > .buffer-doc__section")];
+        const sections = [...document.querySelectorAll(".buffer-doc--summary > .buffer-doc__section")];
         const timelines = [
           ...document.querySelectorAll(
-            "main .home-summary-buffer ol.cv-experience__timeline, main .home-summary-buffer ol.buffer-doc__timeline",
+            "main .buffer-doc--summary ol.cv-experience__timeline, main .buffer-doc--summary ol.buffer-doc__timeline",
           ),
         ];
-        const highlights = [...document.querySelectorAll(".home-summary-buffer .timeline-row--current")].map(
+        const highlights = [...document.querySelectorAll(".buffer-doc--summary .timeline-row--current")].map(
           (entry) => {
             const timeline = entry.closest("ol.cv-experience__timeline, ol.buffer-doc__timeline")!;
             const timelineRect = timeline.getBoundingClientRect();
@@ -835,14 +835,14 @@ for (const lang of ["es", "en"] as const) {
         const activityRows = [...document.querySelectorAll(".buffer-doc__section ol.buffer-doc__timeline > li")];
         const experienceRows = [
           ...document.querySelectorAll(
-            ".home-summary-buffer .cv-experience__section-title + .cv-experience__timeline > li",
+            ".buffer-doc--summary .cv-experience__section-title + .cv-experience__timeline > li",
           ),
         ];
         const title = sections[0].querySelector("h3")!.getBoundingClientRect();
         const date = sections[0].querySelector("time")!.getBoundingClientRect();
         const appendix = [
           ...document.querySelectorAll(
-            "main .home-summary-buffer .buffer-doc__columns:not(.buffer-doc__columns--work) > section",
+            "main .buffer-doc--summary .buffer-doc__columns:not(.buffer-doc__columns--work) > section",
           ),
         ].map((section) => section.getBoundingClientRect().toJSON());
         return {
@@ -869,7 +869,7 @@ for (const lang of ["es", "en"] as const) {
             return { text: link?.textContent?.trim(), href: link?.getAttribute("href") };
           })(),
           about: (() => {
-            const section = document.querySelector(".home-summary-buffer > .buffer-doc__section:last-child");
+            const section = document.querySelector(".buffer-doc--summary > .buffer-doc__section:last-child");
             const prose = section?.querySelector(".buffer-text");
             const decoration = section?.querySelector(".buffer-doc__vim-eof");
             return {
@@ -906,7 +906,7 @@ for (const lang of ["es", "en"] as const) {
           })(),
           dateBesideTitle: date.top < title.bottom && date.bottom > title.top && date.left > title.right - 1,
           dividers: sections.map((section) => getComputedStyle(section).borderBlockStartWidth),
-          sectionBodyGaps: [...document.querySelectorAll(".home-summary-buffer .buffer-doc__section-body")].map(
+          sectionBodyGaps: [...document.querySelectorAll(".buffer-doc--summary .buffer-doc__section-body")].map(
             (body) => getComputedStyle(body).rowGap,
           ),
         };
@@ -993,7 +993,7 @@ for (const lang of ["es", "en"] as const) {
       expect(talks.right).toBe(documentLayout.doc.right);
 
       await page.setViewportSize({ width: 320, height: 740 });
-      await expect(page.locator(".home-summary-buffer .buffer-doc__vim-eof")).toBeVisible();
+      await expect(page.locator(".buffer-doc--summary .buffer-doc__vim-eof")).toBeVisible();
       const mobileAppendix = await page
         .locator(".buffer-doc__columns:not(.buffer-doc__columns--work) > section")
         .evaluateAll((sections) => sections.map((section) => section.getBoundingClientRect().toJSON()));
@@ -1039,7 +1039,7 @@ for (const lang of ["es", "en"] as const) {
             };
       const headings = await page
         .locator(
-          "main .home-summary-buffer > section > h2, main .home-summary-buffer > .buffer-doc__columns > section > h2, main #home-experience-summary > h2",
+          "main .buffer-doc--summary > section > h2, main .buffer-doc--summary > .buffer-doc__columns > section > h2, main #home-experience-summary > h2",
         )
         .allTextContents();
       expect(headings.map((heading) => heading.replace(/^##\s*/, "").trim())).toEqual(labels.headings);
@@ -1067,7 +1067,7 @@ for (const lang of ["es", "en"] as const) {
       }
 
       await page.setViewportSize({ width: 320, height: 740 });
-      for (const pair of await page.locator(".home-summary-buffer .buffer-doc__columns").all()) {
+      for (const pair of await page.locator(".buffer-doc--summary .buffer-doc__columns").all()) {
         const columns = await pair
           .locator(":scope > section")
           .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
@@ -1076,7 +1076,7 @@ for (const lang of ["es", "en"] as const) {
       }
 
       await page.setViewportSize({ width: 768, height: 1024 });
-      for (const pair of await page.locator(".home-summary-buffer .buffer-doc__columns").all()) {
+      for (const pair of await page.locator(".buffer-doc--summary .buffer-doc__columns").all()) {
         const geometry = await pair.evaluate((element) => {
           const columns = [...element.querySelectorAll(":scope > section")].map((item) =>
             item.getBoundingClientRect().toJSON(),
@@ -1716,7 +1716,7 @@ for (const lang of ["es", "en"] as const) {
       await Promise.all([page.waitForURL((url) => url.pathname !== HOME[lang]), posts.click()]);
       expect(await page.evaluate(() => Reflect.get(window, "__editorTransitionProbe"))).toBe(true);
       await page.goBack({ waitUntil: "commit" });
-      await expect(page.locator(".home-summary-buffer")).toBeVisible();
+      await expect(page.locator(".buffer-doc--summary")).toBeVisible();
       const homeHelp = page.locator("[data-editor-statusline] .editor-statusline__shortcut-help");
       await expect(homeHelp).toBeEnabled();
       expect(await page.evaluate(() => Reflect.get(window, "__editorTransitionProbe"))).toBe(true);
@@ -1854,7 +1854,7 @@ for (const lang of ["es", "en"] as const) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(HOME[lang]);
         await expect(page.locator("#home-experience-summary")).toBeVisible();
-        const headings = page.locator(".home-summary-buffer h2.heading:visible");
+        const headings = page.locator(".buffer-doc--summary h2.heading:visible");
         await expect(headings).toHaveCount(8);
         await expect(page.locator("main h1:visible")).toHaveCount(1);
         const measurements = await headings.evaluateAll((elements) =>

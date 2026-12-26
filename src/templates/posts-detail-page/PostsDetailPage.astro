@@ -9,12 +9,13 @@
  * NOTE: This template is ONLY for the "posts" collection.
  * Books and tutorials have their own detail pages.
  */
-import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
-import Share from "@components/molecules/share/Share.astro";
+import EditorMetadata from "@components/organisms/editor-metadata/EditorMetadata.astro";
+import EditorPublicationArticle from "@components/organisms/editor-publication-article/EditorPublicationArticle.astro";
+import EditorPublicationMasthead from "@components/organisms/editor-publication-article/EditorPublicationMasthead.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import Prose from "@components/organisms/prose/Prose.astro";
+import Share from "@components/organisms/share/Share.astro";
 import { buildPostsArticleHead } from "@components/shell/editorHead";
-import EditorPublicationArticle from "@components/shell/EditorPublicationArticle.astro";
-import EditorPublicationMasthead from "@components/shell/EditorPublicationMasthead.astro";
 import { t } from "@locales";
 import { getPostCoverImage } from "@utils/imageImports";
 import { buildCategoryUrl, buildPostsIndexUrl } from "@utils/routes";
@@ -86,7 +87,7 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
   translationSlug={post.i18n}
   extraJsonLd={articleSchema}
 >
-  <BufferFrame className="editor-publication-article" attributes={{ "data-editor-publication-article": true }}>
+  <EditorPublicationArticle>
     <EditorPublicationMasthead
       title={post.title}
       excerpt={post.excerpt}
@@ -95,24 +96,21 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
       readingTime={readingTime}
       indexUrl={indexUrl}
     />
-    <EditorPublicationArticle>
+    <Prose variant="article">
       <Content />
-    </EditorPublicationArticle>
-    <section class="editor-publication-article__categories">
-      <h2>{metadataLabel}</h2>
-      <dl>
-        {categories.length > 0 && (
-          <div class="editor-publication-article__category-row">
-            <dt>{categoryLabel}</dt>
-            <dd>
-              {categories.map((category) => (
-                <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
-              ))}
-            </dd>
-          </div>
-        )}
-      </dl>
-    </section>
+    </Prose>
+    <EditorMetadata title={metadataLabel}>
+      {categories.length > 0 && (
+        <div class="editor-metadata__row">
+          <dt>{categoryLabel}</dt>
+          <dd>
+            {categories.map((category) => (
+              <a href={buildCategoryUrl(lang, category.data.category_slug)}>{category.data.name}</a>
+            ))}
+          </dd>
+        </div>
+      )}
+    </EditorMetadata>
     <Share title={post.title} url={currentUrl} lang={lang} twitterUsername={twitterUsername} />
-  </BufferFrame>
+  </EditorPublicationArticle>
 </EditorShell>

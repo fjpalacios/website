@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const MASTHEAD_PATH = path.resolve(__dirname, "../../components/shell/EditorBookMasthead.astro");
+const MASTHEAD_PATH = path.resolve(__dirname, "../../components/organisms/editor-book/EditorBookMasthead.astro");
 const BOOK_DETAIL_PATH = path.resolve(__dirname, "../../templates/books-detail-page/BooksDetailPage.astro");
 
 describe("Book cover image optimization source guards", () => {

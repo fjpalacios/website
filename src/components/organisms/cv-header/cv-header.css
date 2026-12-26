@@ -6,6 +6,7 @@
   }
 
   .cv-header__title {
+    margin: 0;
     color: var(--editor-accent);
     font-size: var(--text-11);
     font-weight: var(--weight-bold);
@@ -21,6 +22,10 @@
     line-height: var(--leading-name);
     letter-spacing: var(--tracking-tight);
     overflow-wrap: anywhere;
+  }
+
+  .cv-header__profile {
+    margin: 0;
   }
 
   @media screen {

@@ -1,6 +1,7 @@
 /**
  * The component's BEM block is its file name: rating.css owns the
- * rating block. The layer order statement belongs to tokens.css only.
+ * rating block. The layer order statement belongs to the document
+ * head only, never to a component stylesheet.
  */
 import stylelint from "stylelint";
 
@@ -11,6 +12,14 @@ const ownBlockMessages = utils.ruleMessages(ownBlockRuleName, {
   foreignClass: (name, block) => `Selector class "${name}" does not belong to this component's block "${block}"`,
   foreignProperty: (name, block) => `Custom property "${name}" must be prefixed with this component's block "${block}"`,
 });
+
+const proseForeignClasses = new Set([
+  "code-toolbar",
+  "code-language-label",
+  "code-copy-button",
+  "code-copy-button__icon",
+  "copied",
+]);
 
 function ownBlockOnly(primary) {
   return (root, result) => {
@@ -24,8 +33,13 @@ function ownBlockOnly(primary) {
         const name = match[1];
         const own = name === block || name.startsWith(`${block}__`) || name.startsWith(`${block}--`);
         // Pagefind's generated DOM is third-party markup the search
-        // modal must skin; no other foreign block gets this pass.
-        const thirdParty = block === "search-modal" && (name === "pagefind-ui" || name.startsWith("pagefind-ui__"));
+        // modal must skin, and the injected code toolbar is generated
+        // markup the prose organism must skin; highlighted code
+        // itself is selected by data attributes, so no other foreign
+        // block gets this pass.
+        const thirdParty =
+          (block === "search-modal" && (name === "pagefind-ui" || name.startsWith("pagefind-ui__"))) ||
+          (block === "prose" && proseForeignClasses.has(name));
         const state = /^(?:is|has)-[a-z0-9-]+$/.test(name);
         if (!own && !state && !thirdParty) {
           utils.report({

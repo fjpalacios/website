@@ -2,6 +2,8 @@
 import { SKILL_COLORS } from "@constants/colors";
 import { darken } from "@utils/colors";
 
+import "./skill-bar.css";
+
 interface Props {
   text: string;
   width: number;
@@ -26,11 +28,11 @@ const displayPercentage = new Intl.NumberFormat(lang, {
   aria-valuemax="100"
   aria-valuenow={clampedWidth.toFixed(1)}
   aria-valuetext={`${displayPercentage}%`}
-  style={`--skill-color: ${color}; --skill-dark-color: ${darkColor}; --skill-width: ${clampedWidth}%`}
+  style={`--skill-bar-color: ${color}; --skill-bar-dark-color: ${darkColor}; --skill-bar-width: ${clampedWidth}%`}
 >
   <div class="skill-bar__text">{text}</div>
   <div class="skill-bar__box">
-    <div class="skill-bar__box__level"></div>
-    <div class="skill-bar__box__percent">{displayPercentage}%</div>
+    <div class="skill-bar__level"></div>
+    <div class="skill-bar__percent">{displayPercentage}%</div>
   </div>
 </div>

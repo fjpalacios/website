@@ -23,7 +23,7 @@
   }
 
   .language-switcher:focus-visible {
-    outline: var(--border-width-strong) solid var(--accent);
+    outline: var(--border-width-strong) solid var(--editor-focus);
     outline-offset: var(--focus-offset);
     border-radius: var(--space-4);
   }
@@ -35,7 +35,7 @@
 
   .language-switcher__text {
     display: block;
-    color: var(--lang-switcher-text);
+    color: var(--editor-foreground);
     font-size: var(--text-13);
     font-weight: var(--weight-bold);
     letter-spacing: var(--tracking-lang);

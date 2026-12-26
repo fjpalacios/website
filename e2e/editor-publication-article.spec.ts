@@ -52,13 +52,13 @@ test("article excerpt is shown between its title and date without entering Pagef
       );
     }
     const article = page.locator("[data-editor-publication-article]");
-    const masthead = article.locator(".editor-publication-masthead");
-    const excerpt = masthead.locator(".editor-publication-masthead__excerpt");
+    const masthead = article.locator(".editor-publication-article__masthead");
+    const excerpt = masthead.locator(".editor-publication-article__excerpt");
     const title = masthead.locator("h1");
     const description = await page.locator('meta[name="description"]').getAttribute("content");
     await expect(excerpt).toHaveText(description!);
     const order = await masthead.evaluate((element) => {
-      const positions = ["h1", ".editor-publication-masthead__excerpt", ".editor-publication-masthead__date-row"].map(
+      const positions = ["h1", ".editor-publication-article__excerpt", ".editor-publication-article__date-row"].map(
         (selector) => element.querySelector(selector)!.getBoundingClientRect().top,
       );
       return positions;
@@ -67,7 +67,7 @@ test("article excerpt is shown between its title and date without entering Pagef
     expect(order[1]).toBeLessThan(order[2]);
     await expect(excerpt).toHaveAttribute("data-pagefind-ignore", "");
     await expect(page.locator("[data-pagefind-body]")).toHaveCount(1);
-    await expect(article.locator(".editor-publication-article__body")).toBeVisible();
+    await expect(article.locator(".prose--article")).toBeVisible();
     if (captures) await page.screenshot({ path: `${captures}/article-excerpt-${width}-dark.png` });
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -82,14 +82,14 @@ test("article excerpt is shown between its title and date without entering Pagef
         marginBlockEnd: style.marginBlockEnd,
         width: element.getBoundingClientRect().width,
         dateWidth: element
-          .parentElement!.querySelector(".editor-publication-masthead__date-row")!
+          .parentElement!.querySelector(".editor-publication-article__date-row")!
           .getBoundingClientRect().width,
         maxInlineSize: style.maxInlineSize,
         text: element.textContent?.trim(),
       };
     });
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-    const tutorialStyles = await page.locator(".editor-tutorial-masthead__intro").evaluate((element) => {
+    const tutorialStyles = await page.locator(".editor-tutorial-reading__intro").evaluate((element) => {
       const style = getComputedStyle(element);
       return {
         color: style.color,
@@ -114,13 +114,13 @@ test("article H1 marker and line measure match the Tutoriales reading title", as
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-    const tutorialHeading = page.locator(".editor-tutorial-masthead h1");
+    const tutorialHeading = page.locator(".editor-tutorial-reading__masthead h1");
     const tutorialWidth = await tutorialHeading.evaluate(
       (heading) => heading.parentElement!.getBoundingClientRect().width,
     );
 
     await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
-    const articleHeading = page.locator(".editor-publication-masthead h1");
+    const articleHeading = page.locator(".editor-publication-article__masthead h1");
     await expect(articleHeading).toHaveText("# Historia de la informática (I)");
     await expect(page.locator('[data-pagefind-meta="title"]')).toHaveText("Historia de la informática (I)");
     const articleMetrics = await articleHeading.evaluate((heading) => ({
@@ -140,7 +140,7 @@ test("article prose measure is 84ch at every breakpoint", async ({ page }) => {
   for (const width of [320, 991, 992, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
-    const body = page.locator(".editor-publication-article__body");
+    const body = page.locator(".prose--article");
     const metrics = await body.evaluate((element) => {
       const style = getComputedStyle(element);
       const probe = document.createElement("span");
@@ -164,7 +164,7 @@ test("article date row matches the Tutoriales metadata treatment", async ({ page
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-    const tutorialRow = page.locator(".editor-tutorial-masthead__metadata");
+    const tutorialRow = page.locator(".editor-tutorial-reading__metadata");
     const tutorialTime = tutorialRow.locator("time");
     await expect(tutorialTime).toHaveAttribute("datetime", /^2026-11-18T/);
     const reference = await tutorialRow.evaluate((element) => {
@@ -177,12 +177,12 @@ test("article date row matches the Tutoriales metadata treatment", async ({ page
         color: style.color,
         timeFontSize: getComputedStyle(element.querySelector("time")!).fontSize,
         rowWidth: element.getBoundingClientRect().width,
-        proseWidth: document.querySelector(".editor-tutorial-reading__body")!.getBoundingClientRect().width,
+        proseWidth: document.querySelector(".prose--tutorial")!.getBoundingClientRect().width,
       };
     });
     expect(reference.rowWidth).toBeCloseTo(reference.proseWidth, 0);
     await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
-    const articleRow = page.locator(".editor-publication-masthead__date-row");
+    const articleRow = page.locator(".editor-publication-article__date-row");
     const articleTime = articleRow.locator("time");
     await expect(articleTime).toHaveAttribute("datetime", /^2017-10-18T/);
     await expect(articleTime).toHaveText("18 oct 2017");
@@ -196,7 +196,7 @@ test("article date row matches the Tutoriales metadata treatment", async ({ page
         color: style.color,
         timeFontSize: getComputedStyle(element.querySelector("time")!).fontSize,
         rowWidth: element.getBoundingClientRect().width,
-        proseWidth: document.querySelector(".editor-publication-article__body")!.getBoundingClientRect().width,
+        proseWidth: document.querySelector(".prose--article")!.getBoundingClientRect().width,
       };
     });
     expect(articleMetrics.rowWidth).toBeCloseTo(articleMetrics.proseWidth, 0);
@@ -212,7 +212,7 @@ test("article prose typography and heading markers match Tutoriales", async ({ p
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
-    const tutorialBody = page.locator(".editor-tutorial-reading__body");
+    const tutorialBody = page.locator(".prose--tutorial");
     const tutorialMetrics = await tutorialBody.evaluate((body) => {
       const heading = body.querySelector("h3")!;
       const style = getComputedStyle(body);
@@ -232,7 +232,7 @@ test("article prose typography and heading markers match Tutoriales", async ({ p
       };
     });
     await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
-    const articleBody = page.locator(".editor-publication-article__body");
+    const articleBody = page.locator(".prose--article");
     const articleMetrics = await articleBody.evaluate((body) => {
       const heading = body.querySelector("h3")!;
       const style = getComputedStyle(body);
@@ -460,7 +460,7 @@ for (const [route, title, translatedRoute] of [
     await expect(page.locator(".editor-shell__buffer")).toBeVisible();
     const article = page.locator("[data-editor-publication-article]");
     await expect(article).toBeVisible();
-    const categorySection = article.locator(".editor-publication-article__categories");
+    const categorySection = article.locator(".editor-metadata");
     const isEnglish = route.startsWith("/en/");
     await expect(categorySection.locator("h2")).toHaveText(isEnglish ? "Metadata" : "Metadatos");
     await expect(categorySection.locator("dl dt")).toHaveText(isEnglish ? "Category" : "Categoría");
@@ -478,9 +478,12 @@ for (const [route, title, translatedRoute] of [
     await expect(article.locator("h1")).toHaveCount(1);
     await expect(article.locator("h1")).toHaveText(`# ${title}`);
     await expect(article.locator("time")).toHaveAttribute("datetime", /^2017-10-18T/);
-    await expect(article.locator(".editor-publication-masthead__banner")).toHaveCount(0);
-    await expect(article.locator(".editor-publication-masthead time")).toHaveAttribute("datetime", /^2017-10-18T/);
-    await expect(article.locator(".editor-publication-masthead__date-row")).toContainText(
+    await expect(article.locator(".editor-publication-article__masthead__banner")).toHaveCount(0);
+    await expect(article.locator(".editor-publication-article__masthead time")).toHaveAttribute(
+      "datetime",
+      /^2017-10-18T/,
+    );
+    await expect(article.locator(".editor-publication-article__date-row")).toContainText(
       isEnglish ? "Oct 18, 2017" : "18 oct 2017",
     );
     await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", /^https:\/\//);
@@ -488,9 +491,7 @@ for (const [route, title, translatedRoute] of [
     await expect(article.locator("[data-pagefind-meta='title']")).toHaveText(title);
     await expect(page.locator("[data-pagefind-body]")).toHaveCount(1);
     await expect(article.locator(".breadcrumbs")).toHaveAttribute("data-pagefind-ignore", "");
-    await expect(article.locator(".editor-publication-article__categories")).not.toHaveAttribute(
-      "data-pagefind-ignore",
-    );
+    await expect(article.locator(".editor-metadata")).not.toHaveAttribute("data-pagefind-ignore");
     await expect(article.locator(".share")).toHaveAttribute("data-pagefind-ignore", "");
     const languageSwitch = page.locator(".editor-shell__language a");
     await expect(languageSwitch).toHaveAttribute("href", translatedRoute);
@@ -508,9 +509,9 @@ for (const [route, title, translatedRoute] of [
     await expect(page.locator(".editor-statusline")).not.toContainText("undefined.md");
     const schemas = await page.locator("script[type='application/ld+json']").allTextContents();
     expect(schemas.some((schema) => JSON.parse(schema)["@type"] === "BlogPosting")).toBe(true);
-    await expect(article.locator(".editor-publication-article__body h3").first()).toHaveAttribute("id", /.+/);
-    await expect(article.locator(".editor-publication-article__body a[href^='https://']").first()).toBeVisible();
-    const articleLinks = article.locator(".editor-publication-article__body a[href]");
+    await expect(article.locator(".prose--article h3").first()).toHaveAttribute("id", /.+/);
+    await expect(article.locator(".prose--article a[href^='https://']").first()).toBeVisible();
+    const articleLinks = article.locator(".prose--article a[href]");
     const linkStyles = await articleLinks.evaluateAll((links) =>
       links
         .filter((link) => link.textContent?.trim())
@@ -557,7 +558,7 @@ for (const [route, title, translatedRoute] of [
     };
     await assertCategoryLinksUseAccent(expectedAccent);
     const footerTreatment = await article.evaluate((element) => {
-      const categoryHeading = element.querySelector<HTMLElement>(".editor-publication-article__categories h2")!;
+      const categoryHeading = element.querySelector<HTMLElement>(".editor-metadata h2")!;
       const share = element.querySelector<HTMLElement>(".share")!;
       const shareHeading = share.querySelector<HTMLElement>("h2")!;
       const shareTitle = shareHeading;
@@ -574,7 +575,7 @@ for (const [route, title, translatedRoute] of [
       };
     });
     expect(footerTreatment).toEqual({
-      categoryMarker: '"## "',
+      categoryMarker: '"## " / ""',
       categoryRule: "1px",
       shareMarker: "##",
       shareHeadingDisplay: "block",
@@ -650,10 +651,8 @@ test("article prose and closure links retain AAA contrast throughout theme trans
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(route);
-      const links = page.locator(
-        ".editor-publication-article__categories a[href], .editor-publication-article .share a[href]",
-      );
-      const proseLinks = page.locator(".editor-publication-article__body a[href]");
+      const links = page.locator(".editor-metadata a[href], .editor-publication-article .share a[href]");
+      const proseLinks = page.locator(".prose--article a[href]");
       await expect(links.first()).toBeVisible();
       await expect(proseLinks.first()).toBeVisible();
       for (const [from, to] of [
@@ -744,7 +743,7 @@ test("article prose and closure links retain AAA contrast throughout theme trans
         await checkProsePalette(`${from} settled`);
         await page.locator("#theme-toggle").click();
         await expect(page.locator("html")).toHaveAttribute("data-theme", to);
-        const target = page.locator(".editor-publication-article__categories");
+        const target = page.locator(".editor-metadata");
         await target.scrollIntoViewIfNeeded();
         for (const frame of ["start", "middle", "end"] as const) {
           if (frame === "middle") await page.waitForTimeout(150);
@@ -814,7 +813,7 @@ test("an untranslated Spanish post retains the legacy language-switch availabili
   await expect(noScriptPage.locator("[data-editor-publication-article] h1")).toHaveText(
     "# Historia de la informática (I)",
   );
-  await expect(noScriptPage.locator(".editor-publication-article__body #en-aquellos-tiempos")).toBeVisible();
+  await expect(noScriptPage.locator(".prose--article #en-aquellos-tiempos")).toBeVisible();
   expect(await noScriptPage.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
   await context.close();
 });

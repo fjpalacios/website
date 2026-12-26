@@ -11,6 +11,8 @@
 
 import { t } from "@/locales";
 
+import "./spoiler.css";
+
 const currentPath = Astro.url.pathname;
 const currentLang = currentPath.startsWith("/en/") ? "en" : "es";
 const spoilerText = t(currentLang, "book.spoilerAlert");

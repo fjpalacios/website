@@ -85,6 +85,19 @@ describe("checkers flag violating fixtures", () => {
     ]);
   });
 
+  it("allows injected code-toolbar classes only inside the prose stylesheet", () => {
+    const css =
+      ".prose .code-toolbar { color: red; } .prose .code-copy-button.copied { color: red; } .other-block { color: red; }";
+    expect(ownBlockViolations("src/components/organisms/prose/prose.css", css)).toEqual(["other-block"]);
+    expect(ownBlockViolations("src/components/organisms/consent-banner/consent-banner.css", css)).toEqual([
+      "code-copy-button",
+      "code-toolbar",
+      "copied",
+      "other-block",
+      "prose",
+    ]);
+  });
+
   it("flags a template importing another component's stylesheet", () => {
     const files: SourceFile[] = [
       {
@@ -100,10 +113,10 @@ describe("checkers flag violating fixtures", () => {
 });
 
 describe("token layer", () => {
-  it("declares the cascade layer order exactly once, in tokens.css", () => {
+  it("declares the cascade layer order exactly once, in the document head", () => {
     expect(tokensFile, `${TOKENS_PATH} must exist`).toBeDefined();
     expect(layerOrderDeclarations([...srcFiles, ...contentFiles])).toEqual([
-      { path: TOKENS_PATH, layers: LAYER_ORDER },
+      { path: "src/layouts/EditorLayout.astro", layers: LAYER_ORDER },
     ]);
   });
 
@@ -207,12 +220,7 @@ describe("component architecture boundary", () => {
  */
 const ALLOWED_IMPORTANT_COUNTS: Record<string, number> = {
   "src/components/organisms/search-modal/search-modal.css": 57,
-  "src/styles/_mixins.scss": 2,
   "src/styles/base.css": 1,
-  "src/styles/components/_code-block-layout.scss": 1,
-  "src/styles/components/editor-book.scss": 6,
-  "src/styles/components/editor-tutorial-reading.scss": 26,
-  "src/styles/design/_editor-reading.scss": 1,
 };
 
 describe("legacy stylesheet allowances", () => {
@@ -250,10 +258,10 @@ describe("legacy stylesheet allowances", () => {
 
 /**
  * Every stylesheet import outside colocated component CSS. The
- * document entries (tokens.css, base.css) are exempt above; what
- * remains is the legacy prose entry EditorLayout still loads.
+ * document entries (tokens.css, base.css) are exempt above; nothing
+ * else may load a stylesheet.
  */
-const ALLOWED_LEGACY_STYLE_IMPORTS: string[] = ["src/layouts/EditorLayout.astro -> src/styles/pages/editor.scss"];
+const ALLOWED_LEGACY_STYLE_IMPORTS: string[] = [];
 
 describe("stylelint guardrails", () => {
   async function lint(code: string, codeFilename: string): Promise<string[]> {
