@@ -1,6 +1,5 @@
 ---
 import Badge from "@components/atoms/badge/Badge.astro";
-import Button from "@components/atoms/button/Button.astro";
 import Heading from "@components/atoms/heading/Heading.astro";
 import Link from "@components/atoms/link/Link.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
@@ -22,11 +21,7 @@ const homeUrl = `/${lang}/`;
 <BufferFrame
   as="article"
   className="not-found"
-  attributes={{
-    "data-editor-not-found": true,
-    "data-home-url": homeUrl,
-    "data-redirect-text": t(lang, "notFound.redirect"),
-  }}
+  attributes={{ "data-editor-not-found": true }}
   breadcrumbs={{
     items: [{ label: t(lang, "pages.home"), url: homeUrl }, { label: "404" }],
     ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
@@ -54,18 +49,6 @@ const homeUrl = `/${lang}/`;
     </Link>
   </p>
 
-  <p class="not-found__redirect" id="redirect-row" hidden>
-    <span>
-      <span class="not-found__prompt" aria-hidden="true">
-        &gt;
-      </span>
-      <span id="redirect-text"></span>
-    </span>
-    <Button id="cancel-redirect" hidden>
-      {t(lang, "notFound.cancelRedirect")}
-    </Button>
-  </p>
-
   <div class="not-found__eof" aria-hidden="true">
     <span>~</span>
     <span>~</span>
@@ -76,52 +59,17 @@ const homeUrl = `/${lang}/`;
 </BufferFrame>
 
 <script>
-  const REDIRECT_SECONDS = 5;
-
   const initNotFound = (): void => {
     const article = document.querySelector<HTMLElement>("[data-editor-not-found]");
     if (!article || article.dataset.notFoundInitialized === "true") return;
     article.dataset.notFoundInitialized = "true";
 
-    // The static build bakes /404/ as the path; show the real one.
+    // The static build bakes the 404 document's own path; the
+    // diagnostic must name the route that actually went missing.
+    // No timed redirect follows: leaving is the reader's call,
+    // through the :e link above.
     const pathElement = article.querySelector<HTMLElement>("[data-not-found-path]");
     if (pathElement) pathElement.textContent = window.location.pathname;
-
-    const homeUrl = article.dataset.homeUrl ?? "/";
-    const redirectText = article.dataset.redirectText ?? "";
-    const redirectTextElement = article.querySelector<HTMLElement>("#redirect-text");
-    const cancelButton = article.querySelector<HTMLButtonElement>("#cancel-redirect");
-    const redirectRow = article.querySelector<HTMLElement>("#redirect-row");
-
-    // A timed redirect is a WCAG timing problem: never start it
-    // under prefers-reduced-motion, and always offer a cancel.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let countdown = REDIRECT_SECONDS;
-    const updateText = (): void => {
-      if (redirectTextElement) {
-        redirectTextElement.textContent = redirectText.replace("{{seconds}}", countdown.toString());
-      }
-    };
-
-    updateText();
-    if (redirectRow) redirectRow.hidden = false;
-    if (cancelButton) cancelButton.hidden = false;
-
-    const interval = window.setInterval(() => {
-      countdown -= 1;
-      updateText();
-
-      if (countdown <= 0) {
-        window.clearInterval(interval);
-        window.location.href = homeUrl;
-      }
-    }, 1000);
-
-    cancelButton?.addEventListener("click", () => {
-      window.clearInterval(interval);
-      if (redirectRow) redirectRow.hidden = true;
-    });
   };
 
   document.addEventListener("astro:page-load", initNotFound);

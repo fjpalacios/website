@@ -1,40 +1,15 @@
 ---
-import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
-
-import { buildSiteHead } from "@/components/shell/editorHead";
 import { getDefaultLanguageCode, isValidLanguage } from "@/config/languages";
-import { t } from "@/locales";
-import NotFound from "@/templates/not-found/NotFound.astro";
-import { getContact } from "@/utils/content/contact";
+import NotFoundPage from "@/templates/not-found-page/NotFoundPage.astro";
 
-// Try to detect language from URL, fallback to default language.
-// In the static build this page is baked once as /404.html, so the
-// detected language is the default one; the dev server renders it
-// per request, which is where /en/... gets its English buffer.
+// The static build bakes this page once as /404.html in the default
+// language; Cloudflare Pages serves the closest 404.html, so missing
+// /es/... and /en/... routes get their own language document and only
+// unprefixed misses land here. The dev server renders per request,
+// where detecting the language from the URL keeps /en/... English.
 const urlParts = Astro.url.pathname.split("/").filter(Boolean);
 const detectedLang = urlParts[0] ?? "";
 const lang = isValidLanguage(detectedLang) ? detectedLang : getDefaultLanguageCode();
-
-const contact = getContact(lang);
-const title = t(lang, "notFound.title");
-const siteUrl = t(lang, "metaData.url");
-
-// A 404 must not be indexed and must not advertise hreflang
-// alternates: there is no canonical document to point them at.
-// The language selector stays enabled because the 404 itself
-// exists in both languages, so switching lands on the same
-// missing route in the other language.
-const head = {
-  ...buildSiteHead(lang),
-  title: `${title} - ${t(lang, "title")}`,
-  description: t(lang, "notFound.description"),
-  canonical: `${siteUrl}/404/`,
-  robots: "noindex, follow",
-  alternates: [],
-  jsonLd: undefined,
-};
 ---
 
-<EditorShell {lang} {contact} {head} activeFile="404.md" hasTargetContent={true}>
-  <NotFound {lang} pathname={Astro.url.pathname} />
-</EditorShell>
+<NotFoundPage {lang} pathname={Astro.url.pathname} />

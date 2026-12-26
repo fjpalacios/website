@@ -26,9 +26,7 @@ test.describe("Language Switching - Edge Cases", () => {
       expect(response?.status()).toBe(404);
 
       // The 404 exists in both languages, so the selector stays enabled; with
-      // no counterpart route to land on it goes to the English home. Cancel
-      // the auto-redirect first so it cannot race the assertion.
-      await page.getByRole("button", { name: /cancelar la redirección/i }).click();
+      // no counterpart route to land on it goes to the English home.
       await page.locator(".language-switcher").click();
       await expect(page).toHaveURL(/\/en\/?$/);
       await expect(page.getByRole("heading", { level: 1 })).not.toContainText("404");

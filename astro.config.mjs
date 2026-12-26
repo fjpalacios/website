@@ -10,6 +10,7 @@ import rehypePrettyCode from "rehype-pretty-code";
 
 import { editorCodeTheme } from "./src/config/editor-code-theme.mjs";
 import { editorCodeTransformer } from "./src/config/editor-code-transformer.mjs";
+import { localized404 } from "./src/config/localized-404.mjs";
 import { remarkCodePathTitle } from "./src/config/remark-code-path-title.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -34,9 +35,10 @@ export default defineConfig({
 
   integrations: [
     mdx(),
+    localized404(),
     sitemap({
-      // The CV pages are noindex, so they never belong in the sitemap.
-      filter: (page) => !/\/cv\/?$/.test(page),
+      // The CV and 404 pages are noindex, so they never belong in the sitemap.
+      filter: (page) => !/\/(cv|404)\/?$/.test(page),
 
       // Customize sitemap entries with priorities and change frequencies
       serialize(item) {

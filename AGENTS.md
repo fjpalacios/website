@@ -216,6 +216,29 @@ templates;` is declared once, inline at the top of the document
 
 ---
 
+## Accessibility decisions
+
+- **The 404 never auto-redirects.** A five-second countdown is a timing
+  barrier (WCAG 2.2.1 Timing Adjustable, 3.2.5 Change on Request): it is
+  too short to read the diagnostic, hear it through a screen reader or
+  find and press a cancel button, and gating it on
+  `prefers-reduced-motion` confuses a motion preference with a timing
+  need. The buffer instead stays put and offers the `:e` link to the
+  language home, plus the shell navigation and search. Do not
+  reintroduce a timed redirect here.
+- **One static 404 document per language.** Cloudflare Pages answers a
+  missing route with the closest `404.html` walking up the directory
+  tree, so the build places `es/404.html` and `en/404.html` next to the
+  root fallback (`src/config/localized-404.mjs` moves Astro's
+  directory-format output into place). That keeps the document static
+  with the right `lang`, title and `noindex` head and no hreflang
+  alternates, with no host rewrite rules and no client-side language
+  swap. The E484 line names the real missing route, filled in from
+  `location.pathname` because the baked path is the 404 document
+  itself.
+
+---
+
 ## Hard Rules
 
 - No `any` types. No inline styles. No magic numbers. No duplicated logic.

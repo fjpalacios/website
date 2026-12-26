@@ -47,11 +47,7 @@ test.describe("static pages", () => {
   for (const viewport of Object.keys(VIEWPORTS) as ViewportKey[]) {
     test(`404 ${viewport}`, async ({ page }) => {
       await openPage(page, "/this-page-does-not-exist", viewport, "dark");
-      // The countdown text changes every second; mask only that line.
-      await expect(page).toHaveScreenshot(`404-${viewport}.png`, {
-        ...fullPage,
-        mask: [page.locator("#redirect-text")],
-      });
+      await expect(page).toHaveScreenshot(`404-${viewport}.png`, fullPage);
     });
   }
 

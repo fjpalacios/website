@@ -404,9 +404,7 @@
     "heading": "404",
     "subtitle": "Page not found",
     "message": "Sorry, the page you're looking for doesn't exist or has been moved.",
-    "redirect": "You will be redirected to the home page in {{seconds}} seconds...",
-    "button": "Go to home page now",
-    "cancelRedirect": "Cancel the redirect"
+    "button": "Go to home page now"
   },
   "shelf": {
     "title": "My Bookshelf",

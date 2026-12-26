@@ -401,15 +401,44 @@ test.describe("404 Error Handling", () => {
     await expect(page.locator("[data-editor-not-found] a[href='/es/']").last()).toBeVisible();
   });
 
-  test("cancelling the countdown stops the auto-redirect", async ({ page }) => {
+  test("never auto-redirects: the reader leaves through the :e link", async ({ page }) => {
     await page.clock.install();
     await page.goto("/es/ruta-invalida-123/");
 
-    await page.getByRole("button", { name: "Cancelar la redirección" }).click();
-    await page.clock.fastForward(10_000);
+    await expect(page.locator("[data-not-found-path]")).toHaveText("/es/ruta-invalida-123/");
+    await page.clock.fastForward(60_000);
 
     await expect(page).toHaveURL(/\/es\/ruta-invalida-123\/$/);
     await expect(page.locator("[data-editor-not-found]")).toBeVisible();
+    await expect(page.locator("#cancel-redirect")).toHaveCount(0);
+    await expect(page.locator("[data-editor-not-found] a[href='/es/']").last()).toBeVisible();
+  });
+
+  // Cloudflare Pages serves the closest 404.html walking up the tree, so
+  // a missing /en/... route gets dist/en/404.html. The preview server
+  // only knows the root 404, so this pins the built English document
+  // itself: language, noindex, no hreflang and the English home link.
+  test("builds an English 404 document for missing /en/ routes", async ({ page }) => {
+    const response = await page.goto("/en/404.html");
+
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("[data-editor-not-found]")).toContainText("Page not found");
+    await expect(page.locator("[data-editor-not-found]")).toContainText("E484");
+    await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", "noindex, follow");
+    await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(0);
+    await expect(page.locator("[data-editor-not-found] a[href='/en/']").last()).toBeVisible();
+  });
+
+  test("builds a Spanish 404 document for missing /es/ routes", async ({ page }) => {
+    const response = await page.goto("/es/404.html");
+
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(page.locator("[data-editor-not-found]")).toContainText("Página no encontrada");
+    await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", "noindex, follow");
+    await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(0);
+    await expect(page.locator("[data-editor-not-found] a[href='/es/']").last()).toBeVisible();
   });
 
   test("should return 404 for pagination beyond available pages", async ({ page }) => {
