@@ -83,17 +83,12 @@ const { lang } = Astro.props;
 
             try {
               await navigator.clipboard.writeText(code.textContent || "");
+              document.dispatchEvent(new CustomEvent("editor:yank", { detail: code.textContent || "" }));
               // Lucide check icon
               button.innerHTML = `<svg class="code-copy-button__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
               button.appendChild(copyLabel);
               button.classList.add("copied");
               copyLabel.textContent = i18n.copiedText;
-
-              // Announce to screen readers
-              const statusEl = document.getElementById("code-copy-status");
-              if (statusEl) {
-                statusEl.textContent = i18n.copiedText;
-              }
 
               setTimeout(() => {
                 // Reset to clipboard icon
@@ -101,9 +96,6 @@ const { lang } = Astro.props;
                 button.appendChild(copyLabel);
                 button.classList.remove("copied");
                 copyLabel.textContent = "";
-                if (statusEl) {
-                  statusEl.textContent = "";
-                }
               }, timings.copyFeedbackMs);
             } catch (err) {
               if (import.meta.env.DEV) {

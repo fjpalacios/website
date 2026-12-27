@@ -41,6 +41,9 @@ export const TIMINGS = {
    * ```
    */
   CODE_COPY_FEEDBACK_MS: 2000,
+
+  /** How long an editor message (yank, ex command, colorscheme) stays up. */
+  EDITOR_MESSAGE_MS: 2600,
 } as const;
 
 /**

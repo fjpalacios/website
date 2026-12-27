@@ -182,7 +182,7 @@ test.describe("Code Blocks", () => {
 
   test("should announce copy status to screen readers", async ({ page }) => {
     // Check if status element exists
-    const statusElement = page.locator("#code-copy-status");
+    const statusElement = page.locator("[data-editor-message]");
     await expect(statusElement).toBeAttached();
 
     // Verify it has proper ARIA attributes

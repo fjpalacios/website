@@ -214,9 +214,11 @@ const { summary: jobs, history } = experience;
 
 <script>
   import { bindEditorShortcuts } from "@scripts/editorShortcuts";
+  import { bindYankMessage } from "@scripts/editorVim";
   import { initTheme } from "@scripts/theme";
 
   initTheme();
+  bindYankMessage();
 
   const workspace = document.querySelector(".cv__workspace");
   const sidebar = workspace?.querySelector<HTMLElement>(".cv__sidebar");

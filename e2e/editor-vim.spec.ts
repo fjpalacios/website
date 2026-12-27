@@ -77,6 +77,225 @@ test.describe("Vim furniture", () => {
     await expect(page.locator("#search-toggle")).toBeFocused();
   });
 
+  test("copying text yanks it in the message line without stealing focus", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openHome(page);
+    await page.locator("#shell-buffer").focus();
+    await page.evaluate(() => {
+      const heading = document.querySelector("h1")!;
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
+    await page.keyboard.press("Control+c");
+    const message = page.locator("[data-editor-message]");
+    await expect(message).toHaveText("1 line yanked");
+    await expect(message).toHaveAttribute("data-visible", "true");
+    await expect(page.locator("#shell-buffer")).toBeFocused();
+    const transition = await message.evaluate((element) => getComputedStyle(element).transitionDuration);
+    expect(Number.parseFloat(transition)).toBeLessThan(0.01);
+  });
+
+  test("copying a code block reports its yanked lines", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openHome(page);
+    await page.goto("/es/tutoriales/modulos-literales-y-metodos-de-array");
+    const copyButton = page.locator(".code-copy-button").first();
+    await expect(copyButton).toBeVisible({ timeout: 10000 });
+    const codeLines = await copyButton.evaluate((button) => {
+      const code = button.closest("pre")?.querySelector("code");
+      const text = (code?.textContent ?? "").replace(/\n$/, "");
+      return text ? text.split("\n").length : 0;
+    });
+    expect(codeLines).toBeGreaterThan(1);
+    await copyButton.click();
+    await expect(page.locator("[data-editor-message]")).toHaveText(`${codeLines} lines yanked`);
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clipboard.replace(/\n$/, "").split("\n")).toHaveLength(codeLines);
+  });
+
+  test("yank follows every copy: multiline selection, feed address and cut", async ({ page }) => {
+    await openHome(page);
+    const message = page.locator("[data-editor-message]");
+
+    // A selection spanning blocks counts the rows it covers.
+    await page.evaluate(() => {
+      const headings = document.querySelectorAll("main h1, main h2");
+      const range = document.createRange();
+      range.setStartBefore(headings[0]);
+      range.setEndAfter(headings[1]);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
+    await page.keyboard.press("Control+c");
+    await expect(message).toHaveText(/^[2-9]\d* lines yanked$/);
+
+    // The feed address selects whole in one click; copying it yanks.
+    await page.goto("/es/feeds/");
+    const feedUrl = page.locator(".feeds-page__item-url").first();
+    await expect(feedUrl).toContainText("/es/rss.xml");
+    await feedUrl.click();
+    await page.keyboard.press("Control+c");
+    await expect(message).toHaveText("1 line yanked");
+
+    // Cutting from the search prompt puts text on the clipboard too.
+    await page.locator("#search-toggle").click();
+    const input = page.locator(".pagefind-ui__search-input");
+    await expect(input).toBeFocused();
+    await input.fill("Orwell");
+    await page.keyboard.press("Control+a");
+    await page.keyboard.press("Control+x");
+    await expect(input).toHaveValue("");
+    await expect(message).toHaveText("1 line yanked");
+  });
+
+  test("yank counts the visual rows of a selection, not its copied text lines", async ({ page }) => {
+    await openHome(page);
+    await page.goto("/es/acerca-de/");
+    const message = page.locator("[data-editor-message]");
+
+    // Three whole paragraphs: the copied text holds five lines (the
+    // paragraphs and the blank lines between them), while the screen
+    // shows every wrapped row. The expected rows are measured from
+    // the paragraphs themselves, grouping fragment tops per paragraph.
+    const measured = await page.evaluate(() => {
+      const paragraphs = [...document.querySelectorAll(".buffer-text > p")].slice(0, 3);
+      const range = document.createRange();
+      range.setStartBefore(paragraphs[0]);
+      range.setEndAfter(paragraphs[2]);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const textLines = selection.toString().replace(/\n$/, "").split("\n").length;
+      let visualRows = 0;
+      for (const paragraph of paragraphs) {
+        const tops: number[] = [];
+        const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node) {
+          const fragment = document.createRange();
+          fragment.selectNodeContents(node);
+          for (const rect of fragment.getClientRects()) {
+            if (rect.width > 0) tops.push(rect.top);
+          }
+          node = walker.nextNode();
+        }
+        tops.sort((a, b) => a - b);
+        let rowTop = Number.NEGATIVE_INFINITY;
+        for (const top of tops) {
+          if (top - rowTop > 4) {
+            visualRows += 1;
+            rowTop = top;
+          }
+        }
+      }
+      return { textLines, visualRows };
+    });
+    expect(measured.textLines).toBe(5);
+    expect(measured.visualRows).toBeGreaterThan(measured.textLines);
+    await page.keyboard.press("Control+c");
+    await expect(message).toHaveText(`${measured.visualRows} lines yanked`);
+
+    // A partial line yanks one line, however long its paragraph runs.
+    await page.evaluate(() => {
+      const paragraph = document.querySelector(".buffer-text > p")!;
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode() as Text | null;
+      while (node && !node.data.includes("Francisco")) node = walker.nextNode() as Text | null;
+      const start = node!.data.indexOf("Francisco");
+      const range = document.createRange();
+      range.setStart(node!, start);
+      range.setEnd(node!, start + "Francisco".length);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
+    await page.keyboard.press("Control+c");
+    await expect(message).toHaveText("1 line yanked");
+
+    // Starting and ending mid-line counts the partial rows at both
+    // ends and every whole row between them.
+    const partialRows = await page.evaluate(() => {
+      const paragraphs = [...document.querySelectorAll(".buffer-text > p")].slice(0, 3);
+      const textNodeOf = (paragraph: Element, needle: string): { node: Text; offset: number } => {
+        const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode() as Text | null;
+        while (node && !node.data.includes(needle)) node = walker.nextNode() as Text | null;
+        return { node: node!, offset: node!.data.indexOf(needle) };
+      };
+      const start = textNodeOf(paragraphs[0], "Francisco");
+      const end = textNodeOf(paragraphs[2], "trabajos");
+      const range = document.createRange();
+      range.setStart(start.node, start.offset);
+      range.setEnd(end.node, end.offset);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const tops: number[] = [];
+      const walker = document.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode() as Text | null;
+      while (node) {
+        if (range.intersectsNode(node)) {
+          const fragment = document.createRange();
+          fragment.setStart(node, node === range.startContainer ? range.startOffset : 0);
+          fragment.setEnd(node, node === range.endContainer ? range.endOffset : node.length);
+          for (const rect of fragment.getClientRects()) {
+            if (rect.width > 0) tops.push(rect.top);
+          }
+        }
+        node = walker.nextNode() as Text | null;
+      }
+      tops.sort((a, b) => a - b);
+      let rows = 0;
+      let rowTop = Number.NEGATIVE_INFINITY;
+      for (const top of tops) {
+        if (top - rowTop > 4) {
+          rows += 1;
+          rowTop = top;
+        }
+      }
+      return rows;
+    });
+    expect(partialRows).toBeGreaterThan(2);
+    expect(partialRows).toBeLessThan(measured.visualRows);
+    await page.keyboard.press("Control+c");
+    await expect(message).toHaveText(`${partialRows} lines yanked`);
+  });
+
+  test("yank counts a blank code line inside a selection", async ({ page }) => {
+    await openHome(page);
+    await page.goto("/es/tutoriales/por-que-vim-filosofia-edicion-modal");
+    const selected = await page.evaluate(() => {
+      for (const pre of document.querySelectorAll("pre[data-language]")) {
+        const lines = [...pre.querySelectorAll("[data-line]")];
+        const blank = lines.findIndex(
+          (line, index) => index > 0 && index < lines.length - 1 && (line.textContent ?? "").trim() === "",
+        );
+        if (blank === -1) continue;
+        const trio = lines.slice(blank - 1, blank + 2);
+        const lineHeight = Number.parseFloat(getComputedStyle(trio[0]).lineHeight);
+        // Wrapped lines would render more rows than source lines;
+        // this case is about the blank line, so keep to single rows.
+        if (trio.some((line) => line.getBoundingClientRect().height > lineHeight * 1.1)) continue;
+        trio[0].scrollIntoView({ block: "center" });
+        const range = document.createRange();
+        range.setStartBefore(trio[0]);
+        range.setEndAfter(trio[2]);
+        const selection = window.getSelection()!;
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return selection.toString();
+      }
+      return "";
+    });
+    expect(selected).not.toBe("");
+    await page.keyboard.press("Control+c");
+    await expect(page.locator("[data-editor-message]")).toHaveText("3 lines yanked");
+  });
+
   test("every buffer ends with tildes, and print drops them", async ({ page }) => {
     await openHome(page);
     for (const path of ["/es/", "/es/libros", "/es/acerca-de", "/es/no-existe-esta-pagina"]) {
