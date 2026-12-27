@@ -1795,7 +1795,7 @@ for (const lang of ["es", "en"] as const) {
       await page.keyboard.press("Escape");
 
       await page.locator("#search-toggle").click();
-      const searchInput = page.getByRole("textbox").first();
+      const searchInput = page.getByRole("combobox").first();
       await searchInput.focus();
       await page.keyboard.press("Shift+Slash");
       await expect(dialog).toBeHidden();

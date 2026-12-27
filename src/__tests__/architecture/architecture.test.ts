@@ -240,7 +240,7 @@ describe("component architecture boundary", () => {
  * over every component layer.
  */
 const ALLOWED_IMPORTANT_COUNTS: Record<string, number> = {
-  "src/components/organisms/search-modal/search-modal.css": 57,
+  "src/components/organisms/search-modal/search-modal.css": 58,
   "src/styles/base.css": 1,
 };
 

@@ -207,7 +207,8 @@ test.describe("Search Functionality", () => {
             })),
           );
           expect(new Set(rail.map((row) => row.innerX)).size).toBe(1);
-          expect(new Set(rail.map((row) => row.counterWidth))).toEqual(new Set(["24px"]));
+          // The rail reserves the Telescope marker column beside the number.
+          expect(new Set(rail.map((row) => row.counterWidth))).toEqual(new Set(["32px"]));
           const clear = page.locator(".pagefind-ui__search-clear");
           const clearBox = await clear.boundingBox();
           expect(clearBox?.width).toBeGreaterThanOrEqual(44);

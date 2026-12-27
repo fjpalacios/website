@@ -342,7 +342,9 @@
     "oneResult": "{{count}} resultado",
     "searching": "Buscando...",
     "unavailable": "La búsqueda no está disponible ahora mismo. Inténtalo de nuevo en unos minutos.",
-    "unavailableDev": "La búsqueda no está disponible en local: el índice de Pagefind falta o está desactualizado. Genera el índice con «bun run build» y reinicia el servidor de desarrollo."
+    "unavailableDev": "La búsqueda no está disponible en local: el índice de Pagefind falta o está desactualizado. Genera el índice con «bun run build» y reinicia el servidor de desarrollo.",
+    "telescopeHint": "Flechas/Ctrl-j/k · Enter · Esc",
+    "resultsLabel": "Resultados"
   },
   "paginator": {
     "prev": "« Anterior",

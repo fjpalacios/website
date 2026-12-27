@@ -426,7 +426,7 @@ describe("organism stylesheet contracts", () => {
   it("counts the Pagefind overrides instead of scattering them", () => {
     const css = organismCss("search-modal");
     const important = css.split("!important").length - 1;
-    expect(important).toBe(57);
+    expect(important).toBe(58);
     expect(css).toContain(".pagefind-ui__search-input");
   });
 
@@ -435,9 +435,12 @@ describe("organism stylesheet contracts", () => {
     expect(css).toMatch(/counter-reset: search-result/);
     expect(css).toMatch(/counter-increment: search-result/);
     expect(css).toMatch(
-      /\.pagefind-ui__result::before\s*\{[^}]*content: counter\(search-result, decimal-leading-zero\)/s,
+      /\.pagefind-ui__result::before\s*\{[^}]*content: " {2}" counter\(search-result, decimal-leading-zero\)/s,
     );
-    expect(css).toMatch(/\.pagefind-ui__result::before\s*\{[^}]*flex: 0 0 var\(--row-rail-desktop\)/s);
+    expect(css).toMatch(
+      /\.pagefind-ui__result::before\s*\{[^}]*flex: 0 0 calc\(var\(--row-rail-desktop\) \+ var\(--space-8\)\)/s,
+    );
+    expect(css).toMatch(/\.search-modal__result--selected::before\s*\{[^}]*content: "> " counter\(search-result/s);
     expect(css).toMatch(/\.search-modal mark\s*\{[^}]*background: var\(--editor-accent\) !important/s);
     expect(css).toMatch(/\.search-modal mark\s*\{[^}]*color: var\(--editor-accent-contrast\) !important/s);
   });

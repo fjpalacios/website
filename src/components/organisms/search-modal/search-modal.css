@@ -49,6 +49,7 @@
   }
 
   .search-modal__container {
+    position: relative;
     min-block-size: 0;
     overflow-y: auto;
     color: var(--editor-foreground);
@@ -89,9 +90,25 @@
     position: relative;
   }
 
+  /* Pagefind's magnifier gives way to the Telescope prompt, a real
+     element the dialog inserts: the input paints over the form's
+     ::before once it holds a value, so the prompt cannot live
+     there. */
   .search-modal .pagefind-ui__form::before {
-    left: var(--space-12) !important;
-    background-color: var(--editor-muted) !important;
+    content: none !important;
+  }
+
+  .search-modal__prompt {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: var(--space-24);
+    inset-inline-start: var(--space-12);
+    color: var(--editor-accent);
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-none);
+    pointer-events: none;
+    transform: translateY(-50%);
   }
 
   .search-modal .pagefind-ui__search-input {
@@ -175,23 +192,35 @@
     transition: background-color var(--motion-search) var(--ease-standard);
   }
 
-  /* The rail is the shared row token, so every result's text starts
-     at the same x whatever its number. */
+  /* The rail is the shared row token plus the marker column, so
+     every result's text starts at the same x whether the Telescope
+     marker sits in it or the column stays blank. */
   .search-modal .pagefind-ui__result::before {
-    flex: 0 0 var(--row-rail-desktop);
+    flex: 0 0 calc(var(--row-rail-desktop) + var(--space-8));
     padding-block-start: var(--space-2);
     color: var(--editor-accent);
     font-size: var(--text-11);
     font-weight: var(--weight-bold);
     font-variant-numeric: tabular-nums;
     line-height: var(--leading-relaxed);
-    content: counter(search-result, decimal-leading-zero);
+    content: "  " counter(search-result, decimal-leading-zero);
   }
 
   :where(.search-modal) .pagefind-ui__result:hover {
     background: var(--editor-tint) !important;
     box-shadow: none;
     transform: none;
+  }
+
+  /* The selected result carries the Telescope marker in the rail
+     and the tint surface hover uses, so keyboard and pointer agree
+     on what "current" looks like. */
+  .search-modal .search-modal__result--selected {
+    background: var(--editor-tint) !important;
+  }
+
+  .search-modal .search-modal__result--selected::before {
+    content: "> " counter(search-result, decimal-leading-zero);
   }
 
   .search-modal .pagefind-ui__result-inner {
@@ -215,6 +244,10 @@
   .search-modal .pagefind-ui__result-link {
     color: var(--editor-foreground);
     font-family: var(--editor-font);
+  }
+
+  :where(.search-modal) .search-modal__result--selected .pagefind-ui__result-link {
+    color: var(--editor-accent) !important;
   }
 
   :where(.search-modal) .pagefind-ui__result-link:focus-visible {
@@ -267,5 +300,48 @@
   :where(.search-modal) .pagefind-ui__button:focus-visible {
     outline: var(--border-width-strong) solid var(--editor-focus) !important;
     outline-offset: var(--focus-offset) !important;
+  }
+
+  /* The Telescope foot: keys on the left, the n/m counter pinned to
+     a fixed-width right column so its digits never shift the hint. */
+  @media screen and (max-width: 767px) {
+    .search-modal {
+      padding: var(--space-12);
+    }
+
+    .search-modal__content {
+      inline-size: calc(100vw - var(--space-24));
+      max-block-size: calc(100dvh - var(--space-24));
+    }
+  }
+
+  .search-modal__telescope {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-12);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    line-height: var(--leading-snug);
+  }
+
+  .search-modal__telescope-hint {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .search-modal__counter {
+    flex: none;
+    min-inline-size: var(--row-counter);
+    color: var(--editor-accent);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 }
