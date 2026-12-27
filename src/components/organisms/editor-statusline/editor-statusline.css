@@ -26,11 +26,22 @@
     padding-inline: var(--space-8);
   }
 
+  /* The mode segment wears its mode colour: NORMAL gold today,
+     INSERT green and VISUAL purple when those modes arrive. The
+     label still names the mode, so colour never carries it alone. */
   .editor-statusline__mode {
     padding-inline-end: var(--space-16);
-    background: var(--editor-accent);
-    color: var(--editor-accent-contrast);
+    background: var(--editor-mode-normal);
+    color: var(--editor-mode-contrast);
     clip-path: polygon(0 0, calc(100% - var(--space-7)) 0, 100% 50%, calc(100% - var(--space-7)) 100%, 0 100%);
+  }
+
+  .editor-statusline__mode[data-editor-mode="insert"] {
+    background: var(--editor-mode-insert);
+  }
+
+  .editor-statusline__mode[data-editor-mode="visual"] {
+    background: var(--editor-mode-visual);
   }
 
   .editor-statusline__branch,

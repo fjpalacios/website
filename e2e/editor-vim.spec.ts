@@ -30,4 +30,17 @@ test.describe("Vim furniture", () => {
     await page.emulateMedia({ media: "print" });
     await expect(page.locator(".buffer-eof:visible")).toHaveCount(0);
   });
+
+  test("the statusline mode wears its mode colour", async ({ page }) => {
+    await openHome(page);
+    const mode = page.locator(".editor-statusline__mode");
+    await expect(mode).toHaveText("NORMAL");
+    await expect(mode).toHaveAttribute("data-editor-mode", "normal");
+    const background = (): Promise<string> => mode.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(await background()).toBe("rgb(239, 187, 53)");
+    await mode.evaluate((element) => element.setAttribute("data-editor-mode", "insert"));
+    expect(await background()).toBe("rgb(166, 226, 46)");
+    await mode.evaluate((element) => element.setAttribute("data-editor-mode", "visual"));
+    expect(await background()).toBe("rgb(199, 146, 234)");
+  });
 });

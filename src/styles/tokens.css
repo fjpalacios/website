@@ -35,6 +35,13 @@
     --editor-focus: rgba(239, 187, 53, 0.65);
     --editor-favorite: #ef4444;
     --editor-bar: #efbb35;
+    /* Mode colours: NORMAL keeps the accent gold; INSERT and VISUAL
+       are ready for the modes that will claim them. Each pair clears
+       AAA against its contrast token in every theme. */
+    --editor-mode-normal: #efbb35;
+    --editor-mode-insert: #a6e22e;
+    --editor-mode-visual: #c792ea;
+    --editor-mode-contrast: #11151c;
     --editor-backdrop: rgba(0, 0, 0, 0.72);
     --editor-diff-added-bg: #1d2b1a;
     --editor-diff-removed-bg: #331d24;
@@ -240,6 +247,10 @@
       --editor-focus: #5c470d;
       --editor-favorite: #991b1b;
       --editor-bar: #8b6914;
+      --editor-mode-normal: #5c470d;
+      --editor-mode-insert: #14532d;
+      --editor-mode-visual: #6b21a8;
+      --editor-mode-contrast: #ffffff;
       --editor-diff-added-bg: #e3efe4;
       --editor-diff-removed-bg: #f9e2e2;
       --editor-color-scheme: light;
@@ -271,6 +282,10 @@
       --editor-focus: #5c470d;
       --editor-favorite: #991b1b;
       --editor-bar: #8b6914;
+      --editor-mode-normal: #5c470d;
+      --editor-mode-insert: #14532d;
+      --editor-mode-visual: #6b21a8;
+      --editor-mode-contrast: #ffffff;
       --editor-diff-added-bg: #e3efe4;
       --editor-diff-removed-bg: #f9e2e2;
       --editor-color-scheme: light;

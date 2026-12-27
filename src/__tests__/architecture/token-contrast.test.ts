@@ -73,6 +73,18 @@ describe("token contrast", () => {
     },
   );
 
+  it.each(THEMES.map((theme, index) => [theme, index] as const))(
+    "%s mode colours clear AAA against their contrast token",
+    (_theme, index) => {
+      const contrastToken = values.get("--editor-mode-contrast")?.[index] as string;
+      for (const token of ["--editor-mode-normal", "--editor-mode-insert", "--editor-mode-visual"]) {
+        const value = values.get(token)?.[index] as string;
+        expect(value, token).toBeDefined();
+        expect(contrast(value, contrastToken), `${token} on --editor-mode-contrast`).toBeGreaterThanOrEqual(7);
+      }
+    },
+  );
+
   it("keeps the minimum target at 44px", () => {
     expect(values.get("--target-min")).toEqual(["44px"]);
   });
