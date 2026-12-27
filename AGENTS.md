@@ -330,6 +330,30 @@ writing, instead of copying the neighbour.
 - **Search excerpts** drop leading repetitions of the result title
   through Pagefind's `processResult` hook; breadcrumbs are
   navigation and stay out of the index.
+- **Vim furniture** speaks one language: search is a Telescope
+  prompt (`>` prompt, `>` marker in the reserved rail column, n/m
+  counter, arrows and Ctrl-j/Ctrl-k move the selection while the
+  prompt keeps focus, Enter opens, Esc closes and returns focus;
+  Ctrl-n/Ctrl-p are the browser's own new-window/print keys and
+  are never promised); every buffer ends with the `~` tildes
+  (`BufferEof`, decorative, out of the index and out of print);
+  one polite message line over the statusline reports yanks
+  (`N lines yanked` for every copy or cut of a selection anywhere,
+  counting the rendered rows the selection covers, and for
+  code-block clipboard writes, counting the block's source lines),
+  ex commands
+  (`:wq`/`ZZ`/`:q!` answer E37; `:colorscheme fjp-light`/
+  `fjp-dark` really switch and persist the theme, bare
+  `:colorscheme` names the current one, an unknown name answers
+  E185, all behind the same shortcuts switch; the command line
+  recalls the session history with ArrowUp/ArrowDown, narrowed by
+  the typed prefix, and Tab completes command and scheme names)
+  and the colorscheme name on theme change, never stealing focus;
+  the shortcut help documents the working keys, Ctrl/Cmd-K for
+  search included, and leaves these eggs to be discovered; the
+  statusline mode segment wears
+  its mode token (NORMAL gold, INSERT/VISUAL ready) with the label
+  still naming the mode.
 - **The CV chrome is deliberately its own density.** The CV is a
   printable A4 sheet wearing the editor language, not a shell page:
   its pane label and compact rail appear earlier, its sidebar
