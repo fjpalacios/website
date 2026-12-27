@@ -277,7 +277,14 @@ test.describe("editor books index buffer", () => {
       "data-pagefind-ignore",
       "",
     );
-    await expect(page.locator("[data-pagefind-body] [data-pagefind-ignore]")).toHaveCount(3);
+    // Breadcrumbs, the heading marker and the list boundary are the chrome
+    // the index keeps out of search; the two tilde blocks join them because
+    // decoration must never enter the index either. The frame pair shows,
+    // while the shell pair stays hidden for framed buffers like this one,
+    // so the count names five regions and no content hides among them.
+    await expect(page.locator("[data-pagefind-body] [data-pagefind-ignore]")).toHaveCount(5);
+    await expect(page.locator("[data-buffer-frame] > .buffer-eof[data-pagefind-ignore]")).toBeVisible();
+    await expect(page.locator(".editor-shell__buffer > .editor-shell__eof")).toBeHidden();
     await expect(page.locator("[data-editor-books-index] [data-book-row] > a")).toHaveCount(12);
     await expect(page.locator("[data-editor-books-index] [data-book-row] img")).toHaveCount(12);
     expect(
@@ -553,7 +560,7 @@ test.describe("editor books index buffer", () => {
       expect(types.some((schema) => schema.includes('"@type":"WebSite"'))).toBe(true);
       expect(types.some((schema) => schema.includes('"@type":"Person"'))).toBe(true);
       expect(types.some((schema) => schema.includes('"@type":"ItemList"'))).toBe(itemList);
-      expect(await page.locator("[data-pagefind-body] [data-pagefind-ignore]").count()).toBe(3);
+      expect(await page.locator("[data-pagefind-body] [data-pagefind-ignore]").count()).toBe(5);
       const feedPaths = await page
         .locator("link[rel='alternate'][type='application/rss+xml']")
         .evaluateAll((links) => links.map((link) => new URL((link as HTMLLinkElement).href).pathname));
