@@ -35,13 +35,6 @@
     gap: var(--space-8);
   }
 
-  .buffer-doc__vim-eof {
-    display: grid;
-    margin-block-start: var(--space-12);
-    color: var(--editor-muted);
-    opacity: 0.45;
-  }
-
   .buffer-doc__columns {
     display: grid;
     row-gap: var(--space-32);

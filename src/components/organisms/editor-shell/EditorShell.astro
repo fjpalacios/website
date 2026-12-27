@@ -1,6 +1,7 @@
 ---
 import Icon from "@components/atoms/icon/Icon.astro";
 import JsonLd from "@components/JsonLd.astro";
+import BufferEof from "@components/molecules/buffer-eof/BufferEof.astro";
 import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
 import EditorContacts from "@components/organisms/editor-contacts/EditorContacts.astro";
 import EditorExplorer from "@components/organisms/editor-explorer/EditorExplorer.astro";
@@ -184,6 +185,7 @@ const currentFile = activeFile ?? homeFile;
 
       <main class="editor-shell__buffer" data-editor-pane id={bufferId} tabindex="0" data-pagefind-body>
         <slot />
+        <BufferEof className="editor-shell__eof" />
       </main>
     </div>
 

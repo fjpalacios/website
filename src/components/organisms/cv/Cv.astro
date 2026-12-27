@@ -1,6 +1,7 @@
 ---
 import Heading from "@components/atoms/heading/Heading.astro";
 import Icon from "@components/atoms/icon/Icon.astro";
+import BufferEof from "@components/molecules/buffer-eof/BufferEof.astro";
 import CvEntryList from "@components/organisms/cv-entry-list/CvEntryList.astro";
 import CvExperience from "@components/organisms/cv-experience/CvExperience.astro";
 import CvHeader from "@components/organisms/cv-header/CvHeader.astro";
@@ -115,11 +116,7 @@ const { summary: jobs, history } = experience;
           </div>
         </div>
         <CvExperience lang={lang} jobs={experience.detail} bufferId={experienceFile.id} />
-        <div class="cv__vim-eof cv__screen-only" aria-hidden="true">
-          <span>~</span>
-          <span>~</span>
-          <span>~</span>
-        </div>
+        <BufferEof className="cv__vim-eof cv__screen-only" />
       </main>
 
       <aside

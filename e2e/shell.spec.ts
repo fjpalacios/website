@@ -875,7 +875,7 @@ for (const lang of ["es", "en"] as const) {
           about: (() => {
             const section = document.querySelector(".buffer-doc--summary > .buffer-doc__section:last-child");
             const prose = section?.querySelector(".buffer-text");
-            const decoration = section?.querySelector(".buffer-doc__vim-eof");
+            const decoration = document.querySelector(".editor-shell__buffer > .buffer-eof");
             return {
               sectionFound: section !== null,
               proseFound: prose !== null,
@@ -1034,7 +1034,7 @@ for (const lang of ["es", "en"] as const) {
       expect(talks.right).toBe(documentLayout.doc.right);
 
       await page.setViewportSize({ width: 320, height: 740 });
-      await expect(page.locator(".buffer-doc--summary .buffer-doc__vim-eof")).toBeVisible();
+      await expect(page.locator(".editor-shell__buffer > .buffer-eof")).toBeVisible();
       const mobileAppendix = await page
         .locator(".buffer-doc__columns:not(.buffer-doc__columns--work) > section")
         .evaluateAll((sections) => sections.map((section) => section.getBoundingClientRect().toJSON()));

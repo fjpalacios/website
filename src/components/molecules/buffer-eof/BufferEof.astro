@@ -1,0 +1,20 @@
+---
+import "./buffer-eof.css";
+
+/**
+ * The tildes Vim draws past the end of the buffer. Decorative, out of
+ * the search index and out of print: the document ends, the editor
+ * furniture does not follow it onto paper.
+ */
+interface Props {
+  className?: string;
+}
+
+const { className } = Astro.props;
+---
+
+<div class:list={["buffer-eof", className]} data-buffer-eof data-pagefind-ignore aria-hidden="true">
+  <span>~</span>
+  <span>~</span>
+  <span>~</span>
+</div>

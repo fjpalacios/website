@@ -100,6 +100,13 @@
     padding: 0;
   }
 
+  /* A framed document already ends with its own tildes inside the
+     frame; the shell pair is only for unframed buffers like home,
+     whose summary and experience documents swap above it. */
+  :where(.editor-shell__buffer:has(> [data-buffer-frame])) > .editor-shell__eof {
+    display: none;
+  }
+
   /* Tutorial documents reserve a focus border on the buffer; the
      frame padding absorbs it so the breadcrumb stays aligned. */
   :where(.editor-shell__buffer:has([data-editor-tutorial-reading])) {

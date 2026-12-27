@@ -157,11 +157,11 @@
     border-block-start: var(--border-width) solid var(--editor-rule);
   }
 
+  /* The shared tildes, gated to the screen layout that has room
+     for them; print never sees them. */
   .cv__vim-eof {
     display: none;
     margin-block-start: var(--space-12);
-    color: var(--editor-muted);
-    opacity: 0.45;
   }
 
   .cv__about-section {

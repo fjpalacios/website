@@ -1,0 +1,20 @@
+@layer molecules {
+  /* One tilde per line at the reading rhythm, muted like the 404
+     buffer drew them; the section step above keeps them clear of
+     the last block without opening a second boundary. */
+  .buffer-eof {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-start: var(--space-40);
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+    line-height: var(--leading-snug);
+    user-select: none;
+  }
+
+  @media print {
+    .buffer-eof {
+      display: none;
+    }
+  }
+}

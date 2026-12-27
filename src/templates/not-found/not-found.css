@@ -51,15 +51,4 @@
   .not-found__command {
     font-weight: var(--weight-bold);
   }
-
-  /* Tildes past the end of the buffer, as Vim draws them. */
-  .not-found__eof {
-    display: grid;
-    gap: var(--space-4);
-    margin-block-start: var(--space-40);
-    color: var(--editor-muted);
-    font-size: var(--text-13);
-    line-height: var(--leading-snug);
-    user-select: none;
-  }
 }

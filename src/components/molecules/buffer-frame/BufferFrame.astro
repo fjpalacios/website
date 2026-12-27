@@ -1,5 +1,6 @@
 ---
 import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
+import BufferEof from "@components/molecules/buffer-eof/BufferEof.astro";
 
 import type { BreadcrumbItem } from "@/utils/breadcrumb";
 
@@ -31,4 +32,5 @@ const Tag = as;
     />
   )}
   <slot />
+  <BufferEof />
 </Tag>
