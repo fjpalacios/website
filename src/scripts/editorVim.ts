@@ -6,6 +6,7 @@ import { TIMINGS } from "@config/timings";
  * wording and one polite live region, so announcements never stack
  * up from competing regions and focus never moves to read them.
  */
+import type { LanguageKey } from "@/config/languages";
 
 export function countYankedLines(text: string): number {
   if (!text) return 0;
@@ -85,6 +86,96 @@ export function yankMessageForSelection(text: string, visualLines: number | null
   if (visualLines !== null && visualLines > 0) return formatYankMessage(visualLines);
   if (visualLines === 0 && !text.trim()) return null;
   return yankMessage(text);
+}
+
+export function colorschemeMessage(theme: "dark" | "light"): string {
+  return `:colorscheme fjp-${theme}`;
+}
+
+export interface ExCommandResult {
+  message: string;
+  kind: "error" | "info";
+  /** Set when the command asks for a theme; the caller applies it. */
+  theme?: "dark" | "light";
+}
+
+const E37 = "E37: No write since last change";
+
+/**
+ * The names Tab may complete on the ex command line, and the scheme
+ * names it may complete after colorscheme/colo. Quit/write aliases
+ * (quit, write) still answer when typed in full; completion only
+ * offers the short names a Vim hand reaches for first.
+ */
+const EX_COMMAND_NAMES = ["colorscheme", "colo", "q", "q!", "w", "wq", "x"];
+const EX_SCHEME_NAMES = ["fjp-dark", "fjp-light"];
+
+/** Every full command line the typed prefix could still become. */
+export function exCommandCompletions(command: string): string[] {
+  const argument = /^(colorscheme|colo)\s+(\S*)$/.exec(command);
+  if (argument) {
+    return EX_SCHEME_NAMES.filter((scheme) => scheme.startsWith(argument[2])).map(
+      (scheme) => `${argument[1]} ${scheme}`,
+    );
+  }
+  if (/\s/.test(command)) return [];
+  return EX_COMMAND_NAMES.filter((name) => name.startsWith(command));
+}
+
+/** The longest prefix every candidate shares; Tab lands there first. */
+export function commonPrefix(values: string[]): string {
+  if (values.length === 0) return "";
+  let prefix = values[0];
+  for (const value of values.slice(1)) {
+    while (!value.startsWith(prefix)) prefix = prefix.slice(0, -1);
+  }
+  return prefix;
+}
+
+export function exCommandResult(
+  command: string,
+  lang: LanguageKey,
+  currentTheme: "dark" | "light" = "dark",
+): ExCommandResult | null {
+  const trimmed = command.trim();
+  if (!trimmed) return null;
+  const es = lang === "es";
+  const [name, ...args] = trimmed.split(/\s+/);
+  if (name === "colorscheme" || name === "colo") {
+    if (args.length === 0) return { message: `fjp-${currentTheme}`, kind: "info" };
+    const scheme = args.join(" ");
+    if (scheme === "fjp-dark" || scheme === "fjp-light") {
+      const theme = scheme === "fjp-light" ? "light" : "dark";
+      return { message: colorschemeMessage(theme), kind: "info", theme };
+    }
+    return { message: `E185: Cannot find color scheme '${scheme}'`, kind: "error" };
+  }
+  if (trimmed === "q" || trimmed === "quit") {
+    return { message: `${E37} (add ! to override)`, kind: "error" };
+  }
+  if (trimmed === "q!" || trimmed === "quit!") {
+    return {
+      message: es ? `${E37} — ni con !, este búfer se queda` : `${E37} — not even with !, this buffer stays`,
+      kind: "error",
+    };
+  }
+  if (trimmed === "wq" || trimmed === "wq!" || trimmed === "x" || trimmed === "ZZ") {
+    return {
+      message: es
+        ? `${E37} — y no hay dónde escribir: búfer de solo lectura`
+        : `${E37} — and nowhere to write: read-only buffer`,
+      kind: "error",
+    };
+  }
+  if (trimmed === "w" || trimmed === "write") {
+    return {
+      message: es
+        ? "E212: Can't open file for writing — búfer de solo lectura"
+        : "E212: Can't open file for writing — read-only buffer",
+      kind: "error",
+    };
+  }
+  return { message: `E492: Not an editor command: ${trimmed}`, kind: "error" };
 }
 
 export type EditorMessageKind = "info" | "error" | "command";

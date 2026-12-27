@@ -1,3 +1,6 @@
+import { showEditorMessage } from "@scripts/editorVim";
+import { colorschemeMessage } from "@scripts/editorVim";
+
 export type Theme = "dark" | "light";
 
 export const THEME_KEY = "theme";
@@ -40,10 +43,14 @@ export function applyTheme(theme: Theme): void {
   root.dataset.theme = theme;
 }
 
+export function setTheme(theme: Theme): void {
+  applyTheme(theme);
+  saveTheme(theme);
+  showEditorMessage(colorschemeMessage(theme));
+}
+
 export function switchTheme(): void {
-  const newTheme = invertTheme(getTheme());
-  applyTheme(newTheme);
-  saveTheme(newTheme);
+  setTheme(invertTheme(getTheme()));
 }
 
 export function initTheme(): void {

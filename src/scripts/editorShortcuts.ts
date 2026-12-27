@@ -1,3 +1,12 @@
+import {
+  commonPrefix,
+  exCommandCompletions,
+  exCommandResult,
+  hideEditorMessage,
+  showEditorMessage,
+} from "@scripts/editorVim";
+import { getTheme, setTheme } from "@scripts/theme";
+
 interface EditorShortcuts {
   sidebar: HTMLElement;
   buffer: HTMLElement;
@@ -8,7 +17,21 @@ interface EditorShortcuts {
 }
 
 const SCROLL_STEP = 64;
+const MAX_EX_COMMAND_LENGTH = 48;
 const SHORTCUT_PREFERENCE_KEY = "editor-shortcuts-enabled";
+const MAX_EX_HISTORY = 50;
+
+// Executed ex commands for the session. Module state, not the
+// binding's, so recall survives view transitions between buffers;
+// nothing is stored, so a reload starts with an empty history.
+const exHistory: string[] = [];
+
+function recordExHistory(command: string): void {
+  const trimmed = command.trim();
+  if (!trimmed || exHistory[exHistory.length - 1] === trimmed) return;
+  exHistory.push(trimmed);
+  if (exHistory.length > MAX_EX_HISTORY) exHistory.shift();
+}
 
 function readShortcutPreference(): boolean | null {
   try {
@@ -47,8 +70,102 @@ export function bindEditorShortcuts({
   helpDialog,
 }: EditorShortcuts): () => void {
   let pendingG: HTMLElement | null = null;
+  // The ex command line being typed after ":", and a first Z waiting
+  // for its pair. Both live and die with the other pending keys.
+  let pendingCommand: string | null = null;
+  let pendingZ = false;
+  // History recall in flight: the entries matching the draft the
+  // reader had typed when ArrowUp started, and where recall sits in
+  // them (matches.length means back at the draft). Editing the line
+  // ends recall, the way it ends a completion cycle.
+  let historyMatches: string[] | null = null;
+  let historyIndex = 0;
+  let historyDraft = "";
+  // Tab cycle in flight: index -1 sits on the shared prefix the
+  // first Tab landed on, before any candidate is chosen.
+  let completion: { candidates: string[]; index: number; applied: string } | null = null;
   const resetPending = (): void => {
     pendingG = null;
+    pendingZ = false;
+    historyMatches = null;
+    completion = null;
+    if (pendingCommand !== null) {
+      pendingCommand = null;
+      hideEditorMessage();
+    }
+  };
+  const showCommand = (): void => {
+    showEditorMessage(`:${pendingCommand ?? ""}`, "command", { sticky: true });
+  };
+  const editCommand = (next: string): void => {
+    pendingCommand = next;
+    historyMatches = null;
+    completion = null;
+    showCommand();
+  };
+  const recallHistory = (delta: 1 | -1): void => {
+    if (pendingCommand === null) return;
+    completion = null;
+    if (historyMatches === null) {
+      if (delta === 1) return;
+      // Like Vim, recall only offers entries beginning with what is
+      // already typed; an empty line matches the whole history.
+      historyDraft = pendingCommand;
+      historyMatches = exHistory.filter((entry) => entry.startsWith(historyDraft));
+      historyIndex = historyMatches.length;
+    }
+    historyIndex = Math.min(historyMatches.length, Math.max(0, historyIndex + delta));
+    pendingCommand = historyMatches[historyIndex] ?? historyDraft;
+    showCommand();
+  };
+  const completeCommand = (direction: 1 | -1): void => {
+    if (pendingCommand === null) return;
+    historyMatches = null;
+    if (completion && pendingCommand === completion.applied && completion.candidates.length > 1) {
+      const { candidates } = completion;
+      completion.index =
+        completion.index === -1
+          ? direction === 1
+            ? 0
+            : candidates.length - 1
+          : (completion.index + direction + candidates.length) % candidates.length;
+      pendingCommand = candidates[completion.index];
+      completion.applied = pendingCommand;
+      showCommand();
+      return;
+    }
+    const candidates = exCommandCompletions(pendingCommand);
+    if (candidates.length === 0) {
+      completion = null;
+      return;
+    }
+    if (candidates.length === 1) {
+      editCommand(candidates[0]);
+      return;
+    }
+    const shared = commonPrefix(candidates);
+    if (shared.length > pendingCommand.length) {
+      pendingCommand = shared;
+      completion = { candidates, index: -1, applied: shared };
+    } else {
+      // The typed text already is the shared prefix (q, w, colo,
+      // colorscheme fjp-): step straight to a different candidate
+      // instead of a Tab that visibly does nothing, then cycle.
+      const ordered = direction === 1 ? candidates : [...candidates].reverse();
+      const next = ordered.find((candidate) => candidate !== pendingCommand) ?? candidates[0];
+      pendingCommand = next;
+      completion = { candidates, index: candidates.indexOf(next), applied: next };
+    }
+    showCommand();
+  };
+  const runExCommand = (command: string): void => {
+    const lang = document.documentElement.lang === "en" ? "en" : "es";
+    const result = exCommandResult(command, lang, getTheme());
+    // setTheme announces the scheme it applied, so the command
+    // result only speaks when it changed nothing.
+    if (result?.theme) setTheme(result.theme);
+    else if (result) showEditorMessage(result.message, result.kind);
+    else hideEditorMessage();
   };
   signal?.addEventListener("abort", resetPending, { once: true });
   window.addEventListener("popstate", resetPending, { signal });
@@ -61,7 +178,7 @@ export function bindEditorShortcuts({
   shortcuts.addEventListener(
     "click",
     () => {
-      pendingG = null;
+      resetPending();
       const enabled = shortcuts.getAttribute("aria-pressed") !== "true";
       setShortcutState(shortcuts, enabled);
       writeShortcutPreference(enabled);
@@ -112,6 +229,65 @@ export function bindEditorShortcuts({
         return;
       }
       const target = event.target;
+      const shortcutsEnabled = shortcuts.getAttribute("aria-pressed") === "true";
+      const typingTarget =
+        !(target instanceof HTMLElement) ||
+        target.isContentEditable ||
+        Boolean(target.closest("input, select, textarea, [role=dialog]"));
+      if (pendingCommand !== null) {
+        if (event.altKey || event.ctrlKey || event.metaKey || typingTarget) {
+          resetPending();
+          return;
+        }
+        event.preventDefault();
+        if (event.key === "Escape") {
+          resetPending();
+        } else if (event.key === "Enter") {
+          const command = pendingCommand;
+          pendingCommand = null;
+          historyMatches = null;
+          completion = null;
+          recordExHistory(command);
+          runExCommand(command);
+        } else if (event.key === "ArrowUp") {
+          recallHistory(-1);
+        } else if (event.key === "ArrowDown") {
+          recallHistory(1);
+        } else if (event.key === "Tab") {
+          completeCommand(event.shiftKey ? -1 : 1);
+        } else if (event.key === "Backspace") {
+          if (pendingCommand === "") resetPending();
+          else editCommand(pendingCommand.slice(0, -1));
+        } else if (event.key.length === 1 && pendingCommand.length < MAX_EX_COMMAND_LENGTH) {
+          editCommand(pendingCommand + event.key);
+        }
+        return;
+      }
+      if (
+        shortcutsEnabled &&
+        !typingTarget &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        (event.key === ":" || event.key === "Z")
+      ) {
+        event.preventDefault();
+        pendingG = null;
+        if (event.key === ":") {
+          pendingZ = false;
+          pendingCommand = "";
+          historyMatches = null;
+          completion = null;
+          showEditorMessage(":", "command", { sticky: true });
+        } else if (pendingZ) {
+          pendingZ = false;
+          runExCommand("ZZ");
+        } else {
+          pendingZ = true;
+        }
+        return;
+      }
+      if (event.key !== "Shift") pendingZ = false;
       if (
         event.key === "?" &&
         !event.altKey &&

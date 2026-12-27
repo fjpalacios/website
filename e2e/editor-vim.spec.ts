@@ -296,6 +296,46 @@ test.describe("Vim furniture", () => {
     await expect(page.locator("[data-editor-message]")).toHaveText("3 lines yanked");
   });
 
+  test(":wq, ZZ and :q! answer E37 and leave navigation intact", async ({ page }) => {
+    await openHome(page);
+    await page.locator("#shell-buffer").focus();
+    const message = page.locator("[data-editor-message]");
+
+    await page.keyboard.type(":wq");
+    await expect(message).toHaveText(":wq");
+    await page.keyboard.press("Enter");
+    await expect(message).toContainText("E37: No write since last change");
+    await expect(message).toHaveAttribute("data-kind", "error");
+
+    await page.keyboard.type("ZZ");
+    await expect(message).toContainText("E37");
+
+    await page.keyboard.type(":q!");
+    await page.keyboard.press("Enter");
+    await expect(message).toContainText("E37");
+
+    await page.keyboard.type(":q");
+    await page.keyboard.press("Escape");
+    await expect(message).toHaveAttribute("data-visible", "false");
+
+    // The pane shortcuts still answer after the command line.
+    await page.keyboard.press("G");
+    await expect.poll(() => page.locator("#shell-buffer").evaluate((buffer) => buffer.scrollTop)).toBeGreaterThan(0);
+    await page.keyboard.press("g");
+    await page.keyboard.press("g");
+    await expect.poll(() => page.locator("#shell-buffer").evaluate((buffer) => buffer.scrollTop)).toBe(0);
+  });
+
+  test("typing a command inside search stays search text", async ({ page }) => {
+    await openHome(page);
+    await page.locator("#search-toggle").click();
+    const input = page.locator(".pagefind-ui__search-input");
+    await expect(input).toBeFocused();
+    await page.keyboard.type(":wq");
+    await expect(input).toHaveValue(":wq");
+    await expect(page.locator("[data-editor-message]")).not.toContainText("E37");
+  });
+
   test("every buffer ends with tildes, and print drops them", async ({ page }) => {
     await openHome(page);
     for (const path of ["/es/", "/es/libros", "/es/acerca-de", "/es/no-existe-esta-pagina"]) {
@@ -312,6 +352,147 @@ test.describe("Vim furniture", () => {
     await expect(page.locator(".buffer-eof:visible")).toHaveCount(1);
     await page.emulateMedia({ media: "print" });
     await expect(page.locator(".buffer-eof:visible")).toHaveCount(0);
+  });
+
+  test(":colorscheme switches, names the current one and answers E185", async ({ page }) => {
+    await openHome(page);
+    await page.locator("#shell-buffer").focus();
+    const message = page.locator("[data-editor-message]");
+
+    await page.keyboard.type(":colorscheme");
+    await page.keyboard.press("Enter");
+    await expect(message).toHaveText("fjp-dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await page.keyboard.type(":colorscheme fjp-light");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(message).toHaveText(":colorscheme fjp-light");
+    expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
+
+    await page.keyboard.type(":colorscheme");
+    await page.keyboard.press("Enter");
+    await expect(message).toHaveText("fjp-light");
+
+    await page.keyboard.type(":colorscheme tokyonight");
+    await page.keyboard.press("Enter");
+    await expect(message).toHaveText("E185: Cannot find color scheme 'tokyonight'");
+    await expect(message).toHaveAttribute("data-kind", "error");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    await page.keyboard.type(":colo fjp-dark");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(message).toHaveText(":colorscheme fjp-dark");
+  });
+
+  test(":colorscheme obeys the shortcuts switch, and the help keeps the eggs hidden", async ({ page }) => {
+    await openHome(page);
+    await page.locator("#shell-buffer").focus();
+    await page.keyboard.press("?");
+    const dialog = page.locator(".editor-statusline__shortcut-dialog");
+    await expect(dialog).toBeVisible();
+    // The search opener is the one new row; the Vim eggs stay
+    // discoverable instead of documented.
+    await expect(dialog).toContainText("Ctrl/Cmd-K");
+    await expect(dialog).toContainText("Abrir el buscador");
+    await expect(dialog).not.toContainText(":wq");
+    await expect(dialog).not.toContainText("Ctrl-j/k");
+    await expect(dialog).not.toContainText(":colorscheme");
+    await expect(dialog).not.toContainText("yank");
+    await expect(dialog).not.toContainText("Ctrl-n");
+
+    await page.locator(".editor-statusline__shortcuts").click();
+    await expect(page.locator(".editor-statusline__shortcuts")).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Escape");
+    await page.locator("#shell-buffer").focus();
+    await page.keyboard.type(":colorscheme fjp-light");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("[data-editor-message]")).not.toContainText("fjp-light");
+  });
+
+  test("the ex command line recalls history with arrows and completes with Tab", async ({ page }) => {
+    await openHome(page);
+    await page.locator("#shell-buffer").focus();
+    const message = page.locator("[data-editor-message]");
+
+    for (const command of [":wq", ":colorscheme fjp-light", ":q"]) {
+      await page.keyboard.type(command);
+      await page.keyboard.press("Enter");
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    // ArrowUp walks the executed commands newest first and stops at
+    // the oldest; ArrowDown walks back to the empty draft.
+    await page.keyboard.type(":");
+    await page.keyboard.press("ArrowUp");
+    await expect(message).toHaveText(":q");
+    await page.keyboard.press("ArrowUp");
+    await expect(message).toHaveText(":colorscheme fjp-light");
+    await page.keyboard.press("ArrowUp");
+    await expect(message).toHaveText(":wq");
+    await page.keyboard.press("ArrowUp");
+    await expect(message).toHaveText(":wq");
+    await page.keyboard.press("ArrowDown");
+    await expect(message).toHaveText(":colorscheme fjp-light");
+    await page.keyboard.press("ArrowDown");
+    await expect(message).toHaveText(":q");
+    await page.keyboard.press("ArrowDown");
+    await expect(message).toHaveText(":");
+    await page.keyboard.press("Escape");
+
+    // A typed prefix narrows recall, and ArrowDown returns to it.
+    await page.keyboard.type(":col");
+    await page.keyboard.press("ArrowUp");
+    await expect(message).toHaveText(":colorscheme fjp-light");
+    await page.keyboard.press("ArrowDown");
+    await expect(message).toHaveText(":col");
+    await page.keyboard.press("Escape");
+
+    // Tab lands on the shared prefix first, then cycles candidates.
+    await page.keyboard.type(":col");
+    await page.keyboard.press("Tab");
+    await expect(message).toHaveText(":colo");
+    await page.keyboard.press("Tab");
+    await expect(message).toHaveText(":colorscheme");
+    await page.keyboard.press("Tab");
+    await expect(message).toHaveText(":colo");
+    await page.keyboard.press("Shift+Tab");
+    await expect(message).toHaveText(":colorscheme");
+    await page.keyboard.press("Escape");
+
+    // Scheme names complete after colorscheme, cycling both.
+    await page.keyboard.type(":colorscheme fjp-");
+    await page.keyboard.press("Tab");
+    await expect(message).toHaveText(":colorscheme fjp-dark");
+    await page.keyboard.press("Tab");
+    await expect(message).toHaveText(":colorscheme fjp-light");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    // An exact name with a longer sibling steps to the sibling, and
+    // an unknown prefix completes to nothing.
+    await page.keyboard.type(":q");
+    await page.keyboard.press("Tab");
+    await expect(message).toHaveText(":q!");
+    await page.keyboard.press("Tab");
+    await expect(message).toHaveText(":q");
+    await page.keyboard.press("Escape");
+    await page.keyboard.type(":zzz");
+    await page.keyboard.press("Tab");
+    await expect(message).toHaveText(":zzz");
+    await page.keyboard.press("Escape");
+    await expect(message).toHaveAttribute("data-visible", "false");
+  });
+
+  test("changing theme names its colorscheme", async ({ page }) => {
+    await openHome(page);
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("[data-editor-message]")).toHaveText(":colorscheme fjp-light");
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("[data-editor-message]")).toHaveText(":colorscheme fjp-dark");
   });
 
   test("the statusline mode wears its mode colour", async ({ page }) => {
