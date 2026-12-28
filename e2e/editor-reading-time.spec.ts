@@ -82,16 +82,16 @@ for (const item of cases) {
       // label sits in the row before it, never a loose masthead line.
       expect(placement.parentClass).toContain("frontmatter__value");
       if (item.kind === "article") {
-        await expect(page.locator(".editor-publication-article__frontmatter time")).toHaveAttribute(
+        await expect(page.locator(".editor-publication-article__frontmatter time").first()).toHaveAttribute(
           "datetime",
           /^2017-10-18T/,
         );
       } else if (item.kind === "tutorial") {
         const metadata = page.locator(".editor-tutorial-reading__frontmatter");
-        await expect(metadata.locator("time")).toBeVisible();
+        await expect(metadata.locator("time").first()).toBeVisible();
         expect(await metadata.locator("[data-reading-time]").count()).toBe(1);
       } else {
-        await expect(page.locator(".frontmatter time")).toHaveAttribute("datetime", "2017-12-30");
+        await expect(page.locator(".frontmatter time").first()).toHaveAttribute("datetime", "2017-12-30");
       }
       expect(placement.parentScrollWidth).toBeLessThanOrEqual(placement.parentClientWidth);
       const pageWidth = await page.locator("html").evaluate((html) => html.scrollWidth);
@@ -106,13 +106,15 @@ for (const item of cases) {
             document.getAnimations().every((animation) => animation.playState !== "running"),
           );
         }
-        const date = page.locator(
-          item.kind === "article"
-            ? ".editor-publication-article__frontmatter time"
-            : item.kind === "tutorial"
-              ? ".editor-tutorial-reading__frontmatter time"
-              : ".frontmatter time",
-        );
+        const date = page
+          .locator(
+            item.kind === "article"
+              ? ".editor-publication-article__frontmatter time"
+              : item.kind === "tutorial"
+                ? ".editor-tutorial-reading__frontmatter time"
+                : ".frontmatter time",
+          )
+          .first();
         const [dateColor, readingTimeColor, foreground] = await Promise.all([
           date.evaluate((element) => getComputedStyle(element).color),
           label.evaluate((element) => getComputedStyle(element).color),

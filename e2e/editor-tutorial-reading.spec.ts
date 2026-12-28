@@ -894,7 +894,7 @@ test("lessons without course order have no course navigation", async ({ page }) 
   );
   await expect(page.locator("[data-tutorial-course], [data-tutorial-course-name]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-order], [data-tutorial-order-metadata]")).toHaveCount(0);
-  await expect(page.locator(".editor-tutorial-reading__frontmatter .frontmatter__row")).toHaveCount(4);
+  await expect(page.locator(".editor-tutorial-reading__frontmatter .frontmatter__row")).toHaveCount(5);
   await expect(page.locator("[data-tutorial-navigation]")).toHaveCount(0);
   await expect(page.locator("[data-tutorial-back-to-index], [data-tutorial-outline]")).toHaveCount(0);
 });

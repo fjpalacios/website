@@ -597,7 +597,7 @@ test.describe("Editor book detail", () => {
     await expect(factRow("Ediciones")).toContainText("Físico");
     await expect(factRow("Ediciones")).toContainText("Digital");
     await expect(factRow("Ediciones").locator("a")).toHaveCount(2);
-    await expect(facts.locator("time")).toBeVisible();
+    await expect(facts.locator("time").first()).toBeVisible();
     await expect(page.locator(".editor-book__rating")).toBeVisible();
     const ratingIsCentered = await page.locator(".editor-book__cover-unit").evaluate((coverUnit) => {
       const cover = coverUnit.querySelector(".editor-book__cover-frame");

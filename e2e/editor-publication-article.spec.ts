@@ -165,7 +165,7 @@ test("article frontmatter matches the Tutoriales metadata treatment", async ({ p
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
     const tutorialBox = page.locator(".editor-tutorial-reading__frontmatter .frontmatter");
-    await expect(tutorialBox.locator("time")).toHaveAttribute("datetime", /^2026-11-18T/);
+    await expect(tutorialBox.locator("time").first()).toHaveAttribute("datetime", /^2026-11-18T/);
     const reference = await tutorialBox.evaluate((element) => {
       const style = getComputedStyle(element);
       const label = element.querySelector("dt")!.getBoundingClientRect();
@@ -185,8 +185,8 @@ test("article frontmatter matches the Tutoriales metadata treatment", async ({ p
     expect(reference.boxWidth).toBeCloseTo(reference.proseWidth, 0);
     await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
     const articleBox = page.locator(".editor-publication-article__frontmatter .frontmatter");
-    await expect(articleBox.locator("time")).toHaveAttribute("datetime", /^2017-10-18T/);
-    await expect(articleBox.locator("time")).toHaveText("18 oct 2017");
+    await expect(articleBox.locator("time").first()).toHaveAttribute("datetime", /^2017-10-18T/);
+    await expect(articleBox.locator("time").first()).toHaveText("18 oct 2017");
     const articleMetrics = await articleBox.evaluate((element) => {
       const style = getComputedStyle(element);
       const label = element.querySelector("dt")!.getBoundingClientRect();
@@ -368,7 +368,7 @@ for (const [route, title, translatedRoute] of [
     const isEnglish = route.startsWith("/en/");
     await expect(categorySection).toHaveAttribute("aria-label", isEnglish ? "Metadata" : "Metadatos");
     await expect(article.locator(".editor-metadata")).toHaveCount(0);
-    await expect(categorySection.locator("dl dt").last()).toHaveText(isEnglish ? "Category" : "Categoría");
+    await expect(categorySection.locator("dl dt").last()).toHaveText(isEnglish ? "Last change" : "Último cambio");
     const categoryValues = categorySection.locator("dl dd a[href]");
     expect(await categoryValues.count()).toBeGreaterThan(0);
     await expect(categoryValues.first()).toHaveAttribute(
@@ -382,9 +382,12 @@ for (const [route, title, translatedRoute] of [
     ).toBe(true);
     await expect(article.locator("h1")).toHaveCount(1);
     await expect(article.locator("h1")).toHaveText(`# ${title}`);
-    await expect(article.locator("time")).toHaveAttribute("datetime", /^2017-10-18T/);
+    await expect(article.locator(".editor-publication-article__frontmatter time").first()).toHaveAttribute(
+      "datetime",
+      /^2017-10-18T/,
+    );
     await expect(article.locator(".editor-publication-article__masthead__banner")).toHaveCount(0);
-    await expect(article.locator(".editor-publication-article__masthead time")).toHaveAttribute(
+    await expect(article.locator(".editor-publication-article__masthead time").first()).toHaveAttribute(
       "datetime",
       /^2017-10-18T/,
     );
