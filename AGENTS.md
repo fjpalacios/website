@@ -403,6 +403,16 @@ writing, instead of copying the neighbour.
   Ctrl-o/Ctrl-i walk the session jumplist with H/L as the
   guaranteed path. `qa` records the ex commands run while
   recording and `@a` replays them through the same ex runner.
+  `:set` is real for the four options that move something here —
+  `colorcolumn`, `textwidth` (stepped through the token measures
+  62/76/84/92), `wrap` on code blocks and `hlsearch` — persisted
+  per reader, with E518/E521/E474 answering what Vim would
+  refuse and no option offered that changes nothing. `/` searches
+  the buffer's reading body with Pagefind's own folding (case and
+  accents), Enter and `n`/`N` walk the matches with a real count,
+  `:nohlsearch` suspends the paint without forgetting the
+  pattern, and arriving from a search result paints its terms
+  the same way.
 - **The CV chrome is deliberately its own density.** The CV is a
   printable A4 sheet wearing the editor language, not a shell page:
   its pane label and compact rail appear earlier, its sidebar
