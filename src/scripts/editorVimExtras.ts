@@ -591,38 +591,53 @@ export function bindEditorVimExtras(): void {
   // listeners bound to the first page's panel die with it and leave
   // the × dead (and the form submitting natively) while Esc, also
   // document-level, keeps working.
+  //
+  // The submit delegation also runs in the capture phase and stops
+  // the event: the ClientRouter turns same-origin form submissions
+  // into client navigations, and its bubble-phase listener is
+  // registered first, so a bubble-phase preventDefault comes too
+  // late — the router has already started fetching this page, and
+  // its swap intermittently lands after the command output is
+  // appended and wipes the terminal session. Capture plus
+  // stopPropagation is the order-independent way to keep the
+  // submit from ever becoming a navigation.
   document.addEventListener("click", (event) => {
     if ((event.target as Element | null)?.closest("[data-vim-panel-close]")) hideVimPanel();
   });
-  document.addEventListener("submit", (event) => {
-    const form = (event.target as Element | null)?.closest<HTMLFormElement>("[data-vim-terminal-form]");
-    if (!form) return;
-    event.preventDefault();
-    const panel = form.closest<HTMLElement>("[data-vim-panel]");
-    const input = panel?.querySelector<HTMLInputElement>("[data-vim-terminal-input]");
-    const output = panel?.querySelector<HTMLElement>("[data-vim-panel-output]");
-    if (!panel || !input || !output) return;
-    const command = input.value;
-    input.value = "";
-    const context: TerminalContext = {
-      file:
-        document
-          .querySelector<HTMLElement>("[data-editor-mode]")
-          ?.closest("footer")
-          ?.querySelector(".editor-statusline__status-file span")?.textContent ?? "inicio.md",
-      path: window.location.pathname,
-      theme: document.documentElement.dataset.theme === "light" ? "light" : "dark",
-      buffers: document.querySelectorAll("[data-buffer-tab]").length,
-    };
-    const lines = terminalLines(command, context);
-    if (lines === null) {
-      if (command.trim() === "clear") output.textContent = "";
-      else hideVimPanel();
-      return;
-    }
-    output.textContent = [output.textContent, `$ ${command}`, ...lines].filter(Boolean).join("\n");
-    output.scrollTop = output.scrollHeight;
-  });
+  document.addEventListener(
+    "submit",
+    (event) => {
+      const form = (event.target as Element | null)?.closest<HTMLFormElement>("[data-vim-terminal-form]");
+      if (!form) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const panel = form.closest<HTMLElement>("[data-vim-panel]");
+      const input = panel?.querySelector<HTMLInputElement>("[data-vim-terminal-input]");
+      const output = panel?.querySelector<HTMLElement>("[data-vim-panel-output]");
+      if (!panel || !input || !output) return;
+      const command = input.value;
+      input.value = "";
+      const context: TerminalContext = {
+        file:
+          document
+            .querySelector<HTMLElement>("[data-editor-mode]")
+            ?.closest("footer")
+            ?.querySelector(".editor-statusline__status-file span")?.textContent ?? "inicio.md",
+        path: window.location.pathname,
+        theme: document.documentElement.dataset.theme === "light" ? "light" : "dark",
+        buffers: document.querySelectorAll("[data-buffer-tab]").length,
+      };
+      const lines = terminalLines(command, context);
+      if (lines === null) {
+        if (command.trim() === "clear") output.textContent = "";
+        else hideVimPanel();
+        return;
+      }
+      output.textContent = [output.textContent, `$ ${command}`, ...lines].filter(Boolean).join("\n");
+      output.scrollTop = output.scrollHeight;
+    },
+    { capture: true },
+  );
 
   let pending: string | null = null;
   document.addEventListener("keydown", (event) => {
