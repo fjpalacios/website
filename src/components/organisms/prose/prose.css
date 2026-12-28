@@ -26,10 +26,32 @@
   }
 
   /* Reading prose carries the colorcolumn wash on the eightieth
-     column. It is furniture, so print drops it. */
+     column. The wash paints on a layer anchored to the text start
+     rather than as the prose background: the prose box is the
+     reading measure, so a background on it clips the band away
+     whenever the measure drops below the column (:set textwidth
+     under :set colorcolumn). The layer reaches toward the frame
+     instead, capped at the frame content width so it can never
+     widen the scroll area, and the column stays absolute like
+     Vim's: inside the text when the column is narrower than the
+     measure, beyond it when it is not. It is furniture, so mobile
+     and print drop it. */
   .prose--article,
   .prose--book,
   .prose--tutorial {
+    position: relative;
+    z-index: 0;
+  }
+
+  .prose--article::before,
+  .prose--book::before,
+  .prose--tutorial::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: min(var(--measure-colorcolumn-end), calc(var(--measure-frame) - var(--space-64)));
     background-image: linear-gradient(
       to right,
       transparent var(--measure-colorcolumn),
@@ -38,13 +60,22 @@
       transparent var(--measure-colorcolumn-end)
     );
     background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .prose--article::before,
+    .prose--book::before,
+    .prose--tutorial::before {
+      content: none;
+    }
   }
 
   @media print {
-    .prose--article,
-    .prose--book,
-    .prose--tutorial {
-      background-image: none;
+    .prose--article::before,
+    .prose--book::before,
+    .prose--tutorial::before {
+      content: none;
     }
   }
 
@@ -433,6 +464,23 @@
   :where(.prose--tutorial) pre[data-nowrap] code {
     white-space: pre;
     overflow-wrap: normal;
+  }
+
+  /* :set nowrap is the reader's own switch, so it covers every framed
+     block at once — the same posture as an authored data-nowrap,
+     breakindent included. */
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language] {
+    overflow-x: auto;
+  }
+
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language] code {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) [data-line] {
+    padding-inline-start: 0;
+    text-indent: 0;
   }
 
   :where(.prose--tutorial) [data-line]::before {

@@ -224,6 +224,8 @@ const currentFile = activeFile ?? homeFile;
 
 <script>
   import { bindBufferline } from "@scripts/bufferline";
+  import { bindEditorSearch } from "@scripts/editorSearch";
+  import { bindEditorSettings } from "@scripts/editorSettings";
   import { bindEditorShortcuts } from "@scripts/editorShortcuts";
   import { bindEditorMode, bindYankMessage } from "@scripts/editorVim";
   import { bindEditorVimExtras } from "@scripts/editorVimExtras";
@@ -234,6 +236,8 @@ const currentFile = activeFile ?? homeFile;
   bindEditorMode();
   bindEditorVimExtras();
   bindGitChanges();
+  bindEditorSettings();
+  bindEditorSearch();
 
   const POSTS_PANE_SCROLL_KEY = "__editorPostsPaneScroll";
   interface PostsPaneScrollPosition {

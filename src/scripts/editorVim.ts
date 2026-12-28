@@ -1,4 +1,11 @@
 import { TIMINGS } from "@config/timings";
+import {
+  applySetArguments,
+  DEFAULT_SETTINGS,
+  formatSettings,
+  setArgumentCompletions,
+  type EditorSettings,
+} from "@scripts/editorSettings";
 
 /**
  * The Vim jokes and the message line they speak through: yank
@@ -103,6 +110,8 @@ export interface ExCommandResult {
   closeBuffer?: boolean;
   /** Set when the command names a batch-three action; the extras module carries it out. */
   vimAction?: string;
+  /** Set when :set changed a value; the caller persists and applies it. */
+  settings?: EditorSettings;
 }
 
 /** The tags :help can open; a tag outside this list answers E149. */
@@ -149,6 +158,9 @@ const EX_COMMAND_NAMES = [
   "terminal",
   "term",
   "help",
+  "set",
+  "nohlsearch",
+  "noh",
 ];
 const EX_SCHEME_NAMES = ["fjp-dark", "fjp-light"];
 
@@ -236,6 +248,7 @@ export function exCommandCompletions(command: string, lang: LanguageKey = "es"):
       .filter((name) => name.startsWith(file[2]))
       .map((name) => `${file[1]} ${name}`);
   }
+  if (/^set\s/.test(command)) return setArgumentCompletions(command);
   if (/\s/.test(command)) return [];
   const names = [...EX_COMMAND_NAMES, ...EX_SECTIONS.map((section) => section.names[lang])];
   return [...new Set(names)].filter((name) => name.startsWith(command));
@@ -261,6 +274,7 @@ export function exCommandResult(
   lang: LanguageKey,
   currentTheme: "dark" | "light" = "dark",
   currentBufferFile: string | null = null,
+  settings: EditorSettings = DEFAULT_SETTINGS,
 ): ExCommandResult | null {
   const trimmed = command.trim();
   if (!trimmed) return null;
@@ -274,6 +288,23 @@ export function exCommandResult(
       return { message: colorschemeMessage(theme), kind: "info", theme };
     }
     return { message: `E185: Cannot find color scheme '${scheme}'`, kind: "error" };
+  }
+  if (name === "set") {
+    if (args.length === 0) return { message: formatSettings(settings), kind: "info" };
+    const outcome = applySetArguments(args, settings);
+    if (outcome.error) {
+      // Vim applies the arguments before the bad one and keeps them.
+      return outcome.changed
+        ? { message: outcome.error, kind: "error", settings: outcome.settings }
+        : { message: outcome.error, kind: "error" };
+    }
+    if (!outcome.changed && outcome.queries.length === 0) return null;
+    const result: ExCommandResult = { message: outcome.queries.join("  "), kind: "info" };
+    if (outcome.changed) result.settings = outcome.settings;
+    return result;
+  }
+  if (trimmed === "nohlsearch" || trimmed === "noh") {
+    return { message: "", kind: "info", vimAction: "search-suspend" };
   }
   if (trimmed === "q" || trimmed === "quit") {
     if (currentBufferFile) return { message: "", kind: "info", closeBuffer: true };

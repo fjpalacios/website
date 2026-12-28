@@ -94,12 +94,24 @@
   }
 
   /* The biography reads on the same measure as the review, so it
-     wears the same colorcolumn wash: painted on the section, whose
-     left edge is the prose column edge, it lands on the review
-     column exactly and the portrait paints over it, with no veil on it. */
+     wears the same colorcolumn wash on the same anchored layer the
+     prose uses: the section's left edge is the prose column edge,
+     so the layer lands on the review column exactly at any
+     textwidth, and the portrait paints over it, with no veil on it. */
   .editor-book__author {
+    position: relative;
+    z-index: 0;
     padding-block: var(--space-20);
     border-block: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-book__author::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: min(var(--measure-colorcolumn-end), calc(var(--measure-frame) - var(--space-64)));
     background-image: linear-gradient(
       to right,
       transparent var(--measure-colorcolumn),
@@ -108,11 +120,18 @@
       transparent var(--measure-colorcolumn-end)
     );
     background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .editor-book__author::before {
+      content: none;
+    }
   }
 
   @media print {
-    .editor-book__author {
-      background-image: none;
+    .editor-book__author::before {
+      content: none;
     }
   }
 

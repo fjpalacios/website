@@ -119,6 +119,30 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
         const apply = () => {
           const theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
           document.documentElement.setAttribute("data-theme", theme);
+          // The reader's :set values ride along pre-paint, so a stored
+          // textwidth or colorcolumn never flashes the default measure.
+          // editorSettings.ts owns the same rules for the session; this
+          // copy exists because the module cannot run before first paint.
+          try {
+            const stored = JSON.parse(localStorage.getItem("editor-settings") || "null");
+            if (stored) {
+              const root = document.documentElement;
+              if (Number.isInteger(stored.colorcolumn) && stored.colorcolumn >= 0 && stored.colorcolumn !== 80) {
+                if (stored.colorcolumn === 0) {
+                  root.style.setProperty("--measure-colorcolumn", "0ch");
+                  root.style.setProperty("--measure-colorcolumn-end", "0ch");
+                } else {
+                  root.style.setProperty("--measure-colorcolumn", stored.colorcolumn + "ch");
+                  root.style.setProperty("--measure-colorcolumn-end", stored.colorcolumn + 1 + "ch");
+                }
+              }
+              const widths = { 62: "var(--measure-compact)", 76: "var(--measure-narrow)", 92: "var(--measure-wide)" };
+              if (widths[stored.textwidth]) root.style.setProperty("--measure-reading", widths[stored.textwidth]);
+              if (stored.wrap === false) root.setAttribute("data-editor-wrap", "off");
+            }
+          } catch {
+            /* a blocked or corrupt store leaves the defaults */
+          }
         };
         apply();
         // A view-transition swap replaces the html attributes with the

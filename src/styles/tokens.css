@@ -138,8 +138,10 @@
     --badge-inline-size: 4ch;
     --frontmatter-label: 24ch;
     --frontmatter-value: 6ch;
+    --measure-compact: 62ch;
     --measure-narrow: 76ch;
     --measure-reading: 84ch;
+    --measure-wide: 92ch;
     --measure-colorcolumn: 80ch;
     --measure-colorcolumn-end: 81ch;
     --measure-cv-job: 80ch;

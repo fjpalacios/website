@@ -1,4 +1,6 @@
 import { activeBufferFile, closeActiveBuffer, navigateToBuffer } from "@scripts/bufferline";
+import { executeSearch, refreshSearchHighlights } from "@scripts/editorSearch";
+import { applySettings, readSettings, writeSettings } from "@scripts/editorSettings";
 import {
   commonPrefix,
   exCommandCompletions,
@@ -76,6 +78,9 @@ export function bindEditorShortcuts({
   // for its pair. Both live and die with the other pending keys.
   let pendingCommand: string | null = null;
   let pendingZ = false;
+  // The `/` search line being typed; it shares the message line with
+  // the ex command line but none of its history or completion.
+  let pendingSearch: string | null = null;
   // History recall in flight: the entries matching the draft the
   // reader had typed when ArrowUp started, and where recall sits in
   // them (matches.length means back at the draft). Editing the line
@@ -91,13 +96,17 @@ export function bindEditorShortcuts({
     pendingZ = false;
     historyMatches = null;
     completion = null;
-    if (pendingCommand !== null) {
+    if (pendingCommand !== null || pendingSearch !== null) {
       pendingCommand = null;
+      pendingSearch = null;
       hideEditorMessage();
     }
   };
   const showCommand = (): void => {
     showEditorMessage(`:${pendingCommand ?? ""}`, "command", { sticky: true });
+  };
+  const showSearch = (): void => {
+    showEditorMessage(`/${pendingSearch ?? ""}`, "command", { sticky: true });
   };
   const editCommand = (next: string): void => {
     pendingCommand = next;
@@ -163,10 +172,20 @@ export function bindEditorShortcuts({
   const runExCommand = (command: string): void => {
     recordMacroStep(command);
     const lang = document.documentElement.lang === "en" ? "en" : "es";
-    const result = exCommandResult(command, lang, getTheme(), activeBufferFile());
+    const result = exCommandResult(command, lang, getTheme(), activeBufferFile(), readSettings());
     if (result?.vimAction) {
       hideEditorMessage();
       handleVimAction(result.vimAction);
+      return;
+    }
+    // :set persists and applies here, where the reader's store and
+    // the document both live; the search paint follows hlsearch.
+    if (result?.settings) {
+      writeSettings(result.settings);
+      applySettings(result.settings);
+      refreshSearchHighlights();
+      if (result.message) showEditorMessage(result.message, result.kind);
+      else hideEditorMessage();
       return;
     }
     // setTheme announces the scheme it applied, so the command
@@ -276,13 +295,37 @@ export function bindEditorShortcuts({
         }
         return;
       }
+      if (pendingSearch !== null) {
+        if (event.altKey || event.ctrlKey || event.metaKey || typingTarget) {
+          resetPending();
+          return;
+        }
+        event.preventDefault();
+        if (event.key === "Escape") {
+          resetPending();
+        } else if (event.key === "Enter") {
+          const search = pendingSearch;
+          pendingSearch = null;
+          executeSearch(search);
+        } else if (event.key === "Backspace") {
+          if (pendingSearch === "") resetPending();
+          else {
+            pendingSearch = pendingSearch.slice(0, -1);
+            showSearch();
+          }
+        } else if (event.key.length === 1 && pendingSearch.length < MAX_EX_COMMAND_LENGTH) {
+          pendingSearch += event.key;
+          showSearch();
+        }
+        return;
+      }
       if (
         shortcutsEnabled &&
         !typingTarget &&
         !event.altKey &&
         !event.ctrlKey &&
         !event.metaKey &&
-        (event.key === ":" || event.key === "Z")
+        (event.key === ":" || event.key === "Z" || event.key === "/")
       ) {
         event.preventDefault();
         pendingG = null;
@@ -292,6 +335,10 @@ export function bindEditorShortcuts({
           historyMatches = null;
           completion = null;
           showEditorMessage(":", "command", { sticky: true });
+        } else if (event.key === "/") {
+          pendingZ = false;
+          pendingSearch = "";
+          showSearch();
         } else if (pendingZ) {
           pendingZ = false;
           runExCommand("ZZ");
