@@ -167,6 +167,33 @@ describe("exCommandResult", () => {
     expect(exCommandResult("", "es")).toBeNull();
     expect(exCommandResult("  ", "en")).toBeNull();
   });
+
+  it("applies :set and carries the new settings in the result", () => {
+    expect(exCommandResult("set colorcolumn=72", "es")).toEqual({
+      message: "",
+      kind: "info",
+      settings: { colorcolumn: 72, textwidth: 84, wrap: true, hlsearch: true },
+    });
+    expect(exCommandResult("set", "es")).toEqual({
+      message: "colorcolumn=80  textwidth=84  wrap  hlsearch",
+      kind: "info",
+    });
+    expect(exCommandResult("set textwidth?", "en")?.message).toBe("textwidth=84");
+    expect(exCommandResult("set nowrap", "es")?.settings?.wrap).toBe(false);
+  });
+
+  it("answers :set errors like Vim and still carries what applied before the error", () => {
+    expect(exCommandResult("set number", "es")).toEqual({ message: "E518: Unknown option: number", kind: "error" });
+    const partial = exCommandResult("set nowrap bogus", "es");
+    expect(partial?.message).toBe("E518: Unknown option: bogus");
+    expect(partial?.kind).toBe("error");
+    expect(partial?.settings?.wrap).toBe(false);
+  });
+
+  it("routes :nohlsearch and :noh to the search suspension", () => {
+    expect(exCommandResult("nohlsearch", "es")?.vimAction).toBe("search-suspend");
+    expect(exCommandResult("noh", "en")?.vimAction).toBe("search-suspend");
+  });
 });
 
 describe("exCommandCompletions", () => {
@@ -213,6 +240,18 @@ describe("exCommandCompletions", () => {
     expect(exCommandCompletions("e lib")).toEqual(["e libros.md"]);
     expect(exCommandCompletions("e boo", "en")).toEqual(["e books.md"]);
     expect(exCommandCompletions("edit ini")).toEqual(["edit inicio.md"]);
+  });
+
+  it("completes :set option names and values behind Tab", () => {
+    expect(exCommandCompletions("set")).toContain("set");
+    expect(exCommandCompletions("set co")).toEqual(["set colorcolumn"]);
+    expect(exCommandCompletions("set textwidth=")).toEqual([
+      "set textwidth=62",
+      "set textwidth=76",
+      "set textwidth=84",
+      "set textwidth=92",
+    ]);
+    expect(exCommandCompletions("noh")).toEqual(["nohlsearch", "noh"]);
   });
 
   it("finds the prefix every candidate shares", () => {

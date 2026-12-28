@@ -226,7 +226,7 @@ test.describe("Vim navigation furniture", () => {
     const expectColorcolumn = async (selector: string): Promise<void> => {
       const blocks = await page.locator(selector).evaluateAll((elements) =>
         elements.map((element) => ({
-          stops: [...getComputedStyle(element).backgroundImage.matchAll(/([\d.]+)px/g)].map((match) =>
+          stops: [...getComputedStyle(element, "::before").backgroundImage.matchAll(/([\d.]+)px/g)].map((match) =>
             Number.parseFloat(match[1]),
           ),
           width: element.getBoundingClientRect().width,
@@ -256,7 +256,7 @@ test.describe("Vim navigation furniture", () => {
     await page.emulateMedia({ media: "print" });
     const printed = await page
       .locator(".prose--tutorial")
-      .evaluate((element) => getComputedStyle(element).backgroundImage);
+      .evaluate((element) => getComputedStyle(element, "::before").content);
     expect(printed).toBe("none");
     await page.emulateMedia({ media: "screen" });
   });
@@ -473,7 +473,7 @@ test.describe("Vim navigation furniture", () => {
       const photo = author.querySelector<HTMLImageElement>(".author-info__photo")!;
       const bioText = author.querySelector<HTMLElement>(".author-info__text")!;
       const band = (element: HTMLElement): { left: number; start: number; end: number; width: number } => {
-        const stops = [...getComputedStyle(element).backgroundImage.matchAll(/([\d.]+)px/g)].map((match) =>
+        const stops = [...getComputedStyle(element, "::before").backgroundImage.matchAll(/([\d.]+)px/g)].map((match) =>
           Number.parseFloat(match[1]),
         );
         const unique = [...new Set(stops)].sort((a, b) => a - b);
@@ -511,7 +511,7 @@ test.describe("Vim navigation furniture", () => {
     await page.emulateMedia({ media: "print" });
     const printed = await page
       .locator(".editor-book__author")
-      .evaluate((element) => getComputedStyle(element).backgroundImage);
+      .evaluate((element) => getComputedStyle(element, "::before").content);
     expect(printed).toBe("none");
     await page.emulateMedia({ media: "screen" });
   });
