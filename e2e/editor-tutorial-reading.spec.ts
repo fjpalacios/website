@@ -486,7 +486,7 @@ test("tutorial headings, metadata, share and code use the Books reading measure"
   await copyButton.click();
   await expect(copyButton).toHaveClass(/copied/);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(codeText);
-  await page.locator("a[href], button").first().focus();
+  await page.locator("a[href]:visible, button:visible").first().focus();
   for (let index = 0; index < 100; index += 1) {
     if (await copyButton.evaluate((button) => button === document.activeElement)) break;
     await page.keyboard.press("Tab");
