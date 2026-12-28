@@ -18,6 +18,7 @@ import "@/styles/tokens.css";
 import "@/styles/base.css";
 import ConsentBanner from "@components/organisms/consent-banner/ConsentBanner.astro";
 import EditorMessage from "@components/organisms/editor-message/EditorMessage.astro";
+import EditorVimPanel from "@components/organisms/editor-vim-panel/EditorVimPanel.astro";
 import DocumentScripts from "@components/shell/DocumentScripts.astro";
 import type { EditorHead } from "@components/shell/editorHead";
 import { getOGLocale } from "@config/languages";
@@ -131,6 +132,7 @@ const jsonLdMarkup = typeof jsonLd === "string" ? jsonLd : jsonLd ? serializeJso
   <body data-lang={lang} class={bodyClass}>
     <!-- The one polite live region: yank counts, ex commands, colorscheme -->
     <EditorMessage />
+    <EditorVimPanel lang={lang} />
     {!shellConsent && <ConsentBanner lang={lang} />}
     <slot />
     <DocumentScripts lang={lang} />

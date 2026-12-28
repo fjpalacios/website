@@ -372,6 +372,21 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
       }
       const counter = modal.querySelector<HTMLElement>("[data-search-counter]");
       if (counter) counter.textContent = telescopeCounter(selectedIndex, totalResults(modal, results.length));
+      if (results.length > 0) {
+        // The quickfix list is this search, verbatim: :cnext walks
+        // exactly what Pagefind answered, in its order.
+        const items = results
+          .map((result) => {
+            const link = result.querySelector<HTMLAnchorElement>(".pagefind-ui__result-link");
+            return { title: link?.textContent?.trim() ?? "", href: link?.getAttribute("href") ?? "" };
+          })
+          .filter((item) => item.href);
+        document.dispatchEvent(
+          new CustomEvent("editor:quickfix-results", {
+            detail: { query: input?.value ?? "", items },
+          }),
+        );
+      }
       if (scroll && selectedIndex >= 0) {
         results[selectedIndex]?.scrollIntoView({ block: "nearest" });
       }

@@ -101,7 +101,23 @@ export interface ExCommandResult {
   navigate?: string;
   /** Set when the command closes the current buffer; the caller closes it. */
   closeBuffer?: boolean;
+  /** Set when the command names a batch-three action; the extras module carries it out. */
+  vimAction?: string;
 }
+
+/** The tags :help can open; a tag outside this list answers E149. */
+export const HELP_TAGS = [
+  "fjp.es",
+  "buffers",
+  "ex",
+  "folds",
+  "quickfix",
+  "registers",
+  "marks",
+  "macros",
+  "terminal",
+  "search",
+] as const;
 
 const E37 = "E37: No write since last change";
 
@@ -111,7 +127,27 @@ const E37 = "E37: No write since last change";
  * (quit, write) still answer when typed in full; completion only
  * offers the short names a Vim hand reaches for first.
  */
-const EX_COMMAND_NAMES = ["colorscheme", "colo", "e", "edit", "q", "q!", "w", "wq", "x"];
+const EX_COMMAND_NAMES = [
+  "colorscheme",
+  "colo",
+  "e",
+  "edit",
+  "q",
+  "q!",
+  "w",
+  "wq",
+  "x",
+  "cnext",
+  "cprev",
+  "copen",
+  "registers",
+  "reg",
+  "marks",
+  "jumps",
+  "terminal",
+  "term",
+  "help",
+];
 const EX_SCHEME_NAMES = ["fjp-dark", "fjp-light"];
 
 /**
@@ -187,6 +223,10 @@ export function exCommandCompletions(command: string, lang: LanguageKey = "es"):
   const scheme = /^(colorscheme|colo)\s+(\S*)$/.exec(command);
   if (scheme) {
     return EX_SCHEME_NAMES.filter((name) => name.startsWith(scheme[2])).map((name) => `${scheme[1]} ${name}`);
+  }
+  const help = /^help\s+(\S*)$/.exec(command);
+  if (help) {
+    return HELP_TAGS.filter((tag) => tag.startsWith(help[1])).map((tag) => `help ${tag}`);
   }
   const file = /^(e|edit)\s+(\S*)$/.exec(command);
   if (file) {
@@ -271,6 +311,20 @@ export function exCommandResult(
     const section = args.length === 1 ? exSectionFor(file) : undefined;
     if (section) return exSectionCommand(section, lang);
     return { message: `E484: Can't open file ${file}`, kind: "error" };
+  }
+  if (trimmed === "cnext") return { message: "", kind: "info", vimAction: "quickfix-next" };
+  if (trimmed === "cprev") return { message: "", kind: "info", vimAction: "quickfix-prev" };
+  if (trimmed === "copen") return { message: "", kind: "info", vimAction: "quickfix-open" };
+  if (name === "registers" || name === "reg") {
+    return { message: "", kind: "info", vimAction: args.length > 0 ? `registers:${args[0]}` : "registers" };
+  }
+  if (trimmed === "marks") return { message: "", kind: "info", vimAction: "marks" };
+  if (trimmed === "jumps") return { message: "", kind: "info", vimAction: "jumps" };
+  if (trimmed === "terminal" || trimmed === "term") return { message: "", kind: "info", vimAction: "terminal" };
+  if (name === "help") {
+    const tag = args.join(" ") || "fjp.es";
+    if ((HELP_TAGS as readonly string[]).includes(tag)) return { message: "", kind: "info", vimAction: `help:${tag}` };
+    return { message: `E149: Sorry, no help for ${tag}`, kind: "error" };
   }
   const section = args.length === 0 ? exSectionFor(name) : undefined;
   if (section) return exSectionCommand(section, lang);

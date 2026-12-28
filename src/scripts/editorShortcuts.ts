@@ -6,6 +6,7 @@ import {
   hideEditorMessage,
   showEditorMessage,
 } from "@scripts/editorVim";
+import { handleVimAction, recordMacroStep, registerExRunner } from "@scripts/editorVimExtras";
 import { getTheme, setTheme } from "@scripts/theme";
 
 interface EditorShortcuts {
@@ -160,8 +161,14 @@ export function bindEditorShortcuts({
     showCommand();
   };
   const runExCommand = (command: string): void => {
+    recordMacroStep(command);
     const lang = document.documentElement.lang === "en" ? "en" : "es";
     const result = exCommandResult(command, lang, getTheme(), activeBufferFile());
+    if (result?.vimAction) {
+      hideEditorMessage();
+      handleVimAction(result.vimAction);
+      return;
+    }
     // setTheme announces the scheme it applied, so the command
     // result only speaks when it changed nothing.
     if (result?.theme) setTheme(result.theme);
@@ -172,6 +179,7 @@ export function bindEditorShortcuts({
     } else if (result) showEditorMessage(result.message, result.kind);
     else hideEditorMessage();
   };
+  registerExRunner(runExCommand);
   signal?.addEventListener("abort", resetPending, { once: true });
   window.addEventListener("popstate", resetPending, { signal });
   window.addEventListener("hashchange", resetPending, { signal });
