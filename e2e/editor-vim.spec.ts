@@ -296,7 +296,7 @@ test.describe("Vim furniture", () => {
     await expect(page.locator("[data-editor-message]")).toHaveText("3 lines yanked");
   });
 
-  test(":wq, ZZ and :q! answer E37 and leave navigation intact", async ({ page }) => {
+  test(":wq, ZZ and :q! on the pinned home buffer answer E37 and leave navigation intact", async ({ page }) => {
     await openHome(page);
     await page.locator("#shell-buffer").focus();
     const message = page.locator("[data-editor-message]");
@@ -342,7 +342,12 @@ test.describe("Vim furniture", () => {
       await page.goto(path);
       const eof = page.locator(".buffer-eof:visible");
       await expect(eof, path).toHaveCount(1);
-      await expect(eof.locator("span")).toHaveText(["~", "~", "~"]);
+      await expect(eof.locator("span")).toHaveText([
+        "<!-- vim: set filetype=markdown commentstring=<!--\\ %s\\ --\\> expandtab shiftwidth=2 readonly: -->",
+        "~",
+        "~",
+        "~",
+      ]);
       await expect(eof).toHaveAttribute("aria-hidden", "true");
     }
     await page.emulateMedia({ media: "print" });
@@ -392,15 +397,30 @@ test.describe("Vim furniture", () => {
     await page.keyboard.press("?");
     const dialog = page.locator(".editor-statusline__shortcut-dialog");
     await expect(dialog).toBeVisible();
-    // The search opener is the one new row; the Vim eggs stay
-    // discoverable instead of documented.
+    // Search and section navigation are documented; the other Vim
+    // eggs stay discoverable instead of documented.
     await expect(dialog).toContainText("Ctrl/Cmd-K");
     await expect(dialog).toContainText("Abrir el buscador");
+    await expect(dialog).toContainText(":sección");
+    await expect(dialog).toContainText("Ir a una sección");
     await expect(dialog).not.toContainText(":wq");
+    await expect(dialog).not.toContainText(":q");
     await expect(dialog).not.toContainText("Ctrl-j/k");
     await expect(dialog).not.toContainText(":colorscheme");
     await expect(dialog).not.toContainText("yank");
     await expect(dialog).not.toContainText("Ctrl-n");
+
+    await page.keyboard.press("Escape");
+    await page.goto("/en/");
+    await page.locator("#shell-buffer").focus();
+    await page.keyboard.press("?");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(":section");
+    await expect(dialog).toContainText("Go to a section");
+    await expect(dialog).not.toContainText(":wq");
+    await expect(dialog).not.toContainText(":q");
+    await expect(dialog).not.toContainText(":colorscheme");
+    await expect(dialog).not.toContainText("yank");
 
     await page.locator(".editor-statusline__shortcuts").click();
     await expect(page.locator(".editor-statusline__shortcuts")).toHaveAttribute("aria-pressed", "false");

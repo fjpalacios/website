@@ -22,7 +22,7 @@ test.describe("Genres editor", () => {
       page.locator('details[data-editor-mobile-explorer] a[href="/es/generos"][aria-current="page"]'),
     ).toBeAttached();
     await expect(directory.locator("button")).toHaveCount(0);
-    await expect(page.locator('.editor-toolbar__tabs a[href*="generos"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[href*="generos"][aria-current="page"]')).toHaveCount(1);
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", "https://fjp.es/es/generos/");
     await expect(page.locator("link[rel='alternate'][hreflang='en']")).toHaveAttribute(
       "href",

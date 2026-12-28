@@ -727,7 +727,8 @@ for (const lang of ["es", "en"] as const) {
             // The Button atom's ruled surface is the system, not a
             // legacy frame; code and figures carry their own ground.
             const hasLegacyBackground =
-              style.backgroundColor !== "rgba(0, 0, 0, 0)" && element.closest("figure, pre, code, .button") === null;
+              style.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+              element.closest("figure, pre, code, .button, [data-editor-cursor]") === null;
             return hasLegacyBorder || hasLegacyBackground;
           }).length,
           titleSizes: titles.map((title) => getComputedStyle(title).fontSize),
@@ -977,7 +978,12 @@ for (const lang of ["es", "en"] as const) {
       );
       expect(documentLayout.about.sectionFound).toBe(true);
       expect(documentLayout.about.proseFound).toBe(true);
-      expect(documentLayout.about.tildes).toEqual(["~", "~", "~"]);
+      expect(documentLayout.about.tildes).toEqual([
+        "<!-- vim: set filetype=markdown commentstring=<!--\\ %s\\ --\\> expandtab shiftwidth=2 readonly: -->",
+        "~",
+        "~",
+        "~",
+      ]);
       expect(documentLayout.about.tildesDecorative).toBe(true);
       expect(documentLayout.about.tildesIgnored).toBe(true);
       expect(documentLayout.about.original).toContain(lang === "es" ? "¡Hola!" : "Hi!");

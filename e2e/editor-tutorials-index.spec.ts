@@ -102,8 +102,10 @@ test("article scroll state survives traversing through the Publications index", 
     pane.scrollTop = 480;
   });
   const articleRoute = "/es/publicaciones/historia-de-la-informatica-1/";
-  const publicationsTab = page.locator('.editor-toolbar__tabs .editor-toolbar__tab[href="/es/publicaciones"]');
-  await publicationsTab.click();
+  // The publications tab holds this article now; the explorer file
+  // is the way to the index.
+  const publicationsIndex = page.locator('.editor-shell__rail a[href="/es/publicaciones"]');
+  await publicationsIndex.click();
   await expect(page).toHaveURL(/\/es\/publicaciones\/?$/);
   await expect(page.locator("[data-editor-publications-index]")).toBeVisible();
   await page.goBack();

@@ -964,6 +964,7 @@ for (const {
         "g + 1–9",
         lang === "es" ? "Espacio/Mayús+Espacio" : "Space/Shift+Space",
         "Ctrl/Cmd-K",
+        lang === "es" ? ":sección" : ":section",
         "?",
         "Esc",
       ]);

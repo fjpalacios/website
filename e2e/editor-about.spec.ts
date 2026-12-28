@@ -463,7 +463,7 @@ for (const pageCase of pages) {
       pageCase.lang === "es" ? "Mi nombre es Francisco Javier" : "My name is Francisco Javier",
     );
     await expect(page.locator(".editor-shell__buffer .text-area")).toHaveCount(0);
-    await expect(page.locator(".editor-toolbar__tabs a[aria-current=page]")).toHaveCount(0);
+    await expect(page.locator(".editor-toolbar__tabs a[aria-current=page]")).toHaveCount(1);
     expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(1440);
     if (process.env.CAPTURE_DIR) {
       await page.screenshot({

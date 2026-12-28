@@ -393,7 +393,7 @@ test.describe("Privacy EditorShell migration", () => {
       const privacyHref = spec.lang === "es" ? "/es/privacidad" : "/en/privacy";
       await expect(privacyLink).toHaveAttribute("href", privacyHref);
       await expect(privacyLink).toHaveAttribute("aria-current", "page");
-      await expect(page.locator(`.editor-toolbar__tabs a[href="${privacyHref}"]`)).toHaveCount(0);
+      await expect(page.locator(`.editor-toolbar__tabs a[href="${privacyHref}"][aria-current="page"]`)).toHaveCount(1);
       await expect(page.locator(`.editor-toolbar__actions a[href="${privacyHref}"]`)).toHaveCount(0);
       await explorer.locator("summary").click();
 

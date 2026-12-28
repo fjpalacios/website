@@ -23,7 +23,7 @@ test.describe("Publishers editor", () => {
       expect(count).toMatch(/^\(\d+ libros?\)$/);
     }
     await expect(directory.locator("a[href='/es/editoriales/minotauro']")).toBeVisible();
-    await expect(page.locator('.editor-toolbar__tabs a[href*="editoriales"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[href*="editoriales"][aria-current="page"]')).toHaveCount(1);
     await expect(page.locator('.editor-shell__rail a[href="/es/editoriales"][aria-current="page"]')).toBeVisible();
     await expect(
       page.locator('details[data-editor-mobile-explorer] a[href="/es/editoriales"][aria-current="page"]'),

@@ -666,7 +666,7 @@ test("article prose and closure links retain AAA contrast throughout theme trans
   expect(failures).toEqual([]);
 });
 
-test("article pane scroll survives Back and Forward through toolbar and full-page navigation", async ({ page }) => {
+test("article pane scroll survives Back and Forward through the index and full-page navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es/publicaciones/historia-de-la-informatica-1/");
   const buffer = page.locator(".editor-shell__buffer");
@@ -676,12 +676,14 @@ test("article pane scroll survives Back and Forward through toolbar and full-pag
   const articleScroll = await buffer.evaluate((pane) => pane.scrollTop);
   expect(articleScroll).toBeGreaterThan(0);
 
-  const publicationsTab = page.locator('.editor-toolbar__tabs .editor-toolbar__tab[href="/es/publicaciones"]');
-  await expect(publicationsTab).toBeVisible();
+  // The publications tab holds this article now; the explorer file
+  // is the way to the index.
+  const publicationsIndex = page.locator('.editor-shell__rail a[href="/es/publicaciones"]');
+  await expect(publicationsIndex).toBeVisible();
   // The shell links omit the trailing slash while direct visits keep it, and the
   // site runs with Astro's trailingSlash "ignore", so compare the bare pathname.
   const pathname = (): string => new URL(page.url()).pathname.replace(/\/$/, "");
-  await publicationsTab.click();
+  await publicationsIndex.click();
   await expect.poll(pathname).toBe("/es/publicaciones");
   await page.goBack();
   await expect.poll(pathname).toBe("/es/publicaciones/historia-de-la-informatica-1");

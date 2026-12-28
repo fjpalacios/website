@@ -44,7 +44,7 @@ for (const [route, label, courseHref, alternateCourseHref] of [
     await expect(page.locator("[data-editor-statusline][data-pagefind-ignore]")).toBeVisible();
     const alternateIndexHref = route.startsWith("es/") ? "/en/courses" : "/es/cursos";
     await expect(page.locator(".language-switcher")).toHaveAttribute("href", alternateIndexHref);
-    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(1);
     const selectedCourseFiles = page.locator('[data-editor-explorer] a[aria-current="page"]');
     await expect(selectedCourseFiles).toHaveCount(2);
     expect(await selectedCourseFiles.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([
@@ -156,7 +156,7 @@ for (const [route, label, courseHref, alternateCourseHref] of [
     await expect(page.locator("[data-editor-statusline]")).toContainText(
       route.startsWith("es/") ? "nodejs-para-desarrolladores-backend.md" : "nodejs-for-backend-developers.md",
     );
-    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(1);
     const selectedCourseDetailFiles = page.locator('[data-editor-explorer] a[aria-current="page"]');
     await expect(selectedCourseDetailFiles).toHaveCount(2);
     expect(
@@ -309,7 +309,7 @@ for (const [route, label, courseHref, alternateCourseHref] of [
     const pageTwoHref = `${courseHref}/${route.startsWith("es/") ? "pagina" : "page"}/2/`;
     await page.goto(pageTwoHref);
     await expect(page.locator('.editor-shell[data-editor-route="courses"]')).toBeVisible();
-    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[aria-current="page"]')).toHaveCount(1);
     const selectedHistoricalCourseFiles = page.locator('[data-editor-explorer] a[aria-current="page"]');
     await expect(selectedHistoricalCourseFiles).toHaveCount(2);
     expect(

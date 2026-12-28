@@ -28,7 +28,7 @@ test.describe("Series editor", () => {
       await expect(
         page.locator('details[data-editor-mobile-explorer] a[href="/es/series"][aria-current="page"]'),
       ).toBeAttached();
-      await expect(page.locator('.editor-toolbar__tabs a[href*="series"]')).toHaveCount(0);
+      await expect(page.locator('.editor-toolbar__tabs a[href*="series"][aria-current="page"]')).toHaveCount(1);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://fjp.es/es/series/");
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
         "href",

@@ -81,9 +81,7 @@ test.describe("Challenges editor", () => {
       await expect(
         page.locator('details[data-editor-mobile-explorer] a[href="/es/retos"][aria-current="page"]'),
       ).toBeAttached();
-      await expect(
-        page.locator(".editor-toolbar__tabs a[href*='retos'], .editor-toolbar__tabs a[href*='challenges']"),
-      ).toHaveCount(0);
+      await expect(page.locator(".editor-toolbar__tabs a[href*='retos'][aria-current='page']")).toHaveCount(1);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://fjp.es/es/retos/");
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
         "href",

@@ -98,7 +98,9 @@ async function expectFullWidthMobileBiography(page: Page): Promise<void> {
 }
 
 test.describe("Authors editor", () => {
-  test("Spanish directory groups localized authors and keeps explorer state without adding a tab", async ({ page }) => {
+  test("Spanish directory groups localized authors and keeps explorer state and opens its buffer tab", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/es/autores/");
     if (captures) await page.screenshot({ path: `${captures}/index-es-1440-dark.png`, fullPage: true });
@@ -136,7 +138,7 @@ test.describe("Authors editor", () => {
     expect(counts.some((count) => count > 1)).toBe(true);
     await expect(stephenKing.locator(".taxonomy-row__name")).toHaveText("Stephen King");
     await expect(neilGaiman.locator(".taxonomy-row__name")).toHaveText("Neil Gaiman");
-    await expect(page.locator('.editor-toolbar__tabs a[href="/es/autores"]')).toHaveCount(0);
+    await expect(page.locator('.editor-toolbar__tabs a[href="/es/autores"][aria-current="page"]')).toHaveCount(1);
     await expect(page.locator('.editor-shell__rail a[href="/es/autores"][aria-current="page"]')).toBeVisible();
     await expect(
       page.locator('details[data-editor-mobile-explorer] a[href="/es/autores"][aria-current="page"]'),
@@ -253,7 +255,11 @@ test.describe("Authors editor", () => {
       await expect(biography).toHaveAttribute("data-pagefind-ignore", "all");
       await expect(reviews).toHaveAttribute("data-pagefind-ignore", "all");
       await expect(page.locator(".language-switcher")).toBeDisabled();
-      await expect(page.locator('.editor-toolbar__tabs a[href^="/es/autores"]')).toHaveCount(0);
+      // The authors buffer holds this detail, so its tab leads back
+      // here; the explorer still names the index.
+      await expect(
+        page.locator(`.editor-toolbar__tabs a[href="/es/autores/${author.slug}"][aria-current="page"]`),
+      ).toHaveCount(1);
       await expect(page.locator('.editor-shell__rail a[href="/es/autores"][aria-current="page"]')).toBeVisible();
 
       const biographyBox = await biography.boundingBox();

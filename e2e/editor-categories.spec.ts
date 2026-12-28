@@ -132,7 +132,7 @@ for (const locale of locales) {
       new RegExp(locale.route.replace(/\/$/, "\\/?$")),
     );
     await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(2);
-    await expect(page.locator(".editor-toolbar__tabs [aria-current=page]")).toHaveCount(0);
+    await expect(page.locator(".editor-toolbar__tabs [aria-current=page]")).toHaveCount(1);
     expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(1440);
     if (captures)
       await page.screenshot({ path: `${captures}/${locale.language}-categories-index-1440-dark.png`, fullPage: true });
