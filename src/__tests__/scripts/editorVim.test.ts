@@ -147,6 +147,20 @@ describe("exCommandResult", () => {
     expect(result?.theme).toBeUndefined();
   });
 
+  it("routes the third-batch commands to their vim actions", () => {
+    expect(exCommandResult("cnext", "es")?.vimAction).toBe("quickfix-next");
+    expect(exCommandResult("cprev", "en")?.vimAction).toBe("quickfix-prev");
+    expect(exCommandResult("copen", "es")?.vimAction).toBe("quickfix-open");
+    expect(exCommandResult("registers", "es")?.vimAction).toBe("registers");
+    expect(exCommandResult("reg 2", "en")?.vimAction).toBe("registers:2");
+    expect(exCommandResult("marks", "es")?.vimAction).toBe("marks");
+    expect(exCommandResult("jumps", "es")?.vimAction).toBe("jumps");
+    expect(exCommandResult("terminal", "en")?.vimAction).toBe("terminal");
+    expect(exCommandResult("help", "es")?.vimAction).toBe("help:fjp.es");
+    expect(exCommandResult("help folds", "en")?.vimAction).toBe("help:folds");
+    expect(exCommandResult("help nowhere", "es")?.message).toBe("E149: Sorry, no help for nowhere");
+  });
+
   it("answers write attempts and unknown commands like Vim", () => {
     expect(exCommandResult("w", "es")?.message).toContain("E212");
     expect(exCommandResult("frobnicate", "en")?.message).toBe("E492: Not an editor command: frobnicate");
@@ -159,15 +173,29 @@ describe("exCommandCompletions", () => {
   it("offers the known command names behind a typed prefix", () => {
     expect(exCommandCompletions("")).toContain("colorscheme");
     expect(exCommandCompletions("")).toContain("libros");
-    expect(exCommandCompletions("c")).toEqual(["colorscheme", "colo", "categorias", "cursos", "cv"]);
+    expect(exCommandCompletions("c")).toEqual([
+      "colorscheme",
+      "colo",
+      "cnext",
+      "cprev",
+      "copen",
+      "categorias",
+      "cursos",
+      "cv",
+    ]);
     expect(exCommandCompletions("c", "en")).toEqual([
       "colorscheme",
       "colo",
+      "cnext",
+      "cprev",
+      "copen",
       "categories",
       "challenges",
       "courses",
       "cv",
     ]);
+    expect(exCommandCompletions("help f")).toEqual(["help fjp.es", "help folds"]);
+    expect(exCommandCompletions("help ")).toContain("help registers");
     expect(exCommandCompletions("lib")).toEqual(["libros"]);
     expect(exCommandCompletions("boo", "en")).toEqual(["books"]);
     expect(exCommandCompletions("q")).toEqual(["q", "q!"]);
