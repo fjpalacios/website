@@ -35,6 +35,13 @@ function explorerLink(page: Page, section: string) {
   return page.locator(`aside[data-shell-rail] a[data-buffer-section="${section}"]`);
 }
 
+// A URL read from the DOM goes into a RegExp below: every
+// metacharacter — backslash included, or the escape itself breaks —
+// must be escaped, or the pattern can silently match another URL.
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function openPanel(page: Page, command: string, title: string | RegExp): Promise<void> {
   await ex(page, command);
   const panel = page.locator("[data-vim-panel]");
@@ -170,7 +177,7 @@ test.describe("Dead-click audit (after client-side navigation)", () => {
     await expect(firstResult).toBeVisible();
     const href = await firstResult.getAttribute("href");
     await firstResult.click();
-    await expect(page).toHaveURL(new RegExp(`${href?.replace(/\//g, "\\/")}$`));
+    await expect(page).toHaveURL(new RegExp(`${escapeRegExp(href ?? "")}$`));
     await expect(modal).toHaveAttribute("aria-hidden", "true");
 
     // The × closes it.
