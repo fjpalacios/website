@@ -384,7 +384,25 @@ writing, instead of copying the neighbour.
   `readonly` because there is nowhere to write. Article, book and
   tutorial buffers add `textwidth=84 colorcolumn=80`, the reading
   measure and wash their prose wears; every other buffer omits them
-  rather than claim a column it does not draw.
+  rather than claim a column it does not draw. One shared Vim panel is the split for the
+  session furniture: `:copen` lists the quickfix — the last
+  search's real Pagefind results, walked with `:cnext`/`:cprev`
+  (E553 past the end, E42 when empty); `:registers` lists the
+  session's yanks numbered 0–9, newest first; `:terminal` opens a
+  small shell (`whoami`, `neofetch`, `pwd`, `ls`, `date`, `echo`,
+  `clear`, `exit`) answering from the current buffer's real data;
+  `:help fjp.es` takes tags and an unknown tag answers E149,
+  while the `?` dialog keeps documenting only the working keys.
+  Long prose folds by heading: `zc` closes the fold at the
+  reading line, `zo` opens the closed fold whose heading is
+  visible before falling back to the reading line, `zM`/`zR`
+  fold and unfold all, and the message line only reports real
+  changes (`Fold already open` when nothing moved). Marks are
+  session state: `ma` sets one, `'a` returns to it with its
+  scroll restored, `:marks` and `:jumps` list them, and
+  Ctrl-o/Ctrl-i walk the session jumplist with H/L as the
+  guaranteed path. `qa` records the ex commands run while
+  recording and `@a` replays them through the same ex runner.
 - **The CV chrome is deliberately its own density.** The CV is a
   printable A4 sheet wearing the editor language, not a shell page:
   its pane label and compact rail appear earlier, its sidebar
