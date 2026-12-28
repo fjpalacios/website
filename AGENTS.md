@@ -342,7 +342,10 @@ writing, instead of copying the neighbour.
   counting the rendered rows the selection covers, and for
   code-block clipboard writes, counting the block's source lines),
   ex commands
-  (`:wq`/`ZZ`/`:q!` answer E37; `:colorscheme fjp-light`/
+  (`:q` closes the current closable buffer like its tab cross and
+  `:q!` announces the `:bdelete`, while the pinned home pair keeps
+  the E37 joke and `:wq`/`ZZ` answer E37 because there is nowhere
+  to write; `:colorscheme fjp-light`/
   `fjp-dark` really switch and persist the theme, bare
   `:colorscheme` names the current one, an unknown name answers
   E185, all behind the same shortcuts switch; the command line
@@ -350,10 +353,38 @@ writing, instead of copying the neighbour.
   the typed prefix, and Tab completes command and scheme names)
   and the colorscheme name on theme change, never stealing focus;
   the shortcut help documents the working keys, Ctrl/Cmd-K for
-  search included, and leaves these eggs to be discovered; the
+  search and one sober `:section` navigation row included, and
+  leaves the other eggs to be discovered; the
   statusline mode segment wears
-  its mode token (NORMAL gold, INSERT/VISUAL ready) with the label
-  still naming the mode.
+  its mode token (NORMAL gold, INSERT green while a text field
+  holds focus, VISUAL purple over a selection) with the label
+  still naming the mode; the tab bar is a dynamic bufferline over
+  the static tabs (visited sections open as closable buffers,
+  persisted, least-recently-visited eviction past eight, the home
+  pair pinned, closing the active buffer lands on its neighbour,
+  no script keeps the static tabs; a buffer remembers the last
+  detail opened inside it and its tab returns there, opening the
+  index makes the index its content again, closing or evicting
+  forgets the detail, and a detail from the other language or one
+  that no longer exists falls back to the index); ex commands also
+  navigate (`:libros`, `:cv`, `:e autores.md`, section names in either
+  language, Tab completing names and files, E492/E484 answers);
+  article, book and tutorial prose wears the colorcolumn wash on
+  column 80 (gone on paper), and so does the author biography
+  section of a book detail, on the same column as its review with
+  the portrait painted over it; the
+  home name carries the blinking block cursor (still under
+  reduced motion) and every buffer ends with its modeline above
+  the tildes. The modeline is a real Vim modeline, not a costume:
+  Markdown has no comment syntax of its own, so it rides in an HTML
+  comment and names that `commentstring`, with the inner closing
+  marker escaped (`--\>`) so it cannot end the comment early, and
+  every option it sets is on the `modelinestrict` whitelist and true
+  of its buffer — `expandtab shiftwidth=2` from `.editorconfig`,
+  `readonly` because there is nowhere to write. Article, book and
+  tutorial buffers add `textwidth=84 colorcolumn=80`, the reading
+  measure and wash their prose wears; every other buffer omits them
+  rather than claim a column it does not draw.
 - **The CV chrome is deliberately its own density.** The CV is a
   printable A4 sheet wearing the editor language, not a shell page:
   its pane label and compact rail appear earlier, its sidebar
