@@ -586,13 +586,22 @@ export function bindEditorVimExtras(): void {
     }
   });
 
-  const panel = panelElement();
-  panel?.querySelector("[data-vim-panel-close]")?.addEventListener("click", hideVimPanel);
-  panel?.querySelector<HTMLFormElement>("[data-vim-terminal-form]")?.addEventListener("submit", (event) => {
+  // The panel element is swapped on every client navigation, so its
+  // close button and terminal form are delegated from the document:
+  // listeners bound to the first page's panel die with it and leave
+  // the × dead (and the form submitting natively) while Esc, also
+  // document-level, keeps working.
+  document.addEventListener("click", (event) => {
+    if ((event.target as Element | null)?.closest("[data-vim-panel-close]")) hideVimPanel();
+  });
+  document.addEventListener("submit", (event) => {
+    const form = (event.target as Element | null)?.closest<HTMLFormElement>("[data-vim-terminal-form]");
+    if (!form) return;
     event.preventDefault();
-    const input = panel.querySelector<HTMLInputElement>("[data-vim-terminal-input]");
-    const output = panel.querySelector<HTMLElement>("[data-vim-panel-output]");
-    if (!input || !output) return;
+    const panel = form.closest<HTMLElement>("[data-vim-panel]");
+    const input = panel?.querySelector<HTMLInputElement>("[data-vim-terminal-input]");
+    const output = panel?.querySelector<HTMLElement>("[data-vim-panel-output]");
+    if (!panel || !input || !output) return;
     const command = input.value;
     input.value = "";
     const context: TerminalContext = {
