@@ -32,6 +32,7 @@
     --editor-accent-contrast: #11151c;
     --editor-selection: #1a1a2e;
     --editor-tint: rgba(239, 187, 53, 0.15);
+    --editor-colorcolumn: rgba(239, 187, 53, 0.07);
     --editor-focus: rgba(239, 187, 53, 0.65);
     --editor-favorite: #ef4444;
     --editor-bar: #efbb35;
@@ -139,6 +140,8 @@
     --frontmatter-value: 6ch;
     --measure-narrow: 76ch;
     --measure-reading: 84ch;
+    --measure-colorcolumn: 80ch;
+    --measure-colorcolumn-end: 81ch;
     --measure-cv-job: 80ch;
     --measure-dialog: 448px;
     --measure-search: 672px;
@@ -166,6 +169,7 @@
     --motion-slower: 300ms;
     --motion-book: 500ms;
     --motion-search: 150ms;
+    --motion-cursor: 1060ms;
     --ease-standard: ease;
     --ease-out: ease-out;
     --ease-book: cubic-bezier(0.25, 0.25, 0.75, 0.75);
@@ -245,6 +249,7 @@
       --editor-accent-contrast: #ffffff;
       --editor-selection: #f7ead0;
       --editor-tint: rgba(139, 105, 20, 0.14);
+      --editor-colorcolumn: rgba(139, 105, 20, 0.08);
       --editor-focus: #5c470d;
       --editor-favorite: #991b1b;
       --editor-bar: #8b6914;
@@ -280,6 +285,7 @@
       --editor-accent-contrast: #ffffff;
       --editor-selection: #f7ead0;
       --editor-tint: rgba(139, 105, 20, 0.14);
+      --editor-colorcolumn: rgba(139, 105, 20, 0.08);
       --editor-focus: #5c470d;
       --editor-favorite: #991b1b;
       --editor-bar: #8b6914;

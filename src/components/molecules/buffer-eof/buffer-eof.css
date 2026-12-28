@@ -12,6 +12,12 @@
     user-select: none;
   }
 
+  /* The modeline is the file's last line, above the tildes Vim
+     draws past the end; it names the settings the buffer wears. */
+  .buffer-eof__modeline {
+    font-size: var(--text-11);
+  }
+
   @media print {
     .buffer-eof {
       display: none;

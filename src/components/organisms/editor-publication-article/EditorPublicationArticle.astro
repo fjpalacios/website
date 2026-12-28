@@ -10,6 +10,11 @@ interface Props {
 const { as = "div" } = Astro.props;
 ---
 
-<BufferFrame as={as} className="editor-publication-article" attributes={{ "data-editor-publication-article": true }}>
+<BufferFrame
+  as={as}
+  className="editor-publication-article"
+  reading
+  attributes={{ "data-editor-publication-article": true }}
+>
   <slot />
 </BufferFrame>

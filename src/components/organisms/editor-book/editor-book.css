@@ -93,9 +93,27 @@
     vertical-align: baseline;
   }
 
+  /* The biography reads on the same measure as the review, so it
+     wears the same colorcolumn wash: painted on the section, whose
+     left edge is the prose column edge, it lands on the review
+     column exactly and the portrait paints over it, with no veil on it. */
   .editor-book__author {
     padding-block: var(--space-20);
     border-block: var(--border-width) solid var(--editor-rule);
+    background-image: linear-gradient(
+      to right,
+      transparent var(--measure-colorcolumn),
+      var(--editor-colorcolumn) var(--measure-colorcolumn),
+      var(--editor-colorcolumn) var(--measure-colorcolumn-end),
+      transparent var(--measure-colorcolumn-end)
+    );
+    background-repeat: no-repeat;
+  }
+
+  @media print {
+    .editor-book__author {
+      background-image: none;
+    }
   }
 
   .editor-book__author-copy {

@@ -28,6 +28,46 @@
     margin: 0;
   }
 
+  /* The block cursor sits on the name's baseline like a Vim normal
+     mode cursor, one cell wide, blinking until reduced motion asks
+     it to hold still. */
+  .cv-header__cursor {
+    display: inline-block;
+    inline-size: var(--space-18);
+    block-size: var(--space-28);
+    margin-inline-start: var(--space-8);
+    /* The cursor paints inside the name's line box: negative block
+       margins keep the masthead height the CV sheet already had. */
+    margin-block: calc(var(--space-8) * -1);
+    background: var(--editor-accent);
+    vertical-align: baseline;
+    animation: cv-header-cursor-blink var(--motion-cursor) steps(1, end) infinite;
+  }
+
+  @keyframes cv-header-cursor-blink {
+    0%,
+    55% {
+      opacity: 1;
+    }
+
+    56%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cv-header__cursor {
+      animation: none;
+    }
+  }
+
+  @media print {
+    .cv-header__cursor {
+      display: none;
+    }
+  }
+
   @media screen {
     /* The rule under the name gets the same 20px below it as a
        section rule; print keeps the fitted one-page margin. */

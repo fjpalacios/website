@@ -9,6 +9,7 @@ import "./buffer-frame.css";
 interface Props {
   as?: "article" | "div";
   className?: string;
+  reading?: boolean;
   attributes?: Record<string, string | boolean | undefined>;
   breadcrumbs?: {
     items: readonly BreadcrumbItem[];
@@ -18,7 +19,7 @@ interface Props {
   };
 }
 
-const { as = "div", className, attributes, breadcrumbs } = Astro.props;
+const { as = "div", className, reading, attributes, breadcrumbs } = Astro.props;
 const Tag = as;
 ---
 
@@ -32,5 +33,5 @@ const Tag = as;
     />
   )}
   <slot />
-  <BufferEof />
+  <BufferEof reading={reading} />
 </Tag>

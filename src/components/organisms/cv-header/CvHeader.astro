@@ -12,9 +12,11 @@ interface Props {
    * second heading for the page, only its text.
    */
   as?: "h1" | "div";
+  /** The home buffer wears the blinking block cursor; the CV sheet does not. */
+  cursor?: boolean;
 }
 
-const { lang, profile, as: NameTag = "h1" } = Astro.props;
+const { lang, profile, as: NameTag = "h1", cursor = false } = Astro.props;
 ---
 
 <header class="cv-header">
@@ -24,6 +26,9 @@ const { lang, profile, as: NameTag = "h1" } = Astro.props;
     </span>{" "}
     {t(lang, "subtitle")}
   </p>
-  <NameTag class="cv-header__name">{t(lang, "title")}</NameTag>
+  <NameTag class="cv-header__name">
+    {t(lang, "title")}
+    {cursor && <span class="cv-header__cursor" data-editor-cursor aria-hidden="true" />}
+  </NameTag>
   {profile && <p class="cv-header__profile">{profile}</p>}
 </header>

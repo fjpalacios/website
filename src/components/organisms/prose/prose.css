@@ -25,6 +25,29 @@
     font-size: inherit;
   }
 
+  /* Reading prose carries the colorcolumn wash on the eightieth
+     column. It is furniture, so print drops it. */
+  .prose--article,
+  .prose--book,
+  .prose--tutorial {
+    background-image: linear-gradient(
+      to right,
+      transparent var(--measure-colorcolumn),
+      var(--editor-colorcolumn) var(--measure-colorcolumn),
+      var(--editor-colorcolumn) var(--measure-colorcolumn-end),
+      transparent var(--measure-colorcolumn-end)
+    );
+    background-repeat: no-repeat;
+  }
+
+  @media print {
+    .prose--article,
+    .prose--book,
+    .prose--tutorial {
+      background-image: none;
+    }
+  }
+
   .prose > :first-child {
     margin-block-start: 0;
   }

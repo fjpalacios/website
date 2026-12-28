@@ -141,6 +141,7 @@ describe("token layer", () => {
       "--editor-accent-contrast": ["#11151c", "#ffffff", "#ffffff"],
       "--editor-selection": ["#1a1a2e", "#f7ead0", "#f7ead0"],
       "--editor-tint": ["rgba(239, 187, 53, 0.15)", "rgba(139, 105, 20, 0.14)", "rgba(139, 105, 20, 0.14)"],
+      "--editor-colorcolumn": ["rgba(239, 187, 53, 0.07)", "rgba(139, 105, 20, 0.08)", "rgba(139, 105, 20, 0.08)"],
       "--editor-bar": ["#efbb35", "#8b6914", "#8b6914"],
       "--editor-mode-normal": ["#efbb35", "#5c470d", "#5c470d"],
       "--editor-mode-insert": ["#a6e22e", "#14532d", "#14532d"],
