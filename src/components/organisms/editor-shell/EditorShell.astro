@@ -227,11 +227,13 @@ const currentFile = activeFile ?? homeFile;
   import { bindEditorShortcuts } from "@scripts/editorShortcuts";
   import { bindEditorMode, bindYankMessage } from "@scripts/editorVim";
   import { bindEditorVimExtras } from "@scripts/editorVimExtras";
+  import { bindGitChanges } from "@scripts/gitChanges";
   import { initTheme } from "@scripts/theme";
 
   bindYankMessage();
   bindEditorMode();
   bindEditorVimExtras();
+  bindGitChanges();
 
   const POSTS_PANE_SCROLL_KEY = "__editorPostsPaneScroll";
   interface PostsPaneScrollPosition {

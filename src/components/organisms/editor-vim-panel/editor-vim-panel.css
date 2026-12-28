@@ -88,6 +88,24 @@
     opacity: 0.75;
   }
 
+  /* The :diff split: whole-line washes in the code-fence diff tokens,
+     so a changed line reads as a band, not as coloured text. */
+  .editor-vim-panel__diff-line {
+    display: block;
+  }
+
+  .editor-vim-panel__diff-line--add {
+    background: var(--editor-diff-added-bg);
+  }
+
+  .editor-vim-panel__diff-line--del {
+    background: var(--editor-diff-removed-bg);
+  }
+
+  .editor-vim-panel__diff-line--hunk {
+    color: var(--editor-accent);
+  }
+
   @media print {
     .editor-vim-panel {
       display: none;

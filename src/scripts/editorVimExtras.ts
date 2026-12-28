@@ -1,5 +1,6 @@
 import { navigateToBuffer } from "@scripts/bufferline";
 import { HELP_TAGS, hideEditorMessage, showEditorMessage } from "@scripts/editorVim";
+import { openCurrentDiff } from "@scripts/gitChanges";
 
 /**
  * The third Vim batch: the pieces that stand on data the page
@@ -7,9 +8,10 @@ import { HELP_TAGS, hideEditorMessage, showEditorMessage } from "@scripts/editor
  * the last real search, marks and the jumplist track where the
  * reader actually was, folds close real sections, the terminal
  * answers from the page itself and macros replay ex commands the
- * reader really ran. Nothing here invents a source: diagnostics,
- * diff and spellcheck were left out because a static buffer has no
- * honest one to read.
+ * reader really ran. Nothing here invents a source: diagnostics
+ * and spellcheck were left out because a static buffer has no honest
+ * one to read; the diff is not here either, because it reads the
+ * build's git manifest (see gitChanges), not the page.
  */
 
 const MAX_REGISTERS = 10;
@@ -346,12 +348,12 @@ export function helpLines(tag: string): string[] | null {
       ? [
           "fjp.es — un sitio estático con alma de editor.",
           ":help buffers · :help ex · :help folds · :help quickfix",
-          ":help registers · :help marks · :help macros · :help terminal · :help search",
+          ":help registers · :help marks · :help macros · :help terminal · :help search · :help diff",
         ]
       : [
           "fjp.es — a static site with an editor's soul.",
           ":help buffers · :help ex · :help folds · :help quickfix",
-          ":help registers · :help marks · :help macros · :help terminal · :help search",
+          ":help registers · :help marks · :help macros · :help terminal · :help search · :help diff",
         ],
     buffers: [
       ":e <sección> abre un búfer · :q lo cierra · :bdelete en la pestaña",
@@ -383,6 +385,15 @@ export function helpLines(tag: string): string[] | null {
       "Ctrl/Cmd-K abre la búsqueda · Ctrl-j/Ctrl-k o ↑/↓ mueven el marcador",
       "Los resultados alimentan la lista quickfix (:cnext/:cprev)",
     ],
+    diff: es
+      ? [
+          ":diff muestra el último cambio de este contenido, del historial git de la build",
+          "En el explorador, + es nuevo y ~ ha cambiado desde tu última visita",
+        ]
+      : [
+          ":diff shows this content's last change, from the build's git history",
+          "In the explorer, + is new and ~ changed since your last visit",
+        ],
   };
   return (HELP_TAGS as readonly string[]).includes(tag) ? (topics[tag] ?? null) : null;
 }
@@ -443,6 +454,10 @@ export function handleVimAction(action: string): void {
         "error",
       );
     else showVimPanel(`:copen — ${list.query}`, quickfixLines(list));
+  }
+  if (action === "diff") {
+    void openCurrentDiff();
+    return;
   } else if (action === "terminal") {
     showVimPanel(":terminal", [lang() === "es" ? "Escribe help y pulsa Enter" : "Type help and press Enter"], true);
   } else if (action.startsWith("help:")) {

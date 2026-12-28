@@ -2,6 +2,8 @@
 import Heading from "@components/atoms/heading/Heading.astro";
 import AuthorInfo from "@components/molecules/author-info/AuthorInfo.astro";
 import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
+import GitChanges from "@components/molecules/git-changes/GitChanges.astro";
 import Paginator from "@components/molecules/paginator/Paginator.astro";
 import EditorAuthorReviews from "@components/organisms/editor-author-reviews/EditorAuthorReviews.astro";
 import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
@@ -14,6 +16,8 @@ import { generateItemListSchema } from "@utils/schemas/itemList";
 import type { CollectionEntry } from "astro:content";
 
 import type { ContactItem } from "@/types/content";
+import { contentPathOf } from "@/utils/gitHistory";
+import { gitManifestEntry } from "@/utils/gitManifest";
 import type { Language } from "@/utils/routes";
 
 import "./authors-detail-page.css";
@@ -39,6 +43,8 @@ const {
   contact,
   hasTargetContent,
 } = Astro.props;
+const contentPath = contentPathOf(author.filePath);
+const gitEntry = gitManifestEntry(contentPath);
 const genderTitle = author.data.gender === "male" ? t(lang, "pages.authorMale") : t(lang, "pages.authorFemale");
 const pageTitle = `${genderTitle}: ${author.data.name}`;
 const siteUrl = t(lang, "metaData.url");
@@ -124,6 +130,12 @@ const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchem
         {author.data.name}
       </Heading>
     </header>
+
+    {gitEntry?.previous && (
+      <Frontmatter ariaLabel={t(lang, "bookDetail.metadata")} variant="facts">
+        <GitChanges contentPath={contentPath ?? undefined} lang={lang} />
+      </Frontmatter>
+    )}
 
     <div class="authors-detail-page__columns">
       <section

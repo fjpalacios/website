@@ -2,6 +2,7 @@
 import Heading from "@components/atoms/heading/Heading.astro";
 import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
 import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
+import GitChanges from "@components/molecules/git-changes/GitChanges.astro";
 import { t } from "@locales";
 import { formatPublicationDate } from "@utils/publicationDates";
 
@@ -17,9 +18,10 @@ interface Props {
   course?: { name: string; url: string };
   categories: { name: string; url: string }[];
   readingTime?: number;
+  contentPath?: string;
 }
 
-const { title, intro, date, lang, indexUrl, order, course, categories, readingTime } = Astro.props;
+const { title, intro, date, lang, indexUrl, order, course, categories, readingTime, contentPath } = Astro.props;
 const lessonLabel =
   order === undefined ? undefined : t(lang, "editorPublications.tutorialOrderOnly", { order: String(order) });
 ---
@@ -89,6 +91,7 @@ const lessonLabel =
           </dd>
         </div>
       )}
+      <GitChanges contentPath={contentPath} lang={lang} />
     </Frontmatter>
   </div>
 </header>

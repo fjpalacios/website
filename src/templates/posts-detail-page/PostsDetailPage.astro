@@ -24,6 +24,7 @@ import { render, type CollectionEntry } from "astro:content";
 import type { ContactItem } from "@/types/content";
 import { findCategoriesBySlug } from "@/utils/blog";
 import { getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
+import { contentPathOf } from "@/utils/gitHistory";
 import { estimateReadingTime } from "@/utils/readingTime";
 
 interface Props {
@@ -34,6 +35,7 @@ interface Props {
 
 const { lang, postEntry, contact } = Astro.props;
 const post = postEntry.data;
+const contentPath = contentPathOf(postEntry.filePath);
 const readingTime = estimateReadingTime(postEntry.body);
 const { Content } = await render(postEntry);
 
@@ -96,6 +98,7 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
         name: category.data.name,
         url: buildCategoryUrl(lang, category.data.category_slug),
       }))}
+      contentPath={contentPath ?? undefined}
     />
     <Prose variant="article">
       <Content />

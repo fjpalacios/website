@@ -1,0 +1,40 @@
+---
+import "./git-changes.css";
+
+import { gitManifestEntry } from "@/utils/gitManifest";
+import { formatPublicationDate } from "@/utils/publicationDates";
+
+interface Props {
+  /** Content path relative to src/content, e.g. "posts/uno.mdx". */
+  contentPath?: string;
+  lang: "es" | "en";
+}
+
+const { contentPath, lang } = Astro.props;
+const entry = gitManifestEntry(contentPath);
+const show = entry !== null && entry.previous !== null;
+const date = show ? formatPublicationDate(new Date(entry.modified), lang) : null;
+---
+
+{
+  /*
+    A frontmatter row, not a line of its own: the last change is
+    metadata, and metadata lives in the box, in the same label and
+    value columns as every other row. Rendered only when the build
+    manifest gives this file a previous version to diff against, so
+    a build without git history never paints an action that cannot
+    work.
+  */
+  show && (
+    <div class="frontmatter__row frontmatter__row--facts" data-git-changes data-content-path={contentPath}>
+      <dt class="frontmatter__label">{lang === "es" ? "Último cambio" : "Last change"}</dt>
+      <dd class="frontmatter__value frontmatter__value--facts">
+        <time datetime={entry.modified}>{date}</time>
+        <span aria-hidden="true">—</span>
+        <button class="git-changes__button" type="button" data-git-changes-open>
+          {lang === "es" ? "ver diff" : "view diff"}
+        </button>
+      </dd>
+    </div>
+  )
+}

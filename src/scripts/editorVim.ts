@@ -117,6 +117,7 @@ export const HELP_TAGS = [
   "macros",
   "terminal",
   "search",
+  "diff",
 ] as const;
 
 const E37 = "E37: No write since last change";
@@ -140,6 +141,7 @@ const EX_COMMAND_NAMES = [
   "cnext",
   "cprev",
   "copen",
+  "diff",
   "registers",
   "reg",
   "marks",
@@ -321,6 +323,7 @@ export function exCommandResult(
   if (trimmed === "marks") return { message: "", kind: "info", vimAction: "marks" };
   if (trimmed === "jumps") return { message: "", kind: "info", vimAction: "jumps" };
   if (trimmed === "terminal" || trimmed === "term") return { message: "", kind: "info", vimAction: "terminal" };
+  if (trimmed === "diff") return { message: "", kind: "info", vimAction: "diff" };
   if (name === "help") {
     const tag = args.join(" ") || "fjp.es";
     if ((HELP_TAGS as readonly string[]).includes(tag)) return { message: "", kind: "info", vimAction: `help:${tag}` };

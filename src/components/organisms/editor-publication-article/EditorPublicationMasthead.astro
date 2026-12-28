@@ -2,6 +2,7 @@
 import Heading from "@components/atoms/heading/Heading.astro";
 import Breadcrumbs from "@components/molecules/breadcrumbs/Breadcrumbs.astro";
 import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
+import GitChanges from "@components/molecules/git-changes/GitChanges.astro";
 import { t } from "@locales";
 import { formatPublicationDate } from "@utils/publicationDates";
 
@@ -15,9 +16,10 @@ interface Props {
   readingTime?: number;
   indexUrl: string;
   categories: { name: string; url: string }[];
+  contentPath?: string;
 }
 
-const { title, excerpt, date, lang, readingTime, indexUrl, categories } = Astro.props;
+const { title, excerpt, date, lang, readingTime, indexUrl, categories, contentPath } = Astro.props;
 ---
 
 <header class="editor-publication-article__masthead">
@@ -72,6 +74,7 @@ const { title, excerpt, date, lang, readingTime, indexUrl, categories } = Astro.
           </dd>
         </div>
       )}
+      <GitChanges contentPath={contentPath} lang={lang} />
     </Frontmatter>
   </div>
 </header>

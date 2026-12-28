@@ -24,6 +24,7 @@ import type { ContactItem } from "@/types/content";
 import { findCategoriesBySlug } from "@/utils/blog";
 import { getCourseTutorialNavigation } from "@/utils/blog/tutorials";
 import { getCollectionByLanguage } from "@/utils/content/getCollectionByLanguage";
+import { contentPathOf } from "@/utils/gitHistory";
 import { estimateReadingTime } from "@/utils/readingTime";
 
 interface Props {
@@ -35,6 +36,7 @@ interface Props {
 
 const { lang, tutorialEntry, contact, hasTargetContent } = Astro.props;
 const tutorial = tutorialEntry.data;
+const contentPath = contentPathOf(tutorialEntry.filePath);
 const readingTime = estimateReadingTime(tutorialEntry.body);
 const { Content } = await render(tutorialEntry);
 
@@ -134,6 +136,7 @@ const routedSlug = Astro.url.pathname.split("/").filter(Boolean).at(-1)!;
       course={courseInfo}
       categories={categoryLinks}
       readingTime={readingTime}
+      contentPath={contentPath ?? undefined}
     />
     <Prose variant="tutorial">
       <Content />

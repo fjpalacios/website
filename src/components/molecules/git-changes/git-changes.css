@@ -1,0 +1,33 @@
+@layer molecules {
+  /* The textual family, like every other link-value in the box: the
+     accent and its underline, strengthening on hover, never a
+     surface. The quiet family's tint belonged to the standalone
+     line this row replaces; inside the frontmatter the context
+     rules. The declarations repeat the ones the detail contexts
+     skin their frontmatter anchors with, because this is a button,
+     not an anchor, and those rules cannot reach it. Padding is
+     zeroed so the row keeps its neighbours' height — the UA's own
+     block padding on a button would grow it by two pixels. */
+  .git-changes__button {
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--editor-accent);
+    font: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+    cursor: pointer;
+  }
+
+  .git-changes__button:hover,
+  .git-changes__button:focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
+  }
+
+  .git-changes__button:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+  }
+}
