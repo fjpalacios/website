@@ -199,7 +199,7 @@ test.describe("Vim batch three", () => {
     await page.keyboard.press("Escape");
     await page.locator("#shell-buffer").focus();
     await ex(page, "cnext");
-    await expect(page).toHaveURL(new RegExp(`${firstHref?.replace(/\//g, "\\/")}$`));
+    await expect(page).toHaveURL(new RegExp(`${firstHref?.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
   });
 
   test("the jumplist walks back and forward with Ctrl-o and Ctrl-i", async ({ page }) => {
