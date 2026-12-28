@@ -94,7 +94,7 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
-  # The E2E suite is 757 chromium tests plus 5 dev-server tests. In a
+  # The E2E suite is 757 chromium tests plus 10 dev-server tests. In a
   # single worker that exceeds the job time budget, so it runs as 5
   # parallel shards (150/152/155/151/149 chromium tests each). Playwright
   # may split individual specs across shards, so more shards keep the
@@ -112,6 +112,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # Full history: the build generates the git-changes manifest from git log.
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -170,6 +173,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # Full history: the build generates the git-changes manifest from git log.
+          fetch-depth: 0
 
       # The Playwright image ships no unzip, which setup-bun needs to
       # unpack the Bun release.
@@ -215,6 +221,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # Full history: the build generates the git-changes manifest from git log.
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -252,6 +261,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # Full history: the build generates the git-changes manifest from git log.
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
