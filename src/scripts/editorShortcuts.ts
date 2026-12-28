@@ -1,3 +1,4 @@
+import { activeBufferFile, closeActiveBuffer, navigateToBuffer } from "@scripts/bufferline";
 import {
   commonPrefix,
   exCommandCompletions,
@@ -17,7 +18,7 @@ interface EditorShortcuts {
 }
 
 const SCROLL_STEP = 64;
-const MAX_EX_COMMAND_LENGTH = 48;
+const MAX_EX_COMMAND_LENGTH = 96;
 const SHORTCUT_PREFERENCE_KEY = "editor-shortcuts-enabled";
 const MAX_EX_HISTORY = 50;
 
@@ -134,7 +135,7 @@ export function bindEditorShortcuts({
       showCommand();
       return;
     }
-    const candidates = exCommandCompletions(pendingCommand);
+    const candidates = exCommandCompletions(pendingCommand, document.documentElement.lang === "en" ? "en" : "es");
     if (candidates.length === 0) {
       completion = null;
       return;
@@ -160,11 +161,15 @@ export function bindEditorShortcuts({
   };
   const runExCommand = (command: string): void => {
     const lang = document.documentElement.lang === "en" ? "en" : "es";
-    const result = exCommandResult(command, lang, getTheme());
+    const result = exCommandResult(command, lang, getTheme(), activeBufferFile());
     // setTheme announces the scheme it applied, so the command
     // result only speaks when it changed nothing.
     if (result?.theme) setTheme(result.theme);
-    else if (result) showEditorMessage(result.message, result.kind);
+    else if (result?.closeBuffer) closeActiveBuffer(result.message || null);
+    else if (result?.navigate) {
+      showEditorMessage(result.message, result.kind);
+      navigateToBuffer(result.navigate);
+    } else if (result) showEditorMessage(result.message, result.kind);
     else hideEditorMessage();
   };
   signal?.addEventListener("abort", resetPending, { once: true });

@@ -80,11 +80,18 @@ const sections = [
 ];
 const contentTabs = await getEditorContentTabs(lang);
 const tabs = [
-  { url: summaryBufferUrl, file: homeFile, variant: "home" as const },
-  { url: experienceBufferUrl, file: experienceFile, variant: "experience" as const },
+  { url: summaryBufferUrl, file: homeFile, variant: "home" as const, section: undefined, current: undefined },
+  {
+    url: experienceBufferUrl,
+    file: experienceFile,
+    variant: "experience" as const,
+    section: undefined,
+    current: undefined,
+  },
   ...contentTabs.map((tab) => ({
     url: tab.href,
     file: tab.file,
+    section: tab.routeKey,
     current: activeRoute === tab.routeKey ? ("page" as const) : undefined,
   })),
 ];
@@ -104,6 +111,7 @@ const explorerFiles = [
             ? "rss.md"
             : `${new URL(section.url, Astro.url).pathname.split("/").filter(Boolean).at(-1)}.md`,
     current: section.id === (isHomePage ? "home" : activeRoute) ? ("page" as const) : undefined,
+    section: section.id === "home" ? undefined : section.id,
   })),
   {
     href: buildLocalizedPath(lang, "privacy"),
@@ -111,6 +119,7 @@ const explorerFiles = [
     visualFilename: lang === "es" ? "privacidad.md" : "privacy.md",
     current:
       Astro.url.pathname.replace(/\/$/, "") === buildLocalizedPath(lang, "privacy") ? ("page" as const) : undefined,
+    section: "privacy",
   },
   { href: `/${lang}/cv/`, label: t(lang, "cv.editor.label"), visualFilename: "cv.md" },
 ];
@@ -141,10 +150,12 @@ const currentFile = activeFile ?? homeFile;
       variant="shell"
       lang={lang}
       buffersLabel={t(lang, "shell.buffers")}
+      closeBufferLabel={t(lang, "shell.closeBuffer")}
       tabs={tabs.map((tab) => ({
         href: tab.url,
         file: tab.file,
         variant: tab.variant,
+        section: tab.section,
         current: tab.current ?? (isHomePage && !activeRoute && tab.url === summaryBufferUrl ? "location" : undefined),
       }))}
     >
@@ -212,11 +223,13 @@ const currentFile = activeFile ?? homeFile;
 </EditorLayout>
 
 <script>
+  import { bindBufferline } from "@scripts/bufferline";
   import { bindEditorShortcuts } from "@scripts/editorShortcuts";
-  import { bindYankMessage } from "@scripts/editorVim";
+  import { bindEditorMode, bindYankMessage } from "@scripts/editorVim";
   import { initTheme } from "@scripts/theme";
 
   bindYankMessage();
+  bindEditorMode();
 
   const POSTS_PANE_SCROLL_KEY = "__editorPostsPaneScroll";
   interface PostsPaneScrollPosition {
@@ -316,6 +329,7 @@ const currentFile = activeFile ?? homeFile;
     if (!shell || shell.dataset.editorInitialized === "true") return;
     shell.dataset.editorInitialized = "true";
     shell.dataset.editorPathname = window.location.pathname;
+    bindBufferline(shell);
     initTheme();
     const sidebar = shell.querySelector<HTMLElement>("[data-shell-rail]");
     const buffer = shell.querySelector<HTMLElement>("main");

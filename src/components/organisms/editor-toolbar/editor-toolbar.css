@@ -60,6 +60,62 @@
     color: inherit;
   }
 
+  /* A dynamic buffer is a link and its close button in one tab
+     cell: the file starts on the same inset as every tab and the
+     cross keeps one fixed column at the tab's right edge. */
+  .editor-toolbar__buffer {
+    display: flex;
+    flex: none;
+    align-items: stretch;
+    border-inline-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-toolbar__buffer .editor-toolbar__tab {
+    border-inline-end: 0;
+    padding-inline-end: var(--space-6);
+  }
+
+  :where(.editor-toolbar__buffer:has(> .editor-toolbar__tab[aria-current])) {
+    background: var(--editor-selection);
+    box-shadow: inset 0 var(--border-width-strong) var(--editor-accent);
+  }
+
+  :where(.editor-toolbar__buffer:has(> .editor-toolbar__tab[aria-current])) .editor-toolbar__tab {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .editor-toolbar__tab-close {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--space-32);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* Closing is script work; without it the static tabs stand alone. */
+  @media (scripting: none) {
+    .editor-toolbar__tab-close {
+      display: none;
+    }
+  }
+
+  .editor-toolbar__tab-close:hover {
+    background: var(--editor-tint);
+    color: var(--editor-accent);
+  }
+
+  .editor-toolbar__tab-close:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
   .editor-toolbar__tab[aria-current],
   .editor-toolbar__tab--buffer {
     background: var(--editor-selection);
@@ -147,6 +203,11 @@
       white-space: nowrap;
     }
 
+    /* Touch keeps the full target; the dense cross is desktop only. */
+    .editor-toolbar__tab-close {
+      inline-size: var(--target-min);
+    }
+
     .editor-toolbar--cv .editor-toolbar__actions,
     .editor-toolbar--shell .editor-toolbar__actions {
       flex-wrap: nowrap;
@@ -199,6 +260,7 @@
     }
 
     .editor-toolbar__actions,
+    .editor-toolbar__tab-close,
     .editor-toolbar__tab--screen-only {
       display: none;
     }

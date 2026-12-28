@@ -6,7 +6,7 @@ import { TIMINGS } from "@config/timings";
  * wording and one polite live region, so announcements never stack
  * up from competing regions and focus never moves to read them.
  */
-import type { LanguageKey } from "@/config/languages";
+import { ROUTE_SEGMENTS, type LanguageKey } from "@/config/languages";
 
 export function countYankedLines(text: string): number {
   if (!text) return 0;
@@ -97,6 +97,10 @@ export interface ExCommandResult {
   kind: "error" | "info";
   /** Set when the command asks for a theme; the caller applies it. */
   theme?: "dark" | "light";
+  /** Set when the command opens a buffer; the caller navigates. */
+  navigate?: string;
+  /** Set when the command closes the current buffer; the caller closes it. */
+  closeBuffer?: boolean;
 }
 
 const E37 = "E37: No write since last change";
@@ -107,19 +111,92 @@ const E37 = "E37: No write since last change";
  * (quit, write) still answer when typed in full; completion only
  * offers the short names a Vim hand reaches for first.
  */
-const EX_COMMAND_NAMES = ["colorscheme", "colo", "q", "q!", "w", "wq", "x"];
+const EX_COMMAND_NAMES = ["colorscheme", "colo", "e", "edit", "q", "q!", "w", "wq", "x"];
 const EX_SCHEME_NAMES = ["fjp-dark", "fjp-light"];
 
+/**
+ * The buffers an ex command can open, by the name each language
+ * gives the section. Both languages answer on either site, the way
+ * the filenames agree per language everywhere else; the href always
+ * stays in the language being read.
+ */
+interface ExSection {
+  names: Record<LanguageKey, string>;
+  aliases?: string[];
+  href: (lang: LanguageKey) => string;
+}
+
+const sectionHref = (key: keyof typeof ROUTE_SEGMENTS) => (lang: LanguageKey) =>
+  `/${lang}/${ROUTE_SEGMENTS[key][lang]}`;
+
+const EX_SECTIONS: ExSection[] = [
+  { names: { es: "inicio", en: "home" }, href: (lang) => `/${lang}/` },
+  {
+    names: { es: "experiencia", en: "experience" },
+    href: (lang) => `/${lang}/#home-experience-buffer`,
+  },
+  { names: { es: "sobre-mi", en: "about" }, aliases: ["acerca-de"], href: sectionHref("about") },
+  { names: { es: "publicaciones", en: "posts" }, href: sectionHref("posts") },
+  { names: { es: "tutoriales", en: "tutorials" }, href: sectionHref("tutorials") },
+  { names: { es: "libros", en: "books" }, href: sectionHref("books") },
+  {
+    names: { es: "estanteria", en: "shelf" },
+    href: (lang) => `/${lang}/${ROUTE_SEGMENTS.books[lang]}/${ROUTE_SEGMENTS.shelf[lang]}`,
+  },
+  {
+    names: { es: "estadisticas", en: "stats" },
+    href: (lang) => `/${lang}/${ROUTE_SEGMENTS.books[lang]}/${ROUTE_SEGMENTS.stats[lang]}`,
+  },
+  { names: { es: "autores", en: "authors" }, href: sectionHref("authors") },
+  { names: { es: "categorias", en: "categories" }, href: sectionHref("categories") },
+  { names: { es: "generos", en: "genres" }, href: sectionHref("genres") },
+  { names: { es: "editoriales", en: "publishers" }, href: sectionHref("publishers") },
+  { names: { es: "series", en: "series" }, href: sectionHref("series") },
+  { names: { es: "retos", en: "challenges" }, href: sectionHref("challenges") },
+  { names: { es: "cursos", en: "courses" }, href: sectionHref("courses") },
+  { names: { es: "feeds", en: "feeds" }, aliases: ["rss"], href: sectionHref("feeds") },
+  { names: { es: "privacidad", en: "privacy" }, href: sectionHref("privacy") },
+  { names: { es: "cv", en: "cv" }, href: (lang) => `/${lang}/cv/` },
+];
+
+/** Accents are decoration on a command line: :géneros opens generos. */
+function normalizeExName(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\.md$/, "");
+}
+
+function exSectionFor(name: string): ExSection | undefined {
+  const normalized = normalizeExName(name);
+  return EX_SECTIONS.find(
+    (section) =>
+      normalizeExName(section.names.es) === normalized ||
+      normalizeExName(section.names.en) === normalized ||
+      section.aliases?.some((alias) => normalizeExName(alias) === normalized),
+  );
+}
+
+function exSectionCommand(section: ExSection, lang: LanguageKey): ExCommandResult {
+  return { message: `:e ${section.names[lang]}.md`, kind: "info", navigate: section.href(lang) };
+}
+
 /** Every full command line the typed prefix could still become. */
-export function exCommandCompletions(command: string): string[] {
-  const argument = /^(colorscheme|colo)\s+(\S*)$/.exec(command);
-  if (argument) {
-    return EX_SCHEME_NAMES.filter((scheme) => scheme.startsWith(argument[2])).map(
-      (scheme) => `${argument[1]} ${scheme}`,
-    );
+export function exCommandCompletions(command: string, lang: LanguageKey = "es"): string[] {
+  const scheme = /^(colorscheme|colo)\s+(\S*)$/.exec(command);
+  if (scheme) {
+    return EX_SCHEME_NAMES.filter((name) => name.startsWith(scheme[2])).map((name) => `${scheme[1]} ${name}`);
+  }
+  const file = /^(e|edit)\s+(\S*)$/.exec(command);
+  if (file) {
+    return EX_SECTIONS.map((section) => `${section.names[lang]}.md`)
+      .filter((name) => name.startsWith(file[2]))
+      .map((name) => `${file[1]} ${name}`);
   }
   if (/\s/.test(command)) return [];
-  return EX_COMMAND_NAMES.filter((name) => name.startsWith(command));
+  const names = [...EX_COMMAND_NAMES, ...EX_SECTIONS.map((section) => section.names[lang])];
+  return [...new Set(names)].filter((name) => name.startsWith(command));
 }
 
 /** The longest prefix every candidate shares; Tab lands there first. */
@@ -132,10 +209,16 @@ export function commonPrefix(values: string[]): string {
   return prefix;
 }
 
+/**
+ * `currentBufferFile` names the closable buffer being read, or null
+ * on a pinned one (home, experience) and anywhere without a
+ * bufferline: :q only closes what the tab bar lets the reader close.
+ */
 export function exCommandResult(
   command: string,
   lang: LanguageKey,
   currentTheme: "dark" | "light" = "dark",
+  currentBufferFile: string | null = null,
 ): ExCommandResult | null {
   const trimmed = command.trim();
   if (!trimmed) return null;
@@ -151,9 +234,11 @@ export function exCommandResult(
     return { message: `E185: Cannot find color scheme '${scheme}'`, kind: "error" };
   }
   if (trimmed === "q" || trimmed === "quit") {
+    if (currentBufferFile) return { message: "", kind: "info", closeBuffer: true };
     return { message: `${E37} (add ! to override)`, kind: "error" };
   }
   if (trimmed === "q!" || trimmed === "quit!") {
+    if (currentBufferFile) return { message: `:bdelete ${currentBufferFile}`, kind: "info", closeBuffer: true };
     return {
       message: es ? `${E37} — ni con !, este búfer se queda` : `${E37} — not even with !, this buffer stays`,
       kind: "error",
@@ -175,6 +260,20 @@ export function exCommandResult(
       kind: "error",
     };
   }
+  if (name === "e" || name === "edit") {
+    if (args.length === 0) return { message: "E32: No file name", kind: "error" };
+    const file = args.join(" ");
+    // A site path opens as typed; anything else must name a buffer,
+    // so the command line can never leave the site.
+    if (/^\/(es|en)(\/[a-z0-9-]+)*\/?(#[a-z0-9-]+)?$/.test(file)) {
+      return { message: `:e ${file}`, kind: "info", navigate: file };
+    }
+    const section = args.length === 1 ? exSectionFor(file) : undefined;
+    if (section) return exSectionCommand(section, lang);
+    return { message: `E484: Can't open file ${file}`, kind: "error" };
+  }
+  const section = args.length === 0 ? exSectionFor(name) : undefined;
+  if (section) return exSectionCommand(section, lang);
   return { message: `E492: Not an editor command: ${trimmed}`, kind: "error" };
 }
 
@@ -331,4 +430,49 @@ export function bindYankMessage(): void {
 export function reportYank(text: string): void {
   const message = yankMessage(text);
   if (message) showEditorMessage(message);
+}
+
+export type EditorMode = "normal" | "insert" | "visual";
+
+/**
+ * The statusline mode follows what the reader is doing: typing in a
+ * field is INSERT, a selection outside one is VISUAL, and selecting
+ * inside the search prompt is still typing there.
+ */
+export function editorModeFor(state: { textFieldFocused: boolean; hasSelection: boolean }): EditorMode {
+  if (state.textFieldFocused) return "insert";
+  return state.hasSelection ? "visual" : "normal";
+}
+
+const TEXT_FIELD_SELECTOR =
+  "textarea, [contenteditable='true'], input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']):not([type='file']):not([type='range']):not([type='color'])";
+
+let modeBound = false;
+
+/**
+ * Paints the mode segment from focus and selection. The label names
+ * the mode in words, so the colour change is never the only signal,
+ * and nothing is announced: mode flips are chrome, not news.
+ */
+export function bindEditorMode(): void {
+  const update = (): void => {
+    const active = document.activeElement;
+    const selection = window.getSelection();
+    const mode = editorModeFor({
+      textFieldFocused: active instanceof HTMLElement && active.matches(TEXT_FIELD_SELECTOR),
+      hasSelection: Boolean(selection && !selection.isCollapsed && selection.toString()),
+    });
+    for (const segment of document.querySelectorAll<HTMLElement>("[data-editor-mode]")) {
+      segment.dataset.editorMode = mode;
+      segment.textContent = mode.toUpperCase();
+    }
+  };
+  update();
+  if (modeBound) return;
+  modeBound = true;
+  document.addEventListener("focusin", update);
+  document.addEventListener("focusout", () => requestAnimationFrame(update));
+  document.addEventListener("selectionchange", update);
+  document.addEventListener("astro:after-swap", update);
+  document.addEventListener("astro:page-load", update);
 }

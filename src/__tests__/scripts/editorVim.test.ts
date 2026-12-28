@@ -3,6 +3,7 @@ import {
   commonPrefix,
   countVisualLines,
   countYankedLines,
+  editorModeFor,
   exCommandCompletions,
   exCommandResult,
   yankMessage,
@@ -93,12 +94,36 @@ describe("colorschemeMessage", () => {
 });
 
 describe("exCommandResult", () => {
-  it("answers quit attempts with E37 in both languages", () => {
+  it("closes a closable buffer on :q and announces the bdelete on :q!", () => {
+    expect(exCommandResult("q", "es", "dark", "libros.md")).toEqual({
+      message: "",
+      kind: "info",
+      closeBuffer: true,
+    });
+    expect(exCommandResult("quit", "en", "dark", "books.md")?.closeBuffer).toBe(true);
+    expect(exCommandResult("q!", "es", "dark", "libros.md")).toEqual({
+      message: ":bdelete libros.md",
+      kind: "info",
+      closeBuffer: true,
+    });
+    expect(exCommandResult("quit!", "en", "dark", "books.md")?.message).toBe(":bdelete books.md");
+  });
+
+  it("answers quit on a pinned buffer with E37 in both languages", () => {
     expect(exCommandResult("q", "es")?.message).toContain("E37: No write since last change");
     expect(exCommandResult("quit", "en")?.message).toContain("E37: No write since last change");
     expect(exCommandResult("q!", "es")?.message).toContain("E37");
-    expect(exCommandResult("wq", "en")?.message).toContain("E37");
     expect(exCommandResult("q", "es")?.kind).toBe("error");
+    expect(exCommandResult("q", "es")?.closeBuffer).toBeUndefined();
+    expect(exCommandResult("q!", "es")?.closeBuffer).toBeUndefined();
+  });
+
+  it("keeps E37 for write-and-quit even on a closable buffer", () => {
+    for (const command of ["wq", "wq!", "x", "ZZ"]) {
+      const result = exCommandResult(command, "es", "dark", "libros.md");
+      expect(result?.message).toContain("E37");
+      expect(result?.closeBuffer).toBeUndefined();
+    }
   });
 
   it("runs :colorscheme like Vim: bare names the current scheme, a known name applies it", () => {
@@ -132,8 +157,19 @@ describe("exCommandResult", () => {
 
 describe("exCommandCompletions", () => {
   it("offers the known command names behind a typed prefix", () => {
-    expect(exCommandCompletions("")).toEqual(["colorscheme", "colo", "q", "q!", "w", "wq", "x"]);
-    expect(exCommandCompletions("c")).toEqual(["colorscheme", "colo"]);
+    expect(exCommandCompletions("")).toContain("colorscheme");
+    expect(exCommandCompletions("")).toContain("libros");
+    expect(exCommandCompletions("c")).toEqual(["colorscheme", "colo", "categorias", "cursos", "cv"]);
+    expect(exCommandCompletions("c", "en")).toEqual([
+      "colorscheme",
+      "colo",
+      "categories",
+      "challenges",
+      "courses",
+      "cv",
+    ]);
+    expect(exCommandCompletions("lib")).toEqual(["libros"]);
+    expect(exCommandCompletions("boo", "en")).toEqual(["books"]);
     expect(exCommandCompletions("q")).toEqual(["q", "q!"]);
     expect(exCommandCompletions("w")).toEqual(["w", "wq"]);
     expect(exCommandCompletions("wq")).toEqual(["wq"]);
@@ -146,6 +182,9 @@ describe("exCommandCompletions", () => {
     expect(exCommandCompletions("colo fjp-")).toEqual(["colo fjp-dark", "colo fjp-light"]);
     expect(exCommandCompletions("colorscheme tokyo")).toEqual([]);
     expect(exCommandCompletions("wq now")).toEqual([]);
+    expect(exCommandCompletions("e lib")).toEqual(["e libros.md"]);
+    expect(exCommandCompletions("e boo", "en")).toEqual(["e books.md"]);
+    expect(exCommandCompletions("edit ini")).toEqual(["edit inicio.md"]);
   });
 
   it("finds the prefix every candidate shares", () => {
@@ -181,5 +220,54 @@ describe("telescope selection", () => {
     expect(telescopeCounter(-1, 0)).toBe("0/0");
     expect(telescopeCounter(0, 12)).toBe("1/12");
     expect(telescopeCounter(11, 12)).toBe("12/12");
+  });
+});
+
+describe("ex navigation commands", () => {
+  it("navigates to sections by their Spanish and English names", () => {
+    expect(exCommandResult("libros", "es")?.navigate).toBe("/es/libros");
+    expect(exCommandResult("books", "en")?.navigate).toBe("/en/books");
+    expect(exCommandResult("books", "es")?.navigate).toBe("/es/libros");
+    expect(exCommandResult("inicio", "es")?.navigate).toBe("/es/");
+    expect(exCommandResult("home", "en")?.navigate).toBe("/en/");
+    expect(exCommandResult("cv", "es")?.navigate).toBe("/es/cv/");
+    expect(exCommandResult("cv", "en")?.navigate).toBe("/en/cv/");
+    expect(exCommandResult("sobre-mi", "es")?.navigate).toBe("/es/acerca-de");
+    expect(exCommandResult("about", "en")?.navigate).toBe("/en/about");
+    expect(exCommandResult("autores", "es")?.navigate).toBe("/es/autores");
+    expect(exCommandResult("retos", "es")?.navigate).toBe("/es/retos");
+    expect(exCommandResult("challenges", "en")?.navigate).toBe("/en/challenges");
+    expect(exCommandResult("privacidad", "es")?.navigate).toBe("/es/privacidad");
+    expect(exCommandResult("rss", "es")?.navigate).toBe("/es/feeds");
+    expect(exCommandResult("estanteria", "es")?.navigate).toBe("/es/libros/estanteria");
+    expect(exCommandResult("stats", "en")?.navigate).toBe("/en/books/stats");
+    expect(exCommandResult("experiencia", "es")?.navigate).toBe("/es/#home-experience-buffer");
+  });
+
+  it("opens section files with :e, with or without the .md suffix", () => {
+    expect(exCommandResult("e libros.md", "es")?.navigate).toBe("/es/libros");
+    expect(exCommandResult("e libros", "es")?.navigate).toBe("/es/libros");
+    expect(exCommandResult("edit cv.md", "en")?.navigate).toBe("/en/cv/");
+    expect(exCommandResult("libros.md", "es")?.navigate).toBe("/es/libros");
+    expect(exCommandResult("e /es/libros/1984-de-george-orwell", "es")?.navigate).toBe(
+      "/es/libros/1984-de-george-orwell",
+    );
+  });
+
+  it("answers :e without a file and unknown files like Vim", () => {
+    expect(exCommandResult("e", "es")).toEqual({ message: "E32: No file name", kind: "error" });
+    expect(exCommandResult("e no-existe.md", "es")?.message).toContain("E484");
+    expect(exCommandResult("e https://example.com", "es")?.message).toContain("E484");
+    expect(exCommandResult("libros ahora", "es")?.message).toBe("E492: Not an editor command: libros ahora");
+  });
+});
+
+describe("editorModeFor", () => {
+  it("is INSERT in a text field, VISUAL over a selection and NORMAL otherwise", () => {
+    expect(editorModeFor({ textFieldFocused: true, hasSelection: false })).toBe("insert");
+    expect(editorModeFor({ textFieldFocused: false, hasSelection: true })).toBe("visual");
+    expect(editorModeFor({ textFieldFocused: false, hasSelection: false })).toBe("normal");
+    // Selecting inside the search prompt is still typing there.
+    expect(editorModeFor({ textFieldFocused: true, hasSelection: true })).toBe("insert");
   });
 });

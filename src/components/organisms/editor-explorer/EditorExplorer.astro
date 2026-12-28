@@ -14,6 +14,8 @@ interface Props {
     screenOnly?: boolean;
     printOnly?: boolean;
     visualFilename?: string;
+    /** Section id the bufferline opens for this file, shell only. */
+    section?: string;
   }[];
 }
 
@@ -43,6 +45,8 @@ const { label, variant = "rail", files } = Astro.props;
           aria-current={file.current}
           aria-label={file.visualFilename ? `${file.visualFilename} ${file.label}` : undefined}
           data-visual-filename={file.visualFilename}
+          data-buffer-section={file.section}
+          data-buffer-label={file.section ? file.label : undefined}
         >
           <Icon name="file-text" size="xs" />
           <span class={file.visualFilename ? "editor-explorer__file-description" : undefined}>{file.label}</span>

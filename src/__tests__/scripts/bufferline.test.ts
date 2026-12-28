@@ -1,0 +1,176 @@
+import {
+  closeBufferTab,
+  detailPathFor,
+  MAX_BUFFER_TABS,
+  openBufferTab,
+  parseBufferlineState,
+  rememberBufferDetail,
+  rememberedDetailHref,
+  type BufferlineState,
+} from "@scripts/bufferline";
+import { describe, expect, it } from "vitest";
+
+const state = (ids: string[], recent: string[] = ids, details: Record<string, string> = {}): BufferlineState => ({
+  ids,
+  recent,
+  details,
+});
+
+describe("openBufferTab", () => {
+  it("opens a visited section at the end and marks it most recent", () => {
+    expect(openBufferTab(state(["posts", "books"]), "authors")).toEqual({
+      ids: ["posts", "books", "authors"],
+      recent: ["posts", "books", "authors"],
+      details: {},
+    });
+  });
+
+  it("keeps the display order of an already open section and refreshes its recency", () => {
+    expect(openBufferTab(state(["posts", "books", "authors"]), "posts")).toEqual({
+      ids: ["posts", "books", "authors"],
+      recent: ["books", "authors", "posts"],
+      details: {},
+    });
+  });
+
+  it("evicts the least recently visited section when the line is full", () => {
+    const full = state(["posts", "books", "authors", "courses"], ["books", "authors", "courses", "posts"]);
+    expect(openBufferTab(full, "genres", 4)).toEqual({
+      ids: ["posts", "authors", "courses", "genres"],
+      recent: ["authors", "courses", "posts", "genres"],
+      details: {},
+    });
+  });
+
+  it("forgets the remembered detail of the evicted section and keeps the others", () => {
+    const full = state(["posts", "books"], ["posts", "books"], {
+      posts: "/es/publicaciones/un-articulo",
+      books: "/es/libros/un-libro",
+    });
+    expect(openBufferTab(full, "authors", 2)).toEqual({
+      ids: ["books", "authors"],
+      recent: ["books", "authors"],
+      details: { books: "/es/libros/un-libro" },
+    });
+  });
+
+  it("never evicts the section being opened, even at the cap", () => {
+    const full = state(["posts", "books"], ["posts", "books"]);
+    expect(openBufferTab(full, "posts", 2).ids).toEqual(["posts", "books"]);
+    expect(MAX_BUFFER_TABS).toBeGreaterThanOrEqual(6);
+    expect(MAX_BUFFER_TABS).toBeLessThanOrEqual(8);
+  });
+});
+
+describe("closeBufferTab", () => {
+  it("closes a tab and names the neighbour to its right", () => {
+    expect(closeBufferTab(state(["posts", "books", "authors"]), "books")).toEqual({
+      state: { ids: ["posts", "authors"], recent: ["posts", "authors"], details: {} },
+      neighbour: "authors",
+    });
+  });
+
+  it("falls back to the left neighbour for the last tab, and to none for the only tab", () => {
+    expect(closeBufferTab(state(["posts", "books"]), "books").neighbour).toBe("posts");
+    expect(closeBufferTab(state(["books"]), "books")).toEqual({
+      state: { ids: [], recent: [], details: {} },
+      neighbour: null,
+    });
+  });
+
+  it("forgets the remembered detail of the closed section only", () => {
+    const open = state(["posts", "books"], ["posts", "books"], {
+      posts: "/es/publicaciones/un-articulo",
+      books: "/es/libros/un-libro",
+    });
+    expect(closeBufferTab(open, "books").state.details).toEqual({ posts: "/es/publicaciones/un-articulo" });
+  });
+
+  it("leaves the state alone for a tab that is not open", () => {
+    const before = state(["posts"]);
+    expect(closeBufferTab(before, "books")).toEqual({ state: before, neighbour: null });
+  });
+});
+
+describe("parseBufferlineState", () => {
+  it("round-trips a stored state and drops duplicates and strangers", () => {
+    const raw = JSON.stringify({ ids: ["books", "books", "nope", "authors"], recent: ["authors", "books"] });
+    expect(parseBufferlineState(raw, ["books", "authors", "posts"])).toEqual({
+      ids: ["books", "authors"],
+      recent: ["authors", "books"],
+      details: {},
+    });
+  });
+
+  it("answers null for missing or malformed storage, so the caller can seed", () => {
+    expect(parseBufferlineState(null, ["books"])).toBeNull();
+    expect(parseBufferlineState("not json", ["books"])).toBeNull();
+    expect(parseBufferlineState(JSON.stringify({ ids: "books" }), ["books"])).toBeNull();
+    expect(parseBufferlineState(JSON.stringify({ ids: [], recent: [] }), ["books"])).toEqual({
+      ids: [],
+      recent: [],
+      details: {},
+    });
+  });
+
+  it("keeps remembered details of open sections and drops the rest", () => {
+    const raw = JSON.stringify({
+      ids: ["books", "tutorials"],
+      recent: ["books", "tutorials"],
+      details: {
+        books: "/es/libros/un-libro",
+        posts: "/es/publicaciones/cerrado",
+        nope: "/es/libros/extrano",
+        tutorials: "https://example.com/es/tutoriales/fuera",
+      },
+    });
+    expect(parseBufferlineState(raw, ["books", "tutorials", "posts"])?.details).toEqual({
+      books: "/es/libros/un-libro",
+    });
+  });
+
+  it("degrades malformed details to none instead of reseeding the line", () => {
+    const raw = JSON.stringify({ ids: ["books"], recent: ["books"], details: ["/es/libros/un-libro"] });
+    expect(parseBufferlineState(raw, ["books"])?.details).toEqual({});
+    const queried = JSON.stringify({
+      ids: ["books"],
+      recent: ["books"],
+      details: { books: "/es/libros/un-libro?x=1" },
+    });
+    expect(parseBufferlineState(queried, ["books"])?.details).toEqual({});
+  });
+});
+
+describe("remembered details", () => {
+  it("names the detail a page inside a section leaves in its buffer", () => {
+    expect(detailPathFor("/es/libros", "/es/libros/un-libro")).toBe("/es/libros/un-libro");
+    expect(detailPathFor("/es/libros", "/es/libros/un-libro/")).toBe("/es/libros/un-libro");
+    expect(detailPathFor("/es/libros/", "/es/libros/estanteria")).toBe("/es/libros/estanteria");
+  });
+
+  it("treats the section index as the buffer content, so it forgets the detail", () => {
+    expect(detailPathFor("/es/libros", "/es/libros")).toBeNull();
+    expect(detailPathFor("/es/libros", "/es/libros/")).toBeNull();
+  });
+
+  it("leaves pages outside the section alone", () => {
+    expect(detailPathFor("/es/libros", "/es/autores/una-autora")).toBeUndefined();
+    expect(detailPathFor("/en/books", "/es/libros/un-libro")).toBeUndefined();
+  });
+
+  it("records and clears a detail only for an open section", () => {
+    const open = state(["books"]);
+    const remembered = rememberBufferDetail(open, "books", "/es/libros/un-libro");
+    expect(remembered.details).toEqual({ books: "/es/libros/un-libro" });
+    expect(rememberBufferDetail(remembered, "books", null).details).toEqual({});
+    expect(rememberBufferDetail(open, "posts", "/es/publicaciones/un-articulo")).toEqual(open);
+  });
+
+  it("sends the tab to its detail in the same language and to the index otherwise", () => {
+    expect(rememberedDetailHref("/es/libros", "/es/libros/un-libro")).toBe("/es/libros/un-libro");
+    expect(rememberedDetailHref("/es/libros", undefined)).toBe("/es/libros");
+    expect(rememberedDetailHref("/en/books", "/es/libros/un-libro")).toBe("/en/books");
+    expect(rememberedDetailHref("/es/libros", "/es/autores/una-autora")).toBe("/es/libros");
+    expect(rememberedDetailHref("/es/libros", "/es/libros")).toBe("/es/libros");
+  });
+});
