@@ -177,6 +177,13 @@ jobs:
           # Full history: the build generates the git-changes manifest from git log.
           fetch-depth: 0
 
+      # The container runs as root over a checkout owned by the runner
+      # user, so git stops with "detected dubious ownership" and the
+      # build git-changes manifest comes out empty. Trust the workspace
+      # before anything in this job reads the repository.
+      - name: Trust the checkout for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       # The Playwright image ships no unzip, which setup-bun needs to
       # unpack the Bun release.
       - name: Install unzip
