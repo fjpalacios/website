@@ -91,9 +91,37 @@
     }
   }
 
+  /* hlsearch paint: the Custom Highlight API styles the search
+     module's ranges without touching the DOM, and the fallback
+     <mark> wears the same colours when the API is missing. */
+  ::highlight(fjp-search) {
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+  }
+
+  ::highlight(fjp-search-current) {
+    background: var(--editor-accent-hover);
+    color: var(--editor-accent-contrast);
+  }
+
+  .editor-search-mark {
+    background: var(--editor-accent);
+    color: var(--editor-accent-contrast);
+  }
+
+  .editor-search-mark--current {
+    background: var(--editor-accent-hover);
+  }
+
   @media print {
     .shell-doc {
       overflow: visible;
+    }
+
+    /* A search state is screen furniture; paper gets clean text. */
+    .editor-search-mark {
+      background: transparent;
+      color: inherit;
     }
   }
 }

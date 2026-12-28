@@ -1,4 +1,5 @@
 import { navigateToBuffer } from "@scripts/bufferline";
+import { nextSearchMatch, suspendSearchHighlight } from "@scripts/editorSearch";
 import { HELP_TAGS, hideEditorMessage, showEditorMessage } from "@scripts/editorVim";
 import { openCurrentDiff } from "@scripts/gitChanges";
 
@@ -361,6 +362,7 @@ export function helpLines(tag: string): string[] | null {
     ],
     ex: [
       ":colorscheme fjp-dark|fjp-light · :e <sección|ruta> · :q · :q! · :w (E212)",
+      ":set colorcolumn=80 · :set textwidth=62|76|84|92 · :set wrap|nowrap · :set a solas los muestra",
       "Historial con ↑/↓ · Tab completa comandos, esquemas y secciones",
     ],
     folds: [
@@ -384,6 +386,7 @@ export function helpLines(tag: string): string[] | null {
     search: [
       "Ctrl/Cmd-K abre la búsqueda · Ctrl-j/Ctrl-k o ↑/↓ mueven el marcador",
       "Los resultados alimentan la lista quickfix (:cnext/:cprev)",
+      "/palabra busca en esta página y la deja resaltada · n/N saltan entre coincidencias · :nohlsearch limpia el resaltado",
     ],
     diff: es
       ? [
@@ -431,6 +434,10 @@ export function hideVimPanel(): void {
 /* ------------------------------------------------------------------ */
 
 export function handleVimAction(action: string): void {
+  if (action === "search-suspend") {
+    suspendSearchHighlight();
+    return;
+  }
   if (action === "registers" || action.startsWith("registers:")) {
     const filter = action.split(":")[1];
     showVimPanel(":registers", registerLines(filter));
@@ -586,6 +593,17 @@ export function bindEditorVimExtras(): void {
     }
   });
 
+  // A search match inside a closed fold has no geometry; the search
+  // module asks here because the fold units are this module's own.
+  document.addEventListener("editor:reveal-fold", (event) => {
+    const host = (event as CustomEvent<Element>).detail;
+    const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+    if (!buffer || !host) return;
+    for (const unit of foldUnits(buffer)) {
+      if (unit.body.some((element) => element === host || element.contains(host))) setFold(unit, false);
+    }
+  });
+
   // The panel element is swapped on every client navigation, so its
   // close button and terminal form are delegated from the document:
   // listeners bound to the first page's panel die with it and leave
@@ -662,6 +680,15 @@ export function bindEditorVimExtras(): void {
       return;
     }
     if (!enabled || typing || dialogOpen || event.altKey || event.ctrlKey || event.metaKey) {
+      pending = null;
+      return;
+    }
+    // While an ex or search line is being typed on the message line,
+    // its keys belong to that line: the "n" inside :nohlsearch is
+    // text, not a search jump — and the same was always true of the
+    // m/'/q/z sequences, whose side effects simply went unnoticed.
+    const message = document.querySelector<HTMLElement>("[data-editor-message]");
+    if (message?.dataset.kind === "command" && message.dataset.visible === "true") {
       pending = null;
       return;
     }
@@ -742,6 +769,13 @@ export function bindEditorVimExtras(): void {
         replayMacro();
         event.preventDefault();
       }
+      return;
+    }
+    // n and N only reach here with no sequence in flight, so a fold
+    // or a mark never loses its second key to a search jump.
+    if (key === "n" || key === "N") {
+      nextSearchMatch(key === "n" ? 1 : -1);
+      event.preventDefault();
       return;
     }
     if (key === "z" || key === "m" || key === "'" || key === "@") {
