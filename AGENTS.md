@@ -433,7 +433,12 @@ writing, instead of copying the neighbour.
   accents), Enter and `n`/`N` walk the matches with a real count,
   `:nohlsearch` suspends the paint without forgetting the
   pattern, and arriving from a search result paints its terms
-  the same way. Git changes speak through the
+  the same way. `:let @/ = "…"` is the register itself: a text
+  assigns it where it stands, and `""` erases it from the
+  session, so a reload repaints nothing and `n` answers E35;
+  every other `:let` — other registers, variables, expressions —
+  is refused in Vim's voice (E354/E121/E15), because an
+  assignment is not an expression interpreter. Git changes speak through the
   same furniture: the build writes a manifest from `git log`,
   the explorer marks a section `+` or `~` against the baseline
   stored from the last visit (a first visit only sets it), the
@@ -453,7 +458,7 @@ writing, instead of copying the neighbour.
   quickfix list and the jumplist without any gesture), the
   panel's close cross and Esc stay eager because the diff and
   the changes list open that panel from plain controls, and
-  `:diff`, `:nohlsearch` and `:GitStatus`
+  `:diff`, `:nohlsearch`, `:GitStatus` and `:let @/`
   never load the extras at all — their code already rides with
   the shell.
 - **The CV chrome is deliberately its own density.** The CV is a
