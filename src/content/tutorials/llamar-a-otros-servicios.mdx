@@ -159,6 +159,95 @@ Dos minutos no: 261 milisegundos, porque esperamos 50 y luego 100. La espera cre
 
 Y una advertencia que se aprende tarde: **reintentar no arregla un servicio que tarda**. Si la dependencia tarda 3 segundos y tu timeout es de 2, cada reintento añade dos segundos a la espera del usuario y consume su conexión. Reintentar sirve para fallos transitorios, no para lentitud crónica.
 
+## Los reintentos se multiplican en cadena
+
+Esas cuatro reglas gobiernan una llamada: la tuya. Pero la tuya rara vez es la única que reintenta. Tu API llama a un servicio, ese servicio llama a otro, y si cada capa reintenta tres veces, al último servicio no le llegan tres peticiones: le llegan hasta veintisiete — 3³. Cuéntalas, con un servidor que falla siempre y la misma llamada con reintentos anidada tres veces:
+
+```js
+import { createServer } from "node:http";
+
+let impactos = 0;
+const servidor = createServer((req, res) => {
+  impactos++;
+  res.writeHead(503, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ error: "no_disponible" }));
+});
+await new Promise((r) => servidor.listen(0, "127.0.0.1", r));
+const url = `http://127.0.0.1:${servidor.address().port}/inestable`;
+
+async function llamar(capas) {
+  if (capas === 0) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+  for (let i = 1; i <= 3; i++) {
+    try {
+      return await llamar(capas - 1);
+    } catch {
+      if (i === 3) throw new Error("se rindió");
+      await new Promise((r) => setTimeout(r, 50 * i));
+    }
+  }
+}
+
+await llamar(3).catch(() => console.log(`el último servicio vio ${impactos} peticiones`));
+servidor.close();
+```
+
+```
+el último servicio vio 27 peticiones
+```
+
+Y no solo se multiplican: llegan juntas. Cada capa espera los mismos 50 y luego 100, así que los reintentos desfilan al unísono y caen sobre el servicio en el mismo instante — justo cuando intenta levantarse. Una tormenta de reintentos es una segunda caída, y además autoinfligida.
+
+La salida es reintentar en un solo sitio: **el borde**. La capa que recibió la petición original es la única que sabe cuánto está dispuesto a esperar quien llama, así que es la única que reintenta; los clientes internos o no reintentan, o reciben un presupuesto demasiado pequeño para multiplicarse. Si cada capa se ocupa de sus reintentos, nadie se ocupa del total.
+
+Y esa capa no le da a cada intento un timeout nuevo: trabaja contra **un único deadline para toda la operación**. Se marca la fecha límite cuando entra la petición, cada intento gasta solo lo que queda, y cuando no queda nada, se falla en vez de reintentar — un intento que no puede terminar a tiempo compra latencia, no fiabilidad. `AbortSignal.any` (en Node desde la 20.3) pega la señal de quien llama al tiempo restante, para que la misma señal viaje cadena abajo:
+
+```js
+async function pedirConPlazo(url, senalCliente, presupuesto = 2000) {
+  const limite = Date.now() + presupuesto;
+  const restante = () => Math.max(0, limite - Date.now());
+  for (let i = 1; i <= 3; i++) {
+    if (restante() === 0) throw new Error("sin tiempo: el plazo está agotado");
+    const senal = AbortSignal.any([senalCliente, AbortSignal.timeout(restante())]);
+    try {
+      const res = await fetch(url, { signal: senal });
+      if (res.ok) return { datos: await res.json(), intento: i };
+      if (res.status < 500) throw new Error(`HTTP ${res.status} no se reintenta`);
+      console.log(`intento ${i}: ${res.status} del servidor`);
+    } catch (error) {
+      if (error.name !== "TimeoutError" && error.cause?.code !== "ECONNREFUSED") throw error;
+      console.log(`intento ${i}: ${error.name} · quedan ${restante()} ms`);
+    }
+    if (i < 3) await new Promise((r) => setTimeout(r, Math.min(50 * i, restante())));
+  }
+  throw new Error("el servicio no respondió tras los reintentos");
+}
+```
+
+Contra el servidor que nunca contesta, con un presupuesto de 300 ms:
+
+```js
+const cliente = new AbortController();
+const t0 = Date.now();
+try {
+  await pedirConPlazo("http://localhost:3402/", cliente.signal, 300);
+} catch (error) {
+  console.log("se acabó →", error.message, "·", Date.now() - t0, "ms");
+}
+```
+
+```
+intento 1: TimeoutError · quedan 0 ms
+se acabó → sin tiempo: el plazo está agotado · 304 ms
+```
+
+Un intento se come todo el presupuesto y el bucle ni siquiera prueba un segundo: 304 ms y a otra cosa. El `pedir` de la sección anterior, con su segundo fresco por intento, habría quemado 3.150 ms contra el mismo servidor antes de rendirse — y quien llamó, si cortó a los dos segundos, nunca llega a ver tu error tan cuidado.
+
+Un último toque a las esperas: aleatorízalas. En `pedir` las esperas son siempre 50 y luego 100, idénticas para cada cliente que falló en el mismo momento, así que todos vuelven en el mismo momento. Multiplica la espera por un factor aleatorio — `espera * i * (0.5 + Math.random() / 2)` — y la manada se dispersa. Se llama **jitter**, y es la diferencia entre un servicio que se recupera y un servicio al que sus propios clientes vuelven a tumbar.
+
 ## Cuando la dependencia está caída
 
 Tres respuestas posibles, y elegir mal es un bug de producto:
@@ -234,6 +323,7 @@ Sin mocks, sin `nock`, sin red. El servidor es el runtime, el puerto lo elige el
 - `fetch` no tiene timeout por defecto; `AbortSignal.timeout()` lo pone en una línea.
 - Reintenta solo lo idempotente, solo `5xx`/red/timeout, con espera creciente y con límite.
 - Reintentar no arregla la lentitud crónica: la multiplica.
+- En una cadena, los reintentos se multiplican: tres capas que reintentan tres veces son 27 peticiones al último servicio. Reintenta en el borde, contra un único deadline y con esperas con jitter.
 - Cuando la dependencia cae: fallar rápido, degradar o encolar. Mentir nunca.
 - El test levanta su propio servidor en el puerto `0` y no necesita internet.
 
