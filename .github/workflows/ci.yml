@@ -201,6 +201,23 @@ jobs:
           path: playwright-report/
           retention-days: 30
 
+  # Branch protection requires a check named exactly "E2E Tests", but
+  # the sharded job above reports as "E2E Tests (n/5)", so that required
+  # check never reported and no PR could merge. This gate carries the
+  # plain name and only passes when every shard passed.
+  e2e-gate:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    needs: [e2e-tests]
+    if: always()
+    steps:
+      - name: Require every shard green
+        run: |
+          if [ "${{ needs.e2e-tests.result }}" != "success" ]; then
+            echo "E2E shards finished with result: ${{ needs.e2e-tests.result }}"
+            exit 1
+          fi
+
   # Snapshots are only comparable when fonts and browser match the ones
   # that produced them, so this job runs in the official Playwright image
   # pinned to the @playwright/test version in package.json. Bump both
