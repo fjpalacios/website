@@ -102,11 +102,11 @@ const shortcutsStateId = `shortcut-state-${lang}`;
       <span id={shortcutsStateId}>[ ON ]</span>
     </Button>
   </EditorDialog>
-  <span class="editor-statusline__encoding">Markdown &middot; UTF-8</span>
   {variant === "shell" && (
     <span class="editor-statusline__ruler" data-editor-ruler>
       Top
     </span>
   )}
+  <span class="editor-statusline__encoding">Markdown &middot; UTF-8</span>
   <slot />
 </footer>

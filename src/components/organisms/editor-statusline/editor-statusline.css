@@ -97,8 +97,9 @@
     color: var(--editor-accent);
   }
 
-  .editor-statusline__encoding,
-  .editor-statusline__folio {
+  .editor-statusline__folio,
+  .editor-statusline__ruler,
+  .editor-statusline--cv .editor-statusline__encoding {
     margin-inline-start: auto;
   }
 
@@ -107,6 +108,32 @@
   .editor-statusline__folio--print-only,
   .editor-statusline__status-file--detail {
     display: none;
+  }
+
+  /* The ruler leads the right-hand group and carries the group's
+     own middot after it, like the one inside the encoding segment.
+     Its measure is fixed at the widest value it can show (100%)
+     plus the separator, and the value is right-aligned inside it,
+     so when the reading percentage changes width — 9% to 99%,
+     Top, Bot, All — the separator and everything after it keep
+     their exact place. The statusline is monospace at 10px, where
+     one character advance is the 6px token: the value takes four
+     of them, the separator's spacing one on each side, the same
+     spacing the encoding segment's own separator gets from its
+     text. */
+  .editor-statusline__ruler {
+    inline-size: calc(var(--space-8) + var(--space-6) * 6);
+    justify-content: flex-end;
+    gap: var(--space-6);
+    padding-inline-end: 0;
+  }
+
+  .editor-statusline__ruler::after {
+    content: "·";
+  }
+
+  .editor-statusline--shell .editor-statusline__encoding {
+    padding-inline-start: var(--space-6);
   }
 
   /* The detail buffer replaces the summary name while it is open;
