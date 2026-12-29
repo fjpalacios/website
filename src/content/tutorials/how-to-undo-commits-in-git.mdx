@@ -15,7 +15,7 @@ In [How to recover files after modifying them thanks to Git](/en/tutorials/how-t
 
 We wanted to wait for this moment to explain this point because the procedure is quite different depending on what was done with that _commit_: if it's still in our local machine or if it has already sent to a remote node (to GitHub, for example). Git has the `reset` command (already used in the article linked at the beginning) and `revert`, serving both to undo a _commit_ but each one of them in a different way. While `revert` can be used both when a _commit_ is still in our local machine as when already it has been _pushed_ to a remote node, `reset` **only should be used** when the _commit_ is still in our local machine. Now we will explain it in detail.
 
-### Introduction
+## Introduction
 
 In Git a _pointer_ is assigned to all the _commits_ (actually almost everything in Git works based on pointers, but better we will not go into excessive detail) that we can see with the `git log` command which is displayed a list of everything we've been doing in our Git repository. Without parameters it's a somewhat basic statement so we recommend you to run it at least with `git log --oneline --decorate` parameters, and if you want to see a tree structure mode then add the parameter _--graph_, like `git log --oneline --decorate --graph` to see more precisely which branch derives each of our commits.
 
@@ -23,7 +23,7 @@ Well, when you see this log you will have noticed that there is a **HEAD** point
 
 And after this introduction we can continue.
 
-### Reset
+## Reset
 
 `reset` is a destructive command that undoes _commits_ drastically: as if they had never existed. And, as we said, it may be what we are looking for when we still have the _commits_ only on our local machine, but never if we've already used the `git push` command because many conflicts can happen if we are working in a team and someone has already _pulled_ new _commits_ that _magically_ have disappeared from one of the nodes. In short, better not think about it.
 
@@ -33,7 +33,7 @@ Although using the `reset` command parameters we can use the _--soft_ parameter 
 
 And if we feel brave we can use the _--hard_ parameter like in `git reset --hard HEAD~1` which is the most destructive way of this command, because it undoes the _commit_, cleans the _stage_ and deletes all file modifications without being able to recover any of the changes we have made.
 
-### Revert
+## Revert
 
 The main difference between `reset` and `revert` is that as we have seen `reset` makes it look like the _commit_ never existed, while `revert` creates another _commit_ reversing all _commit_ changes. And this is what makes it the only valid option if we've already sent the _commit_ to a remote node, because the remote will _know_ that changes have been undone and there is no conflict here.
 

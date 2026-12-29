@@ -1,0 +1,37 @@
+@layer organisms {
+  /* Spoiler text stays masked by a blurred shadow until hover or focus; the
+     nested elements mask with it so emphasis cannot leak the plot. */
+  .spoiler {
+    color: transparent;
+    text-shadow: 0 0 var(--space-5) var(--editor-foreground);
+    transition: all var(--motion-book) var(--ease-book);
+  }
+
+  .spoiler * {
+    color: transparent;
+    text-shadow: 0 0 var(--space-5) var(--editor-foreground);
+    transition: all var(--motion-book) var(--ease-book);
+  }
+
+  .spoiler:hover,
+  .spoiler:focus-visible {
+    color: var(--editor-foreground);
+    text-shadow: none;
+  }
+
+  .spoiler:hover *,
+  .spoiler:focus-visible * {
+    color: var(--editor-foreground);
+    text-shadow: none;
+  }
+
+  .spoiler:hover em,
+  .spoiler:focus-visible em {
+    color: var(--editor-muted);
+  }
+
+  .spoiler:hover :is(strong, code),
+  .spoiler:focus-visible :is(strong, code) {
+    color: var(--editor-foreground);
+  }
+}

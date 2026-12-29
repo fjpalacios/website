@@ -1,0 +1,144 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+/**
+ * Bilingual mixed-content detail for a single category.
+ */
+import Paginator from "@components/molecules/paginator/Paginator.astro";
+import EditorCategoryArticleList from "@components/organisms/editor-category-article-list/EditorCategoryArticleList.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import { buildSiteHead } from "@components/shell/editorHead";
+import { t } from "@locales";
+import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
+import { generateItemListSchema } from "@utils/schemas/itemList";
+import type { CollectionEntry } from "astro:content";
+
+import type { LanguageKey } from "@/config/languages";
+import { getAlternateLang, getUrlSegment } from "@/config/languages";
+import type { ContactItem } from "@/types/content";
+import type { ContentSummary } from "@/utils/blog";
+import { buildCategoriesIndexUrl, buildCategoryUrl } from "@/utils/routes";
+
+import "./categories-detail-page.css";
+
+interface Props {
+  lang: LanguageKey;
+  taxonomyItem: CollectionEntry<"categories">;
+  content: ContentSummary[];
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  contact: ContactItem[];
+  hasTargetContent: boolean;
+}
+
+const {
+  lang,
+  taxonomyItem: category,
+  content,
+  currentPage,
+  totalPages,
+  totalItems,
+  contact,
+  hasTargetContent,
+} = Astro.props;
+const categoryName = category.data.name;
+const pageTitle = `${t(lang, "pages.category")}: ${categoryName}`;
+const siteTitle = t(lang, "title");
+const descriptionKey = totalItems === 1 ? "taxonomy.category.itemCount_one" : "taxonomy.category.itemCount_other";
+const description = t(lang, descriptionKey).replace("{{count}}", String(totalItems)).replace("{{name}}", categoryName);
+const basePath = buildCategoryUrl(lang, category.data.category_slug);
+const canonical = `${t(lang, "metaData.url")}${Astro.url.pathname}`;
+const alternateLang = getAlternateLang(lang);
+const alternateSlug = category.data.i18n ?? category.data.category_slug;
+const baseHead = buildSiteHead(lang);
+const head = {
+  ...baseHead,
+  title: `${pageTitle} - ${siteTitle}`,
+  description,
+  canonical,
+  alternates: hasTargetContent
+    ? [
+        { hreflang: lang, href: canonical },
+        {
+          hreflang: alternateLang,
+          href: `${t(lang, "metaData.url")}${buildCategoryUrl(alternateLang, alternateSlug)}/`,
+        },
+      ]
+    : [],
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: `${pageTitle} - ${siteTitle}`,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t(lang, "pages.home"), url: `/${lang}` },
+  { label: t(lang, "pages.categories"), url: buildCategoriesIndexUrl(lang) },
+  { label: categoryName },
+];
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, t(lang, "metaData.url"));
+const itemListSchema = generateItemListSchema(
+  content.map((item) => {
+    const schemaType = item.type === "book" ? "Book" : item.type === "tutorial" ? "TechArticle" : "BlogPosting";
+    const routeKey = item.type === "book" ? "books" : item.type === "tutorial" ? "tutorials" : "posts";
+    return {
+      name: item.title,
+      url: `/${lang}/${getUrlSegment(lang, routeKey)}/${item.slug}/`,
+      type: schemaType,
+      description: item.excerpt,
+    };
+  }),
+  Astro.site ? Astro.site.toString() : "https://fjp.es",
+);
+const extraJsonLd = { "@context": "https://schema.org", "@graph": [itemListSchema, breadcrumbSchema] };
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="categories"
+  activeFile={`${category.data.category_slug}.md`}
+  hasTargetContent={hasTargetContent}
+  translationSlug={category.data.i18n}
+  extraJsonLd={extraJsonLd}
+>
+  <BufferFrame
+    as="div"
+    className="categories-detail-page"
+    attributes={{ "data-editor-category-detail": true }}
+    breadcrumbs={{
+      items: [
+        { label: t(lang, "pages.home"), url: `/${lang}` },
+        { label: t(lang, "pages.categories"), url: buildCategoriesIndexUrl(lang) },
+        { label: categoryName },
+      ],
+      ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+      pagefindIgnore: true,
+    }}
+  >
+    <header class="categories-detail-page__header">
+      <Heading level={1} className="categories-detail-page__title" ariaLabel={pageTitle}>
+        <span class="categories-detail-page__name">{categoryName}</span>
+      </Heading>
+      <span class="sr-only" data-pagefind-meta="title">
+        {pageTitle}
+      </span>
+      <p class="categories-detail-page__description sr-only" aria-hidden="true">
+        {description}
+      </p>
+    </header>
+
+    <div class="categories-detail-page__content" data-pagefind-ignore="all">
+      <EditorCategoryArticleList content={content} lang={lang} />
+      <div class="categories-detail-page__pagination">
+        <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
+      </div>
+    </div>
+  </BufferFrame>
+</EditorShell>

@@ -1,0 +1,100 @@
+---
+import Button from "@components/atoms/button/Button.astro";
+import Link from "@components/atoms/link/Link.astro";
+import { t } from "@locales";
+import "./consent-banner.css";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  policy?: boolean;
+}
+const { lang, policy = false } = Astro.props;
+---
+
+<aside
+  class:list={["consent-banner", policy ? "consent-banner--policy" : "consent-banner--card"]}
+  data-consent-banner
+  data-consent-policy={policy ? "true" : undefined}
+  data-pagefind-ignore
+  aria-labelledby="consent-title"
+  hidden
+>
+  {policy && (
+    <Button
+      variant="secondary"
+      className="consent-banner__disclosure"
+      attributes={{
+        "data-consent-toggle": true,
+        "aria-expanded": "false",
+        "aria-controls": "consent-settings",
+      }}
+    >
+      {t(lang, "consent.privacyChoices")}
+    </Button>
+  )}
+  <div class="consent-banner__inner" data-consent-inner>
+    <div class="consent-banner__copy">
+      {/* A paragraph, not a heading: the banner precedes the page h1 in
+          the DOM, and the title only has to label the aside. */}
+      <p class="consent-banner__title" id="consent-title">
+        {t(lang, "consent.title")}
+      </p>
+      <p class="consent-banner__description">{t(lang, "consent.description")}</p>
+      {!policy && (
+        <Link
+          href={lang === "es" ? "/es/privacidad/" : "/en/privacy/"}
+          variant="quiet"
+          className="consent-banner__link"
+        >
+          {t(lang, "consent.privacy")}
+        </Link>
+      )}
+      <p class="consent-banner__error" data-consent-error role="status" aria-live="polite" hidden>
+        {t(lang, "consent.saveError")}
+      </p>
+    </div>
+    <div class="consent-banner__actions" data-consent-first-layer>
+      <Button variant="secondary" className="consent-banner__button" attributes={{ "data-consent-accept": true }}>
+        {t(lang, "consent.acceptAll")}
+      </Button>
+      <Button variant="secondary" className="consent-banner__button" attributes={{ "data-consent-reject": true }}>
+        {t(lang, "consent.rejectAll")}
+      </Button>
+      <Button
+        variant="ghost"
+        className="consent-banner__button"
+        attributes={{
+          "data-consent-settings": true,
+          "aria-expanded": "false",
+          "aria-controls": "consent-settings",
+        }}
+      >
+        {t(lang, "consent.configure")}
+      </Button>
+    </div>
+    <section
+      class="consent-banner__settings"
+      id="consent-settings"
+      data-consent-panel
+      hidden
+      aria-label={t(lang, "consent.settings")}
+    >
+      <label class="consent-banner__label">
+        <input class="consent-banner__input" type="checkbox" data-consent-analytics /> {t(lang, "consent.analytics")}
+      </label>
+      <label class="consent-banner__label">
+        <input class="consent-banner__input" type="checkbox" data-consent-videos /> {t(lang, "consent.videos")}
+      </label>
+      <p class="consent-banner__description">{t(lang, "consent.videoDescription")}</p>
+      <Button variant="primary" className="consent-banner__button" attributes={{ "data-consent-save": true }}>
+        {t(lang, "consent.save")}
+      </Button>
+    </section>
+  </div>
+</aside>
+<script>
+  import { initializeConsent } from "@scripts/consent";
+  initializeConsent();
+</script>

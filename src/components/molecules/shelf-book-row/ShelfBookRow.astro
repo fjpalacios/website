@@ -1,0 +1,41 @@
+---
+/**
+ * ShelfBookRow - one book on the editor bookshelf.
+ * Reviewed books are a whole-row link; the rest are plain rows with
+ * the same grid, so title/author/series/badge columns line up at the
+ * same x whether the row links or not. A text badge marks reviews
+ * written in the other language.
+ */
+import Badge from "@components/atoms/badge/Badge.astro";
+
+import "./shelf-book-row.css";
+
+interface Props {
+  title: string;
+  author: string;
+  series?: string;
+  seriesOrder?: number;
+  href?: string;
+  badge?: string;
+  badgeLabel?: string;
+}
+
+const { title, author, series, seriesOrder, href, badge, badgeLabel } = Astro.props;
+const seriesLabel = series ? `${series}${seriesOrder !== undefined ? ` #${seriesOrder}` : ""}` : "";
+const Tag = href ? "a" : "div";
+---
+
+<li class="shelf-book-row">
+  <Tag class:list={["shelf-book-row__book", href && "shelf-book-row__book--link"]} href={href}>
+    <span class:list={["shelf-book-row__title", href ? "shelf-book-row__title--link" : "shelf-book-row__title--muted"]}>
+      {title}
+    </span>
+    <span class="shelf-book-row__author">{author}</span>
+    <span class="shelf-book-row__series">{seriesLabel}</span>
+    {badge && (
+      <Badge className="shelf-book-row__badge" ariaLabel={badgeLabel}>
+        {badge}
+      </Badge>
+    )}
+  </Tag>
+</li>

@@ -23,7 +23,7 @@
  * @module routeGenerators/taxonomy
  */
 
-import { getRouteSegment } from "@/config/routeSegments";
+import { getRouteSegment } from "@/config/languages";
 import type { LanguageKey } from "@/types";
 import type { TaxonomyConfig } from "@/utils/taxonomyPages";
 import {

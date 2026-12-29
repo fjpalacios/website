@@ -24,22 +24,22 @@ export function processSynopsis(synopsis: string): string {
   // Replace literal \\n from YAML with actual newlines
   const withNewlines = synopsis.replace(/\\n/g, "\n");
 
-  // Pre-escape HTML entities so raw HTML in the synopsis (e.g. <script>,
-  // <img onerror>) is rendered as text, not as live elements. The
-  // consumer (BooksDetailPage.astro) inserts the result with set:html,
-  // so without this step an attacker-controlled synopsis could execute
-  // arbitrary script. Markdown formatting (_em_, **bold**, etc.) is
-  // unaffected because it doesn't use angle brackets.
-  // See CodeQL alert #9 on this file.
-  const escaped = withNewlines
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
-  // Configure marked for inline parsing. Unsafe links are rendered as text
-  // instead of anchors so content cannot execute a URL scheme in the browser.
+  // Configure marked to admit only exact, attribute-free formatting tags.
+  // The consumer inserts this HTML with set:html, so all other raw HTML must
+  // remain escaped (CodeQL alert #9).
   const renderer = new marked.Renderer();
+  renderer.html = ({ raw }) => {
+    if (/^<\/?(?:em|strong|i|b|br)>$/i.test(raw)) {
+      return raw.toLowerCase();
+    }
+
+    const paragraph = raw.match(/^<p>([\s\S]*)<\/p>$/i);
+    if (paragraph && !/[<>]/.test(paragraph[1])) {
+      return `<p>${escapeHtml(paragraph[1])}</p>`;
+    }
+
+    return escapeHtml(raw);
+  };
   renderer.link = ({ href, title, tokens }: Tokens.Link): string => {
     const text = renderer.parser.parseInline(tokens);
 
@@ -52,7 +52,7 @@ export function processSynopsis(synopsis: string): string {
   };
 
   // Parse markdown to HTML
-  const html = marked.parse(escaped, {
+  const html = marked.parse(withNewlines, {
     async: false,
     breaks: true,
     gfm: true,

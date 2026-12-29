@@ -1,0 +1,236 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import Frontmatter from "@components/molecules/frontmatter/Frontmatter.astro";
+import ShelfBookRow from "@components/molecules/shelf-book-row/ShelfBookRow.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import { getCollection } from "astro:content";
+
+import { buildSiteHead } from "@/components/shell/editorHead";
+import { getAlternateLang, type LanguageKey } from "@/config/languages";
+import { shelf } from "@/content/shelf";
+import { t } from "@/locales";
+import type { ShelfBook } from "@/types/content";
+import { classifyBooksByReviewLanguage } from "@/utils/bookLinkHelpers";
+import { generateBreadcrumbSchema } from "@/utils/breadcrumb";
+import { getContact } from "@/utils/content/contact";
+import { buildBookUrl, buildIndexUrl, buildShelfUrl } from "@/utils/routes";
+
+import "./book-shelf-page.css";
+
+interface Props {
+  lang: LanguageKey;
+}
+
+interface ShelfEntry {
+  title: string;
+  author: string;
+  series?: string;
+  seriesOrder?: number;
+  href?: string;
+  badge?: string;
+  badgeLabel?: string;
+}
+
+interface ShelfSection {
+  id: string;
+  heading: string;
+  books: ShelfEntry[];
+  collapsible: boolean;
+}
+
+const { lang } = Astro.props;
+const contact = getContact(lang);
+const title = t(lang, "shelf.title");
+const metaTitle = `${title} - ${t(lang, "title")}`;
+const description = t(lang, "shelf.description");
+const siteUrl = t(lang, "metaData.url");
+const canonical = `${siteUrl}${Astro.url.pathname}`;
+
+// The shelf holds the same books in both languages, so the language
+// selector stays enabled and the hreflang pair is always complete.
+const alternateLang = getAlternateLang(lang);
+const alternateUrl = `${siteUrl}${buildShelfUrl(alternateLang)}/`;
+
+const baseHead = buildSiteHead(lang);
+const head = {
+  ...baseHead,
+  title: metaTitle,
+  description,
+  canonical,
+  alternates: [
+    { hreflang: lang, href: canonical },
+    { hreflang: alternateLang, href: alternateUrl },
+  ],
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: metaTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+
+const breadcrumbs = [
+  { label: t(lang, "pages.home"), url: `/${lang}/` },
+  { label: t(lang, "pages.books"), url: buildIndexUrl("books", lang) },
+  { label: t(lang, "pages.shelf") },
+];
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, siteUrl);
+
+const allBooks = await getCollection("books");
+
+const sortShelfBooks = <T extends ShelfBook>(books: T[]): T[] =>
+  books.sort((a, b) => {
+    const authorCompare = a.sortName.localeCompare(b.sortName, lang);
+    if (authorCompare !== 0) return authorCompare;
+
+    if (a.series && b.series) {
+      const seriesCompare = a.series.localeCompare(b.series, lang);
+      if (seriesCompare !== 0) return seriesCompare;
+      if (a.seriesOrder !== undefined && b.seriesOrder !== undefined && a.seriesOrder !== b.seriesOrder) {
+        return a.seriesOrder - b.seriesOrder;
+      }
+    }
+
+    if (a.series && !b.series) return -1;
+    if (!a.series && b.series) return 1;
+
+    return a.title.localeCompare(b.title, lang);
+  });
+
+const toEntry = (book: ShelfBook): ShelfEntry => ({
+  title: book.title,
+  author: book.author,
+  series: book.series,
+  seriesOrder: book.seriesOrder,
+});
+
+const classifyAndSort = (
+  books: ShelfBook[],
+): { inCurrentLang: ShelfEntry[]; inOtherLangs: ShelfEntry[]; withoutReview: ShelfEntry[] } => {
+  const classified = classifyBooksByReviewLanguage(allBooks, books, lang);
+
+  return {
+    inCurrentLang: sortShelfBooks(classified.inCurrentLang).map((book) => ({
+      ...toEntry(book),
+      href: buildBookUrl(book.review.data.language, book.review.data.post_slug),
+    })),
+    inOtherLangs: sortShelfBooks(classified.inOtherLangs).map((book) => ({
+      ...toEntry(book),
+      href: buildBookUrl(book.review.data.language, book.review.data.post_slug),
+      badge: book.review.data.language.toUpperCase(),
+      badgeLabel: t(lang, "shelf.reviewLanguage").replace("{{lang}}", book.review.data.language.toUpperCase()),
+    })),
+    withoutReview: sortShelfBooks(classified.withoutReview).map(toEntry),
+  };
+};
+
+const physical = classifyAndSort(shelf.physical);
+const digital = classifyAndSort(shelf.digital);
+
+const totalPhysical = shelf.physical.length;
+const totalDigital = shelf.digital.length;
+const totalBooks = totalPhysical + totalDigital;
+
+const sections: ShelfSection[] = [
+  {
+    id: "physical-reviewed",
+    heading: `${t(lang, "shelf.physical")} - ${t(lang, "shelf.withReview")}`,
+    books: physical.inCurrentLang,
+    collapsible: false,
+  },
+  {
+    id: "physical-other-languages",
+    heading: `${t(lang, "shelf.physical")} - ${t(lang, "shelf.reviewsOtherLanguages")}`,
+    books: physical.inOtherLangs,
+    collapsible: true,
+  },
+  {
+    id: "physical",
+    heading: t(lang, "shelf.physical"),
+    books: physical.withoutReview,
+    collapsible: false,
+  },
+  {
+    id: "digital-reviewed",
+    heading: `${t(lang, "shelf.digital")} - ${t(lang, "shelf.withReview")}`,
+    books: digital.inCurrentLang,
+    collapsible: false,
+  },
+  {
+    id: "digital-other-languages",
+    heading: `${t(lang, "shelf.digital")} - ${t(lang, "shelf.reviewsOtherLanguages")}`,
+    books: digital.inOtherLangs,
+    collapsible: true,
+  },
+  {
+    id: "digital",
+    heading: t(lang, "shelf.digital"),
+    books: digital.withoutReview,
+    collapsible: false,
+  },
+].filter((section) => section.books.length > 0);
+---
+
+<EditorShell
+  {lang}
+  {contact}
+  {head}
+  extraJsonLd={breadcrumbSchema}
+  activeRoute="books"
+  activeFile={lang === "es" ? "estanteria.md" : "shelf.md"}
+  hasTargetContent={true}
+>
+  <BufferFrame
+    as="article"
+    className="book-shelf-page"
+    attributes={{ "data-editor-book-shelf": true }}
+    breadcrumbs={{ items: breadcrumbs, ariaLabel: t(lang, "breadcrumbs.ariaLabel") }}
+  >
+    <Heading level={1}>{title}</Heading>
+
+    <Frontmatter
+      ariaLabel={title}
+      items={[
+        { label: t(lang, "shelf.physical"), value: totalPhysical },
+        { label: t(lang, "shelf.digital"), value: totalDigital },
+        { label: t(lang, "shelf.total"), value: totalBooks },
+      ]}
+    />
+
+    {sections.map((section) => (
+      <section class="book-shelf-page__section" aria-labelledby={`shelf-${section.id}`}>
+        {section.collapsible ? (
+          <details class="book-shelf-page__fold">
+            <summary class="book-shelf-page__summary">
+              <span class="book-shelf-page__section-heading" role="heading" aria-level="2" id={`shelf-${section.id}`}>
+                <span class="book-shelf-page__section-marker" aria-hidden="true" data-pagefind-ignore>
+                  ##
+                </span>{" "}
+                {section.heading} <span class="book-shelf-page__count">({section.books.length})</span>
+              </span>
+            </summary>
+            <ul class="book-shelf-page__rows" role="list">
+              {section.books.map((book) => (
+                <ShelfBookRow {...book} />
+              ))}
+            </ul>
+          </details>
+        ) : (
+          <>
+            <Heading level={2} id={`shelf-${section.id}`} className="book-shelf-page__section-heading">
+              {`${section.heading} (${section.books.length})`}
+            </Heading>
+            <ul class="book-shelf-page__rows" role="list">
+              {section.books.map((book) => (
+                <ShelfBookRow {...book} />
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    ))}
+  </BufferFrame>
+</EditorShell>

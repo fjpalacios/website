@@ -1,0 +1,171 @@
+@layer molecules {
+  /* One feed row for publications, tutorials and the category
+     detail, on the entry-row geometry: the same padding, title and
+     date on one line with the date ending at the same x in every
+     row, excerpt on the reading measure, kind context muted below.
+     The title is plain at rest because the row surface is the link
+     affordance; the accent underline is the hover answer. */
+  .publication-row {
+    position: relative;
+    min-inline-size: 0;
+    padding: var(--space-14);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  /* Current is a state, hover is a surface: the accent rail and the
+     accent date mark the latest entry with no fill, so the tint can
+     only ever mean the pointer or the keyboard is on the row. */
+  .publication-row--current {
+    box-shadow: inset var(--border-width-strong) 0 var(--editor-accent);
+  }
+
+  .publication-row__header {
+    display: flex;
+    flex-flow: column wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+  }
+
+  /* The title reserves the target height, as entry names do, so the
+     excerpt starts at the same offset in equivalent rows. */
+  .publication-row__title {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .publication-row__title-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: var(--space-3);
+  }
+
+  .publication-row__date {
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    line-height: var(--leading-relaxed);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .publication-row__date--current {
+    color: var(--editor-accent);
+  }
+
+  .publication-row__excerpt {
+    max-inline-size: var(--measure-reading);
+    margin-block: var(--space-8) 0;
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+    line-height: var(--leading-prose);
+    overflow-wrap: anywhere;
+  }
+
+  .publication-row__meta {
+    margin-block: var(--space-6) 0;
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    line-height: var(--leading-relaxed);
+    overflow-wrap: anywhere;
+  }
+
+  /* The whole row is the link, as in the book index: the title
+     anchor stretches over date, excerpt and meta, and focus rings
+     the whole row. */
+  .publication-row__title-link::after,
+  .publication-row__link::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  :where(.publication-row):has(:where(.publication-row__title-link):hover),
+  :where(.publication-row):has(:where(.publication-row__title-link):focus-visible),
+  :where(.publication-row--compact):has(:where(.publication-row__link):hover),
+  :where(.publication-row--compact):has(:where(.publication-row__link):focus-visible) {
+    background: var(--editor-tint);
+  }
+
+  :where(.publication-row):has(:where(.publication-row__title-link):focus-visible),
+  :where(.publication-row--compact):has(:where(.publication-row__link):focus-visible) {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  .publication-row__title-link:hover,
+  .publication-row__title-link:focus-visible {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+  }
+
+  .publication-row__title-link:focus-visible {
+    outline: none;
+  }
+
+  /* Compact rows are title plus a right-aligned date column: the date
+     ends at the same x in every row. */
+  .publication-row--compact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--space-8);
+    padding-block: var(--space-10);
+    padding-inline: var(--space-12);
+    border-block-start: 0;
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .publication-row__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    min-inline-size: 0;
+    color: var(--editor-foreground);
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  .publication-row__link:hover,
+  .publication-row__link:focus-visible {
+    color: var(--editor-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .publication-row__link:focus-visible {
+    outline: none;
+  }
+
+  .publication-row__date--compact {
+    padding-block-start: var(--space-14);
+  }
+
+  @media (min-width: 768px) {
+    .publication-row__header {
+      flex-direction: row;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .publication-row {
+      padding-inline: var(--space-10);
+    }
+
+    .publication-row--compact {
+      padding-inline: var(--space-12);
+    }
+  }
+}

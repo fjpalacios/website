@@ -1,0 +1,75 @@
+@layer organisms {
+  .editor-courses-catalog {
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+  }
+
+  .editor-courses-catalog__header {
+    margin-block-end: var(--space-20);
+  }
+
+  .editor-courses-catalog__title {
+    margin: 0;
+    color: var(--editor-foreground);
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+  }
+
+  .editor-courses-catalog__intro {
+    margin-block: var(--space-8) 0;
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+  }
+
+  .editor-courses-catalog__groups {
+    display: grid;
+    gap: var(--space-40);
+  }
+
+  .editor-courses-catalog__group {
+    min-inline-size: 0;
+    padding-block-start: var(--space-20);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-courses-catalog__group-title {
+    margin-block-end: var(--space-8);
+  }
+
+  .editor-courses-catalog__group-link {
+    color: inherit;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  /* The group title opens the group and is not a row: accent and
+     underline on hover, no tint surface behind the heading. */
+  .editor-courses-catalog__group-link:hover,
+  .editor-courses-catalog__group-link:focus-visible {
+    color: var(--editor-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .editor-courses-catalog__group-link:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .editor-courses-catalog__count {
+    margin: 0 0 var(--space-20);
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+  }
+
+  .editor-courses-catalog__recent {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor-courses-catalog__empty {
+    margin-block: var(--space-12);
+    color: var(--editor-muted);
+    font-size: var(--text-12);
+  }
+}

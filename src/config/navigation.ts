@@ -1,7 +1,7 @@
 /**
  * Navigation Configuration
  *
- * Centralized configuration for all site navigation (menu, footer, etc).
+ * Centralized configuration for all site navigation (shell explorer and tabs).
  * Provides granular control over visibility, language support, and content availability.
  *
  * This is the single source of truth for navigation structure across the entire site.
@@ -75,12 +75,6 @@ export interface NavigationItem {
   visibleIn?: LanguageKey[];
 
   /**
-   * Whether to show this item in the main navigation menu
-   * @default true
-   */
-  showInMenu?: boolean;
-
-  /**
    * Whether to show this item in the footer navigation
    * @default true
    */
@@ -90,12 +84,11 @@ export interface NavigationItem {
 /**
  * Main navigation items definition
  *
- * ORDER MATTERS - items will be displayed in this order in menus/footer.
+ * ORDER MATTERS - items will be displayed in this order in the shell explorer.
  * This is the single source of truth for all site navigation.
  *
  * Configuration Guidelines:
  * - visibleIn: Restrict to specific languages (omit for all languages)
- * - showInMenu: false to hide from main menu (e.g., feeds, utility pages)
  * - showInFooter: false to hide from footer (e.g., home page)
  * - matchStrategy: "exact" for single pages, "prefix" for sections with subpages
  */
@@ -104,105 +97,90 @@ const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     id: "home",
     routeKey: "home",
     matchStrategy: "exact",
-    showInMenu: true,
     showInFooter: false,
   },
   {
     id: "about",
     routeKey: "about",
     matchStrategy: "exact",
-    showInMenu: true,
     showInFooter: true,
   },
   {
     id: "posts",
     routeKey: "posts",
     matchStrategy: "prefix",
-    showInMenu: true,
     showInFooter: true,
   },
   {
     id: "tutorials",
     routeKey: "tutorials",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "books",
     routeKey: "books",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "stats",
     routeKey: "stats",
     matchStrategy: "exact",
-    showInMenu: false,
     showInFooter: false,
   },
   {
     id: "feeds",
     routeKey: "feeds",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "shelf",
     routeKey: "shelf",
     matchStrategy: "exact",
-    showInMenu: false,
     showInFooter: false,
   },
   {
     id: "categories",
     routeKey: "categories",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "genres",
     routeKey: "genres",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "publishers",
     routeKey: "publishers",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "series",
     routeKey: "series",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "challenges",
     routeKey: "challenges",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "authors",
     routeKey: "authors",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
   {
     id: "courses",
     routeKey: "courses",
     matchStrategy: "prefix",
-    showInMenu: false,
     showInFooter: true,
   },
 ] as const;
@@ -383,39 +361,6 @@ export async function hasContentInLanguage(routeKey: RouteKey, lang: LanguageKey
  */
 export function getAllNavigationItems(): NavigationItem[] {
   return [...NAVIGATION_ITEMS];
-}
-
-/**
- * Get navigation items for the main menu
- *
- * Filters items based on:
- * - showInMenu !== false
- * - visibleIn (if specified) includes the requested language
- *
- * Returns items suitable for display in the primary navigation menu.
- *
- * @param lang - Language code ("es" or "en")
- * @returns Array of navigation items for menu
- *
- * @example
- * ```typescript
- * import { getMenuItems } from "@config/navigation";
- *
- * const menuItems = getMenuItems("es");
- * // Returns items with showInMenu=true and available in Spanish
- * // Example: home, about, posts, tutorials, books, categories, ..., challenges
- *
- * const menuItemsEN = getMenuItems("en");
- * // Returns items with showInMenu=true and available in English
- * // Example: home, about, posts, tutorials, books, categories, ... (no challenges)
- * ```
- */
-export function getMenuItems(lang: LanguageKey): NavigationItem[] {
-  return NAVIGATION_ITEMS.filter(
-    (item) =>
-      item.showInMenu !== false && // Explicitly shown in menu (default true)
-      (!item.visibleIn || item.visibleIn.includes(lang)), // Available in this language
-  );
 }
 
 /**

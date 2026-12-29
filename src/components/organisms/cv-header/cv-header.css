@@ -1,0 +1,98 @@
+@layer organisms {
+  .cv-header {
+    margin-block-end: var(--space-8);
+    padding-block-end: var(--space-10);
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .cv-header__title {
+    margin: 0;
+    color: var(--editor-accent);
+    font-size: var(--text-11);
+    font-weight: var(--weight-bold);
+  }
+
+  /* The name is a heading only in the document that owns it; embedded
+     copies render the same text as a div, so the weight is declared
+     here instead of relying on the browser h1 default. */
+  .cv-header__name {
+    margin-block: var(--space-4) var(--space-6);
+    font-size: clamp(calc(var(--text-16) * 1.5), 6vw, calc(var(--text-16) * 1.875));
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-name);
+    letter-spacing: var(--tracking-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .cv-header__profile {
+    margin: 0;
+  }
+
+  /* The block cursor sits on the name's baseline like a Vim normal
+     mode cursor, one cell wide, blinking until reduced motion asks
+     it to hold still. */
+  .cv-header__cursor {
+    display: inline-block;
+    inline-size: var(--space-18);
+    block-size: var(--space-28);
+    margin-inline-start: var(--space-8);
+    /* The cursor paints inside the name's line box: negative block
+       margins keep the masthead height the CV sheet already had. */
+    margin-block: calc(var(--space-8) * -1);
+    background: var(--editor-accent);
+    vertical-align: baseline;
+    animation: cv-header-cursor-blink var(--motion-cursor) steps(1, end) infinite;
+  }
+
+  @keyframes cv-header-cursor-blink {
+    0%,
+    55% {
+      opacity: 1;
+    }
+
+    56%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cv-header__cursor {
+      animation: none;
+    }
+  }
+
+  @media print {
+    .cv-header__cursor {
+      display: none;
+    }
+  }
+
+  @media screen {
+    /* The rule under the name gets the same 20px below it as a
+       section rule; print keeps the fitted one-page margin. */
+    .cv-header {
+      margin-block-end: var(--space-20);
+    }
+
+    .cv-header__profile {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cv-header__name {
+      font-size: var(--text-30);
+    }
+  }
+
+  @media print {
+    .cv-header {
+      border-block-end-color: var(--print-rule);
+    }
+
+    .cv-header__title {
+      color: var(--print-accent);
+    }
+  }
+}

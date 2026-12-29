@@ -13,10 +13,6 @@
 
 import { z } from "zod";
 
-// ============================================================================
-// TYPES
-// ============================================================================
-
 /**
  * Severity levels as reported by GitHub Advisories and `bun audit`.
  * `bun audit --audit-level=high` filters out anything below `high`.
@@ -79,10 +75,6 @@ export interface AuditDiff {
   fixedAdvisories: DiffEntry[];
   unchangedHighCount: number;
 }
-
-// ============================================================================
-// PURE DIFF
-// ============================================================================
 
 /**
  * Identity of an advisory: (package, id). The id is the numeric GHSA
@@ -178,10 +170,6 @@ export function diffAdvisories(base: BunAuditReport, head: BunAuditReport): Audi
 export function hasRegression(diff: AuditDiff): boolean {
   return diff.newAdvisories.some((a) => a.severity === "high" || a.severity === "critical");
 }
-
-// ============================================================================
-// PARSING
-// ============================================================================
 
 /**
  * Parse the stdout of `bun audit --json`.

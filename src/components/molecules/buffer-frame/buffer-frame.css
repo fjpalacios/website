@@ -1,0 +1,18 @@
+@layer molecules {
+  /* The frame owns the document padding; the shell buffer around it is
+     only the scroll container, so the two never stack. */
+  .buffer-frame {
+    max-inline-size: var(--measure-frame);
+    margin-inline: auto;
+    padding-block: var(--space-24) var(--space-56);
+    padding-inline: var(--space-32);
+    color: var(--editor-foreground);
+  }
+
+  @media (max-width: 767px) {
+    .buffer-frame {
+      padding-block: var(--space-16) var(--space-72);
+      padding-inline: var(--space-16);
+    }
+  }
+}

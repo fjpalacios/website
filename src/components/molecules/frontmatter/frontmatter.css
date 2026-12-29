@@ -1,0 +1,81 @@
+@layer molecules {
+  .frontmatter__fence {
+    display: block;
+  }
+
+  .frontmatter__list {
+    margin-block: var(--space-4);
+  }
+
+  /* Summary figures fill the box in two equal columns; every figure
+     ends at the same x in its column, whatever the digits. */
+  .frontmatter__list--summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-32);
+  }
+
+  .frontmatter__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--frontmatter-value);
+    column-gap: var(--space-8);
+  }
+
+  .frontmatter__label::after {
+    content: ":";
+  }
+
+  .frontmatter__value {
+    margin: 0;
+    color: var(--editor-foreground);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  /* Fact rows carry links, so the value column reads from the label
+     column instead of ending at a figure column. */
+  .frontmatter--facts {
+    margin-block-start: 0;
+  }
+
+  .frontmatter__row--facts {
+    grid-template-columns: var(--row-meta-label) minmax(0, 1fr);
+    column-gap: var(--space-12);
+  }
+
+  .frontmatter__row--wide {
+    margin-block-end: var(--space-8);
+  }
+
+  .frontmatter__value--facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-8);
+    align-items: baseline;
+    font-weight: var(--weight-regular);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 767px) {
+    .frontmatter__list--summary {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .frontmatter__row--wide {
+      display: block;
+      padding-inline-start: var(--space-16);
+      text-indent: calc(var(--space-16) * -1);
+    }
+
+    .frontmatter__label--wide,
+    .frontmatter__value--wide {
+      display: inline;
+    }
+
+    .frontmatter__value--wide {
+      margin-inline-start: var(--space-4);
+    }
+  }
+}

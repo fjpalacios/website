@@ -1,0 +1,18 @@
+@layer organisms {
+  /* Only one theme icon is painted at a time; the pre-paint script sets
+     the attribute before first paint, so neither icon flashes. */
+  .editor-theme-toggle__icon {
+    display: none;
+  }
+
+  html[data-theme="dark"] .editor-theme-toggle__icon--sun,
+  html[data-theme="light"] .editor-theme-toggle__icon--moon {
+    display: block;
+  }
+
+  @media print {
+    .editor-theme-toggle {
+      display: none;
+    }
+  }
+}

@@ -41,6 +41,9 @@ jobs:
       - name: Run ESLint
         run: bun run lint:check
 
+      - name: Run Stylelint
+        run: bun run lint:css
+
       - name: Check formatting
         run: bun x prettier --check "src/**/*.{js,jsx,ts,tsx,astro,json,css,scss,md}"
 
@@ -74,9 +77,16 @@ jobs:
       - name: Run tests with coverage
         run: bun run test:coverage
 
+      # Astro-rendered component and taxonomy pipeline integration tests are excluded from
+      # the unit runner (vitest.config.ts) and gated here instead. The auditDiff parser
+      # behavior is covered by deterministic fixtures in the unit runner
+      # (src/__tests__/utils/auditDiff.test.ts); no gate runs live registry audits.
+      - name: Run integration tests
+        run: bun run test:integration
+
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
-        if: github.event_name == 'push'
+        if: ${{ always() && github.event_name == 'push' }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/lcov.info
@@ -84,14 +94,70 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
-  e2e-tests:
-    name: E2E Tests
+  # Mutation testing over the editor's pure modules (stryker.config.mjs).
+  # A full local run takes ~70 seconds for the five modules; as its own
+  # parallel job it costs the pipeline nothing on the critical path.
+  # continue-on-error keeps it a signal, never a gate: the score starts
+  # conversations (a dropping covered score means new code arrived with
+  # weaker assertions), and the HTML report rides along as an artifact.
+  mutation:
+    name: Mutation Testing (signal only)
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 15
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.6
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run mutation testing
+        run: bun run test:mutation
+
+      - name: Upload mutation report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          retention-days: 30
+
+  # The E2E suite is 807 chromium tests plus 25 dev-server tests. In a
+  # single worker that exceeds the job time budget, so it runs as 5
+  # parallel shards. Playwright
+  # may split individual specs across shards, so more shards keep the
+  # slowest one away from the 15-minute ceiling. Keep the shard total in
+  # sync with every `--shard` argument below.
+  e2e-tests:
+    name: E2E Tests (${{ matrix.shard }}/5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # Full history: the build generates the git-changes manifest from git log.
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -122,24 +188,66 @@ jobs:
 
       - name: Run E2E tests
         run: |
-          bun run test:e2e --project=chromium
-          bun run test:e2e:dev-server
+          # The prior timed-out shard had no HTML report artifact; keep live
+          # progress in the job log.
+          bun run test:e2e --project=chromium --shard=${{ matrix.shard }}/5 --reporter=line,html
+          bun run test:e2e:dev-server --shard=${{ matrix.shard }}/5
 
       - name: Upload test results
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}-of-5
           path: playwright-report/
           retention-days: 30
 
-  build:
-    name: Build Check
+  # Branch protection requires a check named exactly "E2E Tests", but
+  # the sharded job above reports as "E2E Tests (n/5)", so that required
+  # check never reported and no PR could merge. This gate carries the
+  # plain name and only passes when every shard passed.
+  e2e-gate:
+    name: E2E Tests
     runs-on: ubuntu-latest
+    needs: [e2e-tests]
+    if: always()
+    steps:
+      - name: Require every shard green
+        run: |
+          if [ "${{ needs.e2e-tests.result }}" != "success" ]; then
+            echo "E2E shards finished with result: ${{ needs.e2e-tests.result }}"
+            exit 1
+          fi
+
+  # Snapshots are only comparable when fonts and browser match the ones
+  # that produced them, so this job runs in the official Playwright image
+  # pinned to the @playwright/test version in package.json. Bump both
+  # together and regenerate the snapshots in the new image.
+  visual-regression:
+    name: Visual Regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # Full history: the build generates the git-changes manifest from git log.
+          fetch-depth: 0
+
+      # The container runs as root over a checkout owned by the runner
+      # user, so git stops with "detected dubious ownership" and the
+      # build git-changes manifest comes out empty. Trust the workspace
+      # before anything in this job reads the repository.
+      - name: Trust the checkout for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # The Playwright image ships no unzip, which setup-bun needs to
+      # unpack the Bun release.
+      - name: Install unzip
+        run: apt-get update && apt-get install -y --no-install-recommends unzip
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -160,6 +268,55 @@ jobs:
       - name: Build site
         run: bun run build
 
+      - name: Run visual regression tests
+        run: bun x playwright test --project=visual-regression --reporter=line,html
+
+      - name: Upload visual diffs
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-regression-diffs
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30
+
+  build:
+    name: Build Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # Full history: the build generates the git-changes manifest from git log.
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.6
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build site
+        run: bun run build
+
+      # The JS budgets live in scripts/check-js-budget.ts; the check
+      # fails this job with the actual size and the excess when a
+      # chunk or a page's initial load outgrows its budget.
+      - name: Check JS budgets
+        run: bun run check:js-budget
+
       - name: Check for build artifacts
         run: |
           if [ ! -d "dist" ]; then
@@ -167,6 +324,30 @@ jobs:
             exit 1
           fi
           echo "Build successful: dist directory exists"
+
+  # Secret scan over the full history, on pushes and pull requests.
+  # The binary is pinned and its checksum verified against the
+  # release's published checksums before it runs. .gitleaks.toml only
+  # extends the default ruleset with one documented allowlist (a
+  # fabricated key printed as an anti-example in a tutorial); any
+  # other finding fails the job.
+  gitleaks:
+    name: Gitleaks (secret scan)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks (checksum-verified)
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum --check -
+          sudo tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+
+      - name: Scan the full history
+        run: gitleaks git --redact --exit-code 1 .
 
   lighthouse:
     name: Lighthouse CI
@@ -177,6 +358,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # Full history: the build generates the git-changes manifest from git log.
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -199,7 +383,10 @@ jobs:
 
       - name: Serve site
         run: |
-          bun run preview &
+          # Serve through scripts/serve-dist.ts, not astro preview:
+          # preview ignores public/_headers, so Lighthouse would never
+          # see the enforced Content-Security-Policy production ships.
+          bun run scripts/serve-dist.ts --port 4321 &
           sleep 5
           curl -I http://localhost:4321/es/ || exit 1
 

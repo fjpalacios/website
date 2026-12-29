@@ -5,7 +5,7 @@ const DEV_SERVER_URL = `http://127.0.0.1:${DEV_SERVER_PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: ["**/dev-server-routing.spec.ts"],
+  testMatch: ["**/dev-server-routing.spec.ts", "**/editor-git-signs.spec.ts", "**/editor-click-audit.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

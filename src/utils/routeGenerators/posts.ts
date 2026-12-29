@@ -24,7 +24,7 @@
  * @module routeGenerators/posts
  */
 
-import { getRouteSegment } from "@/config/routeSegments";
+import { getRouteSegment } from "@/config/languages";
 import type { ContactItem, LanguageKey } from "@/types/content";
 import { SCHEMA_TYPES } from "@/types/schema";
 import { paginateItems, getPageCount, type PostSummary } from "@/utils/blog";

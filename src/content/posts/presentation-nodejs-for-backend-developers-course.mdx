@@ -17,13 +17,13 @@ You are reading JavaScript with the eyes of another language. That is exactly th
 
 Welcome to **Node.js for Backend Developers**: a complete, free course for people who already know how to program and need JavaScript and Node as a mental model, not as an alphabet.
 
-### The problem with JavaScript courses
+## The problem with JavaScript courses
 
 Almost everything published about JavaScript is written for the browser. The DOM, events, whichever framework is fashionable, whichever bundler survived. A server has no DOM. It has sockets, files, processes, memory, and a runtime that will let you block all of it with one badly placed loop.
 
 The few resources that do look at the server side assume you already come from JavaScript. So you end up copying `async/await` by visual symmetry, which is like adding commas for aesthetics: looks tidy, means nothing.
 
-### Translate, don't memorise
+## Translate, don't memorise
 
 Nothing here wastes a minute on what a variable is or what an `if` does. Every concept is explained against what you already have in your head:
 
@@ -35,7 +35,7 @@ Nothing here wastes a minute on what a variable is or what an `if` does. Every c
 
 Programmer to programmer. No hand-holding on the basics, no skipping the parts that are not obvious.
 
-### What you end up building
+## What you end up building
 
 The path starts where Node starts: understanding that JavaScript was born in a browser and that someone decided to take it out of there. From that you move to the event loop, the piece that decides whether your service holds up or chokes. Think of a waiter during the lunch rush: he cooks nothing, but he never stops moving, and the moment he stops to chat the whole bar stalls.
 
@@ -47,7 +47,7 @@ The end of the road is a real project: an Express API with its structure, its er
 
 You will not walk away with a copied CRUD. You will walk away with a server you understand.
 
-### What this course does not cover
+## What this course does not cover
 
 This list is the important part of the announcement, because a course that promises everything teaches nothing:
 
@@ -57,7 +57,7 @@ This list is the important part of the announcement, because a course that promi
 - **TypeScript**. This course is JavaScript. TypeScript has its own course, and this one is its prerequisite: first you understand the runtime, then you put types on top.
 - **Native addons and C++ internals**. If you ever need to write native code, you will have learned how to find your way. Not here.
 
-### Do I need prior knowledge?
+## Do I need prior knowledge?
 
 You need to know how to program. That is it. You do not need to know JavaScript, and in fact the course is designed for people who don't.
 
@@ -69,13 +69,13 @@ What does help:
 
 If you don't program yet, this is not your course. Start with [learning to code from scratch](/en/courses/learn-to-code-from-scratch-python) and come back later: order matters.
 
-### An honest warning
+## An honest warning
 
 Node is not fast because it is Node. It is fast at what it is fast at: many connections waiting on things that happen outside your process. When the work is CPU-bound, the thread blocks and no amount of `async` saves you. Parse a huge file on the main thread and your server stops serving, while the event loop watches with the same face you make when you find an expired certificate in production. The answer isn't prayer: it's moving that work off the thread, and you learn how here.
 
 You also won't find the fashionable folder structure here. There is small code, examples you can actually run, and explanations of why something lives where it lives. When something is a simplification, it says so: a course that hides its shortcuts only moves the problem to the reader.
 
-### From "it works" to "I know why"
+## From "it works" to "I know why"
 
 That difference is the whole difference between copying and programming. JavaScript on the server has a very specific mental model, and once you have it the tools stop being frightening: not because you memorised them, but because you know which problem they solve.
 

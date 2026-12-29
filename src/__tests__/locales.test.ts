@@ -54,3 +54,28 @@ describe("Locales utilities", () => {
     });
   });
 });
+
+describe("locale parity", () => {
+  function flatten(value: unknown, prefix = ""): Map<string, string> {
+    const out = new Map<string, string>();
+    if (typeof value === "string") out.set(prefix, value);
+    else if (value && typeof value === "object") {
+      for (const [key, child] of Object.entries(value)) {
+        for (const [k, v] of flatten(child, prefix ? `${prefix}.${key}` : key)) out.set(k, v);
+      }
+    }
+    return out;
+  }
+
+  it("es and en expose exactly the same keys with the same placeholders", () => {
+    const es = flatten(getTranslations("es"));
+    const en = flatten(getTranslations("en"));
+    expect([...en.keys()].sort()).toEqual([...es.keys()].sort());
+    for (const [key, value] of es) {
+      const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+      expect(placeholders(en.get(key) ?? ""), key).toEqual(placeholders(value));
+      expect(value.trim().length, key).toBeGreaterThan(0);
+      expect((en.get(key) ?? "").trim().length, key).toBeGreaterThan(0);
+    }
+  });
+});

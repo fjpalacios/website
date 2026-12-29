@@ -1,0 +1,47 @@
+@layer organisms {
+  /* A foot card over the shell, like the consent notice, but on the
+     command-line side: showing a message never pushes the document,
+     covers the statusline or takes focus. The accent rail is the
+     statusline mode colour; errors rail in the favourite red and
+     still say so in words. */
+  .editor-message {
+    position: fixed;
+    z-index: 950;
+    inset-inline-start: var(--space-16);
+    inset-block-end: calc(var(--target-min) + var(--space-16));
+    max-inline-size: calc(100vw - var(--space-32));
+    padding-block: var(--space-8);
+    padding-inline: var(--space-12);
+    border: var(--border-width) solid var(--editor-rule);
+    border-inline-start: var(--border-width-strong) solid var(--editor-accent);
+    background: var(--editor-page);
+    color: var(--editor-foreground);
+    box-shadow: var(--space-4) var(--space-4) 0 var(--editor-rule);
+    font-family: var(--editor-font);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(var(--space-4));
+    transition:
+      opacity var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-standard);
+  }
+
+  .editor-message[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .editor-message[data-kind="error"] {
+    border-inline-start-color: var(--editor-favorite);
+  }
+
+  @media print {
+    .editor-message {
+      display: none;
+    }
+  }
+}

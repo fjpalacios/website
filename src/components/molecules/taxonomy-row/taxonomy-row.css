@@ -1,0 +1,69 @@
+@layer molecules {
+  /* A directory cell, not a row squeezed into a column: name over
+     count on one shared inset inside equal grid columns, so every
+     name and every count starts at the same x in its column and the
+     hover tint is a surface the text sits in, never a rectangle
+     stuck to the glyphs. The accent rail on the cell edge is the
+     editor's current-line mark, the same one entry rows carry. */
+  .taxonomy-row {
+    position: relative;
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-12);
+    /* Directory cells skip their off-screen rendering like the shelf
+       rows do; the intrinsic size is the measured cell height. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--row-directory-block);
+  }
+
+  .taxonomy-row__name {
+    min-inline-size: 0;
+    color: var(--editor-foreground);
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-normal);
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  /* The whole cell is the link: the name anchor stretches over the
+     count too, so both hover and click as one cell, and focus rings
+     the cell. The accessible name stays the directory name alone.
+     The cell itself clears the 44px target with its padding. */
+  .taxonomy-row__name::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  :where(.taxonomy-row):has(:where(.taxonomy-row__name):hover),
+  :where(.taxonomy-row):has(:where(.taxonomy-row__name):focus-visible) {
+    background: var(--editor-tint);
+    box-shadow: inset var(--border-width-strong) 0 var(--editor-accent);
+  }
+
+  :where(.taxonomy-row):has(:where(.taxonomy-row__name):focus-visible) {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  .taxonomy-row__name:hover,
+  .taxonomy-row__name:focus-visible {
+    color: var(--editor-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .taxonomy-row__name:focus-visible {
+    outline: none;
+  }
+
+  .taxonomy-row__count {
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

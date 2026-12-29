@@ -1,0 +1,56 @@
+@layer organisms {
+  /* Directory index: the letter is a rail label beside three equal
+     columns, so a one-item group costs one cell row instead of a
+     heading, a gap and two empty columns. Names and counts start at
+     the same x in their column in every section; the letter shares
+     the cell inset. */
+  .taxonomy-list-grouped {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .taxonomy-list-grouped__section {
+    display: grid;
+    grid-template-columns: var(--row-index) minmax(0, 1fr);
+    column-gap: var(--space-8);
+    padding-block: var(--space-12);
+  }
+
+  .taxonomy-list-grouped__section:not(:first-child) {
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .taxonomy-list-grouped__section-header {
+    margin: 0;
+    padding-block-start: var(--space-12);
+    padding-inline: var(--space-12);
+    color: var(--editor-accent);
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wider);
+  }
+
+  .taxonomy-list-grouped__items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-16);
+    margin: 0;
+  }
+
+  @media (max-width: 767px) {
+    .taxonomy-list-grouped__section {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--space-8);
+    }
+
+    .taxonomy-list-grouped__section-header {
+      padding-block-start: var(--space-4);
+    }
+
+    .taxonomy-list-grouped__items {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

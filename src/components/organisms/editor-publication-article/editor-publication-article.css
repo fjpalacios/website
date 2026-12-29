@@ -1,0 +1,46 @@
+@layer organisms {
+  /* Publication detail document: masthead on the reading measure,
+     then the prose body and metadata carry their own styles. */
+  .editor-publication-article {
+    color: var(--editor-foreground);
+  }
+
+  .editor-publication-article__masthead {
+    min-inline-size: 0;
+    margin-block-end: var(--space-20);
+  }
+
+  .editor-publication-article__title-measure {
+    max-inline-size: var(--measure-reading);
+    margin-block-end: var(--space-8);
+    font-size: var(--text-13);
+  }
+
+  .editor-publication-article__frontmatter {
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-16);
+  }
+
+  .editor-publication-article__frontmatter time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.editor-publication-article__frontmatter) a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+  }
+
+  :where(.editor-publication-article__frontmatter) a[href]:not(:has(img, svg)):hover,
+  :where(.editor-publication-article__frontmatter) a[href]:not(:has(img, svg)):focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
+  }
+
+  :where(.editor-publication-article__frontmatter) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+}

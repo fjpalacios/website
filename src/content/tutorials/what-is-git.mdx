@@ -15,13 +15,13 @@ i18n: "que-es-git"
 
 Git is a free project, you can find the [source code](https://github.com/git/git) at GitHub to consult or to learn; most used programming language is C, so if you are interested in how people who most dominates this language write his code is a good idea to keep an eye on the repository.
 
-### What is a Version Control System?
+## What is a Version Control System?
 
 We mentioned at the beginning of this article **version control system** but we don't have to give for known things maybe someone doesn't know, so what is a version control system? For us, as developers, mainly a way to keep track of the changes that we have been doing and be able to go back easily when something that we coded doesn't work as expected. We have to forget to remember how it was some part of the code when everything worked properly, and also forget to be commenting portions of code which then never removed and left there to remember in a sort of Horror Museum with code that no one knows what was doing or why it's there.
 
 But that is not the only one of its virtues: a VCS also allows us to work in parallel (in Git thanks to the use of _branches_) in different versions of our application; on the one hand, because we don't know how to deal with a change, and we want to try different ways to finally see what is more efficient and discard others; on the other hand, because we are working at the same time (one or more than one person) in different parts of the project and that some portions of code modifications do not have why affect nor interrupt the rest of development… Basically, be able to auto-merge in many cases those changes and get everything under control.
 
-### Why Git rocks?
+## Why Git rocks?
 
 The main difference between Git and Subversion is that Git works at local. Subversion sent information of each change in the code to a server, which is who was keeping the _timeline_ of your modifications. Git does this process on our own computer, whenever you use Git the answer is immediate because it doesn't depend on an internet connection… It's also the concept of the **remotes** (to add servers such as [GitHub](https://github.com/) or [GitLab](https://gitlab.com/)… but also some less known as a coworker server or the server of our company) that we will see in depth later, but they're not needed in any case, just give us a _window_ of our code and in some cases, through some configurations, extra services like [Travis CI](https://travis-ci.org/) at GitHub, that is used to run our test battery every time we send a change so that we know if that change has passed the test or _has broken something_, this is a simple way to automate the test that everyone should have on each of the projects we do.
 

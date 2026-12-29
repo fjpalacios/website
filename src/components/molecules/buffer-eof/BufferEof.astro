@@ -1,0 +1,33 @@
+---
+import "./buffer-eof.css";
+
+/**
+ * The tildes Vim draws past the end of the buffer. Decorative, out of
+ * the search index and out of print: the document ends, the editor
+ * furniture does not follow it onto paper.
+ *
+ * The modeline is a real Vim modeline, so every option it names is one
+ * `modelinestrict` allows and is true of the buffer it closes: Markdown
+ * has no comment syntax of its own, so it rides in an HTML comment and
+ * names that commentstring, escaped so the inner closing marker cannot
+ * end the comment early. Reading buffers add the 84ch measure and the
+ * column-80 colorcolumn their prose actually wears.
+ */
+interface Props {
+  className?: string;
+  reading?: boolean;
+}
+
+const { className, reading = false } = Astro.props;
+
+const modeline = reading
+  ? "<!-- vim: set filetype=markdown commentstring=<!--\\ %s\\ --\\> textwidth=84 colorcolumn=80 expandtab shiftwidth=2 readonly: -->"
+  : "<!-- vim: set filetype=markdown commentstring=<!--\\ %s\\ --\\> expandtab shiftwidth=2 readonly: -->";
+---
+
+<div class:list={["buffer-eof", className]} data-buffer-eof data-pagefind-ignore aria-hidden="true">
+  <span class="buffer-eof__modeline">{modeline}</span>
+  <span>~</span>
+  <span>~</span>
+  <span>~</span>
+</div>

@@ -1,0 +1,20 @@
+---
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+
+import "./editor-publication-article.css";
+
+interface Props {
+  as?: "article" | "div";
+}
+
+const { as = "div" } = Astro.props;
+---
+
+<BufferFrame
+  as={as}
+  className="editor-publication-article"
+  reading
+  attributes={{ "data-editor-publication-article": true }}
+>
+  <slot />
+</BufferFrame>

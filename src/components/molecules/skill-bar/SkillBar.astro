@@ -1,0 +1,38 @@
+---
+import { SKILL_COLORS } from "@constants/colors";
+import { darken } from "@utils/colors";
+
+import "./skill-bar.css";
+
+interface Props {
+  text: string;
+  width: number;
+  color?: string;
+}
+
+const { text, width, color = SKILL_COLORS.SUCCESS } = Astro.props;
+const darkColor = darken(color, 25);
+const clampedWidth = Math.min(100, Math.max(0, width));
+const lang = Astro.url.pathname.startsWith("/en/") ? "en" : "es";
+const displayPercentage = new Intl.NumberFormat(lang, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+}).format(clampedWidth);
+---
+
+<div
+  class="skill-bar"
+  role="progressbar"
+  aria-label={text}
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow={clampedWidth.toFixed(1)}
+  aria-valuetext={`${displayPercentage}%`}
+  style={`--skill-bar-color: ${color}; --skill-bar-dark-color: ${darkColor}; --skill-bar-width: ${clampedWidth}%`}
+>
+  <div class="skill-bar__text">{text}</div>
+  <div class="skill-bar__box">
+    <div class="skill-bar__level"></div>
+    <div class="skill-bar__percent">{displayPercentage}%</div>
+  </div>
+</div>

@@ -17,33 +17,33 @@ import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 
 // Page templates - Content Types
 
-// Page templates - Taxonomies
-import AuthorsDetailPage from "@/pages-templates/authors/AuthorsDetailPage.astro";
-import AuthorsListPage from "@/pages-templates/authors/AuthorsListPage.astro";
-import BooksDetailPage from "@/pages-templates/books/BooksDetailPage.astro";
-import BooksListPage from "@/pages-templates/books/BooksListPage.astro";
-import BooksPaginationPage from "@/pages-templates/books/BooksPaginationPage.astro";
-import CategoriesDetailPage from "@/pages-templates/categories/CategoriesDetailPage.astro";
-import CategoriesListPage from "@/pages-templates/categories/CategoriesListPage.astro";
-import ChallengesDetailPage from "@/pages-templates/challenges/ChallengesDetailPage.astro";
-import ChallengesListPage from "@/pages-templates/challenges/ChallengesListPage.astro";
-import CoursesDetailPage from "@/pages-templates/courses/CoursesDetailPage.astro";
-import CoursesListPage from "@/pages-templates/courses/CoursesListPage.astro";
-import GenresDetailPage from "@/pages-templates/genres/GenresDetailPage.astro";
-import GenresListPage from "@/pages-templates/genres/GenresListPage.astro";
-import PostsDetailPage from "@/pages-templates/posts/PostsDetailPage.astro";
-import PostsListPage from "@/pages-templates/posts/PostsListPage.astro";
-import PostsPaginationPage from "@/pages-templates/posts/PostsPaginationPage.astro";
-import PublishersDetailPage from "@/pages-templates/publishers/PublishersDetailPage.astro";
-import PublishersListPage from "@/pages-templates/publishers/PublishersListPage.astro";
-import SeriesDetailPage from "@/pages-templates/series/SeriesDetailPage.astro";
-import SeriesListPage from "@/pages-templates/series/SeriesListPage.astro";
 // Page templates - Static
-import AboutPage from "@/pages-templates/static/AboutPage.astro";
-import FeedsPage from "@/pages-templates/static/FeedsPage.astro";
-import TutorialsDetailPage from "@/pages-templates/tutorials/TutorialsDetailPage.astro";
-import TutorialsListPage from "@/pages-templates/tutorials/TutorialsListPage.astro";
-import TutorialsPaginationPage from "@/pages-templates/tutorials/TutorialsPaginationPage.astro";
+import AboutPage from "@/templates/about-page/AboutPage.astro";
+// Page templates - Taxonomies
+import AuthorsDetailPage from "@/templates/authors-detail-page/AuthorsDetailPage.astro";
+import AuthorsListPage from "@/templates/authors-list-page/AuthorsListPage.astro";
+import BooksDetailPage from "@/templates/books-detail-page/BooksDetailPage.astro";
+import BooksListPage from "@/templates/books-list-page/BooksListPage.astro";
+import BooksPaginationPage from "@/templates/books-pagination-page/BooksPaginationPage.astro";
+import CategoriesDetailPage from "@/templates/categories-detail-page/CategoriesDetailPage.astro";
+import CategoriesListPage from "@/templates/categories-list-page/CategoriesListPage.astro";
+import ChallengesDetailPage from "@/templates/challenges-detail-page/ChallengesDetailPage.astro";
+import ChallengesListPage from "@/templates/challenges-list-page/ChallengesListPage.astro";
+import CoursesDetailPage from "@/templates/courses-detail-page/CoursesDetailPage.astro";
+import CoursesListPage from "@/templates/courses-list-page/CoursesListPage.astro";
+import FeedsPage from "@/templates/feeds-page/FeedsPage.astro";
+import GenresDetailPage from "@/templates/genres-detail-page/GenresDetailPage.astro";
+import GenresListPage from "@/templates/genres-list-page/GenresListPage.astro";
+import PostsDetailPage from "@/templates/posts-detail-page/PostsDetailPage.astro";
+import PostsListPage from "@/templates/posts-list-page/PostsListPage.astro";
+import PostsPaginationPage from "@/templates/posts-pagination-page/PostsPaginationPage.astro";
+import PublishersDetailPage from "@/templates/publishers-detail-page/PublishersDetailPage.astro";
+import PublishersListPage from "@/templates/publishers-list-page/PublishersListPage.astro";
+import SeriesDetailPage from "@/templates/series-detail-page/SeriesDetailPage.astro";
+import SeriesListPage from "@/templates/series-list-page/SeriesListPage.astro";
+import TutorialsDetailPage from "@/templates/tutorials-detail-page/TutorialsDetailPage.astro";
+import TutorialsListPage from "@/templates/tutorials-list-page/TutorialsListPage.astro";
+import TutorialsPaginationPage from "@/templates/tutorials-pagination-page/TutorialsPaginationPage.astro";
 import { TemplateNotFoundError } from "@/utils/errors";
 
 /**

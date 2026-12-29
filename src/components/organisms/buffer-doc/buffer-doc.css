@@ -1,0 +1,107 @@
+@layer organisms {
+  /* The home buffer document: masthead, sections with `##` titles,
+     entry sections in the shared entry-row language. One hairline
+     separates blocks; on screen it sits 40px below the previous
+     block and 20px above the title, so the title belongs to its
+     section instead of floating between two equal steps. */
+  .buffer-doc {
+    display: grid;
+    gap: 0;
+  }
+
+  .buffer-doc > * + * {
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-12);
+  }
+
+  :where(.buffer-doc--summary) > .buffer-doc__section:first-of-type {
+    border-block-start: 0;
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .buffer-doc__section {
+    display: grid;
+    gap: 0;
+  }
+
+  .buffer-doc__section-title {
+    margin-block-end: var(--space-12);
+  }
+
+  .buffer-doc__section-body {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .buffer-doc__columns {
+    display: grid;
+    row-gap: var(--space-32);
+    column-gap: var(--space-32);
+  }
+
+  @media screen {
+    .buffer-doc > * + * {
+      margin-block-start: var(--space-40);
+      padding-block-start: var(--space-20);
+    }
+
+    /* Same title-to-content step as the entry sections. */
+    .buffer-doc__section-title {
+      margin-block-end: var(--space-20);
+    }
+
+    .buffer-doc__columns {
+      row-gap: var(--space-40);
+    }
+  }
+
+  /* Stacked pairs are sequential sections, so the second one carries
+     the same single rule and steps as every other boundary. */
+  @media screen and (max-width: 767px) {
+    .buffer-doc__columns > * + * {
+      border-block-start: var(--border-width) solid var(--editor-rule);
+      padding-block-start: var(--space-20);
+    }
+  }
+
+  /* The section body's gap plus this step keeps the same 20px
+     between the last row and the view-all button as the book stats
+     sections keep above theirs. */
+  .buffer-doc__more {
+    margin: var(--space-12) 0 0;
+    font-size: var(--text-13);
+  }
+
+  /* The home summary and experience buffers swap in place, driven by
+     the shell state hook. */
+  :where([data-editor-shell]:has(#home-experience-buffer)) .buffer-doc--experience-detail {
+    display: none;
+  }
+
+  :where([data-editor-shell]:has(#home-experience-buffer:target)) .buffer-doc--summary,
+  :where([data-editor-shell][data-active-buffer="experience"]) .buffer-doc--summary {
+    display: none;
+  }
+
+  :where([data-editor-shell]:has(#home-experience-buffer:target)) .buffer-doc--experience-detail,
+  :where([data-editor-shell][data-active-buffer="experience"]) .buffer-doc--experience-detail {
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .buffer-doc__columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      column-gap: var(--space-32);
+    }
+  }
+
+  @media print {
+    .buffer-doc a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+}

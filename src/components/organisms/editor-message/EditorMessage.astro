@@ -1,0 +1,24 @@
+---
+import "./editor-message.css";
+
+/**
+ * The one editor message line, mounted by the document layout so the
+ * shell and the CV speak through the same polite live region. It
+ * starts empty and invisible; scripts fill it, never focus it. It
+ * persists across view transitions, so an answer spoken while
+ * switching buffers (a bdelete, an :e) stays readable on the buffer
+ * it lands on for its full timing instead of flashing mid-swap.
+ */
+---
+
+<div
+  class="editor-message"
+  data-editor-message
+  data-kind="info"
+  data-visible="false"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  data-pagefind-ignore
+  transition:persist
+></div>

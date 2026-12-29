@@ -1,0 +1,135 @@
+---
+import MetaLine from "@components/molecules/meta-line/MetaLine.astro";
+
+import "./entry-row.css";
+
+/**
+ * The one entry language of the home buffer and the CV sheet:
+ * publications, experience, projects, freelance, education,
+ * volunteering and talks are all a numbered row with the name and
+ * date on one line, an optional muted meta line, the description
+ * and the stack last. A nested row drops the number and indents by
+ * one rail, which is how roles sit under their company. The
+ * highlighted row is opt-in per section: it marks the entry that
+ * is current in time (the latest publication, the current job),
+ * not merely the first one listed. Name meta rides beside the
+ * name, outside the heading, for a fact that belongs to the entry
+ * itself (a multi-role company's location) rather than to a line
+ * of its own.
+ */
+interface Props {
+  number?: number;
+  current?: boolean;
+  nested?: boolean;
+  grouped?: boolean;
+  printPlain?: boolean;
+  headingLevel?: 3 | 4;
+  name: string;
+  url?: string;
+  nameMeta?: string;
+  dates?: string;
+  dateTime?: string;
+  dateLabel?: string;
+  meta?: string;
+  description?: string;
+  descriptionHtml?: string;
+  stack?: readonly string[];
+}
+
+const {
+  number,
+  current = false,
+  nested = false,
+  grouped = false,
+  printPlain = false,
+  headingLevel = 3,
+  name,
+  nameMeta,
+  url,
+  dates,
+  dateTime,
+  dateLabel,
+  meta,
+  description,
+  descriptionHtml,
+  stack,
+} = Astro.props;
+const NameTag = headingLevel === 4 ? "h4" : "h3";
+const hasSlot = Astro.slots.has("default");
+---
+
+<li
+  class:list={[
+    "entry-row",
+    current && "entry-row--current",
+    nested && "entry-row--nested",
+    printPlain && "entry-row--print-plain",
+    url && "entry-row--linked",
+    grouped && "entry-row--grouped",
+    hasSlot && "entry-row--has-slot",
+  ]}
+>
+  {number !== undefined && (
+    <span
+      class:list={[
+        "entry-row__number",
+        current && "entry-row__number--current",
+        printPlain && "entry-row__number--print-plain",
+      ]}
+      aria-hidden="true"
+    >
+      {String(number).padStart(2, "0")}
+    </span>
+  )}
+  <div class="entry-row__content">
+    <div class:list={["entry-row__header", printPlain && "entry-row__header--print-plain"]}>
+      <div class="entry-row__name-group">
+        <NameTag class:list={["entry-row__name", printPlain && "entry-row__name--print-plain"]}>
+          {url ? (
+            <a class:list={["entry-row__name-link", nested && "entry-row__name-link--nested"]} href={url}>
+              {name}
+            </a>
+          ) : (
+            name
+          )}
+        </NameTag>
+        {nameMeta && (
+          <p class="entry-row__name-meta">
+            <span aria-hidden="true">·</span> {nameMeta}
+          </p>
+        )}
+      </div>
+      {dates && (
+        <p class:list={["entry-row__dates", current && "entry-row__dates--current"]}>
+          {dateTime ? (
+            <time datetime={dateTime} aria-label={dateLabel}>
+              {dates}
+            </time>
+          ) : (
+            dates
+          )}
+        </p>
+      )}
+    </div>
+    {meta && (
+      <p class="entry-row__meta">
+        <MetaLine segments={meta.split(" · ")} />
+      </p>
+    )}
+    {descriptionHtml ? (
+      <p class="entry-row__desc" set:html={descriptionHtml} />
+    ) : (
+      description && <p class="entry-row__desc">{description}</p>
+    )}
+    {stack && stack.length > 0 && (
+      <p class="entry-row__stack">
+        <MetaLine segments={stack} />
+      </p>
+    )}
+    {hasSlot && (
+      <div class="entry-row__slot">
+        <slot />
+      </div>
+    )}
+  </div>
+</li>

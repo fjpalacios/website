@@ -1,0 +1,18 @@
+---
+import "./editor-box.css";
+
+/**
+ * The one summary box of the editor: a ruled surface that fills its
+ * context, wherever a document summarises itself before its rows.
+ */
+interface Props {
+  className?: string;
+  ariaLabel?: string;
+}
+
+const { className, ariaLabel } = Astro.props;
+---
+
+<div class:list={["editor-box", className]} aria-label={ariaLabel}>
+  <slot />
+</div>

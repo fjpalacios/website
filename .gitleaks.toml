@@ -1,0 +1,26 @@
+# Gitleaks configuration for fjp.es.
+#
+# The default ruleset is used untouched. The single allowlist below
+# covers one documented false positive, and nothing else: the tutorial
+# about verifying AI-generated code prints a fabricated API key in its
+# "hardcoded secrets" section as the anti-example of what never to do.
+# The file is published verbatim on the site, so the example is public
+# teaching content, not a credential. The allowlist is scoped by AND:
+# it only applies to that exact assignment shape, in those two files
+# (the ES original and its EN translation). Any other secret, in any
+# other shape, in those same files or anywhere else, still fails.
+title = "fjp.es"
+
+# Keep the full default ruleset; this file only adds the allowlist.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fabricated API key printed as the hardcoded-secrets anti-example in the AI-code-verification tutorial (ES + EN)."
+condition = "AND"
+paths = [
+  '''src/content/tutorials/verificar-entender-codigo-generado-ia\.mdx''',
+  '''src/content/tutorials/verifying-understanding-ai-generated-code\.mdx''',
+]
+regexTarget = "line"
+regexes = ['''API_KEY\s*=\s*"''']

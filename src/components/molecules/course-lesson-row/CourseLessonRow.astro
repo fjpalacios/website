@@ -1,0 +1,46 @@
+---
+import "./course-lesson-row.css";
+
+/**
+ * The one lesson row of the courses index and the course detail:
+ * order, title and short date on shared tracks, the excerpt under
+ * the title only where the detail shows it. The whole row is the
+ * link, as in the book index.
+ */
+interface Props {
+  order?: number;
+  orderLabel: string;
+  title: string;
+  href: string;
+  dateLabel: string;
+  dateTime: string;
+  excerpt?: string;
+  heading?: boolean;
+  attributes?: Record<string, string | boolean | undefined>;
+}
+
+const { order, orderLabel, title, href, dateLabel, dateTime, excerpt, heading = false, attributes } = Astro.props;
+---
+
+<li class="course-lesson-row" {...attributes}>
+  <span class="course-lesson-row__order" aria-label={orderLabel} data-lesson-order>
+    {order}
+  </span>
+  <div class="course-lesson-row__body">
+    {heading ? (
+      <h2 class="course-lesson-row__title">
+        <a class="course-lesson-row__link" href={href}>
+          {title}
+        </a>
+      </h2>
+    ) : (
+      <a class="course-lesson-row__link course-lesson-row__link--plain" href={href}>
+        {title}
+      </a>
+    )}
+    {excerpt && <p class="course-lesson-row__excerpt">{excerpt}</p>}
+  </div>
+  <time class="course-lesson-row__date" datetime={dateTime}>
+    {dateLabel}
+  </time>
+</li>

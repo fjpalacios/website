@@ -1,0 +1,71 @@
+---
+import Icon from "@components/atoms/icon/Icon.astro";
+import { t } from "@locales";
+import "./editor-toolbar.css";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+  buffersLabel: string;
+  /** Accessible name prefix for a tab's close button, shell only. */
+  closeBufferLabel?: string;
+  /** The shell and the CV share the bar; density and print differ. */
+  variant?: "shell" | "cv";
+  tabs: {
+    href: string;
+    file: string;
+    variant?: "home" | "experience" | "buffer" | "detail";
+    screenOnly?: boolean;
+    current?: "location" | "page";
+    /** Section id of a dynamic bufferline tab; pinned tabs omit it. */
+    section?: string;
+  }[];
+}
+
+const { lang, buffersLabel, closeBufferLabel, variant = "cv", tabs } = Astro.props;
+---
+
+<header class:list={["editor-toolbar", `editor-toolbar--${variant}`]} data-editor-toolbar data-pagefind-ignore>
+  <span class="editor-toolbar__pane-label">{t(lang, "cv.editor.label")}</span>
+  <nav class="editor-toolbar__tabs" aria-label={buffersLabel} data-close-buffer-label={closeBufferLabel}>
+    {tabs.map((tab) =>
+      tab.section ? (
+        <span class="editor-toolbar__buffer" data-buffer-tab={tab.section}>
+          <a
+            class:list={["editor-toolbar__tab", tab.screenOnly && "editor-toolbar__tab--screen-only"]}
+            href={tab.href}
+            aria-current={tab.current}
+          >
+            <Icon name="file-text" size="xs" />
+            {tab.file}
+          </a>
+          <button
+            class="editor-toolbar__tab-close"
+            type="button"
+            data-close-buffer={tab.section}
+            aria-label={`${closeBufferLabel} ${tab.file}`}
+          >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </span>
+      ) : (
+        <a
+          class:list={[
+            "editor-toolbar__tab",
+            tab.variant && `editor-toolbar__tab--${tab.variant}`,
+            tab.screenOnly && "editor-toolbar__tab--screen-only",
+          ]}
+          href={tab.href}
+          aria-current={tab.current}
+        >
+          <Icon name="file-text" size="xs" />
+          {tab.file}
+        </a>
+      ),
+    )}
+  </nav>
+  <div class="editor-toolbar__actions">
+    <slot />
+  </div>
+</header>

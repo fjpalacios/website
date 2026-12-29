@@ -1,0 +1,62 @@
+@layer organisms {
+  /* Below the two-pane breakpoint the explorer collapses into a native
+     disclosure; the rail takes over from 992px. */
+  .editor-mobile-explorer {
+    display: none;
+    flex: none;
+    border-block-end: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    color: var(--editor-foreground);
+  }
+
+  .editor-mobile-explorer__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-12);
+    color: inherit;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .editor-mobile-explorer__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .editor-mobile-explorer__summary::after {
+    content: "⌄";
+    color: var(--editor-accent);
+    font-size: var(--text-16);
+    line-height: var(--leading-none);
+    transition: transform var(--motion-fast) var(--ease-standard);
+  }
+
+  .editor-mobile-explorer__summary:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  :where(.editor-mobile-explorer[open]) .editor-mobile-explorer__summary::after {
+    transform: rotate(180deg);
+  }
+
+  .editor-mobile-explorer__file {
+    margin-inline-start: auto;
+    color: var(--editor-accent);
+    font-weight: var(--weight-bold);
+  }
+
+  @media screen and (max-width: 991px) {
+    .editor-mobile-explorer {
+      display: block;
+    }
+  }
+
+  @media print {
+    .editor-mobile-explorer {
+      display: none;
+    }
+  }
+}

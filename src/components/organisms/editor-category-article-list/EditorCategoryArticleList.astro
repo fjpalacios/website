@@ -1,0 +1,20 @@
+---
+import PublicationRow from "@components/molecules/publication-row/PublicationRow.astro";
+import "./editor-category-article-list.css";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ContentSummary } from "@/utils/blog";
+
+interface Props {
+  content: ContentSummary[];
+  lang: LanguageKey;
+}
+
+const { content, lang } = Astro.props;
+---
+
+<ol class="editor-category-article-list" data-editor-category-feed>
+  {content.map((item) => (
+    <PublicationRow publication={item} lang={lang} attributes={{ "data-category-entry": true }} />
+  ))}
+</ol>

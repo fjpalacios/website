@@ -1,0 +1,49 @@
+---
+/**
+ * Renders a local placeholder until the visitor grants the shared Video choice.
+ * A YouTube thumbnail is loaded only after that choice; playback still requires an explicit click.
+ */
+import "./youtube-embed.css";
+import { t } from "@/locales";
+
+interface Props {
+  id: string;
+  title?: string;
+}
+
+const { id, title = "YouTube video" } = Astro.props;
+const locale = Astro.currentLocale ?? "es";
+const watchLabel = t(locale, "consent.watchOnYouTube");
+---
+
+<div class="youtube-embed" data-video-id={id} data-video-title={title} aria-label={title}>
+  <div class="youtube-embed__placeholder">
+    <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">
+      {watchLabel}
+    </a>
+  </div>
+  <img class="youtube-embed__thumbnail" alt={title} loading="lazy" width="480" height="360" hidden />
+  <button class="youtube-embed__play" type="button" aria-label={`Play: ${title}`} hidden>
+    <svg
+      class="youtube-embed__play-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 68 48"
+      width="68"
+      height="48"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        class="youtube-embed__play-background"
+        d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z"
+      ></path>
+      <path class="youtube-embed__play-arrow" d="M45 24 27 14v20"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  import { initializeYouTubeConsent } from "@scripts/youtubeConsent";
+
+  initializeYouTubeConsent();
+</script>

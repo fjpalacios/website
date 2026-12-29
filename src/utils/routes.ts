@@ -3,102 +3,15 @@
  * Following SEO best practices: all URLs should be in the content's language
  */
 
-import { getLanguageCodes, isValidLanguage as isValidLang, type LanguageKey } from "@/config/languages";
+import {
+  ROUTE_SEGMENTS,
+  getLanguageCodes,
+  isValidLanguage as isValidLang,
+  type LanguageKey,
+  type RouteKey,
+} from "@/config/languages";
 
-export type RouteSegment =
-  | "posts"
-  | "tutorials"
-  | "books"
-  | "stats"
-  | "categories"
-  | "genres"
-  | "publishers"
-  | "series"
-  | "challenges"
-  | "authors"
-  | "courses"
-  | "about"
-  | "feeds"
-  | "shelf"
-  | "page"
-  | "score"
-  | "privacy";
-
-/**
- * Route translations map
- * Key: route segment in code
- * Value: localized route segments by language
- */
-export const routeTranslations: Record<RouteSegment, Record<string, string>> = {
-  posts: {
-    en: "posts",
-    es: "publicaciones",
-  },
-  tutorials: {
-    en: "tutorials",
-    es: "tutoriales",
-  },
-  books: {
-    en: "books",
-    es: "libros",
-  },
-  stats: {
-    en: "stats",
-    es: "estadisticas",
-  },
-  categories: {
-    en: "categories",
-    es: "categorias",
-  },
-  genres: {
-    en: "genres",
-    es: "generos",
-  },
-  publishers: {
-    en: "publishers",
-    es: "editoriales",
-  },
-  series: {
-    en: "series",
-    es: "series",
-  },
-  challenges: {
-    en: "challenges",
-    es: "retos",
-  },
-  authors: {
-    en: "authors",
-    es: "autores",
-  },
-  courses: {
-    en: "courses",
-    es: "cursos",
-  },
-  about: {
-    en: "about",
-    es: "acerca-de",
-  },
-  feeds: {
-    en: "feeds",
-    es: "feeds",
-  },
-  shelf: {
-    en: "shelf",
-    es: "estanteria",
-  },
-  page: {
-    en: "page",
-    es: "pagina",
-  },
-  score: {
-    en: "score",
-    es: "score",
-  },
-  privacy: {
-    en: "privacy",
-    es: "privacidad",
-  },
-};
+export type RouteSegment = RouteKey;
 
 /**
  * Get localized route segment
@@ -107,7 +20,7 @@ export const routeTranslations: Record<RouteSegment, Record<string, string>> = {
  * @returns Localized route segment
  */
 export function getLocalizedRoute(segment: RouteSegment, lang: string): string {
-  return routeTranslations[segment]?.[lang] || segment;
+  return (ROUTE_SEGMENTS[segment] as Record<string, string> | undefined)?.[lang] || segment;
 }
 
 /**
@@ -119,7 +32,7 @@ export function getLocalizedRoute(segment: RouteSegment, lang: string): string {
 export function buildLocalizedPath(lang: string, ...segments: (RouteSegment | string)[]): string {
   const localizedSegments = segments.map((segment) => {
     // Check if segment is a known route segment
-    if (segment in routeTranslations) {
+    if (segment in ROUTE_SEGMENTS) {
       return getLocalizedRoute(segment as RouteSegment, lang);
     }
     // Otherwise return as-is (e.g., slugs)
@@ -134,8 +47,8 @@ export function buildLocalizedPath(lang: string, ...segments: (RouteSegment | st
  * Useful for URL parsing and routing
  */
 export function getCanonicalSegment(localizedSegment: string, lang: string): RouteSegment | null {
-  for (const [canonical, translations] of Object.entries(routeTranslations)) {
-    if (translations[lang] === localizedSegment) {
+  for (const [canonical, translations] of Object.entries(ROUTE_SEGMENTS)) {
+    if ((translations as Record<string, string>)[lang] === localizedSegment) {
       return canonical as RouteSegment;
     }
   }

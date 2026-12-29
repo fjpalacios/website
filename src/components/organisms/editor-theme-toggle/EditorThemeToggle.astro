@@ -1,0 +1,24 @@
+---
+import Icon from "@components/atoms/icon/Icon.astro";
+import { t } from "@locales";
+import "./editor-theme-toggle.css";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+}
+
+const { lang } = Astro.props;
+---
+
+<button
+  class="editor-toolbar__action editor-theme-toggle"
+  id="theme-toggle"
+  type="button"
+  aria-label={t(lang, "menu.switchTheme")}
+  title={t(lang, "menu.switchTheme")}
+>
+  <Icon name="sun" size="md" class="editor-theme-toggle__icon editor-theme-toggle__icon--sun" />
+  <Icon name="moon" size="md" class="editor-theme-toggle__icon editor-theme-toggle__icon--moon" />
+</button>

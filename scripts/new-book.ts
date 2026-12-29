@@ -81,7 +81,7 @@ book_cover: "/images/books/${slug}.jpg"
 
 import BookLink from "@components/blog/BookLink.astro";
 import AuthorLink from "@components/blog/AuthorLink.astro";
-import Spoiler from "@components/blog/Spoiler.astro";
+import Spoiler from "@components/organisms/spoiler/Spoiler.astro";
 
 ## Opinión
 

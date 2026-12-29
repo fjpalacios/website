@@ -11,7 +11,7 @@ i18n: "how-to-install-zsh-oh-my-zsh-macos"
 
 Para quienes no quieran complicarse la vida en exceso, tenemos la suerte de que macOS viene con una serie de _shell_ preinstaladas, aunque como es habitual la que viene por defecto siempre es _bash_. Y entre esas _shell_ preinstaladas se encuentra _zsh_. ¿Ventajas e inconvenientes de esto? La ventaja es clara: lo único que hay que hacer es activarla; el inconveniente, obvio: al ser la versión que viene por defecto nunca estará tan actualizada como si nosotros instalamos una que podamos ir actualizando conforme se publiquen nuevas versiones. Cosa de cada cual optar por lo que prefiera.
 
-### Instalando una versión más reciente de zsh
+## Instalando una versión más reciente de zsh
 
 Empezamos por esta parte no porque queremos influenciaros sutilmente para que os deis cuenta de que es mejor que instaléis la versión más reciente, que también, sino porque una vez instalada esta versión los pasos para activar una y otra son los mismos salvo la ruta en la que se encuentra la versión elegida, cosa que veremos más adelante.
 
@@ -46,13 +46,13 @@ Ahora necesitamos decirle a macOS que tenemos una nueva _shell_ instalada y que 
 # vim /etc/shells
 ```
 
-### Estableciendo zsh como shell por defecto
+## Estableciendo zsh como shell por defecto
 
 A partir de aquí la única diferencia entre haber optado por la versión preinstalada en macOS o por instalar una nueva será la ruta en que se encuentra _zsh_.
 
 Ahora tenemos dos opciones: establecer mediante un comando que el usuario con el que hayamos iniciado sesión siempre inicie sesión con la _shell zsh_ o configurar la aplicación que utilicemos para visualizar la consola de comandos para que inicie sesión con esa _shell_. Es más práctica la primera opción pero cada cual que elija.
 
-#### Mediante comando
+### Mediante comando
 
 Para establecer por defecto el uso de _zsh_ mediante comando sería, en caso de usar la versión por defecto:
 
@@ -72,7 +72,7 @@ Y si en el futuro queremos volver a _bash_ sería tan fácil como:
 $ chsh -s /bin/bash
 ```
 
-#### Configurando la aplicación
+### Configurando la aplicación
 
 Terminal es la app por defecto de macOS para visualizar la consola de comandos, para indicarle que queremos iniciar sesión con _zsh_ en vez de con _bash_ tenemos que dirigirnos a las preferencias de la aplicación y, dentro de la pestaña General, en la sección **Las _shell_ se abren con:** marcamos **Comando (ruta completa)** y escribimos la ruta de la versión de _zsh_ que estemos utilizando, ya vistas anteriormente.
 
@@ -80,7 +80,7 @@ Aunque no es la que viene por defecto, iTerm2 también es una app muy utilizada 
 
 Como veis, si utilizáis diferentes aplicaciones, o puede que en el futuro instaléis otras para probarlas, estar configurando cada una de ellas para que inicie con _zsh_ puede ser un poco tedioso, por lo que es más recomendable ejecutar el comando, que funcionará correctamente en cualquier caso.
 
-### Instalando Oh My ZSH!
+## Instalando Oh My ZSH!
 
 Sin duda, lo que hace que _zsh_ sea lo que es es contar con _Oh My ZSH!_, aparte de una comunidad de desarrolladores volcada en implementar nuevas características, nuevos temas de colores, nuevos plugins… ¡Llegó el momento de sacarle pleno partido a nuestra terminal! Para instalar _Oh My ZSH!_ es tan sencillo como ejecutar este comando:
 

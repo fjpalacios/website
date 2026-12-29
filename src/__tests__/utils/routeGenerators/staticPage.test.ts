@@ -9,10 +9,6 @@ import { describe, test, expect } from "vitest";
 
 import { generateStaticPageRoute, type StaticPageConfig } from "@/utils/routeGenerators/staticPage";
 
-// ============================================================================
-// TEST DATA FACTORIES
-// ============================================================================
-
 /**
  * Create a full config object for testing
  */
@@ -25,10 +21,6 @@ function createConfig(overrides: Partial<StaticPageConfig> = {}): StaticPageConf
     ...overrides,
   };
 }
-
-// ============================================================================
-// TEST SUITE: Basic Generation
-// ============================================================================
 
 describe("generateStaticPageRoute - Basic Generation", () => {
   test("should generate route for About page in Spanish", () => {
@@ -115,10 +107,6 @@ describe("generateStaticPageRoute - Basic Generation", () => {
     expect(paths).toHaveLength(1);
   });
 });
-
-// ============================================================================
-// TEST SUITE: Content Handling
-// ============================================================================
 
 describe("generateStaticPageRoute - Content Handling", () => {
   test("should add content with dynamic key when content provided", () => {
@@ -239,10 +227,6 @@ describe("generateStaticPageRoute - Content Handling", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Additional Props
-// ============================================================================
-
 describe("generateStaticPageRoute - Additional Props", () => {
   test("should merge additional props into route props", () => {
     const config = createConfig({
@@ -354,10 +338,6 @@ describe("generateStaticPageRoute - Additional Props", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Props Validation
-// ============================================================================
-
 describe("generateStaticPageRoute - Props Validation", () => {
   test("should have all required base props", () => {
     const config = createConfig();
@@ -414,10 +394,6 @@ describe("generateStaticPageRoute - Props Validation", () => {
     expect(pathsFeeds[0].props.contentType).toBe("feeds");
   });
 });
-
-// ============================================================================
-// TEST SUITE: Edge Cases
-// ============================================================================
 
 describe("generateStaticPageRoute - Edge Cases", () => {
   test("should handle route segment with special characters", () => {
@@ -501,10 +477,6 @@ describe("generateStaticPageRoute - Edge Cases", () => {
     expect(paths[0].props.aboutContent).toBe(true);
   });
 });
-
-// ============================================================================
-// TEST SUITE: Integration
-// ============================================================================
 
 describe("generateStaticPageRoute - Integration", () => {
   test("should generate complete About page route for realistic scenario", () => {

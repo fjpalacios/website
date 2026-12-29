@@ -1,0 +1,63 @@
+@layer templates {
+  .about-page {
+    display: grid;
+    gap: 0;
+    min-inline-size: 0;
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    line-height: var(--leading-body);
+  }
+
+  .about-page__title {
+    margin: 0 0 var(--space-40);
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  /* One reading column: the two halves of a life read in sequence,
+     not as a half-framed pair of columns. */
+  .about-page__section {
+    display: grid;
+    gap: 0;
+    min-inline-size: 0;
+    max-inline-size: var(--measure-reading);
+    padding-block: var(--space-20) var(--space-40);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .about-page__section-title {
+    margin-block-end: var(--space-20);
+  }
+
+  /* Rendered prose arrives as a plain div inside the section. */
+  .about-page__section > div {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .about-page__section p {
+    margin: 0;
+  }
+
+  .about-page__section p + p {
+    margin-block-start: var(--space-12);
+  }
+
+  .about-page__section a {
+    color: var(--editor-accent);
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+  }
+
+  .about-page__section a:hover,
+  .about-page__section a:focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
+  }
+
+  .about-page__section a:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+}

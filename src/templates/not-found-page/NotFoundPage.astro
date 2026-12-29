@@ -1,0 +1,38 @@
+---
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+
+import { buildSiteHead } from "@/components/shell/editorHead";
+import type { LanguageKey } from "@/config/languages";
+import { t } from "@/locales";
+import NotFound from "@/templates/not-found/NotFound.astro";
+import { getContact } from "@/utils/content/contact";
+
+interface Props {
+  lang: LanguageKey;
+  pathname: string;
+}
+
+const { lang, pathname } = Astro.props;
+const contact = getContact(lang);
+const title = t(lang, "notFound.title");
+const siteUrl = t(lang, "metaData.url");
+
+// A 404 must not be indexed and must not advertise hreflang
+// alternates: there is no canonical document to point them at.
+// The language selector stays enabled because the 404 itself
+// exists in both languages, so switching lands on the same
+// missing route in the other language.
+const head = {
+  ...buildSiteHead(lang),
+  title: `${title} - ${t(lang, "title")}`,
+  description: t(lang, "notFound.description"),
+  canonical: `${siteUrl}/${lang}/404/`,
+  robots: "noindex, follow",
+  alternates: [],
+  jsonLd: undefined,
+};
+---
+
+<EditorShell {lang} {contact} {head} activeFile="404.md" hasTargetContent={true}>
+  <NotFound {lang} {pathname} />
+</EditorShell>

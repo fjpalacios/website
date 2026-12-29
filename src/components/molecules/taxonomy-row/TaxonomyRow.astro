@@ -1,0 +1,18 @@
+---
+import "./taxonomy-row.css";
+
+interface Props {
+  name: string;
+  href: string;
+  countLabel: string;
+}
+
+const { name, href, countLabel } = Astro.props;
+---
+
+<div class="taxonomy-row">
+  <a href={href} class="taxonomy-row__name">
+    {name}
+  </a>
+  <span class="taxonomy-row__count">{countLabel}</span>
+</div>

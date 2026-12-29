@@ -1,11 +1,4 @@
-import {
-  getAllNavigationItems,
-  getFooterItems,
-  getMenuItems,
-  hasContentInLanguage,
-  type NavigationItem,
-  type RouteKey,
-} from "@config/navigation";
+import { getAllNavigationItems, getFooterItems, hasContentInLanguage, type NavigationItem } from "@config/navigation";
 import { describe, expect, test } from "vitest";
 
 describe("navigation config", () => {
@@ -50,10 +43,6 @@ describe("navigation config", () => {
           item.visibleIn.forEach((lang) => {
             expect(["es", "en"]).toContain(lang);
           });
-        }
-
-        if (item.showInMenu !== undefined) {
-          expect(typeof item.showInMenu).toBe("boolean");
         }
 
         if (item.showInFooter !== undefined) {
@@ -128,115 +117,6 @@ describe("navigation config", () => {
       calls.forEach((items) => {
         expect(items).toEqual(calls[0]);
       });
-    });
-  });
-
-  describe("getMenuItems", () => {
-    test("should return menu items for Spanish", () => {
-      const items = getMenuItems("es");
-
-      expect(items).toBeDefined();
-      expect(Array.isArray(items)).toBe(true);
-      expect(items.length).toBeGreaterThan(0);
-    });
-
-    test("should return menu items for English", () => {
-      const items = getMenuItems("en");
-
-      expect(items).toBeDefined();
-      expect(Array.isArray(items)).toBe(true);
-      expect(items.length).toBeGreaterThan(0);
-    });
-
-    test("should only include items with showInMenu !== false", () => {
-      const items = getMenuItems("es");
-
-      items.forEach((item) => {
-        expect(item.showInMenu).not.toBe(false);
-      });
-    });
-
-    test("should respect visibleIn language filter", () => {
-      const itemsES = getMenuItems("es");
-      const itemsEN = getMenuItems("en");
-
-      // Items with visibleIn: ["es"] should not appear in English
-      itemsEN.forEach((item) => {
-        if (item.visibleIn !== undefined) {
-          expect(item.visibleIn).toContain("en");
-        }
-      });
-
-      // Items with visibleIn: ["en"] should not appear in Spanish
-      itemsES.forEach((item) => {
-        if (item.visibleIn !== undefined) {
-          expect(item.visibleIn).toContain("es");
-        }
-      });
-    });
-
-    test("should include home as first menu item", () => {
-      const itemsES = getMenuItems("es");
-      const itemsEN = getMenuItems("en");
-
-      expect(itemsES[0].routeKey).toBe("home");
-      expect(itemsEN[0].routeKey).toBe("home");
-    });
-
-    test("should use exact match for home and about", () => {
-      const items = getMenuItems("es");
-
-      const homeItem = items.find((item) => item.routeKey === "home");
-      const aboutItem = items.find((item) => item.routeKey === "about");
-
-      expect(homeItem?.matchStrategy).toBe("exact");
-      expect(aboutItem?.matchStrategy).toBe("exact");
-    });
-
-    test("should use prefix match for content pages", () => {
-      const items = getMenuItems("es");
-
-      const postsItem = items.find((item) => item.routeKey === "posts");
-
-      // Posts is in menu, books is not (showInMenu: false)
-      expect(postsItem).toBeDefined();
-      expect(postsItem?.matchStrategy).toBe("prefix");
-    });
-
-    test("should NOT include feeds in menu (showInMenu: false)", () => {
-      const itemsES = getMenuItems("es");
-      const itemsEN = getMenuItems("en");
-
-      const feedsES = itemsES.find((item) => item.routeKey === "feeds");
-      const feedsEN = itemsEN.find((item) => item.routeKey === "feeds");
-
-      expect(feedsES).toBeUndefined();
-      expect(feedsEN).toBeUndefined();
-    });
-
-    test("should NOT include challenges in English menu (visibleIn: ['es'])", () => {
-      const itemsEN = getMenuItems("en");
-
-      const challenges = itemsEN.find((item) => item.routeKey === "challenges");
-
-      expect(challenges).toBeUndefined();
-    });
-
-    test("should NOT include challenges in Spanish menu (showInMenu: false)", () => {
-      const itemsES = getMenuItems("es");
-
-      const challenges = itemsES.find((item) => item.routeKey === "challenges");
-
-      // Challenges has showInMenu: false, so it won't appear in menu
-      expect(challenges).toBeUndefined();
-    });
-
-    test("should be immutable - returning new array each time", () => {
-      const items1 = getMenuItems("es");
-      const items2 = getMenuItems("es");
-
-      expect(items1).toEqual(items2);
-      expect(items1).not.toBe(items2); // Different references
     });
   });
 
@@ -432,76 +312,6 @@ describe("navigation config", () => {
 
       expect(result1).toBe(result2);
       expect(result2).toBe(result3);
-    });
-  });
-
-  describe("Integration - Menu vs Footer differences", () => {
-    test("menu and footer should have different items", async () => {
-      const menuES = getMenuItems("es");
-      const footerES = await getFooterItems("es");
-
-      const menuRouteKeys = menuES.map((item) => item.routeKey);
-      const footerRouteKeys = footerES.map((item) => item.routeKey);
-
-      // Feeds should be in footer but not in menu
-      expect(menuRouteKeys).not.toContain("feeds");
-      expect(footerRouteKeys).toContain("feeds");
-
-      // Home should be in menu but not in footer
-      expect(menuRouteKeys).toContain("home");
-      expect(footerRouteKeys).not.toContain("home");
-    });
-
-    test("English menu and footer should exclude challenges", async () => {
-      const menuEN = getMenuItems("en");
-      const footerEN = await getFooterItems("en");
-
-      const menuRouteKeys = menuEN.map((item) => item.routeKey);
-      const footerRouteKeys = footerEN.map((item) => item.routeKey);
-
-      expect(menuRouteKeys).not.toContain("challenges");
-      expect(footerRouteKeys).not.toContain("challenges");
-    });
-
-    test("Spanish menu should NOT include challenges (showInMenu: false)", async () => {
-      const menuES = getMenuItems("es");
-      const footerES = await getFooterItems("es");
-
-      const menuRouteKeys = menuES.map((item) => item.routeKey);
-      const footerRouteKeys = footerES.map((item) => item.routeKey);
-
-      // Menu doesn't include challenges (showInMenu: false)
-      expect(menuRouteKeys).not.toContain("challenges");
-      // Footer includes challenges (has Spanish content)
-      expect(footerRouteKeys).toContain("challenges");
-    });
-
-    test("only about and posts should appear in both menu and footer", async () => {
-      const menuES = getMenuItems("es");
-      const footerES = await getFooterItems("es");
-
-      const menuRouteKeys = new Set(menuES.map((item) => item.routeKey));
-      const footerRouteKeys = new Set(footerES.map((item) => item.routeKey));
-
-      // Items that should be in both (based on current config)
-      // Menu has: home, about, posts
-      // Footer has: about, posts, tutorials, books, feeds, categories, etc.
-      const commonItems: RouteKey[] = ["about", "posts"];
-
-      commonItems.forEach((item) => {
-        expect(menuRouteKeys.has(item)).toBe(true);
-        expect(footerRouteKeys.has(item)).toBe(true);
-      });
-
-      // Home only in menu
-      expect(menuRouteKeys.has("home")).toBe(true);
-      expect(footerRouteKeys.has("home")).toBe(false);
-
-      // Tutorials, books only in footer
-      expect(menuRouteKeys.has("tutorials")).toBe(false);
-      expect(footerRouteKeys.has("tutorials")).toBe(true);
-      expect(menuRouteKeys.has("books")).toBe(false);
-      expect(footerRouteKeys.has("books")).toBe(true);
     });
   });
 });

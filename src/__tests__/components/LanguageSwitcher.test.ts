@@ -8,8 +8,8 @@ import path from "path";
 import { describe, it, expect } from "vitest";
 
 describe("LanguageSwitcher Component", () => {
-  const componentPath = path.resolve(__dirname, "../../components/LanguageSwitcher.astro");
-  const scssPath = path.resolve(__dirname, "../../styles/components/language-switcher.scss");
+  const componentPath = path.resolve(__dirname, "../../components/organisms/language-switcher/LanguageSwitcher.astro");
+  const cssPath = path.resolve(__dirname, "../../components/organisms/language-switcher/language-switcher.css");
 
   it("should exist as a file", () => {
     expect(fs.existsSync(componentPath)).toBe(true);
@@ -19,10 +19,9 @@ describe("LanguageSwitcher Component", () => {
     it("should include visible langCode in aria-label to satisfy WCAG 2.5.3", () => {
       const content = fs.readFileSync(componentPath, "utf-8");
 
-      // aria-label must contain the visible text (langCode) so that
-      // the accessible name matches the label in name requirement.
-      // Pattern: aria-label must reference or interpolate langCode
-      expect(content).toMatch(/aria-label=\{`\$\{langCode\}/);
+      // The accessible name includes the visible code and its localized description.
+      expect(content).toContain("const accessibleLabel = `${langCode} \\u2014 ${flagLabel}`;");
+      expect(content).toContain("aria-label={accessibleLabel}");
     });
 
     it("should render visible text via language-switcher__text span", () => {
@@ -35,8 +34,8 @@ describe("LanguageSwitcher Component", () => {
     it("should keep aria-label descriptive beyond just the code", () => {
       const content = fs.readFileSync(componentPath, "utf-8");
 
-      // aria-label template must still include the human-readable description
-      expect(content).toMatch(/aria-label=\{`\$\{langCode\}.*flagLabel/);
+      expect(content).toContain("const accessibleLabel = `${langCode} \\u2014 ${flagLabel}`;");
+      expect(content).toContain("aria-label={accessibleLabel}");
     });
   });
 
@@ -52,19 +51,30 @@ describe("LanguageSwitcher Component", () => {
   });
 
   describe("Disabled state", () => {
-    it("should support disabled prop on button", () => {
+    it("should render the disabled editor switcher as the native button without a destination", () => {
       const content = fs.readFileSync(componentPath, "utf-8");
 
-      expect(content).toContain("disabled={disabled}");
+      expect(content).toMatch(/editorShell\s*&&\s*!disabled\s*\?/);
+      expect(content).toMatch(/<button[\s\S]*?disabled=\{disabled\}[\s\S]*?<\/button>/);
+      expect(content).toContain(
+        "if (!switcher || (switcher instanceof HTMLButtonElement && switcher.disabled)) return;",
+      );
+    });
+
+    it("should give disabled controls the not-allowed cursor", () => {
+      const css = fs.readFileSync(cssPath, "utf-8");
+
+      expect(css).toMatch(/\.language-switcher:disabled\s*\{[^}]*cursor:\s*not-allowed/s);
     });
   });
 
-  describe("SCSS touch targets", () => {
-    it("should define minimum 44px touch targets on mobile", () => {
-      const scss = fs.readFileSync(scssPath, "utf-8");
+  describe("CSS touch targets", () => {
+    it("should define minimum touch targets from the shared token", () => {
+      const css = fs.readFileSync(cssPath, "utf-8");
 
-      expect(scss).toContain("min-width: 44px");
-      expect(scss).toContain("min-height: 44px");
+      expect(css).toContain("min-inline-size: var(--target-min)");
+      expect(css).toContain("min-block-size: var(--target-min)");
+      expect(css).toContain("@layer organisms {");
     });
   });
 });

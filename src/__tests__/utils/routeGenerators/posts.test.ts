@@ -16,10 +16,6 @@ import { describe, test, expect } from "vitest";
 import type { ContactItem } from "@/types/content";
 import type { PostsGeneratorConfig } from "@/utils/routeGenerators/posts";
 
-// ============================================================================
-// MOCK DATA
-// ============================================================================
-
 const mockContact: ContactItem[] = [
   {
     name: "Email",
@@ -28,10 +24,6 @@ const mockContact: ContactItem[] = [
     text: "test@example.com",
   },
 ];
-
-// ============================================================================
-// HELPER: Create Config
-// ============================================================================
 
 type PartialConfig = Partial<PostsGeneratorConfig> & Pick<PostsGeneratorConfig, "lang" | "targetLang">;
 
@@ -42,10 +34,6 @@ const createConfig = (overrides: PartialConfig): PostsGeneratorConfig => {
     contact: overrides.contact || mockContact,
   };
 };
-
-// ============================================================================
-// TEST SUITE: Configuration Validation
-// ============================================================================
 
 describe("generatePostsRoutes - Configuration Validation", () => {
   test("should accept valid English configuration", () => {
@@ -114,10 +102,6 @@ describe("generatePostsRoutes - Configuration Validation", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Type Safety
-// ============================================================================
-
 describe("generatePostsRoutes - Type Safety", () => {
   test("should enforce required lang property", () => {
     // @ts-expect-error - lang is required
@@ -165,10 +149,6 @@ describe("generatePostsRoutes - Type Safety", () => {
     expect(validConfig.contact).toEqual(mockContact);
   });
 });
-
-// ============================================================================
-// TEST SUITE: Interface Compliance
-// ============================================================================
 
 describe("generatePostsRoutes - Interface Compliance", () => {
   test("config should have correct property types", () => {
@@ -237,10 +217,6 @@ describe("generatePostsRoutes - Interface Compliance", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Edge Cases
-// ============================================================================
-
 describe("generatePostsRoutes - Edge Cases", () => {
   test("should handle same language for lang and targetLang", () => {
     const config = createConfig({
@@ -283,10 +259,6 @@ describe("generatePostsRoutes - Edge Cases", () => {
     expect(config.contact).toBe(contact);
   });
 });
-
-// ============================================================================
-// NOTES
-// ============================================================================
 
 /**
  * Integration Testing Note:

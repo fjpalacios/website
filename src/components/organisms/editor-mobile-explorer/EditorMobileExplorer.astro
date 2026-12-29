@@ -1,0 +1,30 @@
+---
+import EditorContacts from "@components/organisms/editor-contacts/EditorContacts.astro";
+import EditorExplorer from "@components/organisms/editor-explorer/EditorExplorer.astro";
+import type { ContactItem } from "@types/content";
+import "./editor-mobile-explorer.css";
+
+interface Props {
+  label: string;
+  filename: string;
+  files: {
+    href: string;
+    label: string;
+    current?: "page";
+    visualFilename?: string;
+  }[];
+  contacts: ContactItem[];
+  contactLabel: string;
+}
+
+const { label, filename, files, contacts, contactLabel } = Astro.props;
+---
+
+<details class="editor-mobile-explorer" data-editor-mobile-explorer data-pagefind-ignore>
+  <summary class="editor-mobile-explorer__summary">
+    <span>{label}</span>
+    <span class="editor-mobile-explorer__file">{filename}</span>
+  </summary>
+  <EditorExplorer label={label} variant="mobile" files={files} />
+  {contacts.length > 0 && <EditorContacts items={contacts} label={contactLabel} variant="mobile" />}
+</details>

@@ -1,0 +1,17 @@
+@layer templates {
+  .book-stats-page {
+    color: var(--editor-foreground);
+    font-size: var(--text-14);
+    line-height: var(--leading-relaxed);
+  }
+
+  .book-stats-page__title {
+    margin: 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+  }
+
+  .book-stats-page__marker {
+    color: var(--editor-accent);
+  }
+}

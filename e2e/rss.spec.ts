@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Response } from "@playwright/test";
+import { expect, test, type Page, type Response } from "./fixtures";
 
 /**
  * Helper to check if a page exists
@@ -10,6 +10,16 @@ async function _pageExists(page: Page, url: string): Promise<boolean> {
 
 test.describe("RSS Feeds", () => {
   test.describe("Autodiscovery Links", () => {
+    test("should have RSS autodiscovery links on English pages", async ({ page }) => {
+      await page.goto("/en/");
+      await expect(page.locator('link[rel="alternate"][type="application/rss+xml"][href="/en/rss.xml"]')).toHaveCount(
+        1,
+      );
+      await expect(
+        page.locator('link[rel="alternate"][type="application/rss+xml"][href="/en/tutorials/rss.xml"]'),
+      ).toHaveCount(1);
+    });
+
     test("should have RSS autodiscovery links on Spanish pages", async ({ page }) => {
       await page.goto("/es/");
 
@@ -23,11 +33,6 @@ test.describe("RSS Feeds", () => {
         'link[rel="alternate"][type="application/rss+xml"][href="/es/tutoriales/rss.xml"]',
       );
       await expect(tutorialsFeed).toHaveCount(1);
-    });
-
-    test.skip("should have RSS autodiscovery links on English pages", async ({ page: _page }) => {
-      // SKIPPED: This test requires English content to exist
-      // Will be re-enabled when bilingual content is fully available
     });
   });
 

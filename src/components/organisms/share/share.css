@@ -1,0 +1,50 @@
+@layer organisms {
+  /* One share block for book, post and tutorial: the same rule, measure
+     and heading scale wherever the reader finishes the piece. */
+  .share {
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-40);
+    padding-block-start: var(--space-20);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    color: var(--editor-foreground);
+    font-size: var(--text-13);
+    line-height: var(--leading-relaxed);
+  }
+
+  .share__title {
+    margin-block-end: var(--space-20);
+  }
+
+  .share__body {
+    overflow-wrap: anywhere;
+  }
+
+  /* The share message arrives as generated HTML, so its links are
+     skinned here with the textual treatment: the hover strengthens
+     the link, it does not paint a surface behind it. */
+  :where(.share__body) a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+    transition: none;
+  }
+
+  :where(.share__body) a[href]:not(:has(img, svg)):hover,
+  :where(.share__body) a[href]:not(:has(img, svg)):focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
+  }
+
+  :where(.share__body) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (max-width: 767px) {
+    .share {
+      font-size: var(--text-12);
+    }
+  }
+}

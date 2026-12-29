@@ -1,0 +1,57 @@
+---
+import "./editor-vim-panel.css";
+
+import type { LanguageKey } from "@/config/languages";
+
+interface Props {
+  lang: LanguageKey;
+}
+
+const { lang } = Astro.props;
+const es = lang === "es";
+---
+
+{/*
+    The split the third Vim batch speaks through: registers,
+    quickfix, marks, help and the terminal share one panel under
+    the buffer instead of five inventions. Scripts fill it; it
+    starts hidden and never takes focus except the terminal input
+    the reader asked for.
+  */}
+<section
+  class="editor-vim-panel"
+  data-vim-panel
+  data-visible="false"
+  data-mode="list"
+  aria-label="Vim"
+  data-pagefind-ignore
+>
+  <header class="editor-vim-panel__header">
+    <span class="editor-vim-panel__title" data-vim-panel-title>
+      :registers
+    </span>
+    <button
+      class="editor-vim-panel__close"
+      type="button"
+      data-vim-panel-close
+      aria-label={es ? "Cerrar panel" : "Close panel"}
+    >
+      ×
+    </button>
+  </header>
+  <pre class="editor-vim-panel__output" data-vim-panel-output></pre>
+  <form class="editor-vim-panel__terminal" data-vim-terminal-form hidden>
+    <label class="editor-vim-panel__prompt" for={`vim-terminal-input-${lang}`}>
+      $
+    </label>
+    <input
+      class="editor-vim-panel__input"
+      id={`vim-terminal-input-${lang}`}
+      data-vim-terminal-input
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label={es ? "Comando de terminal" : "Terminal command"}
+    />
+  </form>
+</section>

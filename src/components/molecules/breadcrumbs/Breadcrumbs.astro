@@ -1,0 +1,38 @@
+---
+import type { BreadcrumbItem } from "@/utils/breadcrumb";
+
+import "./breadcrumbs.css";
+
+interface Props {
+  items: readonly BreadcrumbItem[];
+  ariaLabel: string;
+  pagefindIgnore?: boolean;
+  className?: string;
+}
+
+const { items, ariaLabel, pagefindIgnore: _pagefindIgnore = false, className } = Astro.props;
+---
+
+<nav class:list={["breadcrumbs", className]} aria-label={ariaLabel} data-pagefind-ignore="">
+  {items.map((item, index) => (
+    <>
+      {index > 0 && (
+        <span
+          class:list={["breadcrumbs__separator", !item.url && "breadcrumbs__separator--current"]}
+          aria-hidden="true"
+        >
+          /
+        </span>
+      )}
+      {item.url ? (
+        <a class="breadcrumbs__link" href={item.url}>
+          {item.label}
+        </a>
+      ) : (
+        <span class="breadcrumbs__current" aria-current="page">
+          {item.label}
+        </span>
+      )}
+    </>
+  ))}
+</nav>

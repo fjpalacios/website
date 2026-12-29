@@ -1,0 +1,11 @@
+@layer organisms {
+  /* The category detail lists the same feed rows as the indexes;
+     the list adds no rule of its own because each row carries its
+     top hairline. */
+  .editor-category-article-list {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

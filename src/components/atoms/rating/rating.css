@@ -1,0 +1,34 @@
+@layer atoms {
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .rating__stars {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .rating__icon--filled {
+    color: var(--editor-accent);
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .rating__icon--empty {
+    color: var(--editor-muted);
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .rating__icon--favorite {
+    color: var(--editor-favorite);
+  }
+
+  .rating__text {
+    color: var(--editor-foreground);
+    font-size: var(--text-14);
+  }
+}

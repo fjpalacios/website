@@ -1,0 +1,14 @@
+@layer molecules {
+  /* The box fills its context so its edge lands on the same x as the
+     rows below it; a narrower document bounds it from outside. */
+  .editor-box {
+    margin-block-start: var(--space-16);
+    padding-block: var(--space-12);
+    padding-inline: var(--space-16);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    color: var(--editor-muted);
+    font-size: var(--text-13);
+    line-height: var(--leading-relaxed);
+  }
+}

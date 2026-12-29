@@ -1,58 +1,28 @@
-// Tests for AuthorInfo component
-// Verifies that the component structure is correct
+// AuthorInfo is one molecule: its photo column comes from the shared
+// row token and no page stylesheet re-styles its block.
 
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
-describe("AuthorInfo Component", () => {
-  const componentPath = path.resolve(__dirname, "../../components/AuthorInfo.astro");
+const MOLECULE_CSS = path.resolve(__dirname, "../../components/molecules/author-info/author-info.css");
+const PAGE_STYLES = [
+  "../../components/organisms/editor-book/editor-book.css",
+  "../../templates/authors-detail-page/authors-detail-page.css",
+];
 
-  it("should exist as a file", () => {
-    expect(fs.existsSync(componentPath)).toBe(true);
+describe("AuthorInfo molecule", () => {
+  it("aligns the biography text on the shared photo column token", () => {
+    const css = fs.readFileSync(MOLECULE_CSS, "utf8");
+    expect(css).toContain("grid-template-columns: var(--row-author-photo) minmax(0, 1fr)");
+    expect(css).toContain("@layer molecules {");
   });
 
-  it("should have correct component structure", () => {
-    const content = fs.readFileSync(componentPath, "utf-8");
-
-    // Check for Props interface with required fields
-    expect(content).toContain("interface Props");
-    expect(content).toContain('CollectionEntry<"authors">');
-    expect(content).toContain("border");
-
-    // Check for author-info classes
-    expect(content).toContain("author-info");
-
-    // Check for image section
-    expect(content).toContain('class="author-info__image"');
-    expect(content).toContain('class="author-info__image__border"');
-
-    // Check for text section
-    expect(content).toContain('class="author-info__text"');
-    expect(content).toContain('class="text-area"');
-  });
-
-  it("should handle border prop with conditional class", () => {
-    const content = fs.readFileSync(componentPath, "utf-8");
-
-    // Check that border prop has default value
-    expect(content).toContain("border = true");
-
-    // Check for conditional class logic
-    expect(content).toContain("author-info--border");
-  });
-
-  it("should render author data correctly", () => {
-    const content = fs.readFileSync(componentPath, "utf-8");
-
-    // Check that author data is used
-    expect(content).toContain("author.data.picture");
-    expect(content).toContain("author.data.name");
-
-    // Check that MDX content is rendered using render() function
-    expect(content).toContain('from "astro:content"');
-    expect(content).toContain("render(author)");
-    expect(content).toContain("<Content />");
+  it("is not re-styled by the book or author page stylesheets", () => {
+    for (const pageStyle of PAGE_STYLES) {
+      const scss = fs.readFileSync(path.resolve(__dirname, pageStyle), "utf8");
+      expect(scss, pageStyle).not.toContain(".author-info");
+    }
   });
 });

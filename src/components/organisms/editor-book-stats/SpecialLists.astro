@@ -1,0 +1,76 @@
+---
+/**
+ * SpecialLists - favorites, other 5-star, classics and recent books.
+ */
+
+import Heading from "@components/atoms/heading/Heading.astro";
+import Icon from "@components/atoms/icon/Icon.astro";
+import type { CollectionEntry } from "astro:content";
+
+import type { LanguageKey } from "@/config/languages";
+import { getTranslations } from "@/locales";
+import { buildBookUrl } from "@/utils/routes";
+
+interface Props {
+  favorites: CollectionEntry<"books">[];
+  fiveStars: CollectionEntry<"books">[];
+  classics: CollectionEntry<"books">[];
+  recent: CollectionEntry<"books">[];
+  totalFavorites: number;
+  otherFiveStars: number;
+  totalClassics: number;
+  lang: LanguageKey;
+}
+
+const { favorites, fiveStars, classics, recent, totalFavorites, otherFiveStars, totalClassics, lang } = Astro.props;
+const t = getTranslations(lang);
+
+const lists = [
+  {
+    title: t.bookStats.randomFavorites,
+    subtitle: t.bookStats.randomFavoritesSubtitle.replace("{total}", totalFavorites.toString()),
+    starIcon: false,
+    books: favorites.slice(0, 5),
+  },
+  {
+    title: t.bookStats.fiveStars,
+    subtitle: t.bookStats.fiveStarsSubtitle.replace("{total}", otherFiveStars.toString()),
+    starIcon: true,
+    books: fiveStars.slice(0, 5),
+  },
+  {
+    title: t.bookStats.classics,
+    subtitle: t.bookStats.classicsSubtitle.replace("{total}", totalClassics.toString()),
+    starIcon: false,
+    books: classics.slice(0, 5),
+  },
+  {
+    title: t.bookStats.recentBooks,
+    subtitle: t.bookStats.recentBooksSubtitle,
+    starIcon: false,
+    books: recent.slice(0, 5),
+  },
+];
+---
+
+<section class="editor-book-stats__section">
+  <Heading level={2}>{t.bookStats.specialLists}</Heading>
+  <div class="editor-book-stats__columns">
+    {lists.map((list) => (
+      <div class="editor-book-stats__column">
+        <h3 class="editor-book-stats__column-title">{list.title}</h3>
+        <p class="editor-book-stats__column-meta">
+          {list.subtitle}
+          {list.starIcon ? <Icon name="star" size="xs" filled /> : null}
+        </p>
+        <ul class="editor-book-stats__book-list">
+          {list.books.map((book) => (
+            <li>
+              <a href={buildBookUrl(lang, book.data.post_slug)}>{book.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>

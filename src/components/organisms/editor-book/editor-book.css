@@ -1,0 +1,183 @@
+@layer organisms {
+  /* Book detail document: masthead with cover and facts, synopsis and
+     review sections on the reading measure. Prose and metadata carry
+     their own styles; this organism owns the frame around them. */
+  .editor-book {
+    display: grid;
+    gap: 0;
+    font-size: var(--text-13);
+  }
+
+  .editor-book__masthead {
+    display: grid;
+    gap: var(--space-8);
+    max-inline-size: var(--measure-reading);
+    padding-block-end: var(--space-20);
+  }
+
+  .editor-book__masthead-row {
+    display: grid;
+    grid-template-columns: var(--row-book-cover-column) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-22);
+  }
+
+  .editor-book__cover-unit {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 0;
+  }
+
+  .editor-book__cover {
+    display: block;
+    inline-size: var(--row-book-cover-inline);
+    block-size: var(--row-book-cover-block);
+    object-fit: cover;
+  }
+
+  .editor-book__rating {
+    display: flex;
+    justify-content: center;
+    inline-size: 100%;
+    margin-block-start: var(--space-8);
+  }
+
+  .editor-book__facts {
+    min-inline-size: 0;
+  }
+
+  :where(.editor-book__masthead, .editor-book__author) a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+  }
+
+  :where(.editor-book__masthead, .editor-book__author) a[href]:not(:has(img, svg)):hover,
+  :where(.editor-book__masthead, .editor-book__author) a[href]:not(:has(img, svg)):focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
+  }
+
+  :where(.editor-book__masthead, .editor-book__author) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .editor-book__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-40);
+    max-inline-size: var(--measure-reading);
+    margin-block-start: var(--space-20);
+  }
+
+  .editor-book__section {
+    min-inline-size: 0;
+  }
+
+  .editor-book__section h2 {
+    margin: 0 0 var(--space-20);
+    font-size: var(--text-18);
+    line-height: var(--leading-tight);
+  }
+
+  .editor-book__section h2::before {
+    content: "## ";
+    color: var(--editor-accent);
+    font-family: inherit;
+    font-size: calc(var(--text-18) * 0.68);
+    font-weight: var(--weight-bold);
+    line-height: calc(var(--text-18) * 1.1);
+    vertical-align: baseline;
+  }
+
+  /* The biography reads on the same measure as the review, so it
+     wears the same colorcolumn wash on the same anchored layer the
+     prose uses: the section's left edge is the prose column edge,
+     so the layer lands on the review column exactly at any
+     textwidth, and the portrait paints over it, with no veil on it. */
+  .editor-book__author {
+    position: relative;
+    z-index: 0;
+    padding-block: var(--space-20);
+    border-block: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-book__author::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: min(var(--measure-colorcolumn-end), calc(var(--measure-frame) - var(--space-64)));
+    background-image: linear-gradient(
+      to right,
+      transparent var(--measure-colorcolumn),
+      var(--editor-colorcolumn) var(--measure-colorcolumn),
+      var(--editor-colorcolumn) var(--measure-colorcolumn-end),
+      transparent var(--measure-colorcolumn-end)
+    );
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .editor-book__author::before {
+      content: none;
+    }
+  }
+
+  @media print {
+    .editor-book__author::before {
+      content: none;
+    }
+  }
+
+  .editor-book__author-copy {
+    min-inline-size: 0;
+  }
+
+  /* Biography prose: paragraphs carry no top margin so the first
+     line aligns with the portrait frame. */
+  .editor-book__author-copy p {
+    margin: 0 0 var(--space-12);
+  }
+
+  @media (max-width: 767px) {
+    .editor-book {
+      font-size: var(--text-12);
+    }
+
+    .editor-book__masthead {
+      padding-block-end: var(--space-18);
+    }
+
+    .editor-book__masthead-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-14);
+    }
+
+    .editor-book__cover-unit {
+      justify-self: start;
+      inline-size: var(--row-book-cover-unit-compact);
+    }
+
+    .editor-book__facts {
+      inline-size: 100%;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    .editor-book__cover {
+      inline-size: var(--row-book-cover-inline-compact);
+      block-size: var(--row-book-cover-block-compact);
+    }
+
+    .editor-book__content {
+      gap: var(--space-40);
+      margin-block-start: var(--space-20);
+    }
+  }
+}

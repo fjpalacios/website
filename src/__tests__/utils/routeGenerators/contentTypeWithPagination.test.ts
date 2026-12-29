@@ -21,24 +21,12 @@ import {
   type ContentTypeWithPaginationConfig,
 } from "@/utils/routeGenerators/contentTypeWithPagination";
 
-// ============================================================================
-// SETUP: Clear cache before each test
-// ============================================================================
-
 beforeEach(() => {
   // Clear build cache to avoid interference between tests
   buildCache.clear();
 });
 
-// ============================================================================
-// MOCK DATA
-// ============================================================================
-
 const mockContact = createMockContact();
-
-// ============================================================================
-// HELPER: Create Config
-// ============================================================================
 
 type PartialConfig<T> = Partial<ContentTypeWithPaginationConfig<T>> &
   Pick<ContentTypeWithPaginationConfig<T>, "lang" | "targetLang">;
@@ -64,10 +52,6 @@ const createConfig = <T>(overrides: PartialConfig<T>): ContentTypeWithPagination
       })) as any),
   };
 };
-
-// ============================================================================
-// TEST SUITE: Basic Generation
-// ============================================================================
 
 describe("generateContentTypeWithPaginationRoutes - Basic Generation", () => {
   test("should generate empty array when no items", async () => {
@@ -249,10 +233,6 @@ describe("generateContentTypeWithPaginationRoutes - Basic Generation", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Language Handling
-// ============================================================================
-
 describe("generateContentTypeWithPaginationRoutes - Language Handling", () => {
   test("should generate Spanish routes with correct segments", async () => {
     const mockBooks = createMockBooks(3, "es");
@@ -354,10 +334,6 @@ describe("generateContentTypeWithPaginationRoutes - Language Handling", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Detail Pages
-// ============================================================================
-
 describe("generateContentTypeWithPaginationRoutes - Detail Pages", () => {
   test("should generate detail pages with correct routes", async () => {
     const mockBooks = [createMockBook(1, "es", { i18n: "the-hobbit" }), createMockBook(2, "es", { i18n: "1984-book" })];
@@ -438,10 +414,6 @@ describe("generateContentTypeWithPaginationRoutes - Detail Pages", () => {
     });
   });
 });
-
-// ============================================================================
-// TEST SUITE: Props Validation
-// ============================================================================
 
 describe("generateContentTypeWithPaginationRoutes - Props Validation", () => {
   test("list page should have all required props", async () => {
@@ -546,10 +518,6 @@ describe("generateContentTypeWithPaginationRoutes - Props Validation", () => {
   });
 });
 
-// ============================================================================
-// TEST SUITE: Schema Generation
-// ============================================================================
-
 describe("generateContentTypeWithPaginationRoutes - Schema Generation", () => {
   test("should generate itemListSchema for list page", async () => {
     const mockBooks = [createMockBook(1, "es"), createMockBook(2, "es")];
@@ -622,10 +590,6 @@ describe("generateContentTypeWithPaginationRoutes - Schema Generation", () => {
     expect(extractItemDataMock).toHaveBeenCalledWith(mockBooks[1]);
   });
 });
-
-// ============================================================================
-// TEST SUITE: Edge Cases
-// ============================================================================
 
 describe("generateContentTypeWithPaginationRoutes - Edge Cases", () => {
   test("should handle custom itemsPerPage value", async () => {
@@ -754,10 +718,6 @@ describe("generateContentTypeWithPaginationRoutes - Edge Cases", () => {
     expect(detailPage?.props.contact).toBeUndefined(); // Contact not passed to detail pages
   });
 });
-
-// ============================================================================
-// TEST SUITE: Integration
-// ============================================================================
 
 describe("generateContentTypeWithPaginationRoutes - Integration", () => {
   test("should generate complete route structure for realistic scenario", async () => {

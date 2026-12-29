@@ -1,0 +1,184 @@
+---
+/**
+ * Courses Detail Page Template
+ *
+ * Displays individual course with all tutorials.
+ * Includes pagination if course has many tutorials.
+ * Shows sidebar with all courses for navigation.
+ *
+ * Used by the unified router for both EN and ES variants.
+ */
+
+import Paginator from "@components/molecules/paginator/Paginator.astro";
+import EditorCourseTimeline from "@components/organisms/editor-course-timeline/EditorCourseTimeline.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import type { EditorHead } from "@components/shell/editorHead";
+import { t } from "@locales";
+import { generateBreadcrumbSchema, type BreadcrumbItem } from "@utils/breadcrumb";
+import { buildCourseUrl, buildCoursesIndexUrl } from "@utils/routes";
+import { getCollection, type CollectionEntry } from "astro:content";
+
+import { getAlternateLang, getUrlSegment } from "@/config/languages";
+import type { ContactItem } from "@/types/content";
+import { sortCourseLessonsByOrder } from "@/utils/courseLessons";
+import type { Language } from "@/utils/routes";
+import { generateItemListSchema } from "@/utils/schemas/itemList";
+
+interface Props {
+  lang: Language;
+  taxonomyItem: CollectionEntry<"courses">;
+  content: Array<{
+    type: string;
+    title: string;
+    slug: string;
+    excerpt: string;
+    publishedAt: Date;
+    order?: number;
+  }>;
+  currentPage: number;
+  totalPages: number;
+  totalItems: number; // Total items across all pages
+  contact: ContactItem[];
+  hasTargetContent: boolean;
+}
+
+const {
+  lang,
+  taxonomyItem: course,
+  content,
+  currentPage,
+  totalPages,
+  totalItems,
+  contact,
+  hasTargetContent,
+} = Astro.props;
+
+const pageTitle = `${t(lang, "pages.course")}: ${course.data.name}`;
+const fullTitle = `${pageTitle} - ${t(lang, "title")}`;
+const basePath = buildCourseUrl(lang, course.data.course_slug);
+
+// SEO description
+const translationKey = totalItems === 1 ? "taxonomy.course.tutorialCount_one" : "taxonomy.course.tutorialCount_other";
+const description = t(lang, translationKey)
+  .replace("{{count}}", totalItems.toString())
+  .replace("{{name}}", course.data.name);
+
+// Build breadcrumbs
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t(lang, "pages.home"), url: `/${lang}` },
+  { label: t(lang, "pages.courses"), url: buildCoursesIndexUrl(lang) },
+  { label: course.data.name }, // Current page, no URL
+];
+
+const baseUrl = t(lang, "metaData.url");
+const canonical = `${baseUrl}${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const alternateLang = getAlternateLang(lang);
+const alternateUrl = `${baseUrl}/${alternateLang}/${getUrlSegment(alternateLang, "courses")}/${course.data.i18n ?? course.data.course_slug}/`;
+const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs, baseUrl);
+
+// Course schema for Google rich results
+const courseSchema: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  name: course.data.name,
+  url: new URL(basePath, baseUrl).href,
+  provider: {
+    "@type": "Person",
+    name: t(lang, "title"),
+  },
+  inLanguage: lang,
+};
+
+if (course.data.description) {
+  courseSchema.description = course.data.description;
+}
+
+const allCourseTutorials = sortCourseLessonsByOrder(
+  await getCollection(
+    "tutorials",
+    (tutorial) => tutorial.data.language === lang && tutorial.data.course === course.data.course_slug,
+  ),
+);
+
+if (allCourseTutorials.length > 0) {
+  const tutorialsRoute = getUrlSegment(lang, "tutorials");
+  courseSchema.hasPart = allCourseTutorials.map((tutorial) => ({
+    "@type": "LearningResource",
+    name: tutorial.data.title,
+    url: new URL(`/${lang}/${tutorialsRoute}/${tutorial.data.post_slug}/`, baseUrl).href,
+    description: tutorial.data.excerpt,
+  }));
+}
+
+// Generate ItemList schema for SEO
+const tutorialsRoute = getUrlSegment(lang, "tutorials");
+const tutorialBySlug = new Map(allCourseTutorials.map((tutorial) => [tutorial.data.post_slug, tutorial]));
+const pageTutorials = content
+  .map(({ slug }) => tutorialBySlug.get(slug))
+  .filter((tutorial): tutorial is (typeof allCourseTutorials)[number] => tutorial !== undefined);
+const timelineTutorials = currentPage === 1 ? allCourseTutorials : sortCourseLessonsByOrder(pageTutorials);
+const itemListItems =
+  currentPage === 1
+    ? timelineTutorials.map((tutorial) => ({
+        name: tutorial.data.title,
+        url: `/${lang}/${tutorialsRoute}/${tutorial.data.post_slug}/`,
+        type: "TechArticle",
+        description: tutorial.data.excerpt,
+      }))
+    : content.map(({ title, slug, excerpt }) => ({
+        name: title,
+        url: `/${lang}/${tutorialsRoute}/${slug}/`,
+        type: "TechArticle",
+        description: excerpt,
+      }));
+const itemListSchema = generateItemListSchema(itemListItems, Astro.site ? Astro.site.toString() : "https://fjp.es");
+const head: EditorHead = {
+  title: fullTitle,
+  description,
+  canonical,
+  robots: currentPage > 5 ? "noindex, follow" : undefined,
+  alternates: hasTargetContent
+    ? [
+        { hreflang: lang, href: canonical },
+        { hreflang: alternateLang, href: alternateUrl },
+      ]
+    : [],
+  image: `${baseUrl}/images/defaults/post-default.jpg`,
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: fullTitle,
+    description,
+    url: canonical,
+    inLanguage: lang,
+  },
+};
+const extraJsonLd: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@graph": [courseSchema, itemListSchema, breadcrumbSchema],
+};
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="courses"
+  activeFile={`${course.data.course_slug}.md`}
+  hasTargetContent={hasTargetContent}
+  translationSlug={course.data.i18n}
+  extraJsonLd={extraJsonLd}
+>
+  <EditorCourseTimeline
+    course={course}
+    tutorials={timelineTutorials}
+    totalLessons={totalItems}
+    pageTitle={pageTitle}
+    lang={lang}
+  />
+  {currentPage > 1 && (
+    <div data-pagefind-ignore>
+      <Paginator currentPage={currentPage} totalPages={totalPages} basePath={basePath} lang={lang} />
+    </div>
+  )}
+</EditorShell>

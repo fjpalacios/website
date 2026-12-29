@@ -1,0 +1,190 @@
+@layer organisms {
+  /* A split under the buffer, not a modal: the panel docks above the
+     statusline, keeps the buffer visible and scrolls its own output,
+     so a long register list never pushes the page around. */
+  .editor-vim-panel {
+    position: fixed;
+    z-index: 940;
+    inset-inline: 0;
+    inset-block-end: var(--target-min);
+    max-block-size: 42vh;
+    display: none;
+    flex-direction: column;
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-page);
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+    font-size: var(--text-12);
+    line-height: var(--leading-snug);
+  }
+
+  .editor-vim-panel[data-visible="true"] {
+    display: flex;
+  }
+
+  .editor-vim-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--space-12);
+    border-block-end: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-vim-panel__title {
+    font-weight: var(--weight-bold);
+    color: var(--editor-accent);
+  }
+
+  .editor-vim-panel__close {
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .editor-vim-panel__output {
+    margin: 0;
+    padding: var(--space-8) var(--space-12);
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+  }
+
+  .editor-vim-panel__terminal {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding-inline: var(--space-12);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .editor-vim-panel__terminal[hidden] {
+    display: none;
+  }
+
+  .editor-vim-panel__prompt {
+    color: var(--editor-accent);
+    font-weight: var(--weight-bold);
+  }
+
+  .editor-vim-panel__input {
+    flex: 1;
+    min-block-size: var(--target-min);
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .editor-vim-panel__input:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  [data-fold-closed="true"] {
+    opacity: 0.75;
+  }
+
+  /* The foldcolumn sign: it hangs in the frame padding at the
+     heading's left, so the text column never moves. The frame pads
+     32px on wide screens and 16px on small ones, and the sign
+     narrows with it to stay inside that padding. */
+  [data-fold-heading] {
+    position: relative;
+  }
+
+  .editor-vim-panel__fold-toggle {
+    position: absolute;
+    inset-inline-start: calc(var(--space-24) * -1);
+    inset-block-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--space-20);
+    block-size: var(--space-24);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--editor-muted);
+    font: inherit;
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .editor-vim-panel__fold-toggle:hover {
+    color: var(--editor-accent);
+  }
+
+  .editor-vim-panel__fold-toggle:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  @media (max-width: 767px) {
+    .editor-vim-panel__fold-toggle {
+      inset-inline-start: calc(var(--space-16) * -1);
+      inline-size: var(--space-14);
+    }
+  }
+
+  /* The :diff split: whole-line washes in the code-fence diff tokens,
+     so a changed line reads as a band, not as coloured text. */
+  .editor-vim-panel__diff-line {
+    display: block;
+  }
+
+  .editor-vim-panel__diff-line--add {
+    background: var(--editor-diff-added-bg);
+  }
+
+  .editor-vim-panel__diff-line--del {
+    background: var(--editor-diff-removed-bg);
+  }
+
+  .editor-vim-panel__diff-line--hunk {
+    color: var(--editor-accent);
+  }
+
+  /* The :GitStatus split: sign, linked path and date on one row.
+     The signs wear the colours the explorer signs wear, and the
+     path wears the textual link family, as a row of generated
+     DOM should. */
+  .editor-vim-panel__change-line {
+    display: block;
+  }
+
+  .editor-vim-panel__change-sign--new {
+    color: var(--editor-mode-insert);
+  }
+
+  .editor-vim-panel__change-sign--changed {
+    color: var(--editor-accent);
+  }
+
+  .editor-vim-panel__change-link {
+    color: var(--editor-accent);
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 3px;
+  }
+
+  .editor-vim-panel__change-link:hover {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  .editor-vim-panel__change-date {
+    color: var(--editor-muted);
+  }
+
+  @media print {
+    .editor-vim-panel,
+    .editor-vim-panel__fold-toggle {
+      display: none;
+    }
+  }
+}

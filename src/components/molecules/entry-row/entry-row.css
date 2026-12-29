@@ -1,0 +1,285 @@
+@layer molecules {
+  /* The line-number rail is a shared token, so every entry's content
+     starts at the same x, current or not. Baseline alignment puts the
+     number on the name's baseline: the name reserves the 44px target
+     and centres its text in it, so a top-aligned number floats above
+     the name like a superscript. The padding matches the publication
+     feed row, the other current-marked row in the system. */
+  .entry-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--row-rail-desktop) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-8);
+    padding: var(--space-14);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+    break-inside: avoid;
+  }
+
+  /* Current is a state, hover is a surface: the accent rail, number
+     and date mark the entry that is current in time with no fill,
+     so the tint can only ever mean the pointer or the keyboard is
+     on the row. */
+  .entry-row--current {
+    box-shadow: inset var(--border-width-strong) 0 var(--editor-accent);
+  }
+
+  /* The last nested row already carries the bottom step; the
+     container adds no second one under it, so the gap to the next
+     job matches the gap between flat jobs. */
+  .entry-row--grouped {
+    padding-block-end: 0;
+  }
+
+  /* A role under its company: no number of its own, its text
+     indented by exactly one rail plus its gap and flush with the
+     parent content's right edge so both dates share one column.
+     The border box starts a row padding earlier, where the
+     explorer guide runs, so the current role's accent rail paints
+     over the guide instead of through its first letters. */
+  .entry-row--nested {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline-start: calc(var(--row-rail-desktop) + var(--space-8) - var(--space-14));
+    padding-inline: var(--space-14) 0;
+  }
+
+  .entry-row__number {
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .entry-row__content {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .entry-row__header {
+    display: flex;
+    flex-flow: column wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+  }
+
+  /* The name reserves the target height whether it is a link or
+     not, so the lines below start at the same offset in equivalent
+     rows and a linked name is never a smaller target than the
+     publication titles. */
+  .entry-row__name {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    margin: 0;
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+  }
+
+  .entry-row__name-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--editor-rule);
+    text-underline-offset: var(--space-3);
+  }
+
+  /* The whole row is the link, as in the book index: the name anchor
+     stretches over the row, so the date, description and stack hover
+     and click exactly like the name, and focus rings the whole row.
+     Secondary links arrive through the slot (nested roles) and sit
+     above the stretched primary instead of nesting anchors; the
+     description itself carries no links.
+     Screen only: print keeps the name as the link. */
+  @media screen {
+    .entry-row__name-link::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    .entry-row__slot {
+      position: relative;
+      z-index: 1;
+      /* Roles without a link of their own must not punch a dead
+         hole in the company row's stretched link; a real nested
+         link takes its own pointer back. */
+      pointer-events: none;
+    }
+
+    .entry-row__name-link--nested {
+      pointer-events: auto;
+    }
+  }
+
+  :where(.entry-row):has(:where(.entry-row__name-link:not(.entry-row__name-link--nested)):hover),
+  :where(.entry-row):has(:where(.entry-row__name-link:not(.entry-row__name-link--nested)):focus-visible) {
+    background: var(--editor-tint);
+  }
+
+  :where(.entry-row):has(:where(.entry-row__name-link:not(.entry-row__name-link--nested)):focus-visible) {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
+  }
+
+  :where(.entry-row--nested):has(:where(.entry-row__name-link--nested):hover),
+  :where(.entry-row--nested):has(:where(.entry-row__name-link--nested):focus-visible) {
+    background: var(--editor-tint);
+  }
+
+  .entry-row__name-link:hover,
+  .entry-row__name-link:focus-visible {
+    color: var(--editor-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .entry-row__name-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-8);
+    min-inline-size: 0;
+  }
+
+  .entry-row__name-meta {
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: var(--text-11);
+  }
+
+  .entry-row__name-link:focus-visible {
+    outline: none;
+  }
+
+  .entry-row__dates,
+  .entry-row__meta,
+  .entry-row__stack {
+    color: var(--editor-muted);
+  }
+
+  .entry-row__number--current,
+  .entry-row__dates--current {
+    color: var(--editor-accent);
+  }
+
+  .entry-row__dates {
+    font-size: var(--text-11);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .entry-row__dates,
+  .entry-row__meta,
+  .entry-row__desc,
+  .entry-row__stack {
+    margin: 0;
+  }
+
+  .entry-row__stack {
+    font-size: var(--text-11);
+    line-height: var(--leading-stack);
+  }
+
+  @media screen {
+    /* Name, meta, description and stack are separate lines, not one
+       block: each step matches its kind. Print keeps the compact
+       one-page rhythm, so the steps are screen-only. */
+    .entry-row__meta {
+      margin-block-start: var(--space-4);
+    }
+
+    .entry-row__desc {
+      margin-block-start: var(--space-8);
+    }
+
+    .entry-row__stack {
+      margin-block-start: var(--space-6);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .entry-row__header {
+      flex-direction: row;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .entry-row__desc {
+      max-inline-size: var(--measure-cv-job);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .entry-row {
+      column-gap: var(--space-6);
+      padding-inline: var(--space-10);
+    }
+
+    .entry-row--nested {
+      margin-inline-start: calc(var(--row-rail-desktop) + var(--space-6) - var(--space-10));
+      padding-inline: var(--space-10) 0;
+    }
+  }
+
+  /* Print keeps the compact geometry the one-page CV is fitted with;
+     only the baseline alignment and the current accent carry over. */
+  @media print {
+    .entry-row {
+      column-gap: 0;
+      padding-block: var(--space-8);
+      padding-inline: var(--space-5) var(--space-10);
+      border-block-start-color: var(--print-rule);
+    }
+
+    /* Sub-entries print on the same step as jobs, so every header
+       keeps the same air above it on the sheet. */
+    .entry-row--nested {
+      padding-block: var(--space-8);
+      padding-inline: var(--space-14) 0;
+    }
+
+    .entry-row--grouped {
+      padding-block-end: 0;
+    }
+
+    .entry-row__name,
+    .entry-row__name-link {
+      min-block-size: 0;
+    }
+
+    .entry-row__dates,
+    .entry-row__meta,
+    .entry-row__name-meta,
+    .entry-row__stack {
+      color: var(--print-muted);
+    }
+
+    .entry-row__number--current,
+    .entry-row__dates--current {
+      color: var(--print-accent);
+    }
+
+    /* In the printed rail the number column and row padding would
+       squeeze the entry into a third of its width, so the rail
+       entry prints as the plain list the sidebar already is. */
+    .entry-row--print-plain {
+      display: block;
+      padding: 0;
+      border-block-start: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    .entry-row__number--print-plain {
+      display: none;
+    }
+
+    .entry-row__header--print-plain {
+      flex-direction: column;
+    }
+
+    .entry-row__name--print-plain {
+      font-size: var(--text-12);
+    }
+  }
+}

@@ -1,0 +1,62 @@
+---
+import "./button.css";
+
+interface Props {
+  variant?: "primary" | "secondary" | "ghost";
+  type?: "button" | "submit";
+  href?: string;
+  id?: string;
+  hidden?: boolean;
+  disabled?: boolean;
+  autofocus?: boolean;
+  ariaLabel?: string;
+  ariaLabelledby?: string;
+  ariaPressed?: boolean;
+  className?: string;
+  attributes?: Record<string, string | boolean | undefined>;
+}
+
+const {
+  variant = "secondary",
+  type = "button",
+  href,
+  id,
+  hidden = false,
+  disabled = false,
+  autofocus = false,
+  ariaLabel,
+  ariaLabelledby,
+  ariaPressed,
+  className,
+  attributes,
+} = Astro.props;
+---
+
+{href ? (
+  <a
+    class:list={["button", `button--${variant}`, className]}
+    {href}
+    {id}
+    {hidden}
+    aria-label={ariaLabel}
+    aria-labelledby={ariaLabelledby}
+    {...attributes}
+  >
+    <slot />
+  </a>
+) : (
+  <button
+    class:list={["button", `button--${variant}`, className]}
+    {type}
+    {id}
+    {hidden}
+    {disabled}
+    {autofocus}
+    aria-label={ariaLabel}
+    aria-labelledby={ariaLabelledby}
+    aria-pressed={ariaPressed}
+    {...attributes}
+  >
+    <slot />
+  </button>
+)}

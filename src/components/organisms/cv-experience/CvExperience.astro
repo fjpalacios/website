@@ -1,0 +1,90 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import EntryList from "@components/molecules/entry-list/EntryList.astro";
+import EntryRow from "@components/molecules/entry-row/EntryRow.astro";
+import CvHeader from "@components/organisms/cv-header/CvHeader.astro";
+import { t } from "@locales";
+import "./cv-experience.css";
+
+import type { LanguageKey } from "@/config/languages";
+import type { ResumeExperience } from "@/types/content";
+
+interface Props {
+  lang: LanguageKey;
+  jobs: ResumeExperience[];
+  history?: string[];
+  bufferId?: string;
+  focusOnTarget?: boolean;
+  sectionId?: string;
+}
+
+const { lang, jobs, history = [], bufferId, focusOnTarget = true, sectionId } = Astro.props;
+const titleId = bufferId ? `${bufferId}-title` : sectionId ? `${sectionId}-title` : "cv-exp-title";
+const separator = " \u00B7 ";
+
+/* A flat job keeps role and location together on the meta line.
+   A company with roles has no role line of its own, so its
+   location rides beside the company name instead of opening a
+   line above the roles. */
+function meta(job: ResumeExperience): string | undefined {
+  if (job.roles?.length) return undefined;
+  const parts = [job.role, job.location].filter((part): part is string => typeof part === "string" && part.length > 0);
+  return parts.length > 0 ? parts.join(separator) : undefined;
+}
+
+function description(job: ResumeExperience): string {
+  return bufferId ? (job.extendedDesc ?? job.desc) : job.desc;
+}
+---
+
+<section
+  id={bufferId ?? sectionId}
+  class:list={["cv-experience", bufferId && "cv-experience--detail"]}
+  data-cv-buffer-detail={bufferId ? true : undefined}
+  aria-labelledby={titleId}
+  tabindex={bufferId && focusOnTarget ? "-1" : undefined}
+>
+  {bufferId && <CvHeader lang={lang} as="div" />}
+  <Heading level={2} id={titleId} tabindex={bufferId ? undefined : "-1"} className="cv-experience__section-title">
+    {t(lang, "cv.sections.experience")}
+  </Heading>
+  <EntryList>
+    {jobs.map((job, index) => (
+      <EntryRow
+        number={index + 1}
+        current={index === 0 && !job.roles?.length}
+        grouped={Boolean(job.roles?.length)}
+        name={job.name}
+        nameMeta={job.roles?.length ? job.location : undefined}
+        url={job.url}
+        dates={job.dates}
+        meta={meta(job)}
+        descriptionHtml={description(job)}
+        stack={job.stack}
+      >
+        {job.roles && job.roles.length > 0 && (
+          <ol class="cv-experience__roles">
+            {job.roles.map((role) => (
+              <EntryRow
+                nested
+                current={role.current}
+                headingLevel={4}
+                name={role.title}
+                nameMeta={role.location}
+                url={role.url}
+                dates={role.dates}
+                descriptionHtml={bufferId ? (role.extendedDesc ?? role.desc) : role.desc}
+                stack={role.stack}
+              />
+            ))}
+          </ol>
+        )}
+      </EntryRow>
+    ))}
+  </EntryList>
+  {history.length > 0 && (
+    <p class="cv-experience__previous">
+      <strong>{t(lang, "cv.editor.previous")}</strong> {history.join(separator)}
+    </p>
+  )}
+</section>

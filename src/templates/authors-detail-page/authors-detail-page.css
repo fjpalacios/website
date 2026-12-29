@@ -1,0 +1,74 @@
+@layer templates {
+  .authors-detail-page {
+    color: var(--editor-foreground);
+    font-family: var(--editor-font);
+  }
+
+  .authors-detail-page__header {
+    margin-block-end: var(--space-20);
+  }
+
+  .authors-detail-page__title {
+    margin: 0;
+    color: var(--editor-foreground);
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  /* Biography is prose and reviews are a list; side by side the list
+     sat nearly empty against a long biography. Stacked on the
+     reading measure, each gets the width its content uses. */
+  .authors-detail-page__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: var(--measure-reading);
+    gap: var(--space-40);
+    padding-block-start: var(--space-20);
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
+  .authors-detail-page__biography {
+    min-inline-size: 0;
+    color: var(--editor-muted);
+  }
+
+  .authors-detail-page__biography-title {
+    margin-block-end: var(--space-20);
+  }
+
+  /* Biography prose: paragraphs carry no top margin so the first
+     line aligns with the portrait frame. */
+  .authors-detail-page__biography p {
+    margin: 0 0 var(--space-12);
+    line-height: var(--leading-body);
+  }
+
+  /* Biography Markdown generates its own anchors, so this template
+     skins them with the textual family instead of leaving them to
+     the browser link colour. */
+  :where(.authors-detail-page__biography) a[href]:not(:has(img, svg)) {
+    color: var(--editor-accent);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--space-3);
+  }
+
+  :where(.authors-detail-page__biography) a[href]:not(:has(img, svg)):hover,
+  :where(.authors-detail-page__biography) a[href]:not(:has(img, svg)):focus-visible {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: var(--border-width-strong);
+  }
+
+  :where(.authors-detail-page__biography) a[href]:not(:has(img, svg)):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (max-width: 767px) {
+    .authors-detail-page__columns {
+      gap: var(--space-32);
+    }
+  }
+}

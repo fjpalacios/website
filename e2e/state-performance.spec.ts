@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("LocalStorage & State Persistence", () => {
   test("should persist theme preference in localStorage", async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe("LocalStorage & State Persistence", () => {
     await page.reload();
 
     // Should load light theme
-    await expect(page.locator("body")).toHaveClass(/light/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
   test("should maintain theme across browser refresh", async ({ page }) => {
@@ -32,13 +32,13 @@ test.describe("LocalStorage & State Persistence", () => {
 
     // Switch to light theme
     await page.locator("#theme-toggle").click();
-    await expect(page.locator("body")).toHaveClass(/light/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     // Refresh page
     await page.reload();
 
     // Theme should persist
-    await expect(page.locator("body")).toHaveClass(/light/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
   test("should maintain theme in new tab/context", async ({ context }) => {
@@ -46,12 +46,12 @@ test.describe("LocalStorage & State Persistence", () => {
     const page1 = await context.newPage();
     await page1.goto("/es/");
     await page1.locator("#theme-toggle").click();
-    await expect(page1.locator("body")).toHaveClass(/light/);
+    await expect(page1.locator("html")).toHaveAttribute("data-theme", "light");
 
     // Second page in same context should have light theme
     const page2 = await context.newPage();
     await page2.goto("/es/");
-    await expect(page2.locator("body")).toHaveClass(/light/);
+    await expect(page2.locator("html")).toHaveAttribute("data-theme", "light");
 
     await page1.close();
     await page2.close();
@@ -62,14 +62,14 @@ test.describe("LocalStorage & State Persistence", () => {
 
     // Set light theme
     await page.locator("#theme-toggle").click();
-    await expect(page.locator("body")).toHaveClass(/light/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     // Clear localStorage
     await page.evaluate(() => localStorage.clear());
 
     // Reload - should default to dark
     await page.reload();
-    await expect(page.locator("body")).toHaveClass(/dark/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 });
 
@@ -78,8 +78,11 @@ test.describe("View Transitions", () => {
     await page.goto("/es/");
 
     // Navigate to about
-    await page.locator(".navigation__link a[href='/es/acerca-de']").click();
-    await page.waitForURL("/es/acerca-de");
+    await page
+      .getByRole("navigation", { name: /explor/i })
+      .getByRole("link", { name: /sobre-mi\.md/i })
+      .click();
+    await page.waitForURL((url) => /^\/es\/acerca-de\/?$/.test(url.pathname));
 
     // Check we're on the new page
     await expect(page).toHaveTitle("Sobre mí - Francisco Javier Palacios Pérez");
@@ -90,30 +93,30 @@ test.describe("View Transitions", () => {
 
     // Set light theme
     await page.locator("#theme-toggle").click();
-    await expect(page.locator("body")).toHaveClass(/light/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     // Navigate to about with view transition
-    await page.locator(".navigation__link a[href='/es/acerca-de']").click();
-    await page.waitForURL("/es/acerca-de");
+    await page.locator(".editor-shell__rail a[href='/es/acerca-de']").click();
+    await page.waitForURL((url) => /^\/es\/acerca-de\/?$/.test(url.pathname));
 
     // Theme should be preserved during transition
-    await expect(page.locator("body")).toHaveClass(/light/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
   test("should re-initialize theme toggle after view transition", async ({ page }) => {
     await page.goto("/es/");
 
     // Navigate to about
-    await page.locator(".navigation__link a[href='/es/acerca-de']").click();
-    await page.waitForURL("/es/acerca-de");
+    await page.locator(".editor-shell__rail a[href='/es/acerca-de']").click();
+    await page.waitForURL((url) => /^\/es\/acerca-de\/?$/.test(url.pathname));
 
     // Theme toggle should still work
-    const bodyBefore = page.locator("body");
-    await expect(bodyBefore).toHaveClass(/dark/);
+    const bodyBefore = page.locator("html");
+    await expect(bodyBefore).toHaveAttribute("data-theme", "dark");
 
     await page.locator("#theme-toggle").click();
 
-    await expect(bodyBefore).toHaveClass(/light/);
+    await expect(bodyBefore).toHaveAttribute("data-theme", "light");
   });
 });
 
@@ -177,7 +180,8 @@ test.describe("Performance & Loading", () => {
     expect(themeToggle).toBeGreaterThan(0);
 
     // Check that navigation exists
-    const navigation = await page.locator(".navigation").count();
-    expect(navigation).toBeGreaterThan(0);
+    const navigation = page.getByRole("navigation", { name: /explor/i });
+    await expect(navigation).toHaveCount(1);
+    await expect(navigation).toBeVisible();
   });
 });

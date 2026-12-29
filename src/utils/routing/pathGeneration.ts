@@ -23,8 +23,8 @@
 
 import type { GetStaticPaths } from "astro";
 
+import { getRouteSegment } from "@/config/languages";
 import { CONTENT_TYPE_CONFIGS, TAXONOMY_TYPES } from "@/config/routeConfig";
-import { getRouteSegment } from "@/config/routeSegments";
 import type { ContactItem, LanguageKey } from "@/types/content";
 import { logCacheStats } from "@/utils/cache/buildCache";
 import { getContact } from "@/utils/content/contact";
@@ -274,7 +274,7 @@ async function generateLanguageRoutes(lang: LanguageKey): Promise<GeneratedPath[
   const postsPaths = await generatePostsPaths(lang, targetLang, contact);
   paths.push(...postsPaths);
 
-  // Phase 3: Static pages
+  // Static pages
   const staticPaths = await generateStaticRoutes(lang, contact);
   paths.push(...staticPaths);
 

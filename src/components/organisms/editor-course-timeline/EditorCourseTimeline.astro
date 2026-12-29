@@ -1,0 +1,76 @@
+---
+import Heading from "@components/atoms/heading/Heading.astro";
+import BufferFrame from "@components/molecules/buffer-frame/BufferFrame.astro";
+import CourseLessonRow from "@components/molecules/course-lesson-row/CourseLessonRow.astro";
+import { t } from "@locales";
+import "./editor-course-timeline.css";
+import type { CourseEntry, CourseTutorial } from "@utils/courseLessons";
+import { buildCoursesIndexUrl, buildTutorialUrl } from "@utils/routes";
+
+import type { LanguageKey } from "@/types";
+interface Props {
+  course: CourseEntry;
+  tutorials: CourseTutorial[];
+  totalLessons: number;
+  pageTitle: string;
+  lang: LanguageKey;
+}
+const { course, tutorials, totalLessons, pageTitle, lang } = Astro.props;
+const formatter = new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<BufferFrame
+  as="article"
+  className="editor-course-timeline"
+  attributes={{ "data-editor-course-timeline": true }}
+  breadcrumbs={{
+    items: [
+      { label: t(lang, "pages.home"), url: `/${lang}/` },
+      { label: t(lang, "pages.courses"), url: buildCoursesIndexUrl(lang) },
+      { label: course.data.name },
+    ],
+    ariaLabel: t(lang, "breadcrumbs.ariaLabel"),
+    pagefindIgnore: true,
+  }}
+>
+  <header class="editor-course-timeline__header">
+    <span class="sr-only" data-pagefind-meta="title">
+      {pageTitle}
+    </span>
+    <Heading level={1} className="editor-course-timeline__title">
+      {course.data.name}
+    </Heading>
+    <p class="editor-course-timeline__count" data-course-count>
+      {t(lang, totalLessons === 1 ? "courseEditor.publishedLessonOne" : "courseEditor.publishedLessonOther").replace(
+        "{{count}}",
+        String(totalLessons),
+      )}
+    </p>
+  </header>
+  {tutorials.length ? (
+    <ol class="editor-course-timeline__list" data-pagefind-ignore>
+      {tutorials.map((tutorial) => (
+        <CourseLessonRow
+          order={tutorial.data.order}
+          orderLabel={`${t(lang, "courseEditor.lesson")} ${tutorial.data.order ?? ""}`}
+          title={tutorial.data.title}
+          href={buildTutorialUrl(lang, tutorial.data.post_slug)}
+          dateLabel={formatter.format(tutorial.data.date)}
+          dateTime={tutorial.data.date.toISOString().slice(0, 10)}
+          excerpt={tutorial.data.excerpt}
+          heading
+          attributes={{ "data-course-lesson": true }}
+        />
+      ))}
+    </ol>
+  ) : (
+    <p class="editor-course-timeline__empty" data-pagefind-ignore>
+      {t(lang, "courseEditor.noLessons")}
+    </p>
+  )}
+</BufferFrame>

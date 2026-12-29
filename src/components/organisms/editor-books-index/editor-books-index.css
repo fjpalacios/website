@@ -1,0 +1,44 @@
+@layer organisms {
+  .editor-books-index {
+    color: var(--editor-foreground);
+  }
+
+  /* The aux links carry the 44px target, so the header steps are
+     measured to their text: 8px under the title, 20px to the list
+     rule, with the target padding absorbed by negative steps. */
+  .editor-books-index__header {
+    position: relative;
+    margin-block-end: var(--space-6);
+  }
+
+  .editor-books-index__title {
+    margin: 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-snug);
+  }
+
+  .editor-books-index__aux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-14);
+    margin-block-start: calc(var(--space-8) - var(--space-14));
+    color: var(--editor-muted);
+  }
+
+  .editor-books-index__list-boundary {
+    min-inline-size: 0;
+  }
+
+  .editor-books-index__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor-books-index__empty {
+    padding-block: var(--space-32);
+    padding-inline: var(--space-12);
+    color: var(--editor-muted);
+    text-align: center;
+  }
+}

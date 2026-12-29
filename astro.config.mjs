@@ -1,12 +1,17 @@
 // @ts-check
 import path from "path";
-import { fileURLToPath, pathToFileURL } from "url";
+import { fileURLToPath } from "url";
 
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
-import rehypePrism from "rehype-prism-plus";
+import rehypePrettyCode from "rehype-pretty-code";
+
+import { editorCodeTheme } from "./src/config/editor-code-theme.mjs";
+import { editorCodeTransformer } from "./src/config/editor-code-transformer.mjs";
+import { localized404 } from "./src/config/localized-404.mjs";
+import { remarkCodePathTitle } from "./src/config/remark-code-path-title.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -30,7 +35,11 @@ export default defineConfig({
 
   integrations: [
     mdx(),
+    localized404(),
     sitemap({
+      // The CV and 404 pages are noindex, so they never belong in the sitemap.
+      filter: (page) => !/\/(cv|404)\/?$/.test(page),
+
       // Customize sitemap entries with priorities and change frequencies
       serialize(item) {
         const url = item.url;
@@ -131,14 +140,21 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    syntaxHighlight: false, // Disable Shiki
+    // Highlighting runs in the rehype pipeline below, where the theme
+    // can point every token at the editor syntax tokens; Astro's own
+    // highlighter would bake literal colours instead.
+    syntaxHighlight: false,
     processor: unified({
+      // A first-line path comment becomes the fence title before
+      // rehype-pretty-code reads the meta and renders the file tab.
+      remarkPlugins: [remarkCodePathTitle],
       rehypePlugins: [
         [
-          rehypePrism,
+          rehypePrettyCode,
           {
-            showLineNumbers: true,
-            ignoreMissing: true,
+            theme: editorCodeTheme,
+            keepBackground: false,
+            transformers: [editorCodeTransformer],
           },
         ],
       ],
@@ -153,22 +169,6 @@ export default defineConfig({
     },
   },
   vite: {
-    css: {
-      preprocessorOptions: {
-        scss: {
-          importers: [
-            {
-              // Workaround for Vite 7 regression: aliases no longer resolved in Sass @use
-              // https://github.com/vitejs/vite/issues/20292
-              findFileUrl(url) {
-                if (!url.startsWith("@/")) return null;
-                return pathToFileURL(path.resolve(__dirname, "src", url.slice(2)));
-              },
-            },
-          ],
-        },
-      },
-    },
     resolve: {
       alias: {
         "@components": path.resolve(__dirname, "./src/components"),

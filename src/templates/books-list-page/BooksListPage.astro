@@ -1,0 +1,55 @@
+---
+/** Shared editor-shell template for the first page of the books index. */
+import EditorBooksIndex from "@components/organisms/editor-books-index/EditorBooksIndex.astro";
+import EditorShell from "@components/organisms/editor-shell/EditorShell.astro";
+import { buildBooksIndexHead } from "@components/shell/editorHead";
+import { t } from "@locales";
+import type { ContactItem } from "@types/content";
+import { buildBooksIndexUrl, buildLocalizedPath } from "@utils/routes";
+
+import type { LanguageKey } from "@/config/languages";
+import type { BookSummary } from "@/utils/blog";
+
+interface Props {
+  lang: LanguageKey;
+  books: BookSummary[];
+  currentPage: number;
+  totalPages: number;
+  itemListSchema: Record<string, unknown>;
+  contact: ContactItem[];
+  hasTargetContent: boolean;
+}
+
+const { lang, books, currentPage, totalPages, itemListSchema, contact, hasTargetContent } = Astro.props;
+const pageTitle = t(lang, "pages.books");
+const description = t(lang, "pageDescriptions.books");
+const basePath = buildBooksIndexUrl(lang);
+const head = buildBooksIndexHead(
+  lang,
+  Astro.url.pathname,
+  `${pageTitle} - ${t(lang, "title")}`,
+  description,
+  currentPage,
+  totalPages,
+);
+---
+
+<EditorShell
+  lang={lang}
+  contact={contact}
+  head={head}
+  activeRoute="books"
+  activeFile={lang === "es" ? "libros.md" : "books.md"}
+  hasTargetContent={hasTargetContent}
+  extraJsonLd={itemListSchema}
+>
+  <EditorBooksIndex
+    books={books}
+    lang={lang}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    basePath={basePath}
+    shelfUrl={buildLocalizedPath(lang, "books", "shelf")}
+    statsUrl={buildLocalizedPath(lang, "books", "stats")}
+  />
+</EditorShell>

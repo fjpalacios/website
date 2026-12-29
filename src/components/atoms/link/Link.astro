@@ -1,0 +1,16 @@
+---
+import "./link.css";
+
+interface Props {
+  href: string;
+  variant?: "inline" | "quiet";
+  ariaLabel?: string;
+  className?: string;
+}
+
+const { href, variant = "inline", ariaLabel, className } = Astro.props;
+---
+
+<a class:list={["link", `link--${variant}`, className]} {href} aria-label={ariaLabel}>
+  <slot />
+</a>
