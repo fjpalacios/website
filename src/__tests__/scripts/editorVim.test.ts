@@ -366,3 +366,152 @@ describe("rulerText", () => {
     expect(rulerText(1600, 800, 4000)).toBe("50%");
   });
 });
+
+describe("countVisualLines geometry", () => {
+  const rect = (top: number, height = 22, width = 300, region = 0) => ({ top, height, width, region });
+
+  it("counts the same rows however the fragments are ordered", () => {
+    const rows = [rect(0), rect(26), rect(52), rect(0, 22, 300, 1), rect(26, 22, 300, 1)];
+    expect(countVisualLines(rows)).toBe(5);
+    expect(countVisualLines([...rows].reverse())).toBe(5);
+  });
+
+  it("joins a fragment overlapping exactly half the smaller height, and splits one just under", () => {
+    expect(countVisualLines([rect(0, 20), rect(10, 20)])).toBe(1);
+    expect(countVisualLines([rect(0, 20), rect(11, 20)])).toBe(2);
+  });
+});
+
+describe("exCommandResult exact answers", () => {
+  it("answers :w and :write with the exact E212 line in both languages", () => {
+    expect(exCommandResult("w", "es")).toEqual({
+      message: "E212: Can't open file for writing — búfer de solo lectura",
+      kind: "error",
+    });
+    expect(exCommandResult("write", "en")).toEqual({
+      message: "E212: Can't open file for writing — read-only buffer",
+      kind: "error",
+    });
+  });
+
+  it("answers :wq and :q! on a pinned buffer with their exact lines", () => {
+    expect(exCommandResult("wq", "es")).toEqual({
+      message: "E37: No write since last change — y no hay dónde escribir: búfer de solo lectura",
+      kind: "error",
+    });
+    expect(exCommandResult("wq", "en")).toEqual({
+      message: "E37: No write since last change — and nowhere to write: read-only buffer",
+      kind: "error",
+    });
+    expect(exCommandResult("q!", "es")).toEqual({
+      message: "E37: No write since last change — ni con !, este búfer se queda",
+      kind: "error",
+    });
+    expect(exCommandResult("q!", "en")).toEqual({
+      message: "E37: No write since last change — not even with !, this buffer stays",
+      kind: "error",
+    });
+    expect(exCommandResult("q", "en")).toEqual({
+      message: "E37: No write since last change (add ! to override)",
+      kind: "error",
+    });
+  });
+
+  it("carries the file in the :e answer for a section, exactly as Vim echoes it", () => {
+    expect(exCommandResult("e libros.md", "es")).toEqual({
+      message: ":e libros.md",
+      kind: "info",
+      navigate: "/es/libros",
+    });
+    expect(exCommandResult("e géneros", "es")?.navigate).toBe("/es/generos");
+    expect(exCommandResult("GÉNEROS", "es")?.navigate).toBe("/es/generos");
+    expect(exCommandResult("e  libros", "es")?.navigate).toBe("/es/libros");
+  });
+
+  it("refuses paths that only almost stay inside the site", () => {
+    expect(exCommandResult("e /es/libros!", "es")?.message).toBe("E484: Can't open file /es/libros!");
+    expect(exCommandResult("e /es/libros#TOP", "es")?.message).toBe("E484: Can't open file /es/libros#TOP");
+  });
+
+  it("names a multiword colorscheme whole in its E185, and a bare one names the current scheme", () => {
+    expect(exCommandResult("colorscheme blue red", "es")?.message).toBe("E185: Cannot find color scheme 'blue red'");
+    expect(exCommandResult("colorscheme", "es")).toEqual({ message: "fjp-dark", kind: "info" });
+  });
+
+  it("answers a :set of pure queries with no settings attached, joined the Vim way", () => {
+    expect(exCommandResult("set colorcolumn?", "es")).toEqual({ message: "colorcolumn=80", kind: "info" });
+    expect(exCommandResult("set colorcolumn? textwidth?", "es")?.message).toBe("colorcolumn=80  textwidth=84");
+  });
+
+  it("routes the remaining panel commands to their exact actions", () => {
+    expect(exCommandResult("diff", "es")).toEqual({ message: "", kind: "info", vimAction: "diff" });
+    expect(exCommandResult("term", "en")).toEqual({ message: "", kind: "info", vimAction: "terminal" });
+    expect(exCommandResult("reg", "es")).toEqual({ message: "", kind: "info", vimAction: "registers" });
+  });
+});
+
+describe("every section by name", () => {
+  const sections: Array<[string, string, string, string]> = [
+    ["inicio", "home", "/es/", "/en/"],
+    ["experiencia", "experience", "/es/#home-experience-buffer", "/en/#home-experience-buffer"],
+    ["sobre-mi", "about", "/es/acerca-de", "/en/about"],
+    ["publicaciones", "posts", "/es/publicaciones", "/en/posts"],
+    ["tutoriales", "tutorials", "/es/tutoriales", "/en/tutorials"],
+    ["libros", "books", "/es/libros", "/en/books"],
+    ["estanteria", "shelf", "/es/libros/estanteria", "/en/books/shelf"],
+    ["estadisticas", "stats", "/es/libros/estadisticas", "/en/books/stats"],
+    ["autores", "authors", "/es/autores", "/en/authors"],
+    ["categorias", "categories", "/es/categorias", "/en/categories"],
+    ["generos", "genres", "/es/generos", "/en/genres"],
+    ["editoriales", "publishers", "/es/editoriales", "/en/publishers"],
+    ["series", "series", "/es/series", "/en/series"],
+    ["retos", "challenges", "/es/retos", "/en/challenges"],
+    ["cursos", "courses", "/es/cursos", "/en/courses"],
+    ["feeds", "feeds", "/es/feeds", "/en/feeds"],
+    ["privacidad", "privacy", "/es/privacidad", "/en/privacy"],
+    ["cv", "cv", "/es/cv/", "/en/cv/"],
+  ];
+
+  it.each(sections)("%s / %s lands on its own page in both languages", (esName, enName, esHref, enHref) => {
+    expect(exCommandResult(esName, "es")?.navigate).toBe(esHref);
+    expect(exCommandResult(enName, "en")?.navigate).toBe(enHref);
+    expect(exCommandResult(enName, "es")?.navigate).toBe(esHref);
+    expect(exCommandResult(esName, "en")?.navigate).toBe(enHref);
+  });
+});
+
+describe("exCommandCompletions anchors", () => {
+  it("offers the panel and listing commands among the bare names", () => {
+    const all = exCommandCompletions("");
+    for (const name of [
+      "terminal",
+      "term",
+      "registers",
+      "reg",
+      "marks",
+      "jumps",
+      "diff",
+      "GitStatus",
+      "help",
+      "edit",
+    ]) {
+      expect(all).toContain(name);
+    }
+  });
+
+  it("never completes a command Vim would not run from this line", () => {
+    expect(exCommandCompletions("x")).toEqual(["x"]);
+    expect(exCommandCompletions("xhelp f")).toEqual([]);
+    expect(exCommandCompletions("colorscheme fjp-dark extra")).toEqual([]);
+    expect(exCommandCompletions("help  folds")).toEqual(["help folds"]);
+  });
+});
+
+describe("rulerText boundaries", () => {
+  it("clamps the percentage into 1..99 and names the exact edges", () => {
+    expect(rulerText(0, 100, 100)).toBe("All");
+    expect(rulerText(899, 100, 1000)).toBe("Bot");
+    expect(rulerText(1, 100, 1000)).toBe("1%");
+    expect(rulerText(898, 100, 1000)).toBe("99%");
+  });
+});

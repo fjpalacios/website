@@ -215,3 +215,80 @@ describe("listOpenBuffers", () => {
     expect(entries.find((entry) => entry.key === "books")?.alternate).toBe(false);
   });
 });
+
+describe("parseBufferlineState stored shapes", () => {
+  it("answers null for JSON values that are not a stored state", () => {
+    expect(parseBufferlineState("null", ["books"])).toBeNull();
+    expect(parseBufferlineState("[]", ["books"])).toBeNull();
+    expect(parseBufferlineState("{}", ["books"])).toBeNull();
+    expect(parseBufferlineState("42", ["books"])).toBeNull();
+  });
+
+  it("drops non-string ids, filters the recency list to the open line and backfills the rest in order", () => {
+    const raw = JSON.stringify({ ids: ["books", 7, "authors"], recent: ["nope", "authors"] });
+    expect(parseBufferlineState(raw, ["books", "authors", "posts"])).toEqual({
+      ids: ["books", "authors"],
+      recent: ["authors", "books"],
+      details: {},
+    });
+  });
+
+  it("drops remembered details with a fragment or a non-string path", () => {
+    const hashed = JSON.stringify({
+      ids: ["books"],
+      recent: ["books"],
+      details: { books: "/es/libros/un-libro#arriba" },
+    });
+    expect(parseBufferlineState(hashed, ["books"])?.details).toEqual({});
+    const numeric = JSON.stringify({ ids: ["books"], recent: ["books"], details: { books: 7 } });
+    expect(parseBufferlineState(numeric, ["books"])?.details).toEqual({});
+  });
+});
+
+describe("open and remembered state, exactly", () => {
+  it("keeps every remembered detail when an already open section is revisited", () => {
+    const open = state(["posts", "books"], ["posts", "books"], { books: "/es/libros/un-libro" });
+    expect(openBufferTab(open, "posts")).toEqual({
+      ids: ["posts", "books"],
+      recent: ["books", "posts"],
+      details: { books: "/es/libros/un-libro" },
+    });
+  });
+
+  it("returns the whole state when a detail is remembered, not just the detail", () => {
+    const open = state(["posts", "books"], ["books", "posts"]);
+    expect(rememberBufferDetail(open, "books", "/es/libros/un-libro")).toEqual({
+      ids: ["posts", "books"],
+      recent: ["books", "posts"],
+      details: { books: "/es/libros/un-libro" },
+    });
+  });
+});
+
+describe("buffer visits storage", () => {
+  it("keeps only the string entries of a stored visit list and never repeats the last visit", () => {
+    window.sessionStorage.clear();
+    window.sessionStorage.setItem("editor-buffer-visits", JSON.stringify(["books", 7, "authors"]));
+    recordBufferVisit("courses");
+    expect(JSON.parse(window.sessionStorage.getItem("editor-buffer-visits") ?? "[]")).toEqual([
+      "books",
+      "authors",
+      "courses",
+    ]);
+    recordBufferVisit("courses");
+    expect(JSON.parse(window.sessionStorage.getItem("editor-buffer-visits") ?? "[]")).toEqual([
+      "books",
+      "authors",
+      "courses",
+    ]);
+  });
+
+  it("caps the stored visits at fifty, dropping the oldest", () => {
+    window.sessionStorage.clear();
+    for (let index = 0; index < 55; index += 1) recordBufferVisit(`s${index}`);
+    const stored = JSON.parse(window.sessionStorage.getItem("editor-buffer-visits") ?? "[]") as string[];
+    expect(stored).toHaveLength(50);
+    expect(stored[0]).toBe("s5");
+    expect(stored[49]).toBe("s54");
+  });
+});

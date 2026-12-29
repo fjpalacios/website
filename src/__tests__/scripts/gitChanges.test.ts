@@ -129,3 +129,28 @@ describe("changesSummary", () => {
     expect(changesSummary([item("changed"), item("new")], "en")).toBe("~ 1 change · + 1 new");
   });
 });
+
+describe("changedFiles ordering and summaries, exactly", () => {
+  it("sorts by the manifest date, not by the order the manifest lists files", () => {
+    const unordered: Record<string, GitChangeEntry> = {
+      "posts/viejo.mdx": { modified: "2026-12-10T10:00:00+01:00", previous: null, lang: "es" },
+      "posts/nuevo.mdx": { modified: "2026-12-22T10:00:00+01:00", previous: null, lang: "es" },
+      "posts/medio.mdx": { modified: "2026-12-15T10:00:00+01:00", previous: null, lang: "es" },
+    };
+    expect(changedFiles(unordered, {}, "es")).toEqual([
+      { path: "posts/nuevo.mdx", kind: "new", modified: "2026-12-22T10:00:00+01:00" },
+      { path: "posts/medio.mdx", kind: "new", modified: "2026-12-15T10:00:00+01:00" },
+      { path: "posts/viejo.mdx", kind: "new", modified: "2026-12-10T10:00:00+01:00" },
+    ]);
+  });
+
+  it("never mentions zero changes when only new files arrived", () => {
+    const added = (path: string): GitChangeItem => ({
+      path,
+      kind: "new",
+      modified: "2026-12-20T10:00:00+01:00",
+    });
+    expect(changesSummary([added("posts/a.mdx"), added("posts/b.mdx")], "es")).toBe("+ 2 nuevos");
+    expect(changesSummary([added("posts/a.mdx")], "en")).toBe("+ 1 new");
+  });
+});

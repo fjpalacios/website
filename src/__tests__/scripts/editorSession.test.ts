@@ -116,3 +116,124 @@ describe("jumplist", () => {
     expect(readJumplist()).toEqual({ entries: ["/es/", "/es/libros/"], index: 1 });
   });
 });
+
+describe("stored quickfix validation", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+  });
+
+  it("answers null when nothing is stored or the JSON is broken", () => {
+    expect(readQuickfix()).toBeNull();
+    window.sessionStorage.setItem("editor-quickfix", "{broken");
+    expect(readQuickfix()).toBeNull();
+  });
+
+  it("answers null when the stored value has no string query or no item list", () => {
+    window.sessionStorage.setItem("editor-quickfix", JSON.stringify({ items: [] }));
+    expect(readQuickfix()).toBeNull();
+    window.sessionStorage.setItem("editor-quickfix", JSON.stringify({ query: 5, items: [] }));
+    expect(readQuickfix()).toBeNull();
+    window.sessionStorage.setItem("editor-quickfix", JSON.stringify({ query: "q", items: "none" }));
+    expect(readQuickfix()).toBeNull();
+    window.sessionStorage.setItem("editor-quickfix", JSON.stringify("just text"));
+    expect(readQuickfix()).toBeNull();
+  });
+
+  it("drops stored items that are not title-and-href pairs, and answers null when none survive", () => {
+    window.sessionStorage.setItem(
+      "editor-quickfix",
+      JSON.stringify({
+        query: "orwell",
+        items: [
+          { title: "1984", href: "/es/libros/1984/" },
+          { title: "Sin enlace" },
+          { href: "/es/libros/sin-titulo/" },
+          "texto suelto",
+          null,
+          { title: 1984, href: "/es/libros/numero/" },
+        ],
+        index: 0,
+      }),
+    );
+    expect(readQuickfix()).toEqual({
+      query: "orwell",
+      items: [{ title: "1984", href: "/es/libros/1984/" }],
+      index: 0,
+    });
+    window.sessionStorage.setItem(
+      "editor-quickfix",
+      JSON.stringify({ query: "orwell", items: [{ title: "Sin enlace" }], index: -1 }),
+    );
+    expect(readQuickfix()).toBeNull();
+  });
+
+  it("clamps the stored index into the list and defaults a missing or mistyped one to -1", () => {
+    const store = (index: unknown): void => {
+      window.sessionStorage.setItem(
+        "editor-quickfix",
+        JSON.stringify({
+          query: "q",
+          items: [
+            { title: "a", href: "/a/" },
+            { title: "b", href: "/b/" },
+          ],
+          index,
+        }),
+      );
+    };
+    store(undefined);
+    expect(readQuickfix()?.index).toBe(-1);
+    store("1");
+    expect(readQuickfix()?.index).toBe(-1);
+    store(99);
+    expect(readQuickfix()?.index).toBe(1);
+    store(-4);
+    expect(readQuickfix()?.index).toBe(-1);
+    store(0);
+    expect(readQuickfix()?.index).toBe(0);
+  });
+});
+
+describe("stored jumplist validation", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+  });
+
+  it("degrades values that are not a stored state object to the empty trail", () => {
+    window.sessionStorage.setItem("editor-jumplist", "5");
+    expect(readJumplist()).toEqual({ entries: [], index: -1 });
+    window.sessionStorage.setItem("editor-jumplist", JSON.stringify("text"));
+    expect(readJumplist()).toEqual({ entries: [], index: -1 });
+    window.sessionStorage.setItem("editor-jumplist", "{broken");
+    expect(readJumplist()).toEqual({ entries: [], index: -1 });
+    window.sessionStorage.setItem("editor-jumplist", "[]");
+    expect(readJumplist()).toEqual({ entries: [], index: -1 });
+  });
+
+  it("drops non-string entries, clamps the index, and defaults a missing one to the newest entry", () => {
+    window.sessionStorage.setItem("editor-jumplist", JSON.stringify({ entries: ["/a/", 7, "/b/", null], index: 99 }));
+    expect(readJumplist()).toEqual({ entries: ["/a/", "/b/"], index: 1 });
+    window.sessionStorage.setItem("editor-jumplist", JSON.stringify({ entries: ["/a/", "/b/"], index: 1.9 }));
+    expect(readJumplist().index).toBe(1);
+    window.sessionStorage.setItem("editor-jumplist", JSON.stringify({ entries: ["/a/"] }));
+    expect(readJumplist()).toEqual({ entries: ["/a/"], index: 0 });
+  });
+
+  it("keeps only the newest fifty of a longer stored trail, with the index on the last", () => {
+    const entries = Array.from({ length: 55 }, (_, index) => `/p${index}/`);
+    window.sessionStorage.setItem("editor-jumplist", JSON.stringify({ entries, index: 54 }));
+    const read = readJumplist();
+    expect(read.entries).toHaveLength(50);
+    expect(read.entries[0]).toBe("/p5/");
+    expect(read.index).toBe(49);
+  });
+
+  it("caps a long walk at fifty entries, dropping the oldest", () => {
+    let state = { entries: [] as string[], index: -1 };
+    for (let index = 0; index < 55; index += 1) state = pushJumplist(state, `/p${index}/`);
+    expect(state.entries).toHaveLength(50);
+    expect(state.entries[0]).toBe("/p5/");
+    expect(state.entries[49]).toBe("/p54/");
+    expect(state.index).toBe(49);
+  });
+});
