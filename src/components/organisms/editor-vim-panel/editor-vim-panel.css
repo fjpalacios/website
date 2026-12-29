@@ -106,6 +106,38 @@
     color: var(--editor-accent);
   }
 
+  /* The :GitStatus split: sign, linked path and date on one row.
+     The signs wear the colours the explorer signs wear, and the
+     path wears the textual link family, as a row of generated
+     DOM should. */
+  .editor-vim-panel__change-line {
+    display: block;
+  }
+
+  .editor-vim-panel__change-sign--new {
+    color: var(--editor-mode-insert);
+  }
+
+  .editor-vim-panel__change-sign--changed {
+    color: var(--editor-accent);
+  }
+
+  .editor-vim-panel__change-link {
+    color: var(--editor-accent);
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 3px;
+  }
+
+  .editor-vim-panel__change-link:hover {
+    color: var(--editor-accent-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  .editor-vim-panel__change-date {
+    color: var(--editor-muted);
+  }
+
   @media print {
     .editor-vim-panel {
       display: none;

@@ -2,7 +2,7 @@ import { nextSearchMatch, suspendSearchHighlight } from "@scripts/editorSearch";
 import { recordJumplistVisit, recordQuickfixResults, recordRegister } from "@scripts/editorSession";
 import type { QuickfixItem } from "@scripts/editorSession";
 import { showEditorMessage } from "@scripts/editorVim";
-import { openCurrentDiff } from "@scripts/gitChanges";
+import { openChangesList, openCurrentDiff } from "@scripts/gitChanges";
 
 /**
  * The gate in front of the Vim extras (folds, registers, marks,
@@ -13,10 +13,11 @@ import { openCurrentDiff } from "@scripts/gitChanges";
  * (a copy, a Telescope search and every navigation feed the
  * registers, the quickfix list and the jumplist whether or not the
  * extras ever load), the search walk with n/N, and the Vim panel's
- * close cross and Esc — the diff opens that panel from a plain
- * button, so its exits cannot wait either. Two ex actions never
- * cross the gate at all: :diff and :nohlsearch run on code that
- * already rides with the shell.
+ * close cross and Esc — the diff and the changes list open that
+ * panel from plain controls, so its exits cannot wait either.
+ * Three ex actions never cross the gate at all: :diff,
+ * :nohlsearch and :GitStatus run on code that already rides
+ * with the shell.
  */
 
 type ExtrasModule = typeof import("@scripts/editorVimExtras");
@@ -59,6 +60,10 @@ export function dispatchVimAction(action: string): void {
   }
   if (action === "diff") {
     void openCurrentDiff();
+    return;
+  }
+  if (action === "git-status") {
+    void openChangesList();
     return;
   }
   void loadVimExtras().then((module) => module?.handleVimAction(action));

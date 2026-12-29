@@ -16,6 +16,7 @@
 
   .editor-statusline__mode,
   .editor-statusline__branch,
+  .editor-statusline__git-changes,
   .editor-statusline__status-file,
   .editor-statusline__encoding,
   .editor-statusline__folio {
@@ -47,6 +48,32 @@
   .editor-statusline__branch,
   .editor-statusline__folio {
     color: var(--editor-accent);
+  }
+
+  /* The git changes count: the news of the branch segment, in the
+     accent the branch wears. It starts hidden and the gitChanges
+     binding only unhides it when the visitor has changes waiting,
+     so the [hidden] rule must outrank the shared segment display. */
+  .editor-statusline__git-changes {
+    border: 0;
+    border-inline-start: var(--border-width) solid var(--editor-rule);
+    background: transparent;
+    color: var(--editor-accent);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .editor-statusline__git-changes[hidden] {
+    display: none;
+  }
+
+  .editor-statusline__git-changes:hover {
+    background: var(--editor-tint);
+  }
+
+  .editor-statusline__git-changes:focus-visible {
+    outline: var(--border-width-strong) solid var(--editor-focus);
+    outline-offset: calc(var(--focus-offset) * -1);
   }
 
   .editor-statusline__branch svg {

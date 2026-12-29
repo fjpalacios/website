@@ -52,6 +52,9 @@ const shortcutsStateId = `shortcut-state-${lang}`;
     </svg>
     master
   </span>
+  {variant === "shell" && (
+    <button class="editor-statusline__git-changes" type="button" data-git-changes-count hidden></button>
+  )}
   <span class="editor-statusline__status-file editor-statusline__status-file--summary">
     <span>{file}</span>
   </span>

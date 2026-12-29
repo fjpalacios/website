@@ -1,5 +1,6 @@
 import { showEditorMessage } from "@scripts/editorVim";
 
+import { ROUTE_SEGMENTS } from "@/config/languages";
 import type { DiffLine } from "@/utils/gitHistory";
 import { formatPublicationDate } from "@/utils/publicationDates";
 
@@ -9,6 +10,8 @@ import { formatPublicationDate } from "@/utils/publicationDates";
  * The signs compare that record against the dates this visitor last
  * saw, kept in localStorage: a first visit only sets the baseline,
  * so nobody is greeted by a wall of marks that mean nothing to them.
+ * The same comparison feeds the explorer signs, the statusline
+ * count and the :GitStatus list, so the three views never disagree.
  */
 
 export interface GitChangeEntry {
@@ -39,20 +42,59 @@ export function initialSeen(files: Record<string, GitChangeEntry>): GitSeen {
   return seen;
 }
 
+export interface GitChangeItem {
+  path: string;
+  kind: "new" | "changed";
+  modified: string;
+}
+
+/**
+ * The one comparison every view reads: the files of this language
+ * that are missing from the baseline (new) or past the date the
+ * visitor last saw (changed), newest first.
+ */
+export function changedFiles(
+  files: Record<string, GitChangeEntry>,
+  seen: GitSeen | null,
+  language: "es" | "en",
+): GitChangeItem[] {
+  if (seen === null) return [];
+  const items: GitChangeItem[] = [];
+  for (const [path, entry] of Object.entries(files)) {
+    if (entry.lang !== language) continue;
+    if (!(path in seen)) items.push({ path, kind: "new", modified: entry.modified });
+    else if (seen[path] < entry.modified) items.push({ path, kind: "changed", modified: entry.modified });
+  }
+  return items.sort((a, b) => (a.modified < b.modified ? 1 : a.modified > b.modified ? -1 : 0));
+}
+
 export function sectionSigns(
   files: Record<string, GitChangeEntry>,
   seen: GitSeen | null,
   language: "es" | "en",
 ): Record<string, "new" | "changed"> {
-  if (seen === null) return {};
   const signs: Record<string, "new" | "changed"> = {};
-  for (const [path, entry] of Object.entries(files)) {
-    if (entry.lang !== language) continue;
-    const section = sectionOf(path);
-    if (!(path in seen)) signs[section] = "new";
-    else if (seen[path] < entry.modified && signs[section] !== "new") signs[section] = "changed";
+  for (const item of changedFiles(files, seen, language)) {
+    const section = sectionOf(item.path);
+    if (item.kind === "new") signs[section] = "new";
+    else if (!(section in signs)) signs[section] = "changed";
   }
   return signs;
+}
+
+export function changesSummary(items: GitChangeItem[], language: "es" | "en"): string | null {
+  const changed = items.filter((item) => item.kind === "changed").length;
+  const added = items.filter((item) => item.kind === "new").length;
+  if (changed === 0 && added === 0) return null;
+  const parts: string[] = [];
+  if (language === "es") {
+    if (changed > 0) parts.push("~ " + changed + " cambio" + (changed === 1 ? "" : "s"));
+    if (added > 0) parts.push("+ " + added + " nuevo" + (added === 1 ? "" : "s"));
+  } else {
+    if (changed > 0) parts.push("~ " + changed + " change" + (changed === 1 ? "" : "s"));
+    if (added > 0) parts.push("+ " + added + " new");
+  }
+  return parts.join(" · ");
 }
 
 export function seenAfterVisit(
@@ -125,9 +167,21 @@ function paintSigns(signs: Record<string, "new" | "changed">): void {
     glyph.dataset.gitSign = sign;
     glyph.setAttribute("aria-hidden", "true");
     glyph.textContent = sign === "new" ? "+" : "~";
+    // The glyph alone says nothing to a first-time visitor: the
+    // tooltip names it for the eye and the sr-only twin names it
+    // inside the row link for the ear.
+    const label =
+      sign === "new"
+        ? es
+          ? "Nuevo desde tu última visita"
+          : "New since your last visit"
+        : es
+          ? "Cambiado desde tu última visita"
+          : "Changed since your last visit";
+    glyph.title = label;
     const spoken = document.createElement("span");
     spoken.className = "sr-only";
-    spoken.textContent = sign === "new" ? (es ? " (nuevo)" : " (new)") : es ? " (actualizado)" : " (updated)";
+    spoken.textContent = " (" + label.charAt(0).toLowerCase() + label.slice(1) + ")";
     anchor.appendChild(glyph);
     anchor.appendChild(spoken);
   }
@@ -235,6 +289,116 @@ export async function openCurrentDiff(): Promise<void> {
 }
 
 /* ------------------------------------------------------------------ */
+/* The statusline count and the :GitStatus list                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The count lives in the statusline next to the branch: it is the
+ * branch's own news. It repaints from the same comparison as the
+ * signs on every sync, so visiting a section lowers it without a
+ * reload — a derived view, never a snapshot.
+ */
+function paintCounter(items: GitChangeItem[]): void {
+  const button = document.querySelector<HTMLButtonElement>("[data-git-changes-count]");
+  if (!button) return;
+  const summary = changesSummary(items, lang());
+  if (summary === null) {
+    button.hidden = true;
+    button.textContent = "";
+    return;
+  }
+  button.hidden = false;
+  button.textContent = summary;
+  button.setAttribute(
+    "aria-label",
+    lang() === "es"
+      ? "Ver la lista de cambios desde tu última visita (" + summary + ")"
+      : "View the list of changes since your last visit (" + summary + ")",
+  );
+}
+
+function contentHref(path: string, language: "es" | "en"): string {
+  const [collection, file] = path.split("/");
+  const segment = (ROUTE_SEGMENTS as Record<string, Record<string, string>>)[collection]?.[language];
+  const slug = file.replace(/\.(mdx|md|json)$/, "");
+  return segment ? `/${language}/${segment}/${slug}` : `/${language}`;
+}
+
+/**
+ * Like the diff, the list fills the shared split by hand: its rows
+ * are real links, which the panel's plain-text renderer cannot
+ * write. It lives here, not in the lazy extras, because the
+ * statusline count opens it with a plain click — a click that
+ * waited for a chunk would read as a dead click.
+ */
+function showChangesPanel(items: GitChangeItem[]): void {
+  const panel = document.querySelector<HTMLElement>("[data-vim-panel]");
+  const output = panel?.querySelector<HTMLElement>("[data-vim-panel-output]");
+  if (!panel || !output) return;
+  panel.dataset.visible = "true";
+  panel.dataset.mode = "list";
+  const title = panel.querySelector<HTMLElement>("[data-vim-panel-title]");
+  if (title) title.textContent = ":GitStatus";
+  const form = panel.querySelector<HTMLFormElement>("[data-vim-terminal-form]");
+  if (form) form.hidden = true;
+
+  const es = lang() === "es";
+  output.textContent = "";
+  const heading = document.createElement("span");
+  heading.className = "editor-vim-panel__diff-line editor-vim-panel__diff-line--hunk";
+  heading.textContent = es ? "Cambios desde tu última visita" : "Changes since your last visit";
+  output.appendChild(heading);
+  output.appendChild(document.createTextNode("\n"));
+  if (items.length === 0) {
+    const empty = document.createElement("span");
+    empty.className = "editor-vim-panel__change-line";
+    empty.textContent = es ? "Nada nuevo: todo está como lo dejaste" : "Nothing new: everything is as you left it";
+    output.appendChild(empty);
+    output.appendChild(document.createTextNode("\n"));
+    return;
+  }
+  for (const item of items) {
+    const line = document.createElement("span");
+    line.className = "editor-vim-panel__change-line";
+    const sign = document.createElement("span");
+    sign.className = "editor-vim-panel__change-sign editor-vim-panel__change-sign--" + item.kind;
+    sign.textContent = item.kind === "new" ? "+" : "~";
+    line.appendChild(sign);
+    line.appendChild(document.createTextNode(" "));
+    const link = document.createElement("a");
+    link.className = "editor-vim-panel__change-link";
+    link.href = contentHref(item.path, lang());
+    link.textContent = item.path;
+    line.appendChild(link);
+    const date = document.createElement("span");
+    date.className = "editor-vim-panel__change-date";
+    date.textContent = " · " + formatPublicationDate(new Date(item.modified), lang());
+    line.appendChild(date);
+    output.appendChild(line);
+    output.appendChild(document.createTextNode("\n"));
+  }
+}
+
+export async function openChangesList(): Promise<void> {
+  const manifest = await loadManifest();
+  if (!manifest) {
+    showEditorMessage(
+      lang() === "es"
+        ? "La lista de cambios no está disponible en esta build"
+        : "The changes list is not available in this build",
+      "error",
+    );
+    return;
+  }
+  let seen = readSeen();
+  if (seen === null) {
+    seen = initialSeen(manifest.files);
+    writeSeen(seen);
+  }
+  showChangesPanel(changedFiles(manifest.files, seen, lang()));
+}
+
+/* ------------------------------------------------------------------ */
 /* Binding                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -250,6 +414,10 @@ export function bindGitChanges(): void {
   // stays dead. The signs sync re-runs on every page-load for the
   // same reason — the explorer it paints into is a fresh one too.
   document.addEventListener("click", (event) => {
+    if ((event.target as Element | null)?.closest("[data-git-changes-count]")) {
+      void openChangesList();
+      return;
+    }
     const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-git-changes-open]");
     if (!button) return;
     const contentPath = button.closest<HTMLElement>("[data-git-changes]")?.dataset.contentPath;
@@ -283,5 +451,6 @@ function syncGitSigns(): void {
       }
       paintSigns(sectionSigns(files, seen, language));
     }
+    paintCounter(changedFiles(files, seen, language));
   });
 }

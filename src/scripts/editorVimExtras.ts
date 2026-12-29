@@ -268,12 +268,12 @@ export function helpLines(tag: string): string[] | null {
       ? [
           "fjp.es — un sitio estático con alma de editor.",
           ":help buffers · :help ex · :help folds · :help quickfix",
-          ":help registers · :help marks · :help macros · :help terminal · :help search · :help diff",
+          ":help registers · :help marks · :help macros · :help terminal · :help search · :help diff · :help gitstatus",
         ]
       : [
           "fjp.es — a static site with an editor's soul.",
           ":help buffers · :help ex · :help folds · :help quickfix",
-          ":help registers · :help marks · :help macros · :help terminal · :help search · :help diff",
+          ":help registers · :help marks · :help macros · :help terminal · :help search · :help diff · :help gitstatus",
         ],
     buffers: [
       ":e <sección> abre un búfer · :q lo cierra · :bdelete en la pestaña",
@@ -315,6 +315,15 @@ export function helpLines(tag: string): string[] | null {
       : [
           ":diff shows this content's last change, from the build's git history",
           "In the explorer, + is new and ~ changed since your last visit",
+        ],
+    gitstatus: es
+      ? [
+          ":GitStatus lista lo nuevo y lo cambiado desde tu última visita, con su fecha y su enlace",
+          "El contador de la statusline (~ n cambios · + n nuevos) abre la misma lista; visitar una sección limpia su marca",
+        ]
+      : [
+          ":GitStatus lists what is new and what changed since your last visit, with its date and link",
+          "The statusline count (~ n changes · + n new) opens the same list; visiting a section clears its mark",
         ],
   };
   return (HELP_TAGS as readonly string[]).includes(tag) ? (topics[tag] ?? null) : null;
