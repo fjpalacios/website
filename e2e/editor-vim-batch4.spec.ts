@@ -158,4 +158,49 @@ test.describe("Vim batch four: buffer list, foldcolumn, gf, half scroll and rule
     await page.setViewportSize({ width: 375, height: 667 });
     await expect(ruler).toBeHidden();
   });
+
+  test("the ruler leads the encoding group with its own separator, and Markdown never moves", async ({ page }) => {
+    await seed(page);
+    await page.goto("/es/tutoriales/el-event-loop-el-modelo-mental/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const ruler = page.locator("[data-editor-ruler]");
+    const encoding = page.locator(".editor-statusline__encoding");
+    const buffer = page.locator("#shell-buffer");
+    await buffer.focus();
+
+    // The ruler sits left of Markdown and carries the group's
+    // middot after its value, at the group's own spacing.
+    const separator = await ruler.evaluate((element) => getComputedStyle(element, "::after").content);
+    expect(separator).toContain("·");
+    const rulerBox = await ruler.boundingBox();
+    const encodingBox = await encoding.boundingBox();
+    expect(rulerBox).not.toBeNull();
+    expect(encodingBox).not.toBeNull();
+    expect(rulerBox!.x + rulerBox!.width).toBeLessThanOrEqual(encodingBox!.x);
+
+    // The invariance Javi asked for: whatever the ruler shows —
+    // Top, a short percentage, a long one, Bot — the encoding
+    // segment starts at the exact same x.
+    const markdownX = async (): Promise<number> => {
+      const box = await encoding.boundingBox();
+      if (!box) throw new Error("encoding segment missing");
+      return box.x;
+    };
+    const scrollTo = (ratio: number): Promise<void> =>
+      buffer.evaluate((element, r) => {
+        element.scrollTop = Math.floor((element.scrollHeight - element.clientHeight) * r);
+      }, ratio);
+
+    await expect(ruler).toHaveText("Top");
+    const atTop = await markdownX();
+    await scrollTo(0.09);
+    await expect(ruler).toHaveText(/^\d%$/);
+    expect(await markdownX()).toBe(atTop);
+    await scrollTo(0.5);
+    await expect(ruler).toHaveText(/^\d\d%$/);
+    expect(await markdownX()).toBe(atTop);
+    await scrollTo(1);
+    await expect(ruler).toHaveText("Bot");
+    expect(await markdownX()).toBe(atTop);
+  });
 });
