@@ -580,6 +580,34 @@ writing, instead of copying the neighbour.
 
 ---
 
+## Performance budgets
+
+- **Long lists skip their off-screen rows.** The shelf (165 rows,
+  unpaginated), the taxonomy directories (100 authors, 55 publishers
+  on a page), the book stats (35 rows) and the course details (up to
+  40 lessons) put `content-visibility: auto` on their row components
+  (`shelf-book-row`, `taxonomy-row`, `stat-row`, `course-lesson-row`),
+  with `contain-intrinsic-size` taken from the measured row heights
+  (the `--row-*-block` tokens), so the scrollbar reports the full
+  list from the first paint and settles on the real height once a row
+  has rendered. The paginated indexes (books, publications, tutorials)
+  stay out: at 12 rows a page there is nothing worth skipping. The
+  home and CV entry rows stay out too — the CV is a print sheet, and
+  skipped content is a print-pagination risk. Pagefind is unaffected:
+  it indexes the built HTML at build time, never the rendered DOM.
+  `e2e/content-visibility.spec.ts` pins the behaviour.
+- **JavaScript budgets are a CI gate, not a guideline.**
+  `scripts/check-js-budget.ts` measures the built `dist/` — the eager
+  editor chunk, the lazy Vim extras chunk, and the worst initial page
+  load (the static-import closure of a page's scripts plus its inline
+  scripts, sized as node:zlib gzip) — and the CI `build` job fails
+  when one is exceeded, printing the actual size and the excess. The
+  numbers and their margin live in the script; raising one is a
+  deliberate decision recorded there, never a drive-by edit to make a
+  red job pass.
+
+---
+
 ## Hard Rules
 
 - No `any` types. No inline styles. No magic numbers. No duplicated logic.
