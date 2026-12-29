@@ -61,9 +61,9 @@ export function staticChunkImports(source: string): string[] {
   return [...found];
 }
 
-const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script>/g;
-const SRC_ATTR = /\bsrc="([^"]+)"/;
-const TYPE_ATTR = /\btype="([^"]+)"/;
+const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+const SRC_ATTR = /\bsrc="([^"]+)"/i;
+const TYPE_ATTR = /\btype="([^"]+)"/i;
 const EXECUTABLE_TYPES = new Set(["module", "text/javascript", "application/javascript"]);
 
 export interface ScriptReferences {
@@ -92,7 +92,7 @@ export function scriptReferences(html: string): ScriptReferences {
       continue;
     }
     const type = TYPE_ATTR.exec(attrs)?.[1];
-    if (type !== undefined && !EXECUTABLE_TYPES.has(type)) continue;
+    if (type !== undefined && !EXECUTABLE_TYPES.has(type.toLowerCase())) continue;
     if (body.trim().length > 0) inline.push(body);
   }
   return { external, unaccounted, inline };
