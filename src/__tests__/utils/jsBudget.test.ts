@@ -47,7 +47,7 @@ describe("scriptReferences", () => {
 
   it("matches script tags and attributes regardless of case", () => {
     const refs = scriptReferences(
-      '<SCRIPT SRC="/_astro/Editor.astro_123.js" TYPE="MODULE"></SCRIPT ><SCRIPT TYPE="TEXT/JAVASCRIPT">boot()</SCRIPT>',
+      '<SCRIPT SRC="/_astro/Editor.astro_123.js" TYPE="MODULE"></SCRIPT data-x="1"><SCRIPT TYPE="TEXT/JAVASCRIPT">boot()</SCRIPT>',
     );
     expect(refs.external).toEqual(["Editor.astro_123.js"]);
     expect(refs.unaccounted).toEqual([]);

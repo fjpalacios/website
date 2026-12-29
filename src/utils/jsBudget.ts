@@ -61,7 +61,7 @@ export function staticChunkImports(source: string): string[] {
   return [...found];
 }
 
-const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi;
 const SRC_ATTR = /\bsrc="([^"]+)"/i;
 const TYPE_ATTR = /\btype="([^"]+)"/i;
 const EXECUTABLE_TYPES = new Set(["module", "text/javascript", "application/javascript"]);
