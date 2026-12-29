@@ -94,7 +94,7 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
-  # The E2E suite is 796 chromium tests plus 25 dev-server tests. In a
+  # The E2E suite is 802 chromium tests plus 25 dev-server tests. In a
   # single worker that exceeds the job time budget, so it runs as 5
   # parallel shards. Playwright
   # may split individual specs across shards, so more shards keep the
@@ -293,7 +293,10 @@ jobs:
 
       - name: Serve site
         run: |
-          bun run preview &
+          # Serve through scripts/serve-dist.ts, not astro preview:
+          # preview ignores public/_headers, so Lighthouse would never
+          # see the enforced Content-Security-Policy production ships.
+          bun run scripts/serve-dist.ts --port 4321 &
           sleep 5
           curl -I http://localhost:4321/es/ || exit 1
 
