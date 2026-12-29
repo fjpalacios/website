@@ -191,6 +191,18 @@
     margin-block: 0 var(--space-16);
   }
 
+  /* A thematic break is a section separator, so it wears the one the
+     detail sections already use (the Colabora rule): the same 1px
+     editor-rule hairline across the reading measure, with the section
+     rhythm around it — 40px above the rule, 20px below it. The UA
+     border and margins are reset first, or the inset default shows
+     through as a second, different line. */
+  :where(.prose) hr {
+    margin-block: var(--space-40) var(--space-20);
+    border: 0;
+    border-block-start: var(--border-width) solid var(--editor-rule);
+  }
+
   :where(.prose--article, .prose--tutorial) :is(img, video, iframe) {
     max-inline-size: 100%;
   }

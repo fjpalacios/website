@@ -194,7 +194,7 @@ const currentFile = activeFile ?? homeFile;
         {railContacts.length > 0 && <EditorContacts items={railContacts} label={contactLabel} />}
       </aside>
 
-      <main class="editor-shell__buffer" data-editor-pane id={bufferId} tabindex="0" data-pagefind-body>
+      <main class="editor-shell__buffer" data-editor-pane id={bufferId} tabindex="-1" data-pagefind-body>
         <slot />
         <BufferEof className="editor-shell__eof" />
       </main>

@@ -122,12 +122,13 @@ export async function checkLanguageSwitchTarget(
  */
 export async function openSearch(page: Page): Promise<void> {
   const modal = page.locator("#searchModal");
+  const isOpen = async (): Promise<boolean> => modal.evaluate((el) => (el as HTMLDialogElement).open);
   await expect
     .poll(
       async () => {
-        if ((await modal.getAttribute("aria-hidden")) === "false") return true;
+        if (await isOpen()) return true;
         await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
-        return (await modal.getAttribute("aria-hidden")) === "false";
+        return isOpen();
       },
       { timeout: 10000 },
     )

@@ -39,10 +39,10 @@ test.describe("Accessibility Extended - Focus Management", () => {
     await searchButton.click();
 
     // Wait for modal to open
-    await page.waitForSelector('[role="dialog"]', { state: "visible" });
+    await page.waitForSelector("dialog#searchModal[open]", { state: "visible" });
 
     // First focusable element in modal
-    const firstFocusable = page.locator('[role="dialog"] button, [role="dialog"] input').first();
+    const firstFocusable = page.locator("dialog#searchModal button, dialog#searchModal input").first();
     await firstFocusable.focus();
 
     // Tab multiple times
@@ -51,7 +51,7 @@ test.describe("Accessibility Extended - Focus Management", () => {
     await page.keyboard.press("Tab");
 
     // Focus should still be within modal
-    const focusedElement = await page.locator(":focus").evaluate((el) => el.closest('[role="dialog"]'));
+    const focusedElement = await page.locator(":focus").evaluate((el) => el.closest("dialog#searchModal"));
     expect(focusedElement).toBeTruthy();
   });
 
@@ -61,11 +61,11 @@ test.describe("Accessibility Extended - Focus Management", () => {
     const searchButton = page.locator('button[aria-label*="Buscar"], button[aria-label*="Search"]');
     await searchButton.click();
 
-    await page.waitForSelector('[role="dialog"]', { state: "visible" });
+    await page.waitForSelector("dialog#searchModal[open]", { state: "visible" });
 
     // Close modal with Escape
     await page.keyboard.press("Escape");
-    await page.waitForSelector('[role="dialog"]', { state: "hidden" });
+    await page.waitForSelector("dialog#searchModal:not([open])", { state: "hidden" });
 
     // Focus should return to search button
     await expect(searchButton).toBeFocused();
@@ -86,12 +86,17 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
     await expect(explorer).toHaveCount(1);
     await expect(buffer).toHaveCount(1);
 
-    // The shell deliberately makes both editing panes focusable, and each pane
-    // is announced: the rail names itself and the buffer is the main landmark
-    // reachable from the skip link.
+    // The rail is a deliberate tab stop: it is the keyboard-scrollable
+    // explorer pane the h/l shortcuts focus. The buffer is the skip link
+    // target, so it takes programmatic focus only (tabindex -1) and is
+    // not an extra tab stop.
     await expect(rail).toHaveAttribute("tabindex", "0");
-    await expect(rail).toHaveAttribute("aria-label", /\S+/);
-    await expect(buffer).toHaveAttribute("tabindex", "0");
+    // The rail names the whole complementary region (explorer + contact),
+    // distinct from the navigation inside it and in sentence case.
+    await expect(rail).toHaveAttribute("aria-label", "Explorador y contacto");
+    // A top-level footer is already a contentinfo landmark; no role attribute.
+    await expect(page.locator("footer.editor-statusline")).not.toHaveAttribute("role", "contentinfo");
+    await expect(buffer).toHaveAttribute("tabindex", "-1");
     await expect(buffer).toHaveAttribute("id", "shell-buffer");
     await expect(page.getByRole("main")).toHaveCount(1);
     // Two named complementary landmarks coexist until consent is given: the
@@ -108,10 +113,12 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
     const visited = { toolbar: 0, explorer: 0, rail: 0, buffer: 0 };
     let tabCount = 0;
 
-    // Tab until the buffer pane is reached, keeping every stop under the same
-    // contract: a real control or one of the two declared focusable panes,
-    // with a keyboard-visible focus indication.
-    while (tabCount < maxTabs && visited.buffer === 0) {
+    // Tab until the rail pane and one of its explorer links are reached,
+    // keeping every stop under the same contract: a real control or the
+    // one declared tabbable pane, with a keyboard-visible focus
+    // indication. The buffer is not a tab stop: the skip link is its
+    // keyboard route, checked after the walk.
+    while (tabCount < maxTabs && (visited.rail === 0 || visited.explorer === 0)) {
       await page.keyboard.press("Tab");
       tabCount++;
 
@@ -145,12 +152,18 @@ test.describe("Accessibility Extended - Keyboard Navigation", () => {
       if (focused.isBuffer) visited.buffer++;
     }
 
-    // Keyboard reached the toolbar, the explorer and both focusable panes.
+    // Keyboard reached the toolbar, the explorer and the rail pane; the
+    // buffer never appeared as a tab stop.
     expect(tabCount).toBeGreaterThan(0);
     expect(visited.toolbar).toBeGreaterThan(0);
     expect(visited.explorer).toBeGreaterThan(0);
     expect(visited.rail).toBe(1);
-    expect(visited.buffer).toBe(1);
+    expect(visited.buffer).toBe(0);
+
+    // The skip link lands on the buffer and focuses it.
+    await page.locator(".editor-shell__skip").focus();
+    await page.keyboard.press("Enter");
+    await expect(buffer).toBeFocused();
   });
 
   test("should navigate to book detail and back with keyboard", async ({ page }) => {
@@ -343,10 +356,10 @@ test.describe("Accessibility Extended - Form Accessibility", () => {
     const searchButton = page.locator('button[aria-label*="Buscar"], button[aria-label*="Search"]');
     await searchButton.click();
 
-    await page.waitForSelector('[role="dialog"]', { state: "visible" });
+    await page.waitForSelector("dialog#searchModal[open]", { state: "visible" });
     await page.waitForLoadState("networkidle");
 
-    const inputs = page.locator('[role="dialog"] input');
+    const inputs = page.locator("dialog#searchModal input");
     const inputCount = await inputs.count();
 
     for (let i = 0; i < inputCount; i++) {

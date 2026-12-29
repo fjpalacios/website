@@ -724,3 +724,47 @@ test("an untranslated Spanish post retains the legacy language-switch availabili
   expect(await noScriptPage.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
   await context.close();
 });
+
+test("prose hr matches the section separator of the detail", async ({ page }) => {
+  // The HTML course announcement carries a thematic break in its MDX and the
+  // Colabora separator (.share) on the same page: the rendered hr must
+  // be that separator — same x, same width, same computed rule, and the
+  // section rhythm of 40px above the rule and 20px below it.
+  for (const route of [
+    "/es/publicaciones/presentacion-curso-html-semantico-y-accesible-desde-cero/",
+    "/en/posts/presentation-semantic-accessible-html-from-scratch-course/",
+  ]) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(route);
+    const metrics = await page.evaluate(() => {
+      const hr = document.querySelector<HTMLElement>(".prose hr")!;
+      const share = document.querySelector<HTMLElement>(".share")!;
+      const hrRect = hr.getBoundingClientRect();
+      const shareRect = share.getBoundingClientRect();
+      const hrStyle = getComputedStyle(hr);
+      const shareStyle = getComputedStyle(share);
+      return {
+        hrX: hrRect.x,
+        hrWidth: hrRect.width,
+        shareX: shareRect.x,
+        shareWidth: shareRect.width,
+        hrBorder: [hrStyle.borderTopWidth, hrStyle.borderTopStyle, hrStyle.borderTopColor],
+        shareBorder: [shareStyle.borderTopWidth, shareStyle.borderTopStyle, shareStyle.borderTopColor],
+        hrMarginTop: hrStyle.marginTop,
+        hrMarginBottom: hrStyle.marginBottom,
+        shareMarginTop: shareStyle.marginTop,
+        sharePaddingTop: shareStyle.paddingTop,
+      };
+    });
+    expect(metrics.hrWidth).toBeGreaterThan(0);
+    expect(metrics.hrX).toBeCloseTo(metrics.shareX, 1);
+    expect(metrics.hrWidth).toBeCloseTo(metrics.shareWidth, 1);
+    expect(metrics.hrBorder).toEqual(metrics.shareBorder);
+    expect(metrics.hrBorder[0]).toBe("1px");
+    expect(metrics.hrBorder[1]).toBe("solid");
+    expect(metrics.hrMarginTop).toBe(metrics.shareMarginTop);
+    expect(metrics.hrMarginTop).toBe("40px");
+    expect(metrics.hrMarginBottom).toBe(metrics.sharePaddingTop);
+    expect(metrics.hrMarginBottom).toBe("20px");
+  }
+});
