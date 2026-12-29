@@ -94,7 +94,7 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
-  # The E2E suite is 771 chromium tests plus 25 dev-server tests. In a
+  # The E2E suite is 786 chromium tests plus 25 dev-server tests. In a
   # single worker that exceeds the job time budget, so it runs as 5
   # parallel shards. Playwright
   # may split individual specs across shards, so more shards keep the

@@ -1,32 +1,11 @@
 import {
-  jumpBack,
-  jumpForward,
   macroStep,
   nextQuickfixIndex,
   parseMarks,
-  pushJumplist,
-  pushRegister,
   terminalLines,
   type TerminalContext,
 } from "@scripts/editorVimExtras";
 import { describe, expect, it } from "vitest";
-
-describe("pushRegister", () => {
-  it("keeps the newest yank in register 0 and dedupes repeats", () => {
-    expect(pushRegister([], "one")).toEqual(["one"]);
-    expect(pushRegister(["one"], "two")).toEqual(["two", "one"]);
-    expect(pushRegister(["two", "one"], "one")).toEqual(["one", "two"]);
-    expect(pushRegister(["a"], "")).toEqual(["a"]);
-  });
-
-  it("caps the numbered registers at ten, like Vim", () => {
-    let registers: string[] = [];
-    for (let index = 0; index < 14; index += 1) registers = pushRegister(registers, `yank-${index}`);
-    expect(registers).toHaveLength(10);
-    expect(registers[0]).toBe("yank-13");
-    expect(registers[9]).toBe("yank-4");
-  });
-});
 
 describe("nextQuickfixIndex", () => {
   it("walks the list and clamps at both ends instead of wrapping", () => {
@@ -51,22 +30,6 @@ describe("parseMarks", () => {
     ).toEqual({ a: { path: "/es/libros/", scroll: 120, label: "libros" } });
     expect(parseMarks(null)).toEqual({});
     expect(parseMarks("x")).toEqual({});
-  });
-});
-
-describe("jumplist arithmetic", () => {
-  it("pushing after going back truncates the forward branch", () => {
-    let state = { entries: [] as string[], index: -1 };
-    state = pushJumplist(state, "/es/");
-    state = pushJumplist(state, "/es/libros/");
-    state = pushJumplist(state, "/es/libros/");
-    expect(state.entries).toEqual(["/es/", "/es/libros/"]);
-    state = jumpBack(state);
-    expect(state.index).toBe(0);
-    state = pushJumplist(state, "/es/cv/");
-    expect(state.entries).toEqual(["/es/", "/es/cv/"]);
-    expect(jumpForward(state).index).toBe(1);
-    expect(jumpBack(jumpBack(state)).index).toBe(0);
   });
 });
 
