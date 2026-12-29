@@ -412,7 +412,15 @@ writing, instead of copying the neighbour.
   accents), Enter and `n`/`N` walk the matches with a real count,
   `:nohlsearch` suspends the paint without forgetting the
   pattern, and arriving from a search result paints its terms
-  the same way.
+  the same way. The extras behind the panel, folds, registers, marks and
+  macros load on the first gesture that needs them, never with
+  the shell; the session state they read is recorded eagerly
+  (a copy, a search and a navigation feed the registers, the
+  quickfix list and the jumplist without any gesture), the
+  panel's close cross and Esc stay eager because the diff opens
+  that panel from a plain button, and `:diff` and `:nohlsearch`
+  never load the extras at all — their code already rides with
+  the shell.
 - **The CV chrome is deliberately its own density.** The CV is a
   printable A4 sheet wearing the editor language, not a shell page:
   its pane label and compact rail appear earlier, its sidebar
