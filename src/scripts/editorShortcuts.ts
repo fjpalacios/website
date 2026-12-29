@@ -42,11 +42,47 @@ const MAX_EX_HISTORY = 50;
 // nothing is stored, so a reload starts with an empty history.
 const exHistory: string[] = [];
 
-function recordExHistory(command: string): void {
+/**
+ * The history's rules as pure functions, so the recall the command
+ * line performs can be property-tested without a DOM: a recorded
+ * command is trimmed, blanks and consecutive repeats never land,
+ * and the list keeps only the newest MAX_EX_HISTORY entries.
+ */
+export function nextExHistory(entries: readonly string[], command: string): string[] {
   const trimmed = command.trim();
-  if (!trimmed || exHistory[exHistory.length - 1] === trimmed) return;
-  exHistory.push(trimmed);
-  if (exHistory.length > MAX_EX_HISTORY) exHistory.shift();
+  if (!trimmed || entries[entries.length - 1] === trimmed) return [...entries];
+  const next = [...entries, trimmed];
+  return next.length > MAX_EX_HISTORY ? next.slice(next.length - MAX_EX_HISTORY) : next;
+}
+
+function recordExHistory(command: string): void {
+  const next = nextExHistory(exHistory, command);
+  exHistory.splice(0, exHistory.length, ...next);
+}
+
+/**
+ * Recall in flight, as a value: the entries matching the draft the
+ * reader had typed when recall started, and where recall sits in
+ * them (index matches.length means back at the draft). Stepping
+ * clamps at both ends, the way Vim's command line does.
+ */
+export interface ExHistoryRecall {
+  matches: string[];
+  index: number;
+  draft: string;
+}
+
+export function beginExHistoryRecall(entries: readonly string[], draft: string): ExHistoryRecall {
+  const matches = entries.filter((entry) => entry.startsWith(draft));
+  return { matches, index: matches.length, draft };
+}
+
+export function stepExHistoryRecall(recall: ExHistoryRecall, delta: 1 | -1): ExHistoryRecall {
+  return { ...recall, index: Math.min(recall.matches.length, Math.max(0, recall.index + delta)) };
+}
+
+export function exHistoryRecallLine(recall: ExHistoryRecall): string {
+  return recall.matches[recall.index] ?? recall.draft;
 }
 
 function readShortcutPreference(): boolean | null {
@@ -97,16 +133,14 @@ export function bindEditorShortcuts({
   // reader had typed when ArrowUp started, and where recall sits in
   // them (matches.length means back at the draft). Editing the line
   // ends recall, the way it ends a completion cycle.
-  let historyMatches: string[] | null = null;
-  let historyIndex = 0;
-  let historyDraft = "";
+  let historyRecall: ExHistoryRecall | null = null;
   // Tab cycle in flight: index -1 sits on the shared prefix the
   // first Tab landed on, before any candidate is chosen.
   let completion: { candidates: string[]; index: number; applied: string } | null = null;
   const resetPending = (): void => {
     pendingG = null;
     pendingZ = false;
-    historyMatches = null;
+    historyRecall = null;
     completion = null;
     if (pendingCommand !== null || pendingSearch !== null) {
       pendingCommand = null;
@@ -122,28 +156,26 @@ export function bindEditorShortcuts({
   };
   const editCommand = (next: string): void => {
     pendingCommand = next;
-    historyMatches = null;
+    historyRecall = null;
     completion = null;
     showCommand();
   };
   const recallHistory = (delta: 1 | -1): void => {
     if (pendingCommand === null) return;
     completion = null;
-    if (historyMatches === null) {
+    if (historyRecall === null) {
       if (delta === 1) return;
       // Like Vim, recall only offers entries beginning with what is
       // already typed; an empty line matches the whole history.
-      historyDraft = pendingCommand;
-      historyMatches = exHistory.filter((entry) => entry.startsWith(historyDraft));
-      historyIndex = historyMatches.length;
+      historyRecall = beginExHistoryRecall(exHistory, pendingCommand);
     }
-    historyIndex = Math.min(historyMatches.length, Math.max(0, historyIndex + delta));
-    pendingCommand = historyMatches[historyIndex] ?? historyDraft;
+    historyRecall = stepExHistoryRecall(historyRecall, delta);
+    pendingCommand = exHistoryRecallLine(historyRecall);
     showCommand();
   };
   const completeCommand = (direction: 1 | -1): void => {
     if (pendingCommand === null) return;
-    historyMatches = null;
+    historyRecall = null;
     if (completion && pendingCommand === completion.applied && completion.candidates.length > 1) {
       const { candidates } = completion;
       completion.index =
@@ -328,7 +360,7 @@ export function bindEditorShortcuts({
         } else if (event.key === "Enter") {
           const command = pendingCommand;
           pendingCommand = null;
-          historyMatches = null;
+          historyRecall = null;
           completion = null;
           recordExHistory(command);
           runExCommand(command);
@@ -400,7 +432,7 @@ export function bindEditorShortcuts({
         if (event.key === ":") {
           pendingZ = false;
           pendingCommand = "";
-          historyMatches = null;
+          historyRecall = null;
           completion = null;
           showEditorMessage(":", "command", { sticky: true });
         } else if (event.key === "/") {
