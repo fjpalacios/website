@@ -14,6 +14,9 @@ export function readSessionJson<T>(key: string): T | null {
     const raw = window.sessionStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : null;
   } catch (error) {
+    // Blocked storage and a value some older visit left unreadable both
+    // mean "no state"; anything else is a bug worth surfacing.
+    if (error instanceof SyntaxError) return null;
     if (error instanceof DOMException && error.name === "SecurityError") return null;
     throw error;
   }
