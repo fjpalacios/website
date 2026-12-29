@@ -16,7 +16,7 @@ const locales = [
       ["Libros", 153],
       ["macOS", 1],
       ["Node.js", 14],
-      ["Programación", 23],
+      ["Programación", 24],
       ["Reseñas", 143],
       ["SQL", 2],
       ["Vim", 8],
@@ -26,12 +26,12 @@ const locales = [
     category: "Programación",
     initials: ["D", "G", "H", "I", "L", "M", "N", "P", "R", "S", "V", "W"],
     slices: [
+      [10, "Bucles for y range() en Python: itera sin gestionar contadores", "Variables y tipos de datos en Python"],
       [
-        10,
-        "Bucles while en Python: repetición con condición",
+        4,
         "REPL de Python: Tu entorno interactivo para experimentar",
+        "Presentación del curso Aprende a programar desde cero con Python",
       ],
-      [3, "Configuración del entorno Python", "Presentación del curso Aprende a programar desde cero con Python"],
     ],
   },
   {
@@ -46,7 +46,7 @@ const locales = [
       ["History", 2],
       ["macOS", 1],
       ["Node.js", 14],
-      ["Programming", 22],
+      ["Programming", 23],
       ["SQL", 2],
       ["Vim", 8],
       ["Windows", 2],
@@ -55,8 +55,8 @@ const locales = [
     category: "Programming",
     initials: ["A", "D", "G", "H", "M", "N", "P", "S", "V", "W"],
     slices: [
-      [10, "Conditional statements in Python: if, elif, and else", "Setting Up Python Environment"],
-      [2, "Introduction to Programming", "Presentation of the course Learn to code from scratch with Python"],
+      [10, "while loops in Python: repetition with a condition", "Python REPL: Your Interactive Python Playground"],
+      [3, "Setting Up Python Environment", "Presentation of the course Learn to code from scratch with Python"],
     ],
   },
 ] as const;
@@ -388,18 +388,18 @@ for (const locale of locales) {
       expect(titles.slice(0, 3)).toEqual(
         locale.language === "es"
           ? [
+              "Presentación del curso HTML semántico y accesible desde cero",
               "Presentación del curso Node.js para desarrolladores backend",
               "Scope y namespaces en Python: dónde viven tus variables",
-              "Presentación del curso SQL: de cero a DBA",
             ]
           : [
+              "Introducing the Semantic and Accessible HTML from Scratch Course",
               "Introducing the Node.js for Backend Developers Course",
               "Scope and namespaces in Python: where your variables live",
-              "Introducing the SQL: From Zero to DBA Course",
             ],
       );
       expect((await entries.locator("[data-category-type]").allTextContents()).slice(0, 3)).toEqual(
-        locale.language === "es" ? ["Artículo", "Tutorial", "Artículo"] : ["Article", "Tutorial", "Article"],
+        locale.language === "es" ? ["Artículo", "Artículo", "Tutorial"] : ["Article", "Article", "Tutorial"],
       );
       for (const entry of await entries.all()) {
         const time = entry.locator("time[data-category-date]");
@@ -460,7 +460,7 @@ for (const locale of locales) {
           ? `Categoría: ${locale.category} - Francisco Javier Palacios Pérez`
           : `Category: ${locale.category} - Francisco Javier Palacios Pérez`;
       const expectedDescription =
-        locale.language === "es" ? "23 elementos en esta categoría" : "22 items in this category";
+        locale.language === "es" ? "24 elementos en esta categoría" : "23 items in this category";
       expect(await page.locator("title").textContent()).toBe(expectedTitle);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", expectedDescription);
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", expectedTitle);
@@ -596,7 +596,7 @@ for (const locale of locales) {
       await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(2);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute(
         "content",
-        locale.language === "es" ? "23 elementos en esta categoría" : "22 items in this category",
+        locale.language === "es" ? "24 elementos en esta categoría" : "23 items in this category",
       );
       const pageSchemas = await page
         .locator('script[type="application/ld+json"]')

@@ -1,0 +1,82 @@
+---
+title: "Introducing the Semantic and Accessible HTML from Scratch Course"
+post_slug: "presentation-semantic-accessible-html-from-scratch-course"
+date: "2026-12-29"
+excerpt: "Is your HTML a soup of divs that only makes sense through its CSS? This free course teaches HTML as a contract of meaning: semantics, forms, the native platform, and accessibility from the very start."
+language: "en"
+categories: ["programming"]
+cover: "/images/posts/cabecera-html-post.jpg"
+i18n: "presentacion-curso-html-semantico-y-accesible-desde-cero"
+---
+
+import { CourseLink } from "@components/blog";
+
+Open the source of almost any website and the same soup greets you: a `div` inside another `div`, inside another `div`, like nesting dolls that have lost track of why they exist. Classes called `box`, `inner-box` and `final-wrapper-really`. Buttons that are not buttons. And a main heading that, technically, is a paragraph with very large letters and a great deal of self-esteem.
+
+The page looks fine. That is the problem: it _looks_. Because the moment someone visits it without looking —through a screen reader, from a search engine, or by sharing the link— the document stops saying anything at all. It was all appearance. Underneath, there was no meaning.
+
+Welcome to **[Semantic and Accessible HTML from Scratch](/en/courses/semantic-accessible-html-from-scratch)**: a complete, free course to learn HTML for what it is —the layer that decides what every piece of a document means— and not as the easy part you rush through before opening the stylesheet.
+
+## The problem with HTML courses
+
+Most HTML material in circulation got stuck in another era: `div`, `span` and a table for layout, as if the language had stopped there. You are taught to place things on screen and the job is declared done. Nobody tells you that a `dialog` traps focus all by itself, that a popover needs no JavaScript, that native validation is more accessible than the one you will hand-write, or that an image without declared dimensions is a guaranteed layout shift.
+
+Then there is the other classic: accessibility as the final chapter, a checklist skimmed on the last day, with the page already built. That is deciding where the doors go once the house is already walled in. The accessibility tree —the thing assistive technology actually reads— is built out of your HTML from the very first tag. If the meaning is not in the document, no later patch can invent it.
+
+## Meaning, not appearance
+
+Here every element is chosen for what it means, never for how it looks. That is the rule that organises everything else:
+
+- A **heading** is not «big text»: it is the hierarchy a screen reader travels to find its way around.
+- A **landmark** is not structural decoration: it is the difference between landing on the main content and re-reading the same menu on every page.
+- A **link** and a **button** are not interchangeable just because CSS can dress them alike: one navigates, the other acts, and confusing them is paid for by whoever browses with a keyboard.
+- An **image** is not a hole with a `src`: it carries alternative text, dimensions and loading decisions that affect those who see it and those who don't.
+- A **form** is not a set of boxes: the browser already knows how to validate, autocomplete and show the right keyboard on a phone, if you ask for each field with the type it deserves.
+
+None of this is advanced material. It is the whole language, precisely what the quick courses skip.
+
+## What you end up building
+
+The journey starts with the document itself: its skeleton, its `head`, and the metadata nobody sees on screen that decides how search engines read you and how your page shows up when someone pastes the link. From there you give it structure with meaning: sections, landmarks and a heading hierarchy that holds up when read aloud, the acid test of any page.
+
+With the document standing, forms take their turn —where the browser works hardest for you if you let it: field types that mean something, native validation that warns without humiliating anyone, and decisions you can feel even in the keyboard a phone slides up. Then comes the part that usually raises an eyebrow: interactive HTML without JavaScript. Dialogs that behave, popovers, commands that invoke without a script: things the platform ships out of the box that you delegated to a library out of habit, not necessity.
+
+The end of the road is looking at your own work through different eyes: the accessibility tree, the keyboard as your only tool, ARIA handled with the respect owed to something that can make things worse when misused. If the structure does not hold, it does not matter how pretty the top card is, because everything else sits on top of it. You end up building complete pages that can be understood with your eyes closed, literally.
+
+You will not walk away with a copied template. You will walk away knowing why every tag is where it is.
+
+## What this course does not cover
+
+This list is the important part of the announcement, because a course that promises everything teaches nothing:
+
+- **Styling**. Nothing here is laid out or decorated: everything visual is covered by <CourseLink slug="css-from-scratch" linked="the CSS course, the other half of this pair" plain="the CSS course, once it ships" />. This course decides what each thing is; the CSS course decides how it is presented.
+- **JavaScript behaviour**. If something needs a script to exist, it is not an HTML lesson. That part lives in <CourseLink slug="react-from-scratch" linked="the React course" plain="the React course, once it ships" /> and in [Node.js for Backend Developers](/en/courses/nodejs-for-backend-developers), and I am not duplicating it here in disguise.
+- **Accessibility auditing in depth**. The foundations are here, and they are taken seriously, from the start. But auditing a whole site is a discipline of its own and will have its own course.
+- **SEO strategy and marketing**. The markup search engines read, yes, and done properly. Growing, ranking and selling, no: that is not HTML, it is a different conversation.
+- **Server-side rendering and templating engines**. This course works with the document exactly as the browser receives it. Generating it from a server is a problem for other courses.
+
+## Do I need prior knowledge?
+
+No. None at all. The course is designed to start from zero, and what it asks for is something else:
+
+- An editor and a browser. No build step, no package manager, no ceremony: you write a file, you open it, you look at it. Then you listen to it, which is where things get interesting.
+- Curiosity about the «why», not only the «how». HTML carries very specific design decisions, and nearly all of them are paid for or appreciated months later, when someone else —or you, with a worse memory— touches that document.
+- A willingness to test your work the way other people use it: with the keyboard, with a screen reader, without looking at the screen. It is uncomfortable at first. Afterwards, you cannot work any other way.
+
+## An honest warning
+
+Accessibility is not a layer of kindness you add at the end just in case. It is the direct consequence of writing documents with meaning, and if your HTML is a soup of `div` elements with events taped on, there is no miracle attribute that will turn it accessible: it will have to be rewritten. Here you learn how not to have to rewrite it.
+
+You also won't find framework shortcuts or components to copy and paste. There are small documents, examples you can open in the browser as they are, and explanations of why a tag is that one and not its generic cousin. When something is a simplification, it says so.
+
+## From «it looks fine» to «it means something»
+
+That difference is the whole difference between decorating and building. A document with meaning is understood by the browser, travelled by a screen reader, indexed by a search engine and maintained by a colleague who was not in the meeting where you decided to call half the page `box2`. The one that only looks fine works until someone looks at it differently.
+
+This is not something you learn in one afternoon. Not because of the amount of material, but because semantics is learned by judging real documents and listening to your own pages with your eyes closed. By the end, HTML stops being the language you «already knew» and becomes the foundation everything else —styles, components, frameworks— finally rests on.
+
+---
+
+**First lesson available December 30th**: "What HTML Is — Meaning, Not Appearance"
+
+Never stop coding!
