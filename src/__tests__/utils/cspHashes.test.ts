@@ -25,6 +25,13 @@ describe("extractInlineScriptHashes", () => {
     expect(extractInlineScriptHashes("<script></script>")).toEqual([EMPTY_HASH]);
   });
 
+  it("ends a script at an end tag with whitespace or stray attributes, like the HTML parser", () => {
+    expect(extractInlineScriptHashes('<script>abc</script >\n<script></script data-x="1">')).toEqual([
+      EMPTY_HASH,
+      ABC_HASH,
+    ]);
+  });
+
   it("skips scripts loaded from a source", () => {
     expect(extractInlineScriptHashes('<script src="/_astro/app.js"></script>')).toEqual([]);
     expect(extractInlineScriptHashes("<script src='/pagefind/pagefind.js'>abc</script>")).toEqual([]);

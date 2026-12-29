@@ -24,7 +24,11 @@ const EXECUTABLE_SCRIPT_TYPES: ReadonlySet<string> = new Set([
   "application/javascript",
 ]);
 
-const SCRIPT_TAG_PATTERN = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+// The end tag allows whitespace and stray attributes before its
+// closing bracket because the HTML parser ends the script there too
+// (a parse error, but a real one): an extractor stricter than the
+// parser would hash bytes the browser never runs as one script.
+const SCRIPT_TAG_PATTERN = /<script\b([^>]*)>([\s\S]*?)<\/script(?:\s[^>]*)?>/gi;
 const SRC_ATTRIBUTE_PATTERN = /\bsrc\s*=/i;
 const TYPE_ATTRIBUTE_PATTERN = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
 
