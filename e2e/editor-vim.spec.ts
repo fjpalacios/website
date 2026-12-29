@@ -73,7 +73,7 @@ test.describe("Vim furniture", () => {
     await input.fill("Orwell");
     await expect(page.locator(".pagefind-ui__result").first()).toBeVisible({ timeout: 10000 });
     await page.keyboard.press("Escape");
-    await expect(page.locator("#searchModal")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator("#searchModal")).toHaveJSProperty("open", false);
     await expect(page.locator("#search-toggle")).toBeFocused();
   });
 

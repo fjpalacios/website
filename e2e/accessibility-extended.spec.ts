@@ -39,10 +39,10 @@ test.describe("Accessibility Extended - Focus Management", () => {
     await searchButton.click();
 
     // Wait for modal to open
-    await page.waitForSelector('[role="dialog"]', { state: "visible" });
+    await page.waitForSelector("dialog#searchModal[open]", { state: "visible" });
 
     // First focusable element in modal
-    const firstFocusable = page.locator('[role="dialog"] button, [role="dialog"] input').first();
+    const firstFocusable = page.locator("dialog#searchModal button, dialog#searchModal input").first();
     await firstFocusable.focus();
 
     // Tab multiple times
@@ -51,7 +51,7 @@ test.describe("Accessibility Extended - Focus Management", () => {
     await page.keyboard.press("Tab");
 
     // Focus should still be within modal
-    const focusedElement = await page.locator(":focus").evaluate((el) => el.closest('[role="dialog"]'));
+    const focusedElement = await page.locator(":focus").evaluate((el) => el.closest("dialog#searchModal"));
     expect(focusedElement).toBeTruthy();
   });
 
@@ -61,11 +61,11 @@ test.describe("Accessibility Extended - Focus Management", () => {
     const searchButton = page.locator('button[aria-label*="Buscar"], button[aria-label*="Search"]');
     await searchButton.click();
 
-    await page.waitForSelector('[role="dialog"]', { state: "visible" });
+    await page.waitForSelector("dialog#searchModal[open]", { state: "visible" });
 
     // Close modal with Escape
     await page.keyboard.press("Escape");
-    await page.waitForSelector('[role="dialog"]', { state: "hidden" });
+    await page.waitForSelector("dialog#searchModal:not([open])", { state: "hidden" });
 
     // Focus should return to search button
     await expect(searchButton).toBeFocused();
@@ -343,10 +343,10 @@ test.describe("Accessibility Extended - Form Accessibility", () => {
     const searchButton = page.locator('button[aria-label*="Buscar"], button[aria-label*="Search"]');
     await searchButton.click();
 
-    await page.waitForSelector('[role="dialog"]', { state: "visible" });
+    await page.waitForSelector("dialog#searchModal[open]", { state: "visible" });
     await page.waitForLoadState("networkidle");
 
-    const inputs = page.locator('[role="dialog"] input');
+    const inputs = page.locator("dialog#searchModal input");
     const inputCount = await inputs.count();
 
     for (let i = 0; i < inputCount; i++) {

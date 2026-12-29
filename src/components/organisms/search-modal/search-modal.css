@@ -5,32 +5,18 @@
      header and close come from the editor-dialog molecule; this file
      places the dialog and skins Pagefind's results as editor rows:
      accent number rail, bold title, muted excerpt, accent match. */
-  .search-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-20);
-    overflow-y: auto;
-  }
-
-  .search-modal[aria-hidden="false"] {
-    display: flex;
-  }
-
-  .search-modal__backdrop {
-    position: fixed;
-    inset: 0;
-    background: var(--editor-backdrop);
-  }
-
+  /* The modal is the dialog element itself: the top layer replaces
+     the old fixed wrapper and backdrop div, and the editor-dialog
+     molecule owns display (none closed, flex open) and ::backdrop.
+     The UA dialog margin and max sizes are reset so the frame keeps
+     the exact centred geometry the wrapper used to give it. */
   .search-modal__content {
     position: fixed;
     inset: 50% auto auto 50%;
     inline-size: min(var(--measure-search), calc(100vw - var(--space-40)));
+    max-inline-size: none;
     max-block-size: calc(100dvh - var(--space-40));
+    margin: 0;
     overflow: hidden;
     transform: translate(-50%, -50%);
     animation: search-modal-slide-up var(--motion-slow) var(--ease-out);
@@ -305,10 +291,6 @@
   /* The Telescope foot: keys on the left, the n/m counter pinned to
      a fixed-width right column so its digits never shift the hint. */
   @media screen and (max-width: 767px) {
-    .search-modal {
-      padding: var(--space-12);
-    }
-
     .search-modal__content {
       inline-size: calc(100vw - var(--space-24));
       max-block-size: calc(100dvh - var(--space-24));

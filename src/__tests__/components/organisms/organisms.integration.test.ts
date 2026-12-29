@@ -220,14 +220,16 @@ describe("index organisms", () => {
 });
 
 describe("SearchModal", () => {
-  it("renders a labelled modal dialog with the Pagefind mount point", async () => {
+  it("renders a labelled native dialog with the Pagefind mount point", async () => {
     const document = await render(SearchModal, { lang: "es" });
     const modal = document.querySelector("#searchModal.search-modal");
-    expect(modal?.getAttribute("aria-hidden")).toBe("true");
-    const dialog = modal?.querySelector('[role="dialog"][aria-modal="true"]');
-    expect(dialog?.classList.contains("editor-dialog")).toBe(true);
-    expect(dialog?.classList.contains("search-modal__content")).toBe(true);
-    expect(dialog?.getAttribute("aria-labelledby")).toBe("search-title");
+    expect(modal?.tagName).toBe("DIALOG");
+    expect(modal?.hasAttribute("aria-hidden")).toBe(false);
+    expect(modal?.hasAttribute("role")).toBe(false);
+    expect(modal?.hasAttribute("aria-modal")).toBe(false);
+    expect(modal?.classList.contains("editor-dialog")).toBe(true);
+    expect(modal?.classList.contains("search-modal__content")).toBe(true);
+    expect(modal?.getAttribute("aria-labelledby")).toBe("search-title");
     const close = modal?.querySelector("button.search-modal__close");
     expect(close?.classList.contains("editor-dialog__close")).toBe(true);
     expect(close?.classList.contains("button--ghost")).toBe(true);

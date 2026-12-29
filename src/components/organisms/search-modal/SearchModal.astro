@@ -80,26 +80,25 @@ function devPagefindIndexExists(): boolean {
 const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
 ---
 
-<!-- Search Modal -->
-<div class="search-modal" id="searchModal" aria-hidden="true">
-  <div class="search-modal__backdrop"></div>
-  <EditorDialog
-    title={searchTranslations.modalTitle}
-    titleId="search-title"
-    closeLabel={searchTranslations.closeButton}
-    className="search-modal__content"
-    closeClassName="search-modal__close"
-    attributes={{ role: "dialog", "aria-modal": "true", "aria-labelledby": "search-title" }}
-  >
-    <div class="search-modal__container" id="search"></div>
-    <div class="search-modal__telescope">
-      <span class="search-modal__telescope-hint">{searchTranslations.telescopeHint}</span>
-      <span class="search-modal__counter" data-search-counter aria-hidden="true">
-        0/0
-      </span>
-    </div>
-  </EditorDialog>
-</div>
+<!-- Search Modal: a native dialog; showModal owns the top layer,
+     focus trap, Escape and backdrop, and closing returns focus. -->
+<EditorDialog
+  as="dialog"
+  title={searchTranslations.modalTitle}
+  titleId="search-title"
+  closeLabel={searchTranslations.closeButton}
+  className="search-modal search-modal__content"
+  closeClassName="search-modal__close"
+  attributes={{ id: "searchModal", "aria-labelledby": "search-title", closedby: "any" }}
+>
+  <div class="search-modal__container" id="search"></div>
+  <div class="search-modal__telescope">
+    <span class="search-modal__telescope-hint">{searchTranslations.telescopeHint}</span>
+    <span class="search-modal__counter" data-search-counter aria-hidden="true">
+      0/0
+    </span>
+  </div>
+</EditorDialog>
 
 <!-- Inject config variables and translations -->
 <script
@@ -303,8 +302,8 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
 
         // Assets load on open, so the input may appear after the
         // open-focus delay has already landed on the close button.
-        const modal = document.getElementById("searchModal");
-        if (modal?.getAttribute("aria-hidden") === "false") {
+        const modal = document.getElementById("searchModal") as HTMLDialogElement | null;
+        if (modal?.open) {
           modal.querySelector<HTMLInputElement>(".pagefind-ui__search-input")?.focus();
         }
       } catch (error) {
@@ -363,6 +362,11 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
 
       const input = modal.querySelector<HTMLInputElement>(".pagefind-ui__search-input");
       if (input) {
+        // Pagefind renders its input with no label and type text; the
+        // search label and the search type are patched in here, where
+        // the combobox wiring already lives.
+        input.setAttribute("aria-label", translations.searchLabel || "Search");
+        if (input.type !== "search") input.type = "search";
         input.setAttribute("role", "combobox");
         input.setAttribute("aria-expanded", String(results.length > 0));
         if (list) input.setAttribute("aria-controls", "search-results");
@@ -446,7 +450,7 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
       modal.addEventListener(
         "keydown",
         (event) => {
-          if (modal.getAttribute("aria-hidden") === "true") return;
+          if (modal instanceof HTMLDialogElement && !modal.open) return;
           const target = event.target as HTMLElement;
           const inInput = target.classList.contains("pagefind-ui__search-input");
           const onResult = Boolean(target.closest(".pagefind-ui__result"));
@@ -485,135 +489,69 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
       applySelection(modal);
     }
 
-    // Focus trap implementation
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let focusTrapHandler: any = null;
-
-    function setupFocusTrap(modal: HTMLElement) {
-      const focusableSelectors =
-        'button:not([disabled]), [href]:not([tabindex="-1"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-      function getFocusableElements() {
-        const elements = modal.querySelectorAll(focusableSelectors);
-        return Array.from(elements).filter((el) => {
-          const htmlEl = el as HTMLElement;
-          // Ensure element is visible and not a hidden screen reader element
-          const isVisible = htmlEl.offsetWidth > 0 && htmlEl.offsetHeight > 0;
-          const isInsideModal = modal.contains(htmlEl);
-          return isVisible && isInsideModal;
-        });
-      }
-
-      function handleKeyDown(e: KeyboardEvent) {
-        // Only trap Tab key
-        if (e.key !== "Tab") return;
-
-        // Only trap if modal is open
-        if (modal.getAttribute("aria-hidden") === "true") return;
-
-        const focusableElements = getFocusableElements();
-        if (focusableElements.length === 0) return;
-
-        const firstElement = focusableElements[0] as HTMLElement;
-        const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
-        const activeElement = document.activeElement;
-
-        // Shift+Tab on first element: go to last
-        if (e.shiftKey && activeElement === firstElement) {
-          e.preventDefault();
-          lastElement.focus();
-          return;
-        }
-
-        // Tab on last element: go to first
-        if (!e.shiftKey && activeElement === lastElement) {
-          e.preventDefault();
-          firstElement.focus();
-          return;
-        }
-      }
-
-      // Additional focus guard: if focus escapes modal, bring it back
-      function handleFocusIn(e: FocusEvent) {
-        // Only trap if modal is open
-        if (modal.getAttribute("aria-hidden") === "true") return;
-
-        const target = e.target;
-
-        // If focus is outside modal, redirect to first focusable element
-        if (!modal.contains(target as Node)) {
-          e.preventDefault();
-          e.stopPropagation();
-
-          const focusableElements = getFocusableElements();
-          if (focusableElements.length > 0) {
-            (focusableElements[0] as HTMLElement).focus();
-          }
-        }
-      }
-
-      focusTrapHandler = { keydown: handleKeyDown, focusin: handleFocusIn };
-
-      // Add both listeners
-      document.addEventListener("keydown", focusTrapHandler.keydown, true);
-      document.addEventListener("focusin", focusTrapHandler.focusin, true);
+    function searchDialog(): HTMLDialogElement | null {
+      return document.getElementById("searchModal") as HTMLDialogElement | null;
     }
 
-    function removeFocusTrap(_modal: HTMLElement) {
-      if (focusTrapHandler) {
-        document.removeEventListener("keydown", focusTrapHandler.keydown, true);
-        document.removeEventListener("focusin", focusTrapHandler.focusin, true);
-        focusTrapHandler = null;
-      }
-    }
-
-    // Open modal
+    // Open modal: showModal puts the dialog in the top layer, traps
+    // focus and wires Escape; the close event below returns focus.
     function openSearch() {
-      const modal = document.getElementById("searchModal");
-      if (modal) {
-        modal.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
+      const modal = searchDialog();
+      if (!modal || modal.open) return;
+      modal.showModal();
+      document.body.style.overflow = "hidden";
 
-        // Setup focus trap IMMEDIATELY (before Pagefind initializes)
-        setupFocusTrap(modal);
+      // Initialize Pagefind if not already done
+      initializePagefind();
 
-        // Initialize Pagefind if not already done
-        initializePagefind();
-
-        // Focus search input after a short delay (from TIMINGS.SEARCH_INPUT_FOCUS_MS)
-        setTimeout(function () {
-          const input = modal.querySelector(".pagefind-ui__search-input") as HTMLInputElement;
-          if (input) {
-            input.focus();
-          } else {
-            // If Pagefind hasn't initialized yet, focus close button
-            const closeButton = modal.querySelector(".search-modal__close") as HTMLButtonElement;
-            if (closeButton) {
-              closeButton.focus();
-            }
+      // Focus search input after a short delay (from TIMINGS.SEARCH_INPUT_FOCUS_MS)
+      setTimeout(function () {
+        const input = modal.querySelector(".pagefind-ui__search-input") as HTMLInputElement;
+        if (input) {
+          input.focus();
+        } else {
+          // If Pagefind hasn't initialized yet, focus close button
+          const closeButton = modal.querySelector(".search-modal__close") as HTMLButtonElement;
+          if (closeButton) {
+            closeButton.focus();
           }
-        }, searchInputFocusDelay);
-      }
+        }
+      }, searchInputFocusDelay);
     }
 
     // Close modal
     function closeSearch() {
-      const modal = document.getElementById("searchModal");
-      if (modal && modal.getAttribute("aria-hidden") === "false") {
-        const focusInside = modal.contains(document.activeElement);
-        modal.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
+      const modal = searchDialog();
+      if (modal?.open) modal.close();
+    }
 
-        // Remove focus trap
-        removeFocusTrap(modal);
-        // Closing must not strand focus on a hidden dialog.
-        if (focusInside) document.getElementById("search-toggle")?.focus();
-      }
+    // Native-dialog wiring, bound once per dialog element: closing
+    // unlocks the page and returns focus to the search button (the
+    // old hand-rolled behaviour), and a click on the backdrop — the
+    // dialog element itself, outside its frame — closes it where
+    // closedby="any" is not supported yet.
+    function bindDialogBehaviour(modal: HTMLDialogElement) {
+      if (modal.dataset.nativeBound === "true") return;
+      modal.dataset.nativeBound = "true";
+      modal.addEventListener("close", () => {
+        document.body.style.overflow = "";
+        document.getElementById("search-toggle")?.focus();
+      });
+      modal.addEventListener("click", (event) => {
+        if (event.target !== modal) return;
+        const rect = modal.getBoundingClientRect();
+        const inside =
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom;
+        if (!inside) closeSearch();
+      });
     }
 
     // Keyboard shortcut handler (single instance)
     function handleKeydown(e: KeyboardEvent) {
-      const modalOpen = document.getElementById("searchModal")?.getAttribute("aria-hidden") === "false";
+      const modalOpen = searchDialog()?.open ?? false;
       if ((e.metaKey || e.ctrlKey) && e.key === "k" && !modalOpen) {
         e.preventDefault();
         openSearch();
@@ -651,14 +589,9 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
         newCloseButton.addEventListener("click", closeSearch);
       }
 
-      // Click backdrop to close
-      const backdrop = document.querySelector(".search-modal__backdrop");
-      if (backdrop) {
-        // Remove old listener if exists
-        const newBackdrop = backdrop.cloneNode(true) as HTMLElement;
-        backdrop.parentNode?.replaceChild(newBackdrop, backdrop);
-        newBackdrop.addEventListener("click", closeSearch);
-      }
+      // Backdrop and close wiring live on the dialog itself
+      const dialog = searchDialog();
+      if (dialog) bindDialogBehaviour(dialog);
     }
 
     // Run on initial page load and after view transitions. Pagefind

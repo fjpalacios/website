@@ -101,14 +101,14 @@ test.describe("Dead-click audit (after client-side navigation)", () => {
     // A real search first: the quickfix list is its result set.
     await page.locator("#search-toggle").click();
     const modal = page.locator("#searchModal");
-    await expect(modal).toHaveAttribute("aria-hidden", "false");
+    await expect(modal).toHaveJSProperty("open", true);
     await page.locator(".pagefind-ui__search-input").fill("git");
     await expect(page.locator(".pagefind-ui__result").first()).toBeVisible();
     // The list is stored when Pagefind's answer settles through the
     // observer; closing before that would race the store, not the site.
     await expect.poll(() => page.evaluate(() => sessionStorage.getItem("editor-quickfix"))).toContain('"query":"git"');
     await page.keyboard.press("Escape");
-    await expect(modal).toHaveAttribute("aria-hidden", "true");
+    await expect(modal).toHaveJSProperty("open", false);
 
     await openPanel(page, "copen", /:copen/);
     await closePanelWithMouse(page);
@@ -171,26 +171,26 @@ test.describe("Dead-click audit (after client-side navigation)", () => {
 
     const modal = page.locator("#searchModal");
     await page.locator("#search-toggle").click();
-    await expect(modal).toHaveAttribute("aria-hidden", "false");
+    await expect(modal).toHaveJSProperty("open", true);
     await page.locator(".pagefind-ui__search-input").fill("git");
     const firstResult = page.locator(".pagefind-ui__result-link").first();
     await expect(firstResult).toBeVisible();
     const href = await firstResult.getAttribute("href");
     await firstResult.click();
     await expect(page).toHaveURL(new RegExp(`${escapeRegExp(href ?? "")}$`));
-    await expect(modal).toHaveAttribute("aria-hidden", "true");
+    await expect(modal).toHaveJSProperty("open", false);
 
     // The × closes it.
     await page.locator("#search-toggle").click();
-    await expect(modal).toHaveAttribute("aria-hidden", "false");
+    await expect(modal).toHaveJSProperty("open", true);
     await page.locator(".search-modal__close").click();
-    await expect(modal).toHaveAttribute("aria-hidden", "true");
+    await expect(modal).toHaveJSProperty("open", false);
 
     // And so does the backdrop.
     await page.locator("#search-toggle").click();
-    await expect(modal).toHaveAttribute("aria-hidden", "false");
-    await page.locator(".search-modal__backdrop").click({ position: { x: 5, y: 5 } });
-    await expect(modal).toHaveAttribute("aria-hidden", "true");
+    await expect(modal).toHaveJSProperty("open", true);
+    await page.mouse.click(5, 5);
+    await expect(modal).toHaveJSProperty("open", false);
   });
 
   test("theme, shortcuts toggle, help dialog and language answer the mouse after navigation", async ({ page }) => {

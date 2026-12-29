@@ -80,13 +80,13 @@ test.describe("Search Functionality", () => {
           await expect(page.locator(".editor-statusline__shortcut-dialog")).not.toHaveAttribute("open", "");
           await openSearch(page);
           const modal = page.locator("#searchModal");
-          await expect(modal).toHaveAttribute("aria-hidden", "false");
+          await expect(modal).toHaveJSProperty("open", true);
           const dialog = page.locator(".search-modal__content");
           await expect(dialog).toBeVisible();
           const searchChrome = await dialog.evaluate((element) => {
             const style = getComputedStyle(element);
             const rect = element.getBoundingClientRect();
-            const backdrop = getComputedStyle(document.querySelector(".search-modal__backdrop")!);
+            const backdrop = getComputedStyle(element, "::backdrop");
             const title = document.querySelector<HTMLElement>("#search-title")!;
             return {
               background: style.backgroundColor,
@@ -333,19 +333,76 @@ test.describe("Search Functionality", () => {
       await expect(page.locator(".search-modal__content")).toBeVisible();
     });
   });
+  test.describe("Native dialog and labelled input", () => {
+    for (const [lang, label] of [
+      ["es", "Buscar en este sitio"],
+      ["en", "Search this site"],
+    ] as const) {
+      test(`${lang} search is a native dialog whose input carries its label`, async ({ page }) => {
+        await page.goto(`/${lang}/`);
+        const modal = page.locator("#searchModal");
+        await expect(modal).toHaveJSProperty("open", false);
+
+        // Open through the toolbar button, the way a reader does.
+        await page.locator("#search-toggle").click();
+        await expect(modal).toHaveJSProperty("open", true);
+
+        const facts = await modal.evaluate((el) => ({
+          tag: el.tagName,
+          roleAttr: el.getAttribute("role"),
+          ariaModal: el.getAttribute("aria-modal"),
+          ariaHidden: el.getAttribute("aria-hidden"),
+        }));
+        expect(facts).toEqual({ tag: "DIALOG", roleAttr: null, ariaModal: null, ariaHidden: null });
+        await expect(
+          page.getByRole("dialog", {
+            name: label === "Buscar en este sitio" ? "Buscar en el sitio" : "Search the site",
+          }),
+        ).toBeVisible();
+
+        // Pagefind's input is found by its accessible name, not by class
+        // alone (its form carries the same name, so the role disambiguates).
+        const input = page.getByRole("combobox", { name: label, exact: true });
+        await expect(input).toBeVisible();
+        await expect(input).toHaveAttribute("type", "search");
+        await expect(input).toBeFocused();
+
+        // Typing still searches and Enter still travels to the result.
+        await input.fill("git");
+        const firstResult = page.locator(".pagefind-ui__result-link").first();
+        await expect(firstResult).toBeVisible({ timeout: 10000 });
+        const href = await firstResult.getAttribute("href");
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(new RegExp(`${href}$`));
+        await expect(modal).toHaveJSProperty("open", false);
+      });
+    }
+
+    test("Escape closes the native dialog and focus returns to the search button", async ({ page }) => {
+      await page.goto("/es/");
+      const modal = page.locator("#searchModal");
+      await page.locator("#search-toggle").click();
+      await expect(modal).toHaveJSProperty("open", true);
+      await expect(page.locator(".pagefind-ui__search-input")).toBeFocused({ timeout: 5000 });
+      await page.keyboard.press("Escape");
+      await expect(modal).toHaveJSProperty("open", false);
+      await expect(page.locator("#search-toggle")).toBeFocused();
+    });
+  });
+
   test.describe("Search Modal", () => {
     test("should open search modal with keyboard shortcut (Cmd+K)", async ({ page }) => {
       await page.goto("/es/libros");
 
       // Modal should be hidden initially
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "true");
+      await expect(modal).toHaveJSProperty("open", false);
 
       // Press Cmd+K (use Meta key for Mac, Control for others)
       await openSearch(page);
 
       // Modal should be visible
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
       // Search input should be visible
       const searchInput = page.locator(".pagefind-ui__search-input");
@@ -361,7 +418,7 @@ test.describe("Search Functionality", () => {
 
       // Modal should be hidden initially
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "true");
+      await expect(modal).toHaveJSProperty("open", false);
 
       // Click search button in menu
       const searchButton = page.locator("#search-toggle");
@@ -369,7 +426,7 @@ test.describe("Search Functionality", () => {
       await searchButton.click();
 
       // Modal should be visible
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
       // Search input should be visible
       const searchInput = page.locator(".pagefind-ui__search-input");
@@ -393,13 +450,13 @@ test.describe("Search Functionality", () => {
       // Open modal
       await openSearch(page);
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
       // Press ESC to close
       await page.keyboard.press("Escape");
 
       // Modal should be hidden
-      await expect(modal).toHaveAttribute("aria-hidden", "true");
+      await expect(modal).toHaveJSProperty("open", false);
     });
 
     test("should close search modal with close button", async ({ page }) => {
@@ -408,14 +465,14 @@ test.describe("Search Functionality", () => {
       // Open modal
       await openSearch(page);
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
       // Click close button
       const closeButton = page.locator(".search-modal__close");
       await closeButton.click();
 
       // Modal should be hidden
-      await expect(modal).toHaveAttribute("aria-hidden", "true");
+      await expect(modal).toHaveJSProperty("open", false);
     });
 
     test("should close search modal when clicking backdrop", async ({ page }) => {
@@ -424,15 +481,13 @@ test.describe("Search Functionality", () => {
       // Open modal
       await openSearch(page);
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
-      // Click backdrop
-      const backdrop = page.locator(".search-modal__backdrop");
-      // The centred panel covers the backdrop's centre, so click an explicit off-panel point.
-      await backdrop.click({ position: { x: 8, y: 8 } });
+      // Click the backdrop: a point in the viewport corner, outside the dialog frame.
+      await page.mouse.click(8, 8);
 
       // Modal should be hidden
-      await expect(modal).toHaveAttribute("aria-hidden", "true");
+      await expect(modal).toHaveJSProperty("open", false);
     });
   });
 
@@ -445,7 +500,7 @@ test.describe("Search Functionality", () => {
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
       // Type search query
       const searchInput = page.locator(".pagefind-ui__search-input");
@@ -501,7 +556,7 @@ test.describe("Search Functionality", () => {
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
       // Type search query
       const searchInput = page.locator(".pagefind-ui__search-input");
@@ -691,7 +746,7 @@ test.describe("Search Functionality", () => {
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
       // Search for "Stephen King" - should return book detail pages, not listing pages
       const searchInput = page.locator(".pagefind-ui__search-input");
@@ -903,7 +958,7 @@ test.describe("Search Functionality", () => {
 
       // Wait for modal to be visible
       const modal = page.locator("#searchModal");
-      await expect(modal).toHaveAttribute("aria-hidden", "false");
+      await expect(modal).toHaveJSProperty("open", true);
 
       const searchInput = page.locator(".pagefind-ui__search-input");
       await searchInput.fill("Stephen King");
@@ -925,7 +980,7 @@ test.describe("Search Functionality", () => {
       await openSearch(page);
 
       // Modal should open
-      await expect(modal).toHaveAttribute("aria-hidden", "false", { timeout: 5000 });
+      await expect(modal).toHaveJSProperty("open", true, { timeout: 5000 });
     });
   });
 });

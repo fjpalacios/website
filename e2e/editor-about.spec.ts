@@ -72,9 +72,9 @@ for (const pageCase of pages) {
     expect(new URL(page.url()).pathname).toBe(pageCase.route);
 
     const modal = page.locator("#searchModal");
-    await expect(modal).toHaveAttribute("aria-hidden", "true");
+    await expect(modal).toHaveJSProperty("open", false);
     await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
-    await expect(modal).toHaveAttribute("aria-hidden", "false");
+    await expect(modal).toHaveJSProperty("open", true);
 
     const dialog = page.locator(".search-modal__content");
     await expect(dialog).toBeVisible();
@@ -84,7 +84,7 @@ for (const pageCase of pages) {
     await expect(input).toBeVisible();
     await expect(input).toBeFocused({ timeout: 2000 });
     await page.keyboard.press("Escape");
-    await expect(modal).toHaveAttribute("aria-hidden", "true");
+    await expect(modal).toHaveJSProperty("open", false);
     expect(new URL(page.url()).pathname).toBe(pageCase.route);
   });
 
