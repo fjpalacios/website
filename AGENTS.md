@@ -412,13 +412,24 @@ writing, instead of copying the neighbour.
   accents), Enter and `n`/`N` walk the matches with a real count,
   `:nohlsearch` suspends the paint without forgetting the
   pattern, and arriving from a search result paints its terms
-  the same way. The extras behind the panel, folds, registers, marks and
+  the same way. Git changes speak through the
+  same furniture: the build writes a manifest from `git log`,
+  the explorer marks a section `+` or `~` against the baseline
+  stored from the last visit (a first visit only sets it), the
+  signs carry their meaning as a tooltip, the statusline counts
+  what is left, clicking the count — or `:GitStatus` — lists
+  the files in the shared panel with the real last-change date
+  of each and a link, and visiting a section clears its mark
+  while the count follows without a reload. The frontmatter
+  row of a detail names its last change and opens its `:diff`.
+  The extras behind the panel, folds, registers, marks and
   macros load on the first gesture that needs them, never with
   the shell; the session state they read is recorded eagerly
   (a copy, a search and a navigation feed the registers, the
   quickfix list and the jumplist without any gesture), the
-  panel's close cross and Esc stay eager because the diff opens
-  that panel from a plain button, and `:diff` and `:nohlsearch`
+  panel's close cross and Esc stay eager because the diff and
+  the changes list open that panel from plain controls, and
+  `:diff`, `:nohlsearch` and `:GitStatus`
   never load the extras at all — their code already rides with
   the shell.
 - **The CV chrome is deliberately its own density.** The CV is a
