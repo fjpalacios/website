@@ -10,6 +10,10 @@
     padding-block: var(--space-10);
     padding-inline: var(--space-12);
     border-block-start: var(--border-width) solid var(--editor-rule);
+    /* A course detail lists up to 40 lessons on one page; same
+       content-visibility treatment as the other long lists. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--row-lesson-block);
   }
 
   /* Order and date sit on the title's first line, not centred in
@@ -93,6 +97,7 @@
     .course-lesson-row {
       grid-template-columns: var(--row-index-compact) minmax(0, 1fr);
       gap: var(--space-8);
+      contain-intrinsic-size: auto var(--row-lesson-block-stacked);
     }
 
     .course-lesson-row__date {

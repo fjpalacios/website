@@ -6,6 +6,13 @@
     --shelf-book-row-title-rule: var(--editor-rule);
 
     border-block-end: var(--border-width) solid var(--editor-rule);
+    /* The shelf is the site's one unpaginated long list (165 rows):
+       skip the off-screen rows until they near the viewport. The
+       intrinsic size is the measured stacked row height, so the
+       scrollbar reports the full list from the first paint; once a
+       row has rendered, the browser remembers its real size. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--row-shelf-block-stacked);
   }
 
   .shelf-book-row__book {
@@ -83,6 +90,10 @@
   }
 
   @media (min-width: 992px) {
+    .shelf-book-row {
+      contain-intrinsic-size: auto var(--row-shelf-block);
+    }
+
     .shelf-book-row__book {
       grid-template-columns: minmax(0, 1fr) var(--row-author) var(--row-series) var(--row-badge);
       grid-template-areas: "title author series badge";

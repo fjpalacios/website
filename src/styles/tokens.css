@@ -205,6 +205,15 @@
     --row-stat-value-wide: 7ch;
     --row-stat-pct-wide: 6ch;
     --row-bar-block: 10px;
+    --row-shelf-block: 45px;
+    --row-shelf-block-stacked: 64px;
+    --row-directory-block: 64px;
+    --row-stat-block: 34px;
+    --row-stat-block-link: 44px;
+    --row-stat-block-challenge: 65px;
+    --row-stat-block-stacked: 57px;
+    --row-lesson-block: 80px;
+    --row-lesson-block-stacked: 184px;
     --row-index-block: 66px;
     --row-index-block-compact: 68px;
     --row-book-cover-column: 114px;
