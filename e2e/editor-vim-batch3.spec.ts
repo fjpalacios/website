@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
+import { pressShifted } from "./helpers/keyboard";
 
 async function openHome(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -159,14 +160,10 @@ test.describe("Vim batch three", () => {
     // A physical keyboard sends a Shift keydown before M or R; the
     // pending z sequence has to survive it.
     await page.keyboard.press("z");
-    await page.keyboard.down("Shift");
-    await page.keyboard.press("M");
-    await page.keyboard.up("Shift");
+    await pressShifted(page, "M");
     await expect(rows).toBeHidden();
     await page.keyboard.press("z");
-    await page.keyboard.down("Shift");
-    await page.keyboard.press("R");
-    await page.keyboard.up("Shift");
+    await pressShifted(page, "R");
     await expect(rows).toBeVisible();
   });
 

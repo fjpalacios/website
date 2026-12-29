@@ -1,12 +1,5 @@
-import { blockThirdParty, expect, test, type Page } from "./fixtures";
-
-async function repeatShiftedKey(page: Page, key: "H" | "L"): Promise<void> {
-  await page.keyboard.down("Shift");
-  await page.keyboard.down(key);
-  await page.keyboard.down(key);
-  await page.keyboard.up(key);
-  await page.keyboard.up("Shift");
-}
+import { blockThirdParty, expect, test } from "./fixtures";
+import { repeatShiftedKey } from "./helpers/keyboard";
 
 const TABS = {
   es: ["inicio.md", "experiencia.md", "publicaciones.md", "tutoriales.md", "libros.md"],
