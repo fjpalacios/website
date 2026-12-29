@@ -137,7 +137,7 @@ jobs:
           path: reports/mutation/
           retention-days: 30
 
-  # The E2E suite is 802 chromium tests plus 25 dev-server tests. In a
+  # The E2E suite is 807 chromium tests plus 25 dev-server tests. In a
   # single worker that exceeds the job time budget, so it runs as 5
   # parallel shards. Playwright
   # may split individual specs across shards, so more shards keep the
@@ -293,6 +293,12 @@ jobs:
 
       - name: Build site
         run: bun run build
+
+      # The JS budgets live in scripts/check-js-budget.ts; the check
+      # fails this job with the actual size and the excess when a
+      # chunk or a page's initial load outgrows its budget.
+      - name: Check JS budgets
+        run: bun run check:js-budget
 
       - name: Check for build artifacts
         run: |

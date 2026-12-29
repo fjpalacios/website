@@ -12,6 +12,7 @@
     "cv:pdf": "node scripts/cv-pdf.js",
     "postbuild": "bun run scripts/copy-pagefind-dev.ts",
     "apply-csp-hashes": "bun run scripts/apply-csp-hashes.ts",
+    "check:js-budget": "bun run scripts/check-js-budget.ts",
     "preview": "astro preview",
     "preview:host": "astro preview --host",
     "format": "prettier --write .",

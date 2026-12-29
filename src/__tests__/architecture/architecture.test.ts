@@ -198,9 +198,11 @@ describe("component architecture boundary", () => {
       "src/utils/auditDiff.ts",
       "src/utils/cspHashes.ts",
       "src/utils/headersFile.ts",
+      "src/utils/jsBudget.ts",
     ]; // auditDiff is the CI audit gate entrypoint (scripts/audit-pr-gate.ts);
     // cspHashes and headersFile are the build/CI header entrypoints
-    // (scripts/apply-csp-hashes.ts and scripts/serve-dist.ts)
+    // (scripts/apply-csp-hashes.ts and scripts/serve-dist.ts); jsBudget is
+    // the CI JavaScript budget gate entrypoint (scripts/check-js-budget.ts)
     expect(findUnreachable(candidates, roots, [...srcFiles, ...contentFiles])).toEqual([]);
   });
 
