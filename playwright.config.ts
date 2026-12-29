@@ -29,9 +29,18 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: "bun x astro preview --host 127.0.0.1 --port 4323",
-    url: "http://127.0.0.1:4323",
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: "bun x astro preview --host 127.0.0.1 --port 4323",
+      url: "http://127.0.0.1:4323",
+      reuseExistingServer: false,
+    },
+    {
+      // astro preview ignores public/_headers; the security-headers spec
+      // needs the built site served with the production headers applied.
+      command: "bun run scripts/serve-dist.ts --port 4324",
+      url: "http://127.0.0.1:4324/es/",
+      reuseExistingServer: false,
+    },
+  ],
 });
