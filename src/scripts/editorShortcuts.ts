@@ -1,5 +1,5 @@
 import { activeBufferFile, closeActiveBuffer, navigateToBuffer } from "@scripts/bufferline";
-import { executeSearch, refreshSearchHighlights } from "@scripts/editorSearch";
+import { assignSearchRegister, executeSearch, refreshSearchHighlights } from "@scripts/editorSearch";
 import { applySettings, readSettings, writeSettings } from "@scripts/editorSettings";
 import {
   commonPrefix,
@@ -230,6 +230,13 @@ export function bindEditorShortcuts({
       refreshSearchHighlights();
       if (result.message) showEditorMessage(result.message, result.kind);
       else hideEditorMessage();
+      return;
+    }
+    // :let @/ rewrites the search register where it lives; Vim
+    // answers nothing, so the line just closes.
+    if (result?.searchRegister !== undefined) {
+      assignSearchRegister(result.searchRegister);
+      hideEditorMessage();
       return;
     }
     // setTheme announces the scheme it applied, so the command

@@ -307,6 +307,7 @@ export function helpLines(tag: string): string[] | null {
       "Ctrl/Cmd-K abre la búsqueda · Ctrl-j/Ctrl-k o ↑/↓ mueven el marcador",
       "Los resultados alimentan la lista quickfix (:cnext/:cprev)",
       "/palabra busca en esta página y la deja resaltada · n/N saltan entre coincidencias · :nohlsearch limpia el resaltado",
+      ':let @/ = "" borra la búsqueda del todo: sin patrón no hay repintado al recargar y n responde E35',
     ],
     diff: es
       ? [

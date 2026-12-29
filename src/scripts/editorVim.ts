@@ -112,6 +112,8 @@ export interface ExCommandResult {
   vimAction?: string;
   /** Set when :set changed a value; the caller persists and applies it. */
   settings?: EditorSettings;
+  /** Set when :let @/ assigns the search register; "" clears it. The caller applies it. */
+  searchRegister?: string;
 }
 
 /** The tags :help can open; a tag outside this list answers E149. */
@@ -163,6 +165,7 @@ const EX_COMMAND_NAMES = [
   "term",
   "help",
   "set",
+  "let",
   "nohlsearch",
   "noh",
 ];
@@ -236,6 +239,70 @@ function exSectionCommand(section: ExSection, lang: LanguageKey): ExCommandResul
   return { message: `:e ${section.names[lang]}.md`, kind: "info", navigate: section.href(lang) };
 }
 
+/**
+ * The value of a quoted string literal, or null when the text is not
+ * exactly one. Double quotes unescape \" and \\; single quotes are
+ * literal but for the doubled '' Vim uses as its own escape. The
+ * search here is literal text, so every other backslash stays as
+ * typed instead of growing an escape language nobody asked for.
+ */
+function parseLetStringLiteral(rhs: string): string | null {
+  const quote = rhs[0];
+  if (quote !== '"' && quote !== "'") return null;
+  let value = "";
+  let index = 1;
+  while (index < rhs.length) {
+    const char = rhs[index];
+    if (quote === '"' && char === "\\" && (rhs[index + 1] === '"' || rhs[index + 1] === "\\")) {
+      value += rhs[index + 1];
+      index += 2;
+      continue;
+    }
+    if (char === quote) {
+      if (quote === "'" && rhs[index + 1] === "'") {
+        value += "'";
+        index += 2;
+        continue;
+      }
+      // The closing quote must end the line: anything after it is an
+      // expression, and expressions are out of scope by design.
+      return rhs.slice(index + 1).trim() === "" ? value : null;
+    }
+    value += char;
+    index += 1;
+  }
+  return null;
+}
+
+/**
+ * :let knows exactly one variable here, the search register @/ —
+ * the one Vim readers reach for to clear a search for good. A text
+ * assigns it, "" erases it; every other target or expression is
+ * refused in Vim's own voice, with no side effects. This is an
+ * assignment, not an expression interpreter.
+ */
+function letCommandResult(trimmed: string): ExCommandResult {
+  const rest = trimmed.slice("let".length).trim();
+  const assignment = /^(@\/|@[A-Za-z0-9"]|[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z_][A-Za-z0-9_]*)?)\s*=\s*([\s\S]*)$/.exec(
+    rest,
+  );
+  if (!assignment) return { message: `E15: Invalid expression: ${rest}`, kind: "error" };
+  const [, target, rhsRaw] = assignment;
+  if (target !== "@/") {
+    if (target.startsWith("@")) {
+      return { message: `E354: Invalid register name: '${target.slice(1)}'`, kind: "error" };
+    }
+    return { message: `E121: Undefined variable: ${target}`, kind: "error" };
+  }
+  const rhs = rhsRaw.trim();
+  const literal = parseLetStringLiteral(rhs);
+  if (literal !== null) return { message: "", kind: "info", searchRegister: literal };
+  if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(rhs)) {
+    return { message: `E121: Undefined variable: ${rhs}`, kind: "error" };
+  }
+  return { message: `E15: Invalid expression: ${rhs || rest}`, kind: "error" };
+}
+
 /** Every full command line the typed prefix could still become. */
 export function exCommandCompletions(command: string, lang: LanguageKey = "es"): string[] {
   const scheme = /^(colorscheme|colo)\s+(\S*)$/.exec(command);
@@ -253,6 +320,10 @@ export function exCommandCompletions(command: string, lang: LanguageKey = "es"):
       .map((name) => `${file[1]} ${name}`);
   }
   if (/^set\s/.test(command)) return setArgumentCompletions(command);
+  const letTarget = /^let\s+(\S*)$/.exec(command);
+  if (letTarget) return "@/".startsWith(letTarget[1]) ? ["let @/"] : [];
+  if (/^let\s+@\/\s*=\s*$/.test(command)) return ['let @/ = ""'];
+  if (/^let\s+@\/\s*=\s*""\s*$/.test(command)) return ['let @/ = ""'];
   if (/\s/.test(command)) return [];
   const names = [...EX_COMMAND_NAMES, ...EX_SECTIONS.map((section) => section.names[lang])];
   return [...new Set(names)].filter((name) => name.startsWith(command));
@@ -307,6 +378,7 @@ export function exCommandResult(
     if (outcome.changed) result.settings = outcome.settings;
     return result;
   }
+  if (name === "let") return letCommandResult(trimmed);
   if (trimmed === "nohlsearch" || trimmed === "noh") {
     return { message: "", kind: "info", vimAction: "search-suspend" };
   }

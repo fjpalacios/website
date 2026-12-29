@@ -255,6 +255,33 @@ export function suspendSearchHighlight(): void {
   unpaint();
 }
 
+/**
+ * :let @/ = "…" — the register itself changes hands. A text becomes
+ * the pattern where it stands (painted if hlsearch allows, unjumped,
+ * the way Vim leaves it), and "" erases the pattern from the session
+ * for good: the paint goes, a reload paints nothing, and n answers
+ * E35 — the erasure :nohlsearch deliberately is not.
+ */
+export function assignSearchRegister(value: string): void {
+  if (value === "") {
+    storedPattern = null;
+    try {
+      window.sessionStorage.removeItem(PATTERN_KEY);
+    } catch {
+      // A blocked store cannot resurrect what memory already dropped.
+    }
+    suspended = false;
+    ranges = [];
+    currentIndex = -1;
+    unpaint();
+    return;
+  }
+  suspended = false;
+  setPattern(value, [value]);
+  computeMatches();
+  paint();
+}
+
 function indexAtOrAfterReadingLine(): number {
   const scope = searchScope();
   if (!scope || ranges.length === 0) return -1;
@@ -334,6 +361,13 @@ export function nextSearchMatch(delta: 1 | -1): void {
     return;
   }
   paint();
+  // A fallback paint unwraps its own marks and drops the ranges
+  // they pointed into, so a walk that paints twice (page load, then
+  // n) would find nothing left to walk; recompute and repaint.
+  if (ranges.length === 0) {
+    computeMatches();
+    paint();
+  }
   let next = currentIndex + delta;
   let wrapNote: string | null = null;
   if (next >= ranges.length) {
