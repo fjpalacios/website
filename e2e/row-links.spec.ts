@@ -256,6 +256,19 @@ test("statistics special lists are row links, never browser-coloured", async ({ 
 
     const first = lists.first().locator("a").first();
     await first.scrollIntoViewIfNeeded();
+    await expect
+      .poll(
+        async () => {
+          const before = await first.boundingBox();
+          await page.waitForTimeout(120);
+          const after = await first.boundingBox();
+          return before && after && Math.abs(before.y - after.y) < 0.5 && Math.abs(before.height - after.height) < 0.5
+            ? "stable"
+            : "moving";
+        },
+        { timeout: 5000 },
+      )
+      .toBe("stable");
     await hoverPoint(page, first, 0.5, 0.5);
     const hovered = await first.evaluate((anchor) => {
       const style = getComputedStyle(anchor);

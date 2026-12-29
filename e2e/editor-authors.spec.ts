@@ -6,6 +6,10 @@ import { readJsonLdSchemas } from "./helpers/json-ld";
 const captures = process.env.CAPTURE_DIR;
 
 async function getSpanishReviewCount(authorItem: Locator): Promise<number> {
+  // Directory cells render lazily (content-visibility): bring the cell
+  // into view first, the way a reader does, or its text is not there
+  // to read.
+  await authorItem.scrollIntoViewIfNeeded();
   const countText = await authorItem.locator(".taxonomy-row__count").innerText();
   const match = /^\((\d+) (reseña|reseñas)\)$/.exec(countText);
   expect(match).not.toBeNull();
@@ -133,7 +137,10 @@ test.describe("Authors editor", () => {
     const neilGaiman = directory
       .locator(".taxonomy-row")
       .filter({ has: page.locator("a[href='/es/autores/neil-gaiman']") });
-    const counts = await Promise.all((await directory.locator(".taxonomy-row").all()).map(getSpanishReviewCount));
+    const counts: number[] = [];
+    for (const item of await directory.locator(".taxonomy-row").all()) {
+      counts.push(await getSpanishReviewCount(item));
+    }
     expect(counts).toContain(1);
     expect(counts.some((count) => count > 1)).toBe(true);
     await expect(stephenKing.locator(".taxonomy-row__name")).toHaveText("Stephen King");
