@@ -358,7 +358,10 @@ writing, instead of copying the neighbour.
   statusline mode segment wears
   its mode token (NORMAL gold, INSERT green while a text field
   holds focus, VISUAL purple over a selection) with the label
-  still naming the mode; the tab bar is a dynamic bufferline over
+  still naming the mode; the statusline also carries the ruler —
+  `Top`, `Bot`, `All` or the percentage of the reading buffer
+  scrolled, updated on scroll and elided on small screens with
+  the encoding segment; the tab bar is a dynamic bufferline over
   the static tabs (visited sections open as closable buffers,
   persisted, least-recently-visited eviction past eight, the home
   pair pinned, closing the active buffer lands on its neighbour,
@@ -369,6 +372,14 @@ writing, instead of copying the neighbour.
   that no longer exists falls back to the index); ex commands also
   navigate (`:libros`, `:cv`, `:e autores.md`, section names in either
   language, Tab completing names and files, E492/E484 answers);
+  `gf` follows the focused explorer file or buffer link, or a
+  whole `.md` name taken as a selection, answering E446 when
+  there is nothing under the cursor and E447 when the name
+  resolves to no buffer — the clicks on those same links already
+  navigated, the keystroke is what is new — and Ctrl-d/Ctrl-u
+  scroll the reading buffer half a window, claimed only inside
+  that buffer with the shortcuts on, so the browser keeps its
+  own Ctrl-d everywhere else;
   article, book and tutorial prose wears the colorcolumn wash on
   column 80 (gone on paper), and so does the author biography
   section of a book detail, on the same column as its review with
@@ -397,7 +408,17 @@ writing, instead of copying the neighbour.
   reading line, `zo` opens the closed fold whose heading is
   visible before falling back to the reading line, `zM`/`zR`
   fold and unfold all, and the message line only reports real
-  changes (`Fold already open` when nothing moved). Marks are
+  changes (`Fold already open` when nothing moved). The same
+  folds wear a clickable foldcolumn: a `-`/`+` sign hangs in the
+  frame padding at each foldable heading, flipping its fold
+  through the same state the z sequences write, so the column
+  and the keys can never disagree, and the heading text keeps
+  its exact place. Marks are
+  `:ls` (or `:buffers`) lists the open buffers read off the tab
+  bar itself, `%a` on the current one and `#` on the previous
+  one — the alternate tracked from the session's buffer visits,
+  home/experience swaps included — and every quoted name in the
+  list is a link that opens its buffer. Marks are
   session state: `ma` sets one, `'a` returns to it with its
   scroll restored, `:marks` and `:jumps` list them, and
   Ctrl-o/Ctrl-i walk the session jumplist with H/L as the
@@ -424,7 +445,10 @@ writing, instead of copying the neighbour.
   row of a detail names its last change and opens its `:diff`.
   The extras behind the panel, folds, registers, marks and
   macros load on the first gesture that needs them, never with
-  the shell; the session state they read is recorded eagerly
+  the shell — a gesture being a sequence key or a pointer down on
+  the buffer's own surface, which is what can precede a
+  foldcolumn click, while presses on links and buttons inside
+  the buffer load nothing; the session state they read is recorded eagerly
   (a copy, a search and a navigation feed the registers, the
   quickfix list and the jumplist without any gesture), the
   panel's close cross and Esc stay eager because the diff and
