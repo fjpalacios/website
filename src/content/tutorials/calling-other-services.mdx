@@ -159,6 +159,95 @@ Not two minutes: 233 milliseconds, because we waited 50 and then 100. The growin
 
 And a warning you learn late: **retrying doesn't fix a slow service**. If the dependency takes 3 seconds and your timeout is 2, every retry adds two more seconds to the user's wait and eats their connection. Retries are for transient failures, not chronic slowness.
 
+## Retries multiply in a chain
+
+Those four rules govern one call: yours. But your call is rarely the only one retrying. Your API calls a service, that service calls another, and if each layer retries three times, the last service doesn't get three requests: it gets up to twenty-seven — 3³. Count them, with a server that always fails and the same retrying call nested three deep:
+
+```js
+import { createServer } from "node:http";
+
+let hits = 0;
+const server = createServer((req, res) => {
+  hits++;
+  res.writeHead(503, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ error: "unavailable" }));
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const url = `http://127.0.0.1:${server.address().port}/flaky`;
+
+async function call(layers) {
+  if (layers === 0) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+  for (let i = 1; i <= 3; i++) {
+    try {
+      return await call(layers - 1);
+    } catch {
+      if (i === 3) throw new Error("gave up");
+      await new Promise((r) => setTimeout(r, 50 * i));
+    }
+  }
+}
+
+await call(3).catch(() => console.log(`the last service saw ${hits} requests`));
+server.close();
+```
+
+```
+the last service saw 27 requests
+```
+
+And they don't just multiply: they arrive together. Every layer waits the same 50, then 100, so the retries march in lockstep and land on the service at the same instant — just as it's trying to come back. A retry storm is a second outage, self-inflicted.
+
+The way out is to retry in one place only: **the edge**. The layer that received the original request is the only one that knows how long the caller is willing to wait, so it's the only one that retries; inner clients either don't retry at all or get a budget too small to multiply. If every layer minds its own retries, nobody minds the total.
+
+And that layer doesn't hand each attempt a fresh timeout: it works against **one deadline for the whole operation**. Stamp the deadline when the request comes in, let every attempt spend only what's left, and when nothing is left, fail instead of retrying — an attempt that can't finish in time buys latency, not reliability. `AbortSignal.any` (in Node since 20.3) glues the caller's signal to the time remaining, so the same signal travels down the chain:
+
+```js
+async function getWithDeadline(url, callerSignal, budget = 2000) {
+  const deadline = Date.now() + budget;
+  const remaining = () => Math.max(0, deadline - Date.now());
+  for (let i = 1; i <= 3; i++) {
+    if (remaining() === 0) throw new Error("out of time: the deadline is spent");
+    const signal = AbortSignal.any([callerSignal, AbortSignal.timeout(remaining())]);
+    try {
+      const res = await fetch(url, { signal });
+      if (res.ok) return { data: await res.json(), attempt: i };
+      if (res.status < 500) throw new Error(`HTTP ${res.status} is not retried`);
+      console.log(`attempt ${i}: ${res.status} from the server`);
+    } catch (error) {
+      if (error.name !== "TimeoutError" && error.cause?.code !== "ECONNREFUSED") throw error;
+      console.log(`attempt ${i}: ${error.name} · ${remaining()} ms left`);
+    }
+    if (i < 3) await new Promise((r) => setTimeout(r, Math.min(50 * i, remaining())));
+  }
+  throw new Error("the service did not answer after retries");
+}
+```
+
+Against the server that never answers, with a 300 ms budget:
+
+```js
+const caller = new AbortController();
+const t0 = Date.now();
+try {
+  await getWithDeadline("http://localhost:3402/", caller.signal, 300);
+} catch (error) {
+  console.log("gave up →", error.message, "·", Date.now() - t0, "ms");
+}
+```
+
+```
+attempt 1: TimeoutError · 0 ms left
+gave up → out of time: the deadline is spent · 304 ms
+```
+
+One attempt eats the whole budget and the loop doesn't even try a second: 304 ms, done. The `get` from the previous section, with its fresh 1,000 ms per attempt, would have burned 3,150 ms on the same server before giving up — and a caller who hung up at two seconds never sees your careful error.
+
+One last touch on the waits: randomize them. In `get` the waits are always 50 and then 100, identical for every client that failed at the same moment, so they all come back at the same moment too. Multiply the wait by a random factor — `wait * i * (0.5 + Math.random() / 2)` — and the herd spreads out. That's **jitter**, and it's the difference between a service recovering and a service being flattened by its own clients.
+
 ## When the dependency is down
 
 Three possible answers, and choosing wrong is a product bug:
@@ -234,6 +323,7 @@ No mocks, no `nock`, no network. The server is the runtime, the port is chosen b
 - `fetch` has no default timeout; `AbortSignal.timeout()` sets one in a line.
 - Retry only idempotent calls, only `5xx`/network/timeout, with growing waits and a limit.
 - Retrying doesn't fix chronic slowness: it multiplies it.
+- In a chain, retries multiply: three layers retrying three times are 27 requests at the last service. Retry at the edge, against one deadline, with jittered waits.
 - When the dependency falls: fail fast, degrade or queue. Never lie.
 - The test starts its own server on port `0` and needs no internet.
 
