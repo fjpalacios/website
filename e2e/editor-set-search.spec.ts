@@ -142,6 +142,41 @@ test.describe(":set and hlsearch", () => {
     await expect(page.locator("[data-editor-message]")).toHaveText("E486: Pattern not found: termino-que-no-esta");
   });
 
+  test(':let @/ = "" erases the search for good: no repaint after reload, and n answers E35', async ({ page }) => {
+    await openSite(page, BOOK_1984);
+    await page.keyboard.type("/Orwell");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => searchHighlights(page)).toBeGreaterThan(0);
+
+    // :nohlsearch only suspends the paint: a reload brings it back,
+    // which is exactly what Javi reported.
+    await ex(page, "nohlsearch");
+    await expect.poll(() => searchHighlights(page)).toBe(0);
+    await page.reload();
+    await expect.poll(() => searchHighlights(page)).toBeGreaterThan(0);
+
+    await page.locator("#shell-buffer").focus();
+    await ex(page, 'let @/ = ""');
+    await expect.poll(() => searchHighlights(page)).toBe(0);
+    await page.keyboard.press("n");
+    await expect(page.locator("[data-editor-message]")).toHaveText("E35: No previous regular expression");
+
+    // The erasure is session state, not paint: a reload stays clean.
+    await page.reload();
+    await expect.poll(() => searchHighlights(page)).toBe(0);
+    await page.locator("#shell-buffer").focus();
+    await page.keyboard.press("n");
+    await expect(page.locator("[data-editor-message]")).toHaveText("E35: No previous regular expression");
+  });
+
+  test(":let @/ with a text makes it the pattern, painted where it stands", async ({ page }) => {
+    await openSite(page, BOOK_1984);
+    await ex(page, 'let @/ = "Orwell"');
+    await expect.poll(() => searchHighlights(page)).toBeGreaterThan(0);
+    await page.keyboard.press("n");
+    await expect(page.locator("[data-editor-message]")).toHaveText(/\/Orwell \[1 de \d+\]/);
+  });
+
   test(":set nohlsearch gates the paint without stopping the search, and the pattern travels", async ({ page }) => {
     await openSite(page, BOOK_1984);
     await ex(page, "set nohlsearch");

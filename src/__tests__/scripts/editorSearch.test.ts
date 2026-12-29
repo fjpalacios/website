@@ -1,4 +1,11 @@
-import { findSearchRanges, foldSearchText, splitSearchTerms, termRangesInText } from "@scripts/editorSearch";
+import {
+  assignSearchRegister,
+  findSearchRanges,
+  foldSearchText,
+  nextSearchMatch,
+  splitSearchTerms,
+  termRangesInText,
+} from "@scripts/editorSearch";
 import { describe, expect, it } from "vitest";
 
 describe("foldSearchText", () => {
@@ -64,5 +71,47 @@ describe("findSearchRanges", () => {
     if (!main) throw new Error("fixture missing");
     const ranges = findSearchRanges([main], ["orwell"]);
     expect(ranges.map((range) => range.toString())).toEqual(["Orwell", "Orwell"]);
+  });
+});
+
+describe("assignSearchRegister", () => {
+  it("makes the assigned text the pattern n walks, and the empty string erases it for good", () => {
+    document.body.innerHTML = "";
+    const message = document.createElement("div");
+    message.setAttribute("data-editor-message", "");
+    document.body.appendChild(message);
+    try {
+      assignSearchRegister("orwell");
+      nextSearchMatch(1);
+      // The pattern exists, so n reports a failed hunt on a page with
+      // no reading body — never a missing pattern.
+      expect(message.textContent).toBe("E486: Pattern not found: orwell");
+      assignSearchRegister("");
+      nextSearchMatch(1);
+      expect(message.textContent).toBe("E35: No previous regular expression");
+    } finally {
+      message.remove();
+    }
+  });
+
+  it("walks the matches of an assigned pattern even where the paint falls back to marks", () => {
+    // happy-dom has no CSS Highlight API, so this exercises the
+    // <mark> fallback: assigning paints once, and n paints again —
+    // the walk must still find its matches after the second paint.
+    document.body.innerHTML = `
+      <main data-pagefind-body>
+        <p>Primera mención a Orwell.</p>
+        <p>Segunda mención a Orwell.</p>
+      </main>`;
+    const message = document.createElement("div");
+    message.setAttribute("data-editor-message", "");
+    document.body.appendChild(message);
+    try {
+      assignSearchRegister("orwell");
+      nextSearchMatch(1);
+      expect(message.textContent).toBe("/orwell [1 de 2]");
+    } finally {
+      message.remove();
+    }
   });
 });

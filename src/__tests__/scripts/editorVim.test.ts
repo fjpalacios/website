@@ -197,6 +197,36 @@ describe("exCommandResult", () => {
     expect(exCommandResult("nohlsearch", "es")?.vimAction).toBe("search-suspend");
     expect(exCommandResult("noh", "en")?.vimAction).toBe("search-suspend");
   });
+
+  it("assigns the search register with :let @/ and a string literal", () => {
+    expect(exCommandResult('let @/ = ""', "es")).toEqual({ message: "", kind: "info", searchRegister: "" });
+    expect(exCommandResult('let @/="orwell"', "es")).toEqual({ message: "", kind: "info", searchRegister: "orwell" });
+    expect(exCommandResult("let @/ = 'orwell'", "en")).toEqual({ message: "", kind: "info", searchRegister: "orwell" });
+    expect(exCommandResult('let   @/   =   "gran hermano"', "es")?.searchRegister).toBe("gran hermano");
+    expect(exCommandResult("let @/ = 'it''s'", "es")?.searchRegister).toBe("it's");
+  });
+
+  it("refuses every other :let the way Vim refuses, with no register carried", () => {
+    expect(exCommandResult("let @/ = orwell", "es")).toEqual({
+      message: "E121: Undefined variable: orwell",
+      kind: "error",
+    });
+    expect(exCommandResult('let @/ = "a" . "b"', "es")).toEqual({
+      message: 'E15: Invalid expression: "a" . "b"',
+      kind: "error",
+    });
+    expect(exCommandResult("let @/ =", "es")?.kind).toBe("error");
+    expect(exCommandResult("let @/", "es")?.kind).toBe("error");
+    expect(exCommandResult('let @a = "x"', "es")).toEqual({
+      message: "E354: Invalid register name: 'a'",
+      kind: "error",
+    });
+    expect(exCommandResult('let contador = "x"', "es")).toEqual({
+      message: "E121: Undefined variable: contador",
+      kind: "error",
+    });
+    expect(exCommandResult('let @a = "x"', "es")?.searchRegister).toBeUndefined();
+  });
 });
 
 describe("exCommandCompletions", () => {
@@ -255,6 +285,14 @@ describe("exCommandCompletions", () => {
       "set textwidth=92",
     ]);
     expect(exCommandCompletions("noh")).toEqual(["nohlsearch", "noh"]);
+  });
+
+  it("completes :let @/ and its clearing form behind Tab", () => {
+    expect(exCommandCompletions("le")).toEqual(["let"]);
+    expect(exCommandCompletions("let ")).toEqual(["let @/"]);
+    expect(exCommandCompletions("let @")).toEqual(["let @/"]);
+    expect(exCommandCompletions("let @/ =")).toEqual(['let @/ = ""']);
+    expect(exCommandCompletions("let x")).toEqual([]);
   });
 
   it("finds the prefix every candidate shares", () => {
