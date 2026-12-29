@@ -126,6 +126,89 @@ export function rememberedDetailHref(indexHref: string, detail: string | undefin
 
 const STORAGE_KEY = "editor-bufferline";
 
+const VISITS_KEY = "editor-buffer-visits";
+const MAX_BUFFER_VISITS = 50;
+
+function readVisits(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(window.sessionStorage.getItem(VISITS_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Remembers that a buffer was read, in visit order, for the one
+ * flag :ls adds beside the current buffer: the alternate, the
+ * buffer read just before it. Session state like the jumplist,
+ * because a reload has no previous buffer worth naming.
+ */
+export function recordBufferVisit(key: string): void {
+  const visits = readVisits();
+  if (visits[visits.length - 1] === key) return;
+  visits.push(key);
+  try {
+    window.sessionStorage.setItem(VISITS_KEY, JSON.stringify(visits.slice(-MAX_BUFFER_VISITS)));
+  } catch {
+    /* a blocked store simply loses the alternate flag */
+  }
+}
+
+export interface OpenBufferEntry {
+  key: string;
+  file: string;
+  href: string;
+  label: string;
+  current: boolean;
+  alternate: boolean;
+}
+
+/**
+ * The open buffers as the tab bar shows them, in bar order: the
+ * pinned home pair first, then the open sections. The current flag
+ * is the tab bar's own aria-current; the alternate is the last
+ * visited buffer that is not the current one. Section labels come
+ * from the explorer, whose rows name the sections in prose; the
+ * pinned pair names itself from its file, like the statusline does.
+ */
+export function listOpenBuffers(): OpenBufferEntry[] {
+  const tabsBar = document.querySelector<HTMLElement>(".editor-toolbar__tabs");
+  if (!tabsBar) return [];
+  const labels = new Map<string, string>();
+  for (const link of document.querySelectorAll<HTMLElement>("[data-buffer-section][data-buffer-label]")) {
+    const id = link.dataset.bufferSection;
+    const label = link.dataset.bufferLabel;
+    if (id && label && !labels.has(id)) labels.set(id, label);
+  }
+  const entries: OpenBufferEntry[] = [];
+  for (const link of tabsBar.querySelectorAll<HTMLAnchorElement>("a.editor-toolbar__tab")) {
+    const wrapper = link.closest<HTMLElement>("[data-buffer-tab]");
+    const key =
+      wrapper?.dataset.bufferTab ??
+      (link.classList.contains("editor-toolbar__tab--home")
+        ? "home"
+        : link.classList.contains("editor-toolbar__tab--experience")
+          ? "experience"
+          : null);
+    if (!key) continue;
+    const file = link.textContent?.trim() ?? key;
+    entries.push({
+      key,
+      file,
+      href: link.getAttribute("href") ?? "/",
+      label: labels.get(key) ?? file.replace(/\.md$/, ""),
+      current: link.hasAttribute("aria-current"),
+      alternate: false,
+    });
+  }
+  const currentKey = entries.find((entry) => entry.current)?.key;
+  const alternateKey = [...readVisits()].reverse().find((key) => key !== currentKey);
+  const alternate = alternateKey ? entries.find((entry) => entry.key === alternateKey) : undefined;
+  if (alternate) alternate.alternate = true;
+  return entries;
+}
+
 /** Every section id a stored line may name, whatever this page shows. */
 const KNOWN_SECTION_IDS = [
   "about",
@@ -202,6 +285,7 @@ interface ActiveBufferline {
  * buffer that is no longer on screen.
  */
 let activeBufferline: (ActiveBufferline & { shell: HTMLElement }) | null = null;
+let visitsHashBound = false;
 
 export function activeBufferFile(): string | null {
   return activeBufferline?.shell.isConnected ? activeBufferline.file() : null;
@@ -275,6 +359,21 @@ export function bindBufferline(shell: HTMLElement): void {
     }
   }
   writeState(state);
+
+  // The visit trail :ls reads for its alternate flag. The home pair
+  // is not in the catalogue, so it is named from the page itself;
+  // its two buffers trade places by hash, which the listener below
+  // keeps recording after this binding is done.
+  const homePath = `/${document.documentElement.lang}/`;
+  const homeVisitKey = (): string => (window.location.hash === "#home-experience-buffer" ? "experience" : "home");
+  if (currentId) recordBufferVisit(currentId);
+  else if (window.location.pathname === homePath) recordBufferVisit(homeVisitKey());
+  if (!visitsHashBound) {
+    visitsHashBound = true;
+    window.addEventListener("hashchange", () => {
+      if (window.location.pathname === homePath) recordBufferVisit(homeVisitKey());
+    });
+  }
 
   const tabHref = (section: SectionBuffer): string => rememberedDetailHref(section.href, state.details[section.id]);
 

@@ -153,6 +153,8 @@ const EX_COMMAND_NAMES = [
   "copen",
   "diff",
   "GitStatus",
+  "ls",
+  "buffers",
   "registers",
   "reg",
   "marks",
@@ -358,6 +360,7 @@ export function exCommandResult(
   if (trimmed === "terminal" || trimmed === "term") return { message: "", kind: "info", vimAction: "terminal" };
   if (trimmed === "diff") return { message: "", kind: "info", vimAction: "diff" };
   if (trimmed === "GitStatus") return { message: "", kind: "info", vimAction: "git-status" };
+  if (trimmed === "ls" || trimmed === "buffers") return { message: "", kind: "info", vimAction: "buffers" };
   if (name === "help") {
     const tag = args.join(" ") || "fjp.es";
     if ((HELP_TAGS as readonly string[]).includes(tag)) return { message: "", kind: "info", vimAction: `help:${tag}` };
@@ -566,4 +569,42 @@ export function bindEditorMode(): void {
   document.addEventListener("selectionchange", update);
   document.addEventListener("astro:after-swap", update);
   document.addEventListener("astro:page-load", update);
+}
+
+/**
+ * The ruler at the right edge of the statusline: how far the
+ * reading buffer is scrolled, in the words Vim uses — Top when the
+ * first line shows, Bot when the last one does, All when the whole
+ * buffer fits, a percentage in between. Pure text from the three
+ * measures of the pane, so it can be tested without a layout.
+ */
+export function rulerText(scrollTop: number, clientHeight: number, scrollHeight: number): string {
+  if (scrollHeight <= clientHeight) return "All";
+  if (scrollTop <= 0) return "Top";
+  if (scrollTop + clientHeight >= scrollHeight - 1) return "Bot";
+  const percent = Math.round((scrollTop / (scrollHeight - clientHeight)) * 100);
+  return `${Math.min(99, Math.max(1, percent))}%`;
+}
+
+let rulerBound = false;
+
+/**
+ * Keeps the shell ruler honest as the buffer scrolls. The scroll
+ * listener is captured at the document because the buffer is the
+ * scroller and its scroll events do not bubble; the elements are
+ * re-read on every update because client navigation swaps them.
+ */
+export function bindEditorRuler(): void {
+  const update = (): void => {
+    const ruler = document.querySelector<HTMLElement>("[data-editor-ruler]");
+    const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+    if (!ruler || !buffer) return;
+    ruler.textContent = rulerText(buffer.scrollTop, buffer.clientHeight, buffer.scrollHeight);
+  };
+  update();
+  if (rulerBound) return;
+  rulerBound = true;
+  document.addEventListener("scroll", update, { capture: true, passive: true });
+  document.addEventListener("astro:page-load", update);
+  window.addEventListener("resize", update);
 }

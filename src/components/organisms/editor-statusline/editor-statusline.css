@@ -19,6 +19,7 @@
   .editor-statusline__git-changes,
   .editor-statusline__status-file,
   .editor-statusline__encoding,
+  .editor-statusline__ruler,
   .editor-statusline__folio {
     display: flex;
     align-items: center;
@@ -102,6 +103,7 @@
   }
 
   .editor-statusline__encoding,
+  .editor-statusline__ruler,
   .editor-statusline__folio--print-only,
   .editor-statusline__status-file--detail {
     display: none;
@@ -266,7 +268,8 @@
   }
 
   @media (min-width: 768px) {
-    .editor-statusline__encoding {
+    .editor-statusline__encoding,
+    .editor-statusline__ruler {
       display: flex;
     }
 

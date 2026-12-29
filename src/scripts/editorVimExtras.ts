@@ -1,4 +1,4 @@
-import { navigateToBuffer } from "@scripts/bufferline";
+import { listOpenBuffers, navigateToBuffer, type OpenBufferEntry } from "@scripts/bufferline";
 import { nextSearchMatch } from "@scripts/editorSearch";
 import {
   jumpBack,
@@ -276,6 +276,7 @@ export function helpLines(tag: string): string[] | null {
           ":help registers · :help marks · :help macros · :help terminal · :help search · :help diff · :help gitstatus",
         ],
     buffers: [
+      ":ls (o :buffers) lista los búferes abiertos: %a es el actual, # el anterior, y cada nombre abre el suyo",
       ":e <sección> abre un búfer · :q lo cierra · :bdelete en la pestaña",
       "gt / gT cambian de pestaña · g + 1–9 salta a una pestaña",
     ],
@@ -361,7 +362,57 @@ export function hideVimPanel(): void {
 /* Ex actions: editorVim names them, this module carries them out.    */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* :ls — the open buffers, read off the tab bar itself so the list    */
+/* can never disagree with the line the reader sees. It lives in the  */
+/* extras like :registers and :marks: an ex command opens it, never   */
+/* a plain click, so it may wait for the first gesture's chunk.       */
+/* ------------------------------------------------------------------ */
+
+export function bufferLineText(entry: OpenBufferEntry, position: number): string {
+  const flags = entry.current ? "%a" : entry.alternate ? "# " : "  ";
+  return `${String(position).padStart(2)} ${flags} "${entry.file}" — ${entry.label}`;
+}
+
+function showBuffersPanel(): void {
+  const panel = panelElement();
+  const output = panel?.querySelector<HTMLElement>("[data-vim-panel-output]");
+  if (!panel || !output) return;
+  panel.dataset.visible = "true";
+  panel.dataset.mode = "list";
+  const title = panel.querySelector<HTMLElement>("[data-vim-panel-title]");
+  if (title) title.textContent = ":ls";
+  const form = panel.querySelector<HTMLFormElement>("[data-vim-terminal-form]");
+  if (form) form.hidden = true;
+  output.textContent = "";
+  const entries = listOpenBuffers();
+  if (entries.length === 0) {
+    output.textContent = lang() === "es" ? "Sin búferes abiertos" : "No open buffers";
+    return;
+  }
+  entries.forEach((entry, index) => {
+    // Like the changes list, the rows are built by hand: each file
+    // name is a real link, which the plain-text renderer cannot write.
+    const line = document.createElement("span");
+    line.className = "editor-vim-panel__change-line";
+    const flags = entry.current ? "%a" : entry.alternate ? "# " : "  ";
+    line.appendChild(document.createTextNode(`${String(index + 1).padStart(2)} ${flags} `));
+    const link = document.createElement("a");
+    link.className = "editor-vim-panel__change-link";
+    link.href = entry.href;
+    link.textContent = `"${entry.file}"`;
+    line.appendChild(link);
+    line.appendChild(document.createTextNode(` — ${entry.label}`));
+    output.appendChild(line);
+    output.appendChild(document.createTextNode("\n"));
+  });
+}
+
 export function handleVimAction(action: string): void {
+  if (action === "buffers") {
+    showBuffersPanel();
+    return;
+  }
   if (action === "registers" || action.startsWith("registers:")) {
     const filter = action.split(":")[1];
     showVimPanel(":registers", registerLines(filter));
@@ -455,6 +506,52 @@ function unitAtCursor(buffer: HTMLElement): FoldUnit | null {
   return current ?? units[0];
 }
 
+/* ------------------------------------------------------------------ */
+/* The foldcolumn: a clickable sign in the gutter of every foldable   */
+/* heading, Vim's - for an open fold and + for a closed one. The      */
+/* sign is absolutely positioned in the frame's padding, so the      */
+/* heading text keeps its exact place; the fold state it shows and   */
+/* flips is the same dataset the z sequences write, so the two can   */
+/* never disagree.                                                    */
+/* ------------------------------------------------------------------ */
+
+export function foldToggleGlyph(closed: boolean): string {
+  return closed ? "+" : "-";
+}
+
+function foldToggleLabel(heading: HTMLElement, toggle: HTMLButtonElement, closed: boolean): string {
+  const name = [...heading.childNodes]
+    .filter((node) => node !== toggle)
+    .map((node) => node.textContent ?? "")
+    .join("")
+    .trim()
+    .replace(/\s+/g, " ")
+    .slice(0, 60);
+  if (lang() === "es") return closed ? `Abrir la sección ${name}` : `Cerrar la sección ${name}`;
+  return closed ? `Open the ${name} section` : `Close the ${name} section`;
+}
+
+function paintFoldToggles(): void {
+  const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+  if (!buffer) return;
+  for (const unit of foldUnits(buffer)) {
+    const closed = unit.heading.dataset.foldClosed === "true";
+    unit.heading.dataset.foldHeading = "true";
+    let toggle = unit.heading.querySelector<HTMLButtonElement>("[data-fold-toggle]");
+    if (!toggle) {
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "editor-vim-panel__fold-toggle";
+      toggle.dataset.foldToggle = "";
+      toggle.setAttribute("data-pagefind-ignore", "");
+      unit.heading.appendChild(toggle);
+    }
+    toggle.textContent = foldToggleGlyph(closed);
+    toggle.setAttribute("aria-expanded", String(!closed));
+    toggle.setAttribute("aria-label", foldToggleLabel(unit.heading, toggle, closed));
+  }
+}
+
 function unitToOpen(buffer: HTMLElement): FoldUnit | null {
   // Vim's zo acts on the fold under the cursor; the web analogue of
   // "under the cursor" for a closed fold is that its heading is on
@@ -488,6 +585,7 @@ export function bindEditorVimExtras(): void {
   // binds them. This binding only restores a pending mark jump,
   // which a mark gesture — already past the gate — set up.
   document.addEventListener("astro:page-load", () => {
+    paintFoldToggles();
     const pending = readSessionJson<EditorMark>(PENDING_MARK_JUMP_KEY);
     if (pending && pending.path === window.location.pathname) {
       try {
@@ -509,6 +607,7 @@ export function bindEditorVimExtras(): void {
     for (const unit of foldUnits(buffer)) {
       if (unit.body.some((element) => element === host || element.contains(host))) setFold(unit, false);
     }
+    paintFoldToggles();
   });
 
   // The panel element is swapped on every client navigation, so its
@@ -561,6 +660,27 @@ export function bindEditorVimExtras(): void {
     },
     { capture: true },
   );
+
+  // The foldcolumn is delegated from the document for the same
+  // reason the terminal submit is: client navigation swaps the
+  // headings, so a listener bound to one heading dies with it.
+  document.addEventListener("click", (event) => {
+    const toggle = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-fold-toggle]");
+    if (!toggle) return;
+    const heading = toggle.closest<HTMLElement>("h2, h3");
+    const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+    if (!heading || !buffer) return;
+    const unit = foldUnits(buffer).find((candidate) => candidate.heading === heading);
+    if (!unit) return;
+    const closed = heading.dataset.foldClosed === "true";
+    const changed = setFold(unit, !closed);
+    showEditorMessage(
+      changed ? (closed ? "1 fold opened" : "1 fold closed") : closed ? "Fold already open" : "Fold already closed",
+    );
+    paintFoldToggles();
+  });
+
+  paintFoldToggles();
 
   document.addEventListener("keydown", handleVimExtrasKey);
 }
@@ -632,6 +752,7 @@ export function handleVimExtrasKey(event: KeyboardEvent): void {
       for (const fold of foldUnits(buffer)) if (setFold(fold, false)) changed += 1;
       showEditorMessage(changed > 0 ? "All folds opened" : "All folds already open");
     } else return;
+    paintFoldToggles();
     event.preventDefault();
     return;
   }

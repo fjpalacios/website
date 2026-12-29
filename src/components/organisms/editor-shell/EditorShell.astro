@@ -227,13 +227,14 @@ const currentFile = activeFile ?? homeFile;
   import { bindEditorSearch } from "@scripts/editorSearch";
   import { bindEditorSettings } from "@scripts/editorSettings";
   import { bindEditorShortcuts } from "@scripts/editorShortcuts";
-  import { bindEditorMode, bindYankMessage } from "@scripts/editorVim";
+  import { bindEditorMode, bindEditorRuler, bindYankMessage } from "@scripts/editorVim";
   import { bindEditorVimExtrasLoader } from "@scripts/editorVimExtrasLoader";
   import { bindGitChanges } from "@scripts/gitChanges";
   import { initTheme } from "@scripts/theme";
 
   bindYankMessage();
   bindEditorMode();
+  bindEditorRuler();
   bindEditorVimExtrasLoader();
   bindGitChanges();
   bindEditorSettings();

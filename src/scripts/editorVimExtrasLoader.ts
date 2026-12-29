@@ -199,6 +199,25 @@ export function bindEditorVimExtrasLoader(): void {
     if ((event.target as Element | null)?.closest("[data-vim-panel-close]")) hideVimPanel();
   });
 
+  // The foldcolumn signs are painted by the extras, and a sign
+  // cannot be clicked into existence: a pointer down on the buffer's
+  // own surface (text, headings) is the gesture that can precede
+  // that click, so it loads the chunk the way a sequence key does.
+  // Presses on interactive elements inside the buffer — the diff
+  // button, a link — and presses anywhere else ask for nothing and
+  // load nothing.
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (extrasModule) return;
+      const target = event.target as Element | null;
+      if (!target?.closest(".editor-shell__buffer")) return;
+      if (target.closest("a, button, input, select, textarea, summary")) return;
+      void loadVimExtras();
+    },
+    { capture: true },
+  );
+
   document.addEventListener("keydown", onGateKeydown);
 }
 

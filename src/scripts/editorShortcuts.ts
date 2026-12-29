@@ -21,6 +21,18 @@ interface EditorShortcuts {
 }
 
 const SCROLL_STEP = 64;
+
+/** Ctrl-d and Ctrl-u move half a window, as in Vim: half the pane height. */
+export function halfScrollAmount(clientHeight: number): number {
+  return Math.max(1, Math.floor(clientHeight / 2));
+}
+
+/** gf resolves a whole .md file name to the href of the buffer it names. */
+export function resolveGfFile(text: string, files: readonly { file: string; href: string }[]): string | null {
+  const name = text.trim();
+  if (!/^\S+\.md$/.test(name)) return null;
+  return files.find((entry) => entry.file === name)?.href ?? null;
+}
 const MAX_EX_COMMAND_LENGTH = 96;
 const SHORTCUT_PREFERENCE_KEY = "editor-shortcuts-enabled";
 const MAX_EX_HISTORY = 50;
@@ -198,6 +210,45 @@ export function bindEditorShortcuts({
     } else if (result) showEditorMessage(result.message, result.kind);
     else hideEditorMessage();
   };
+  /**
+   * gf, the way Vim means it: the file under the cursor. Here the
+   * cursor is where the reader is working — a focused link in the
+   * explorer or the buffer, the link the selection sits in, or a
+   * whole .md name selected as text. The plain click on those same
+   * links already navigated; the gesture is what is new.
+   */
+  const runGf = (): void => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLAnchorElement &&
+      active.getAttribute("href") &&
+      (sidebar.contains(active) || buffer.contains(active))
+    ) {
+      navigateToBuffer(active.getAttribute("href") as string);
+      return;
+    }
+    const selection = window.getSelection();
+    const node = selection?.anchorNode ?? null;
+    const element = node instanceof Element ? node : (node?.parentElement ?? null);
+    const anchor = element?.closest<HTMLAnchorElement>("a[href]");
+    if (anchor && buffer.contains(anchor)) {
+      navigateToBuffer(anchor.getAttribute("href") as string);
+      return;
+    }
+    const files = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-visual-filename]"))
+      .map((link) => ({ file: link.dataset.visualFilename ?? "", href: link.getAttribute("href") ?? "" }))
+      .filter((entry) => entry.file && entry.href);
+    const text = selection?.toString() ?? "";
+    const href = resolveGfFile(text, files);
+    if (href) {
+      navigateToBuffer(href);
+      return;
+    }
+    showEditorMessage(
+      text.trim() ? `E447: Can't find file ${text.trim()} in path` : "E446: No file name under cursor",
+      "error",
+    );
+  };
   registerExtrasExRunner(runExCommand);
   signal?.addEventListener("abort", resetPending, { once: true });
   window.addEventListener("popstate", resetPending, { signal });
@@ -322,6 +373,23 @@ export function bindEditorShortcuts({
       if (
         shortcutsEnabled &&
         !typingTarget &&
+        event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        (event.key === "d" || event.key === "u") &&
+        (target === document.body || target === buffer || (target instanceof HTMLElement && buffer.contains(target))) &&
+        getComputedStyle(buffer).overflowY === "auto"
+      ) {
+        // Ctrl-d is the browser's bookmark key everywhere else; only
+        // the reading pane of the shell, with the shortcuts on,
+        // claims it, and only to scroll half a window like Vim.
+        event.preventDefault();
+        buffer.scrollTop += (event.key === "d" ? 1 : -1) * halfScrollAmount(buffer.clientHeight);
+        return;
+      }
+      if (
+        shortcutsEnabled &&
+        !typingTarget &&
         !event.altKey &&
         !event.ctrlKey &&
         !event.metaKey &&
@@ -386,9 +454,29 @@ export function bindEditorShortcuts({
       )
         return;
       if (
-        !["h", "l", "H", "L", "j", "k", "g", "G", "t", "T", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(
-          key,
-        ) ||
+        ![
+          "h",
+          "l",
+          "H",
+          "L",
+          "j",
+          "k",
+          "g",
+          "G",
+          "t",
+          "T",
+          "f",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+        ].includes(key) ||
         shortcuts.getAttribute("aria-pressed") !== "true"
       )
         return;
@@ -406,8 +494,11 @@ export function bindEditorShortcuts({
         return;
 
       if ((key === "t" || key === "T" || /^[0-9]$/.test(key)) && !leadingG) return;
+      if (key === "f" && !leadingG) return;
 
-      if (key === "H" || key === "L") {
+      if (key === "f" && leadingG) {
+        runGf();
+      } else if (key === "H" || key === "L") {
         if (key === "H") window.history.back();
         else window.history.forward();
       } else if ((key === "t" || key === "T" || /^[0-9]$/.test(key)) && leadingG) {
