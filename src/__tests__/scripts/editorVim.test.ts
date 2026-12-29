@@ -6,6 +6,7 @@ import {
   editorModeFor,
   exCommandCompletions,
   exCommandResult,
+  rulerText,
   yankMessage,
   yankMessageForSelection,
 } from "@scripts/editorVim";
@@ -338,5 +339,30 @@ describe("editorModeFor", () => {
     expect(editorModeFor({ textFieldFocused: false, hasSelection: false })).toBe("normal");
     // Selecting inside the search prompt is still typing there.
     expect(editorModeFor({ textFieldFocused: true, hasSelection: true })).toBe("insert");
+  });
+});
+
+describe("exCommandResult :ls", () => {
+  it("routes :ls and :buffers to the buffer list action", () => {
+    expect(exCommandResult("ls", "es")).toEqual({ message: "", kind: "info", vimAction: "buffers" });
+    expect(exCommandResult("buffers", "en")).toEqual({ message: "", kind: "info", vimAction: "buffers" });
+  });
+
+  it("completes the command names", () => {
+    expect(exCommandCompletions("ls", "es")).toEqual(["ls"]);
+    expect(exCommandCompletions("buf", "es")).toEqual(["buffers"]);
+  });
+});
+
+describe("rulerText", () => {
+  it("names the edges the way the Vim ruler does", () => {
+    expect(rulerText(0, 800, 4000)).toBe("Top");
+    expect(rulerText(3200, 800, 4000)).toBe("Bot");
+    expect(rulerText(0, 800, 700)).toBe("All");
+  });
+
+  it("reports the percentage scrolled in between", () => {
+    expect(rulerText(800, 800, 4000)).toBe("25%");
+    expect(rulerText(1600, 800, 4000)).toBe("50%");
   });
 });

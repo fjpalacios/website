@@ -1,4 +1,7 @@
+import type { OpenBufferEntry } from "@scripts/bufferline";
 import {
+  bufferLineText,
+  foldToggleGlyph,
   macroStep,
   nextQuickfixIndex,
   parseMarks,
@@ -59,5 +62,30 @@ describe("terminalLines", () => {
     expect(terminalLines("vim", context)).toEqual(["sh: command not found: vim"]);
     expect(terminalLines("clear", context)).toBeNull();
     expect(terminalLines("", context)).toEqual([]);
+  });
+});
+
+describe("bufferLineText", () => {
+  const entry = (over: Partial<OpenBufferEntry>): OpenBufferEntry => ({
+    key: "books",
+    file: "libros.md",
+    href: "/es/libros",
+    label: "Libros",
+    current: false,
+    alternate: false,
+    ...over,
+  });
+
+  it("flags the current buffer with %a and the alternate with #", () => {
+    expect(bufferLineText(entry({ current: true }), 1)).toBe(' 1 %a "libros.md" — Libros');
+    expect(bufferLineText(entry({ alternate: true }), 2)).toBe(' 2 #  "libros.md" — Libros');
+    expect(bufferLineText(entry({}), 3)).toBe(' 3    "libros.md" — Libros');
+  });
+});
+
+describe("foldToggleGlyph", () => {
+  it("wears the sign of its state, like the Vim foldcolumn", () => {
+    expect(foldToggleGlyph(true)).toBe("+");
+    expect(foldToggleGlyph(false)).toBe("-");
   });
 });

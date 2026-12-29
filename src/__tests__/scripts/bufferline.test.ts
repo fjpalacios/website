@@ -1,5 +1,7 @@
 import {
   closeBufferTab,
+  listOpenBuffers,
+  recordBufferVisit,
   detailPathFor,
   MAX_BUFFER_TABS,
   openBufferTab,
@@ -172,5 +174,44 @@ describe("remembered details", () => {
     expect(rememberedDetailHref("/en/books", "/es/libros/un-libro")).toBe("/en/books");
     expect(rememberedDetailHref("/es/libros", "/es/autores/una-autora")).toBe("/es/libros");
     expect(rememberedDetailHref("/es/libros", "/es/libros")).toBe("/es/libros");
+  });
+});
+
+describe("listOpenBuffers", () => {
+  const fixture = (): void => {
+    document.body.innerHTML = `
+      <nav class="editor-toolbar__tabs">
+        <a class="editor-toolbar__tab editor-toolbar__tab--home" href="/es/#home-summary-buffer">inicio.md</a>
+        <a class="editor-toolbar__tab editor-toolbar__tab--experience" href="/es/#home-experience-buffer">experiencia.md</a>
+        <span data-buffer-tab="books"><a class="editor-toolbar__tab" href="/es/libros" aria-current="page">libros.md</a></span>
+        <span data-buffer-tab="tutorials"><a class="editor-toolbar__tab" href="/es/tutoriales">tutoriales.md</a></span>
+      </nav>
+      <nav data-editor-explorer>
+        <a href="/es/libros" data-buffer-section="books" data-buffer-label="Libros">Libros</a>
+        <a href="/es/tutoriales" data-buffer-section="tutorials" data-buffer-label="Tutoriales">Tutoriales</a>
+      </nav>`;
+  };
+
+  it("lists the tabs in bar order with the current one flagged", () => {
+    fixture();
+    window.sessionStorage.clear();
+    const entries = listOpenBuffers();
+    expect(entries.map((entry) => entry.key)).toEqual(["home", "experience", "books", "tutorials"]);
+    expect(entries.map((entry) => entry.file)).toEqual(["inicio.md", "experiencia.md", "libros.md", "tutoriales.md"]);
+    expect(entries.find((entry) => entry.key === "books")?.current).toBe(true);
+    expect(entries.find((entry) => entry.key === "books")?.label).toBe("Libros");
+    expect(entries.find((entry) => entry.key === "home")?.label).toBe("inicio");
+    expect(entries.every((entry) => !entry.alternate)).toBe(true);
+  });
+
+  it("flags the previously visited buffer as the alternate", () => {
+    fixture();
+    window.sessionStorage.clear();
+    recordBufferVisit("tutorials");
+    recordBufferVisit("books");
+    recordBufferVisit("books");
+    const entries = listOpenBuffers();
+    expect(entries.find((entry) => entry.key === "tutorials")?.alternate).toBe(true);
+    expect(entries.find((entry) => entry.key === "books")?.alternate).toBe(false);
   });
 });
