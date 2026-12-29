@@ -63,7 +63,7 @@ The class does not rescue it. `class="heading"`, `class="button"` and `class="me
 
 …have nothing in common, however identically you dress them. The `button` arrives with a button role, is reachable with the Tab key, activates with Enter and the space bar, and a screen reader announces it as a button. The `div` brings none of that: no role, no keyboard, no announcement. Is it a button? Is it a link? Is it a heading? To anyone not looking at it, it is a box with text inside, same as the other forty boxes on the page.
 
-Left to a `div`, a screen reader user gets silence, a keyboard user gets skipped, and a search engine gets a shrug.
+Left to a `div`, a screen reader user hears the words, but nothing that says button, a keyboard user gets skipped, and a search engine gets a shrug.
 
 This is not an argument against the well-used `div`. It is an argument against using it for everything: every time an element with meaning gets replaced by a `div` with a pretty class name, some reader loses that information.
 
@@ -116,7 +116,7 @@ Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...
 127.0.0.1 - - [29/Dec/2026 19:50:15] "GET /module-01/01-meaning.html HTTP/1.1" 200 -
 ```
 
-The second line appears when you request the page: it is the server's log saying it served it. If you do not have Python at hand, `npx serve` does the same job; what matters is the `http://localhost:8000` in front, not the tool. Leave the server running and open `http://localhost:8000/module-01/01-meaning.html` in the browser.
+The second line appears when you request the page: it is the server's log saying it served it. If you do not have Python at hand, `npx serve --listen 8000` does the same job; what matters is the `http://localhost:8000` in front, not the tool. Leave the server running and open `http://localhost:8000/module-01/01-meaning.html` in the browser.
 
 No build step, no bundler, no dependency tree. A folder and a server is the whole toolchain of this course.
 
@@ -264,7 +264,7 @@ Count the distinct tags in this version: there are twenty-one. In the previous o
 
 ## The validator: the reader with no tact
 
-One reader remains, and it is the only one that tells you to your face what the others keep quiet: the validator. The official one is the W3C's, at `validator.w3.org`: you upload the file or paste the local address and it hands back the list of problems, without the browser's repairing kindness.
+One reader remains, and it is the only one that tells you to your face what the others keep quiet: the validator. The official one is the W3C's, at `validator.w3.org`: you upload the file or paste its contents and it hands back the list of problems, without the browser's repairing kindness.
 
 Run the `div` version through it first. This is what it finds in the page above:
 

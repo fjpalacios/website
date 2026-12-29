@@ -31,11 +31,11 @@ Esa es la separación que ordena todo el curso: **tú decides el significado; la
 
 Tu fichero no lo lee una persona mirando una pantalla. Lo leen tres, y solo uno tiene algo parecido a ojos:
 
-| Lector                 | Qué hace con tu HTML                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| El navegador           | Construye el árbol y lo pinta; de ese mismo árbol saca el árbol de accesibilidad                                    |
-| La tecnología asistiva | Lee el árbol de accesibilidad: roles, nombres y estados. Un lector de pantalla anuncia «botón» o no anuncia nada    |
-| Las máquinas           | Buscadores, vistas previas de enlaces, modos de lectura, agregadores: extraen títulos, enlaces, fechas y estructura |
+| Lector                 | Qué hace con tu HTML                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| El navegador           | Construye el árbol y lo pinta; de ese mismo árbol saca el árbol de accesibilidad                                       |
+| La tecnología asistiva | Lee el árbol de accesibilidad: roles, nombres y estados. Un lector de pantalla anuncia «botón» o no anuncia rol alguno |
+| Las máquinas           | Buscadores, vistas previas de enlaces, modos de lectura, agregadores: extraen títulos, enlaces, fechas y estructura    |
 
 Fíjate en la trampa: dos de los tres no ven tu página jamás. Ven el árbol. Si el árbol dice «caja, caja, caja, caja», eso es lo que se llevan, aunque por fuera la página parezca una obra de ingeniería.
 
@@ -108,7 +108,7 @@ Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...
 127.0.0.1 - - [29/Dec/2026 19:50:15] "GET /module-01/01-meaning.html HTTP/1.1" 200 -
 ```
 
-La segunda línea aparece cuando pides la página: es el registro del servidor diciendo que la ha servido. Si no tienes Python a mano, `npx serve` hace el mismo trabajo; lo que importa es el `http://localhost:8000` delante, no la herramienta. Deja el servidor corriendo y abre en el navegador `http://localhost:8000/module-01/01-meaning.html`.
+La segunda línea aparece cuando pides la página: es el registro del servidor diciendo que la ha servido. Si no tienes Python a mano, `npx serve --listen 8000` hace el mismo trabajo; lo que importa es el `http://localhost:8000` delante, no la herramienta. Deja el servidor corriendo y abre en el navegador `http://localhost:8000/module-01/01-meaning.html`.
 
 ## La página de los div
 
@@ -254,7 +254,7 @@ Cuenta las etiquetas distintas de esta versión: hay veintiuna. En la anterior, 
 
 ## El validador: el lector sin tacto
 
-Queda un cuarto lector, y es el único que te dice a la cara lo que los demás callan: el validador. El oficial es el del W3C, en `validator.w3.org`: subes el fichero o pegas la dirección local y te devuelve la lista de problemas, sin la amabilidad reparadora del navegador.
+Queda un cuarto lector, y es el único que te dice a la cara lo que los demás callan: el validador. El oficial es el del W3C, en `validator.w3.org`: subes el fichero o pegas su contenido y te devuelve la lista de problemas, sin la amabilidad reparadora del navegador.
 
 Pasa primero la versión de los `div`. Esto es lo que encuentra en la página de antes:
 
