@@ -533,6 +533,53 @@ writing, instead of copying the neighbour.
 
 ---
 
+## Security headers
+
+- **The CSP is enforced, and it lives in `public/_headers`** (Cloudflare
+  Pages serves it verbatim). `scripts/serve-dist.ts` applies the same
+  file locally — `astro preview` ignores `_headers`, so never judge the
+  policy from the preview server. `e2e/security-headers.spec.ts` runs
+  the key pages against the enforced policy in CI, and Lighthouse is
+  served through `serve-dist` for the same reason.
+- **script-src carries build-time hashes, never `'unsafe-inline'`.**
+  `scripts/apply-csp-hashes.ts` collects the SHA-256 of every inline
+  executable script in `dist/` and rewrites the
+  `__INLINE_SCRIPT_HASHES__` placeholder in the built `_headers`. It
+  is wired into `bun run build`; a bare `astro build` ships the
+  placeholder, so `bun run build` is the only supported entry point
+  (same caveat as the git-changes manifest). Inline event-handler
+  attributes (`onclick=…`) cannot be hashed — wire behaviour with
+  `addEventListener` in the component script instead (the CV print
+  button is the precedent).
+- **The deliberate exceptions, and why.** `'wasm-unsafe-eval'` in
+  script-src: Pagefind compiles its WASM index in the browser, and
+  nothing else needs it. style-src keeps `'unsafe-inline'`: Astro
+  inlines per-page critical CSS and ClientRouter injects transition
+  styles at runtime, so style hashes are not workable — and CSS
+  injection is not a script-execution vector. frame-src names
+  `https://www.youtube.com` because that is the origin the consent
+  facade actually loads (the old report-only line named
+  youtube-nocookie, which nothing used); img-src allows
+  `i.ytimg.com` for the facade thumbnails. Umami's origin covers both
+  the consent-gated script and its `/api/send` beacons.
+- **No reporting endpoint is configured.** The policy ships without
+  `report-to`/`report-uri` because the project has no collector;
+  violations are only visible in a visitor's console and in the e2e
+  spec. When an endpoint is provisioned, add the reporting directive
+  so production starts reporting what escapes the tests.
+- **Cloudflare Web Analytics is not loaded by the site.** If it is
+  ever enabled at the account level, the edge-injected beacon needs
+  `https://static.cloudflareinsights.com` in script-src and
+  `https://cloudflareinsights.com` in connect-src, or it will be
+  blocked by the enforced policy.
+- **CI scans the full git history with gitleaks** (pinned,
+  checksum-verified). `.gitleaks.toml` extends the default ruleset
+  with a single allowlist for a documented false positive: a
+  fabricated key printed as the anti-example in the tutorial about
+  hardcoded secrets.
+
+---
+
 ## Hard Rules
 
 - No `any` types. No inline styles. No magic numbers. No duplicated logic.
