@@ -25,6 +25,7 @@
     "test:watch": "vitest src/__tests__",
     "test:ui": "vitest --ui src/__tests__",
     "test:coverage": "vitest run --coverage src/__tests__",
+    "test:mutation": "stryker run",
     "test:changed": "vitest run --changed src/__tests__",
     "test:related": "vitest run --related src/__tests__",
     "test:e2e": "bun run scripts/kill-dev-servers.ts && bun run build && playwright test",
@@ -84,6 +85,8 @@
     "@cloudflare/workers-types": "^5.20261223.1",
     "@eslint/js": "^9.24.0",
     "@playwright/test": "^1.66.1",
+    "@stryker-mutator/core": "^10.3.0",
+    "@stryker-mutator/vitest-runner": "^10.3.0",
     "@vitest/coverage-istanbul": "5.1.2",
     "@vitest/ui": "^5.1.2",
     "eslint": "^10.17.0",
@@ -92,6 +95,7 @@
     "eslint-plugin-import-x": "^4.20.4",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-unused-imports": "^4.4.1",
+    "fast-check": "^5.0.1",
     "globals": "^17.15.1",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
@@ -141,6 +145,9 @@
     "tmp": ">=0.2.6",
     "undici": ">=8.12.2",
     "vite": ">=8.1.7",
-    "ws": ">=8.23.0"
+    "ws": ">=8.23.0",
+    "execa": {
+      "cross-spawn": "^7.0.6"
+    }
   }
 }

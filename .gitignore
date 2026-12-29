@@ -52,3 +52,7 @@ unique_tmp/
 
 # git-changes manifest (generated from git history at build)
 /public/git-changes/
+
+# stryker
+.stryker-tmp/
+reports/mutation/

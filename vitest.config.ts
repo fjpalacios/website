@@ -12,6 +12,9 @@ export default defineConfig({
     exclude: [
       "**/node_modules/**",
       "**/dist/**",
+      // A killed mutation run can leave its sandbox behind; its copied
+      // tests are Stryker's to run, never the suite's.
+      "**/.stryker-tmp/**",
       "**/e2e/**",
       "**/*.config.*",
       // Astro-rendered and pipeline integration tests run under vitest.astro.config.ts.
