@@ -131,12 +131,21 @@ describe("public/_headers and _routes.json", () => {
       "Referrer-Policy:",
       "Permissions-Policy:",
       "Cross-Origin-Opener-Policy: same-origin",
-      "Content-Security-Policy-Report-Only:",
+      "Content-Security-Policy:",
       "/_astro/*",
       "immutable",
     ]) {
       expect(headers).toContain(required);
     }
+  });
+
+  it("enforces a script-src allowlist instead of unsafe-inline", () => {
+    const headers = readFileSync(join(process.cwd(), "public/_headers"), "utf8");
+    const policy = headers.split("\n").find((line) => line.includes("Content-Security-Policy:"));
+    const scriptSrc = policy?.split(";").find((directive) => directive.trim().startsWith("script-src")) ?? "";
+    expect(scriptSrc).toContain("__INLINE_SCRIPT_HASHES__");
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(headers).not.toContain("Content-Security-Policy-Report-Only");
   });
 
   it("runs the language middleware only on the root", () => {

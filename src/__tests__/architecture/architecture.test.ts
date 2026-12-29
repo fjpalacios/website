@@ -196,7 +196,11 @@ describe("component architecture boundary", () => {
       ...contentFiles.map((f) => f.path),
       "src/content.config.ts",
       "src/utils/auditDiff.ts",
-    ]; // auditDiff is the CI audit gate entrypoint (scripts/audit-pr-gate.ts)
+      "src/utils/cspHashes.ts",
+      "src/utils/headersFile.ts",
+    ]; // auditDiff is the CI audit gate entrypoint (scripts/audit-pr-gate.ts);
+    // cspHashes and headersFile are the build/CI header entrypoints
+    // (scripts/apply-csp-hashes.ts and scripts/serve-dist.ts)
     expect(findUnreachable(candidates, roots, [...srcFiles, ...contentFiles])).toEqual([]);
   });
 
