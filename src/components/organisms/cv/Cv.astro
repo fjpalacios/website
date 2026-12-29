@@ -80,7 +80,7 @@ const { summary: jobs, history } = experience;
       <button
         class="editor-toolbar__action"
         type="button"
-        onclick="window.print()"
+        data-cv-print
         title={t(lang, "cv.downloadPdf")}
         aria-label={t(lang, "cv.downloadPdf")}
       >
@@ -230,6 +230,11 @@ const { summary: jobs, history } = experience;
   const summaryTab = document.querySelector<HTMLAnchorElement>(".editor-toolbar__tab--buffer");
   const detailTab = document.querySelector<HTMLAnchorElement>(".editor-toolbar__tab--detail");
   const languageSwitch = document.querySelector<HTMLAnchorElement>(".editor-statusline__folio--switch");
+
+  // Bound here instead of an inline handler: the enforced CSP
+  // allowlists scripts by hash, and attribute handlers are not
+  // covered by hashes at all.
+  document.querySelector<HTMLButtonElement>("[data-cv-print]")?.addEventListener("click", () => window.print());
 
   if (sidebar && buffer && shortcuts && summaryTab && detailTab) {
     const resetPending = bindEditorShortcuts({
