@@ -1,7 +1,18 @@
 import { navigateToBuffer } from "@scripts/bufferline";
-import { nextSearchMatch, suspendSearchHighlight } from "@scripts/editorSearch";
+import { nextSearchMatch } from "@scripts/editorSearch";
+import {
+  jumpBack,
+  jumpForward,
+  readJumplist,
+  readQuickfix,
+  readRegisters,
+  readSessionJson,
+  writeJumplist,
+  writeQuickfix,
+  writeSessionJson,
+} from "@scripts/editorSession";
+import type { QuickfixList } from "@scripts/editorSession";
 import { HELP_TAGS, hideEditorMessage, showEditorMessage } from "@scripts/editorVim";
-import { openCurrentDiff } from "@scripts/gitChanges";
 
 /**
  * The third Vim batch: the pieces that stand on data the page
@@ -13,55 +24,21 @@ import { openCurrentDiff } from "@scripts/gitChanges";
  * and spellcheck were left out because a static buffer has no honest
  * one to read; the diff is not here either, because it reads the
  * build's git manifest (see gitChanges), not the page.
+ *
+ * This module is the lazy half of the editor: it loads on the
+ * first gesture that needs it, through editorVimExtrasLoader. The
+ * session state it reads (registers, quickfix, jumplist) lives in
+ * editorSession because copies, searches and navigations feed it
+ * whether or not this module ever loads.
  */
 
-const MAX_REGISTERS = 10;
-const MAX_JUMPLIST = 50;
 const MAX_MACRO_STEPS = 50;
-
-function readJson<T>(key: string): T | null {
-  try {
-    const raw = window.sessionStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "SecurityError") return null;
-    throw error;
-  }
-}
-
-function writeJson(key: string, value: unknown): void {
-  try {
-    window.sessionStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    if (error instanceof DOMException && (error.name === "SecurityError" || error.name === "QuotaExceededError"))
-      return;
-    throw error;
-  }
-}
 
 const lang = (): "es" | "en" => (document.documentElement.lang === "en" ? "en" : "es");
 
 /* ------------------------------------------------------------------ */
 /* Registers: Vim's numbered registers over the session's real yanks.  */
 /* ------------------------------------------------------------------ */
-
-const REGISTERS_KEY = "editor-registers";
-
-/** Newest yank first: register 0 is the latest, 1 the one before. */
-export function pushRegister(registers: readonly string[], text: string): string[] {
-  if (!text) return [...registers];
-  return [text, ...registers.filter((entry) => entry !== text)].slice(0, MAX_REGISTERS);
-}
-
-export function readRegisters(): string[] {
-  const stored = readJson<unknown>(REGISTERS_KEY);
-  return Array.isArray(stored) ? stored.filter((entry): entry is string => typeof entry === "string") : [];
-}
-
-export function recordRegister(text: string): void {
-  if (!text.trim()) return;
-  writeJson(REGISTERS_KEY, pushRegister(readRegisters(), text));
-}
 
 export function registerLines(filter?: string): string[] {
   const registers = readRegisters();
@@ -84,39 +61,10 @@ export function registerLines(filter?: string): string[] {
 /* Quickfix: the last Pagefind search, walked with :cnext/:cprev.     */
 /* ------------------------------------------------------------------ */
 
-export interface QuickfixItem {
-  title: string;
-  href: string;
-}
-
-export interface QuickfixList {
-  query: string;
-  items: QuickfixItem[];
-  index: number;
-}
-
-const QUICKFIX_KEY = "editor-quickfix";
-
 export function nextQuickfixIndex(current: number, total: number, delta: 1 | -1): number {
   if (total <= 0) return -1;
   if (current < 0) return delta > 0 ? 0 : total - 1;
   return Math.min(total - 1, Math.max(0, current + delta));
-}
-
-export function readQuickfix(): QuickfixList | null {
-  const stored = readJson<Partial<QuickfixList>>(QUICKFIX_KEY);
-  if (!stored || typeof stored.query !== "string" || !Array.isArray(stored.items)) return null;
-  const items = stored.items.filter(
-    (item): item is QuickfixItem =>
-      typeof item === "object" && item !== null && typeof item.title === "string" && typeof item.href === "string",
-  );
-  if (items.length === 0) return null;
-  const index = typeof stored.index === "number" ? Math.min(items.length - 1, Math.max(-1, stored.index)) : -1;
-  return { query: stored.query, items, index };
-}
-
-function writeQuickfix(list: QuickfixList): void {
-  writeJson(QUICKFIX_KEY, list);
 }
 
 export function quickfixLines(list: QuickfixList): string[] {
@@ -159,7 +107,6 @@ export interface EditorMark {
 }
 
 const MARKS_KEY = "editor-marks";
-const JUMPLIST_KEY = "editor-jumplist";
 const PENDING_MARK_JUMP_KEY = "editor-pending-mark-jump";
 
 export function parseMarks(raw: unknown): Record<string, EditorMark> {
@@ -176,7 +123,7 @@ export function parseMarks(raw: unknown): Record<string, EditorMark> {
 }
 
 function readMarks(): Record<string, EditorMark> {
-  return parseMarks(readJson(MARKS_KEY));
+  return parseMarks(readSessionJson(MARKS_KEY));
 }
 
 export function markLines(): string[] {
@@ -184,34 +131,6 @@ export function markLines(): string[] {
   const letters = Object.keys(marks).sort();
   if (letters.length === 0) return [lang() === "es" ? "Sin marcas: ma crea la marca a" : "No marks: ma sets mark a"];
   return letters.map((letter) => `'${letter}  ${marks[letter].label}`);
-}
-
-interface JumplistState {
-  entries: string[];
-  index: number;
-}
-
-export function pushJumplist(state: JumplistState, path: string): JumplistState {
-  if (state.entries[state.index] === path) return state;
-  const entries = [...state.entries.slice(0, state.index + 1), path].slice(-MAX_JUMPLIST);
-  return { entries, index: entries.length - 1 };
-}
-
-export function jumpBack(state: JumplistState): JumplistState {
-  return { ...state, index: Math.max(0, state.index - 1) };
-}
-
-export function jumpForward(state: JumplistState): JumplistState {
-  return { ...state, index: Math.min(state.entries.length - 1, state.index + 1) };
-}
-
-function readJumplist(): JumplistState {
-  const stored = readJson<Partial<JumplistState>>(JUMPLIST_KEY);
-  if (!stored || !Array.isArray(stored.entries)) return { entries: [], index: -1 };
-  const entries = stored.entries.filter((entry): entry is string => typeof entry === "string").slice(-MAX_JUMPLIST);
-  const index =
-    typeof stored.index === "number" ? Math.min(entries.length - 1, Math.max(-1, stored.index)) : entries.length - 1;
-  return { entries, index };
 }
 
 export function jumplistLines(): string[] {
@@ -227,7 +146,7 @@ function jumplistGo(delta: 1 | -1): void {
     showEditorMessage(delta < 0 ? "E19: At the start of the jumplist" : "E20: At the end of the jumplist", "error");
     return;
   }
-  writeJson(JUMPLIST_KEY, next);
+  writeJumplist(next);
   const target = next.entries[next.index];
   if (target && target !== window.location.pathname) navigateToBuffer(target);
 }
@@ -253,13 +172,13 @@ export function macroStep(steps: readonly string[], command: string): string[] {
 }
 
 export function readMacro(): string[] {
-  const stored = readJson<unknown>(MACRO_KEY);
+  const stored = readSessionJson<unknown>(MACRO_KEY);
   return Array.isArray(stored) ? stored.filter((entry): entry is string => typeof entry === "string") : [];
 }
 
 export function recordMacroStep(command: string): void {
   if (!recording || replaying) return;
-  writeJson(MACRO_KEY, macroStep(readMacro(), command));
+  writeSessionJson(MACRO_KEY, macroStep(readMacro(), command));
 }
 
 export function isRecordingMacro(): boolean {
@@ -268,7 +187,7 @@ export function isRecordingMacro(): boolean {
 
 function setRecording(next: boolean): void {
   recording = next;
-  if (next) writeJson(MACRO_KEY, []);
+  if (next) writeSessionJson(MACRO_KEY, []);
   showEditorMessage(next ? "recording @a" : `Macro a: ${readMacro().length} commands recorded`);
 }
 
@@ -434,10 +353,6 @@ export function hideVimPanel(): void {
 /* ------------------------------------------------------------------ */
 
 export function handleVimAction(action: string): void {
-  if (action === "search-suspend") {
-    suspendSearchHighlight();
-    return;
-  }
   if (action === "registers" || action.startsWith("registers:")) {
     const filter = action.split(":")[1];
     showVimPanel(":registers", registerLines(filter));
@@ -462,10 +377,7 @@ export function handleVimAction(action: string): void {
       );
     else showVimPanel(`:copen — ${list.query}`, quickfixLines(list));
   }
-  if (action === "diff") {
-    void openCurrentDiff();
-    return;
-  } else if (action === "terminal") {
+  if (action === "terminal") {
     showVimPanel(":terminal", [lang() === "es" ? "Escribe help y pulsa Enter" : "Type help and press Enter"], true);
   } else if (action.startsWith("help:")) {
     const tag = action.slice("help:".length) || "fjp.es";
@@ -562,26 +474,12 @@ export function bindEditorVimExtras(): void {
   if (bound) return;
   bound = true;
 
-  document.addEventListener("editor:quickfix-results", (event) => {
-    const detail = (event as CustomEvent<{ query: string; items: QuickfixItem[] }>).detail;
-    if (!detail || !Array.isArray(detail.items) || detail.items.length === 0) return;
-    writeQuickfix({ query: detail.query, items: detail.items.slice(0, 50), index: -1 });
-  });
-
-  const recordFromCopy = (): void => {
-    const text = window.getSelection()?.toString() ?? "";
-    recordRegister(text);
-  };
-  document.addEventListener("copy", recordFromCopy);
-  document.addEventListener("cut", recordFromCopy);
-  document.addEventListener("editor:yank", (event) => {
-    recordRegister((event as CustomEvent<string>).detail ?? "");
-  });
-
+  // The session recorders (yanks, search results, jumplist visits)
+  // are not here: they must run before any gesture, so the loader
+  // binds them. This binding only restores a pending mark jump,
+  // which a mark gesture — already past the gate — set up.
   document.addEventListener("astro:page-load", () => {
-    const state = pushJumplist(readJumplist(), window.location.pathname);
-    writeJson(JUMPLIST_KEY, state);
-    const pending = readJson<EditorMark>(PENDING_MARK_JUMP_KEY);
+    const pending = readSessionJson<EditorMark>(PENDING_MARK_JUMP_KEY);
     if (pending && pending.path === window.location.pathname) {
       try {
         window.sessionStorage.removeItem(PENDING_MARK_JUMP_KEY);
@@ -605,10 +503,11 @@ export function bindEditorVimExtras(): void {
   });
 
   // The panel element is swapped on every client navigation, so its
-  // close button and terminal form are delegated from the document:
-  // listeners bound to the first page's panel die with it and leave
-  // the × dead (and the form submitting natively) while Esc, also
-  // document-level, keeps working.
+  // terminal form is delegated from the document: a listener bound
+  // to the first page's panel dies with it and leaves the form
+  // submitting natively. (The panel's close cross is delegated by
+  // the loader instead: the diff can open the panel before this
+  // module exists, so its × cannot wait for the first gesture.)
   //
   // The submit delegation also runs in the capture phase and stops
   // the event: the ClientRouter turns same-origin form submissions
@@ -619,9 +518,6 @@ export function bindEditorVimExtras(): void {
   // appended and wipes the terminal session. Capture plus
   // stopPropagation is the order-independent way to keep the
   // submit from ever becoming a navigation.
-  document.addEventListener("click", (event) => {
-    if ((event.target as Element | null)?.closest("[data-vim-panel-close]")) hideVimPanel();
-  });
   document.addEventListener(
     "submit",
     (event) => {
@@ -657,143 +553,149 @@ export function bindEditorVimExtras(): void {
     { capture: true },
   );
 
-  let pending: string | null = null;
-  document.addEventListener("keydown", (event) => {
-    const target = event.target;
-    const typing =
-      target instanceof HTMLElement &&
-      (target.isContentEditable || Boolean(target.closest("input, select, textarea, [role=dialog]")));
-    const dialogOpen = Boolean(document.querySelector("dialog[open]"));
-    const toggle = document.querySelector<HTMLButtonElement>(".editor-statusline__shortcuts");
-    const enabled = toggle?.getAttribute("aria-pressed") === "true";
+  document.addEventListener("keydown", handleVimExtrasKey);
+}
 
-    if (
-      (event.ctrlKey || event.metaKey) &&
-      !event.altKey &&
-      (event.key.toLowerCase() === "o" || event.key.toLowerCase() === "i")
-    ) {
-      // Chromium reserves Ctrl-O for its file dialog and may never
-      // deliver it; when the event does arrive, the jumplist is real.
-      if (!enabled || typing || dialogOpen) return;
+/* The sequence state lives at module level, not in the binding, so
+   the loader can hand the very gesture that triggered the load to
+   this same handler once the module arrives. */
+let pending: string | null = null;
+
+export function handleVimExtrasKey(event: KeyboardEvent): void {
+  const target = event.target;
+  const typing =
+    target instanceof HTMLElement &&
+    (target.isContentEditable || Boolean(target.closest("input, select, textarea, [role=dialog]")));
+  const dialogOpen = Boolean(document.querySelector("dialog[open]"));
+  const toggle = document.querySelector<HTMLButtonElement>(".editor-statusline__shortcuts");
+  const enabled = toggle?.getAttribute("aria-pressed") === "true";
+
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    !event.altKey &&
+    (event.key.toLowerCase() === "o" || event.key.toLowerCase() === "i")
+  ) {
+    // Chromium reserves Ctrl-O for its file dialog and may never
+    // deliver it; when the event does arrive, the jumplist is real.
+    if (!enabled || typing || dialogOpen) return;
+    event.preventDefault();
+    jumplistGo(event.key.toLowerCase() === "o" ? -1 : 1);
+    return;
+  }
+  if (!enabled || typing || dialogOpen || event.altKey || event.ctrlKey || event.metaKey) {
+    pending = null;
+    return;
+  }
+  // While an ex or search line is being typed on the message line,
+  // its keys belong to that line: the "n" inside :nohlsearch is
+  // text, not a search jump — and the same was always true of the
+  // m/'/q/z sequences, whose side effects simply went unnoticed.
+  const message = document.querySelector<HTMLElement>("[data-editor-message]");
+  if (message?.dataset.kind === "command" && message.dataset.visible === "true") {
+    pending = null;
+    return;
+  }
+  const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
+  if (!buffer) return;
+  const key = event.key;
+  // A bare modifier press is not a key of the sequence: Shift on
+  // the way to M or R must not cancel a pending z.
+  if (key === "Shift" || key === "CapsLock") return;
+  if (pending === "z") {
+    pending = null;
+    if (key === "c") {
+      const unit = unitAtCursor(buffer);
+      if (!unit) return;
+      // The message reports only a real state change; naming a fold
+      // that was already in the target state would claim an effect
+      // the reader cannot see.
+      showEditorMessage(setFold(unit, true) ? "1 fold closed" : "Fold already closed");
+    } else if (key === "o") {
+      const unit = unitToOpen(buffer);
+      if (!unit) return;
+      showEditorMessage(setFold(unit, false) ? "1 fold opened" : "Fold already open");
+    } else if (key === "M") {
+      let changed = 0;
+      for (const fold of foldUnits(buffer)) if (setFold(fold, true)) changed += 1;
+      showEditorMessage(changed > 0 ? "All folds closed" : "All folds already closed");
+    } else if (key === "R") {
+      let changed = 0;
+      for (const fold of foldUnits(buffer)) if (setFold(fold, false)) changed += 1;
+      showEditorMessage(changed > 0 ? "All folds opened" : "All folds already open");
+    } else return;
+    event.preventDefault();
+    return;
+  }
+  if (pending === "m") {
+    pending = null;
+    if (/^[a-z]$/.test(key)) {
+      const marks = readMarks();
+      marks[key] = {
+        path: window.location.pathname,
+        scroll: buffer.scrollTop,
+        label: `${window.location.pathname} · ${document.title}`,
+      };
+      writeSessionJson(MARKS_KEY, marks);
+      showEditorMessage(`Mark '${key}' set`);
       event.preventDefault();
-      jumplistGo(event.key.toLowerCase() === "o" ? -1 : 1);
-      return;
     }
-    if (!enabled || typing || dialogOpen || event.altKey || event.ctrlKey || event.metaKey) {
-      pending = null;
-      return;
-    }
-    // While an ex or search line is being typed on the message line,
-    // its keys belong to that line: the "n" inside :nohlsearch is
-    // text, not a search jump — and the same was always true of the
-    // m/'/q/z sequences, whose side effects simply went unnoticed.
-    const message = document.querySelector<HTMLElement>("[data-editor-message]");
-    if (message?.dataset.kind === "command" && message.dataset.visible === "true") {
-      pending = null;
-      return;
-    }
-    const buffer = document.querySelector<HTMLElement>(".editor-shell__buffer");
-    if (!buffer) return;
-    const key = event.key;
-    // A bare modifier press is not a key of the sequence: Shift on
-    // the way to M or R must not cancel a pending z.
-    if (key === "Shift" || key === "CapsLock") return;
-    if (pending === "z") {
-      pending = null;
-      if (key === "c") {
-        const unit = unitAtCursor(buffer);
-        if (!unit) return;
-        // The message reports only a real state change; naming a fold
-        // that was already in the target state would claim an effect
-        // the reader cannot see.
-        showEditorMessage(setFold(unit, true) ? "1 fold closed" : "Fold already closed");
-      } else if (key === "o") {
-        const unit = unitToOpen(buffer);
-        if (!unit) return;
-        showEditorMessage(setFold(unit, false) ? "1 fold opened" : "Fold already open");
-      } else if (key === "M") {
-        let changed = 0;
-        for (const fold of foldUnits(buffer)) if (setFold(fold, true)) changed += 1;
-        showEditorMessage(changed > 0 ? "All folds closed" : "All folds already closed");
-      } else if (key === "R") {
-        let changed = 0;
-        for (const fold of foldUnits(buffer)) if (setFold(fold, false)) changed += 1;
-        showEditorMessage(changed > 0 ? "All folds opened" : "All folds already open");
-      } else return;
-      event.preventDefault();
-      return;
-    }
-    if (pending === "m") {
-      pending = null;
-      if (/^[a-z]$/.test(key)) {
-        const marks = readMarks();
-        marks[key] = {
-          path: window.location.pathname,
-          scroll: buffer.scrollTop,
-          label: `${window.location.pathname} · ${document.title}`,
-        };
-        writeJson(MARKS_KEY, marks);
-        showEditorMessage(`Mark '${key}' set`);
-        event.preventDefault();
+    return;
+  }
+  if (pending === "'") {
+    pending = null;
+    if (/^[a-z]$/.test(key)) {
+      const mark = readMarks()[key];
+      if (!mark) {
+        showEditorMessage(`E20: Mark not set`, "error");
+      } else if (mark.path === window.location.pathname) {
+        buffer.scrollTop = mark.scroll;
+        showEditorMessage(`'${key}`);
+      } else {
+        writeSessionJson(PENDING_MARK_JUMP_KEY, mark);
+        navigateToBuffer(mark.path);
       }
-      return;
-    }
-    if (pending === "'") {
-      pending = null;
-      if (/^[a-z]$/.test(key)) {
-        const mark = readMarks()[key];
-        if (!mark) {
-          showEditorMessage(`E20: Mark not set`, "error");
-        } else if (mark.path === window.location.pathname) {
-          buffer.scrollTop = mark.scroll;
-          showEditorMessage(`'${key}`);
-        } else {
-          writeJson(PENDING_MARK_JUMP_KEY, mark);
-          navigateToBuffer(mark.path);
-        }
-        event.preventDefault();
-      }
-      return;
-    }
-    if (pending === "q") {
-      pending = null;
-      if (key === "a") {
-        setRecording(true);
-        event.preventDefault();
-      }
-      return;
-    }
-    if (pending === "@") {
-      pending = null;
-      if (key === "a") {
-        replayMacro();
-        event.preventDefault();
-      }
-      return;
-    }
-    // n and N only reach here with no sequence in flight, so a fold
-    // or a mark never loses its second key to a search jump.
-    if (key === "n" || key === "N") {
-      nextSearchMatch(key === "n" ? 1 : -1);
       event.preventDefault();
-      return;
     }
-    if (key === "z" || key === "m" || key === "'" || key === "@") {
-      pending = key;
+    return;
+  }
+  if (pending === "q") {
+    pending = null;
+    if (key === "a") {
+      setRecording(true);
       event.preventDefault();
-      return;
     }
-    if (key === "q" && recording) {
-      setRecording(false);
+    return;
+  }
+  if (pending === "@") {
+    pending = null;
+    if (key === "a") {
+      replayMacro();
       event.preventDefault();
-      return;
     }
-    if (key === "q") {
-      pending = "q";
-      return;
-    }
-    if (key === "Escape") hideVimPanel();
-  });
+    return;
+  }
+  // n and N only reach here with no sequence in flight, so a fold
+  // or a mark never loses its second key to a search jump.
+  if (key === "n" || key === "N") {
+    nextSearchMatch(key === "n" ? 1 : -1);
+    event.preventDefault();
+    return;
+  }
+  if (key === "z" || key === "m" || key === "'" || key === "@") {
+    pending = key;
+    event.preventDefault();
+    return;
+  }
+  if (key === "q" && recording) {
+    setRecording(false);
+    event.preventDefault();
+    return;
+  }
+  if (key === "q") {
+    pending = "q";
+    return;
+  }
+  if (key === "Escape") hideVimPanel();
 }
 
 export function hideMessageForTests(): void {

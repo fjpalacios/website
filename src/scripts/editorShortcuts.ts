@@ -8,7 +8,7 @@ import {
   hideEditorMessage,
   showEditorMessage,
 } from "@scripts/editorVim";
-import { handleVimAction, recordMacroStep, registerExRunner } from "@scripts/editorVimExtras";
+import { dispatchVimAction, recordMacroStep, registerExtrasExRunner } from "@scripts/editorVimExtrasLoader";
 import { getTheme, setTheme } from "@scripts/theme";
 
 interface EditorShortcuts {
@@ -175,7 +175,7 @@ export function bindEditorShortcuts({
     const result = exCommandResult(command, lang, getTheme(), activeBufferFile(), readSettings());
     if (result?.vimAction) {
       hideEditorMessage();
-      handleVimAction(result.vimAction);
+      dispatchVimAction(result.vimAction);
       return;
     }
     // :set persists and applies here, where the reader's store and
@@ -198,7 +198,7 @@ export function bindEditorShortcuts({
     } else if (result) showEditorMessage(result.message, result.kind);
     else hideEditorMessage();
   };
-  registerExRunner(runExCommand);
+  registerExtrasExRunner(runExCommand);
   signal?.addEventListener("abort", resetPending, { once: true });
   window.addEventListener("popstate", resetPending, { signal });
   window.addEventListener("hashchange", resetPending, { signal });
