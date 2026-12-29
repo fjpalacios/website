@@ -7,7 +7,7 @@ vi.mock("@scripts/editorVimExtras", () => ({
   recordMacroStep: vi.fn(),
   registerExRunner: vi.fn(),
 }));
-vi.mock("@scripts/gitChanges", () => ({ openCurrentDiff: vi.fn() }));
+vi.mock("@scripts/gitChanges", () => ({ openChangesList: vi.fn(), openCurrentDiff: vi.fn() }));
 vi.mock("@scripts/editorSearch", () => ({ nextSearchMatch: vi.fn(), suspendSearchHighlight: vi.fn() }));
 vi.mock("@scripts/editorVim", () => ({ hideEditorMessage: vi.fn(), showEditorMessage: vi.fn() }));
 
@@ -22,7 +22,7 @@ import {
   resetExtrasLoaderForTests,
   setExtrasImporterForTests,
 } from "@scripts/editorVimExtrasLoader";
-import { openCurrentDiff } from "@scripts/gitChanges";
+import { openChangesList, openCurrentDiff } from "@scripts/gitChanges";
 
 const flush = async (): Promise<void> => {
   await Promise.resolve();
@@ -57,6 +57,14 @@ describe("dispatchVimAction", () => {
     dispatchVimAction("diff");
     await flush();
     expect(openCurrentDiff).toHaveBeenCalledTimes(1);
+    expect(extras.handleVimAction).not.toHaveBeenCalled();
+    expect(extras.bindEditorVimExtras).not.toHaveBeenCalled();
+  });
+
+  it("routes :GitStatus to gitChanges, whose code already rides with the shell", async () => {
+    dispatchVimAction("git-status");
+    await flush();
+    expect(openChangesList).toHaveBeenCalledTimes(1);
     expect(extras.handleVimAction).not.toHaveBeenCalled();
     expect(extras.bindEditorVimExtras).not.toHaveBeenCalled();
   });

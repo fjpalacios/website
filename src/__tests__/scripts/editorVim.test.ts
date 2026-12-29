@@ -156,6 +156,8 @@ describe("exCommandResult", () => {
     expect(exCommandResult("marks", "es")?.vimAction).toBe("marks");
     expect(exCommandResult("jumps", "es")?.vimAction).toBe("jumps");
     expect(exCommandResult("terminal", "en")?.vimAction).toBe("terminal");
+    expect(exCommandResult("GitStatus", "es")?.vimAction).toBe("git-status");
+    expect(exCommandResult("help gitstatus", "es")?.vimAction).toBe("help:gitstatus");
     expect(exCommandResult("help", "es")?.vimAction).toBe("help:fjp.es");
     expect(exCommandResult("help folds", "en")?.vimAction).toBe("help:folds");
     expect(exCommandResult("help nowhere", "es")?.message).toBe("E149: Sorry, no help for nowhere");

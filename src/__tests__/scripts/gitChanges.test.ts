@@ -1,4 +1,13 @@
-import { initialSeen, sectionSigns, seenAfterVisit, type GitChangeEntry, type GitSeen } from "@scripts/gitChanges";
+import {
+  changedFiles,
+  changesSummary,
+  initialSeen,
+  sectionSigns,
+  seenAfterVisit,
+  type GitChangeEntry,
+  type GitChangeItem,
+  type GitSeen,
+} from "@scripts/gitChanges";
 import { describe, expect, it } from "vitest";
 
 const files: Record<string, GitChangeEntry> = {
@@ -59,5 +68,64 @@ describe("seenAfterVisit", () => {
       "posts/dos.mdx": "2026-12-18T10:00:00+01:00",
       "posts/one.mdx": "2026-01-01T00:00:00+01:00",
     });
+  });
+});
+
+describe("changedFiles", () => {
+  it("is empty on the first visit, when there is no baseline yet", () => {
+    expect(changedFiles(files, null, "es")).toEqual([]);
+  });
+
+  it("is empty when every file sits at its seen date", () => {
+    expect(changedFiles(files, initialSeen(files), "es")).toEqual([]);
+  });
+
+  it("lists a file past its seen date as changed and a missing one as new, newest first", () => {
+    const seen: GitSeen = {
+      "posts/uno.mdx": "2026-11-02T09:30:00+01:00",
+      "books/tres.mdx": "2026-12-15T10:00:00+01:00",
+    };
+    expect(changedFiles(files, seen, "es")).toEqual([
+      { path: "posts/uno.mdx", kind: "changed", modified: "2026-12-20T10:00:00+01:00" },
+      { path: "posts/dos.mdx", kind: "new", modified: "2026-12-18T10:00:00+01:00" },
+    ]);
+  });
+
+  it("only lists the files of the language being read", () => {
+    const seen: GitSeen = { "posts/one.mdx": "2026-12-19T10:00:00+01:00" };
+    expect(changedFiles(files, seen, "en")).toEqual([]);
+    expect(changedFiles(files, seen, "es").map((item) => item.path)).toEqual([
+      "posts/uno.mdx",
+      "posts/dos.mdx",
+      "books/tres.mdx",
+    ]);
+  });
+});
+
+describe("changesSummary", () => {
+  const item = (kind: GitChangeItem["kind"]): GitChangeItem => ({
+    path: "posts/uno.mdx",
+    kind,
+    modified: "2026-12-20T10:00:00+01:00",
+  });
+
+  it("is null when there is nothing to count", () => {
+    expect(changesSummary([], "es")).toBeNull();
+    expect(changesSummary([], "en")).toBeNull();
+  });
+
+  it("counts changed files in Spanish, singular and plural", () => {
+    expect(changesSummary([item("changed")], "es")).toBe("~ 1 cambio");
+    expect(changesSummary([item("changed"), item("changed"), item("changed")], "es")).toBe("~ 3 cambios");
+  });
+
+  it("counts new files and joins both kinds", () => {
+    expect(changesSummary([item("new")], "es")).toBe("+ 1 nuevo");
+    expect(changesSummary([item("changed"), item("new"), item("new")], "es")).toBe("~ 1 cambio · + 2 nuevos");
+  });
+
+  it("counts in English", () => {
+    expect(changesSummary([item("changed"), item("changed")], "en")).toBe("~ 2 changes");
+    expect(changesSummary([item("changed"), item("new")], "en")).toBe("~ 1 change · + 1 new");
   });
 });

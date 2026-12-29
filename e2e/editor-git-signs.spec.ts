@@ -159,3 +159,111 @@ test.describe("Git signs and the last-change diff", () => {
     await expect(page.locator("[data-vim-panel]")).toHaveAttribute("data-visible", "false");
   });
 });
+
+function bookEntry(): { contentPath: string; slug: string; entry: ManifestEntry } {
+  for (const [contentPath, entry] of Object.entries(manifest.files)) {
+    if (contentPath.startsWith("books/") && entry.lang === "es") {
+      return { contentPath, slug: path.basename(contentPath).replace(/\.mdx$/, ""), entry };
+    }
+  }
+  throw new Error("no ES book in the built manifest");
+}
+
+function baselineWith(overrides: Map<string, string | null>): Record<string, string> {
+  const seen: Record<string, string> = {};
+  for (const [contentPath, entry] of Object.entries(manifest.files)) {
+    if (overrides.has(contentPath)) {
+      const override = overrides.get(contentPath);
+      if (override !== null && override !== undefined) seen[contentPath] = override;
+    } else {
+      seen[contentPath] = entry.modified;
+    }
+  }
+  return seen;
+}
+
+async function seedBaseline(page: Page, baseline: Record<string, string>): Promise<void> {
+  await seedConsent(page);
+  await page.addInitScript((seen: Record<string, string>) => {
+    if (!localStorage.getItem("editor-git-signs")) {
+      localStorage.setItem("editor-git-signs", JSON.stringify(seen));
+    }
+  }, baseline);
+}
+
+test.describe("Git changes discoverability", () => {
+  test("the statusline counts a change, the sign names itself and the count opens the list", async ({ page }) => {
+    await seedBaseline(page, baselineWith(new Map([[post.contentPath, post.entry.previous as string]])));
+    await page.goto("/es/");
+
+    const counter = page.locator("[data-git-changes-count]");
+    await expect(counter).toBeVisible();
+    await expect(counter).toHaveText("~ 1 cambio");
+    const postsEntry = page.locator('aside[data-shell-rail] [data-buffer-section="posts"]');
+    await expect(postsEntry.locator("[data-git-sign]")).toHaveAttribute("title", "Cambiado desde tu última visita");
+
+    await counter.click();
+    const panel = page.locator("[data-vim-panel]");
+    await expect(panel).toHaveAttribute("data-visible", "true");
+    await expect(page.locator("[data-vim-panel-title]")).toHaveText(":GitStatus");
+    await expect(panel).toContainText("Cambios desde tu última visita");
+    const link = panel.locator('a[href="/es/publicaciones/' + post.slug + '"]');
+    await expect(link).toHaveText(post.contentPath);
+    const expectedDate = new Intl.DateTimeFormat("es-ES", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(new Date(post.entry.modified));
+    await expect(panel).toContainText(expectedDate);
+  });
+
+  test("the list opens from the count after client-side navigation, and :GitStatus reopens it", async ({ page }) => {
+    await seedBaseline(page, baselineWith(new Map([[post.contentPath, post.entry.previous as string]])));
+    await page.goto("/es/autores/george-orwell");
+    await page.locator('a[href="/es/libros/1984-de-george-orwell"]').first().click();
+    await expect(page).toHaveURL(/\/es\/libros\/1984-de-george-orwell$/);
+
+    const counter = page.locator("[data-git-changes-count]");
+    await expect(counter).toHaveText("~ 1 cambio");
+    await counter.click();
+    const panel = page.locator("[data-vim-panel]");
+    await expect(panel).toHaveAttribute("data-visible", "true");
+    await expect(page.locator("[data-vim-panel-title]")).toHaveText(":GitStatus");
+    await expect(panel.locator('a[href="/es/publicaciones/' + post.slug + '"]')).toHaveText(post.contentPath);
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveAttribute("data-visible", "false");
+    await page.locator("#shell-buffer").focus();
+    await ex(page, "GitStatus");
+    await expect(panel).toHaveAttribute("data-visible", "true");
+    await expect(page.locator("[data-vim-panel-title]")).toHaveText(":GitStatus");
+  });
+
+  test("visiting the changed section lowers the count without a reload", async ({ page }) => {
+    await seedBaseline(page, baselineWith(new Map([[post.contentPath, post.entry.previous as string]])));
+    await page.goto("/es/");
+    const counter = page.locator("[data-git-changes-count]");
+    await expect(counter).toHaveText("~ 1 cambio");
+
+    await page.locator('aside[data-shell-rail] [data-buffer-section="posts"]').click();
+    await expect(page).toHaveURL(/\/es\/publicaciones$/);
+    await expect(counter).toBeHidden();
+  });
+
+  test("a file missing from the baseline counts as new and its sign explains itself", async ({ page }) => {
+    const book = bookEntry();
+    await seedBaseline(page, baselineWith(new Map([[book.contentPath, null]])));
+    await page.goto("/es/");
+
+    const counter = page.locator("[data-git-changes-count]");
+    await expect(counter).toHaveText("+ 1 nuevo");
+    const booksEntry = page.locator('aside[data-shell-rail] [data-buffer-section="books"]');
+    await expect(booksEntry.locator("[data-git-sign]")).toHaveAttribute("title", "Nuevo desde tu última visita");
+
+    await counter.click();
+    const panel = page.locator("[data-vim-panel]");
+    await expect(panel).toHaveAttribute("data-visible", "true");
+    await expect(panel.locator('a[href="/es/libros/' + book.slug + '"]')).toHaveText(book.contentPath);
+  });
+});

@@ -7,7 +7,7 @@ vi.mock("@scripts/editorVimExtras", () => ({
   recordMacroStep: vi.fn(),
   registerExRunner: vi.fn(),
 }));
-vi.mock("@scripts/gitChanges", () => ({ openCurrentDiff: vi.fn() }));
+vi.mock("@scripts/gitChanges", () => ({ openChangesList: vi.fn(), openCurrentDiff: vi.fn() }));
 vi.mock("@scripts/editorSearch", () => ({ nextSearchMatch: vi.fn(), suspendSearchHighlight: vi.fn() }));
 vi.mock("@scripts/editorVim", () => ({ hideEditorMessage: vi.fn(), showEditorMessage: vi.fn() }));
 
