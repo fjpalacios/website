@@ -597,7 +597,9 @@ for (const lang of ["es", "en"] as const) {
 
       const chrome = await page.evaluate(() => {
         const regions = Array.from(
-          document.querySelectorAll('nav[aria-label*="xplor" i], nav[aria-label*="explor" i], [role="contentinfo"]'),
+          document.querySelectorAll(
+            'nav[aria-label*="xplor" i], nav[aria-label*="explor" i], footer.editor-statusline',
+          ),
         );
         return regions.map((region) => ({
           ignored: region.closest("[data-pagefind-ignore]") !== null,
@@ -2147,7 +2149,7 @@ for (const lang of ["es", "en"] as const) {
         const geometry = await page.evaluate(() => {
           const main = document.querySelector("main")!;
           const header = document.querySelector("header")!.getBoundingClientRect();
-          const status = document.querySelector('[role="contentinfo"]')!.getBoundingClientRect();
+          const status = document.querySelector("footer.editor-statusline")!.getBoundingClientRect();
           return {
             pageWidth: document.documentElement.scrollWidth,
             pageScroll: window.scrollY,
