@@ -1,3 +1,5 @@
+import type { PageAssertionsToHaveScreenshotOptions } from "@playwright/test";
+
 import { test, expect, type Page } from "./fixtures";
 import { STABLE_CONTENT, VIEWPORTS, type ViewportKey } from "./helpers";
 
@@ -89,26 +91,37 @@ test.describe("visual: stable content pages", () => {
     ["post-detail-stable", STABLE_CONTENT.posts.es.url],
   ] as const;
 
+  // The frontmatter last-change row is rendered at build time from the
+  // git history of the checkout: its date is whatever commit last touched
+  // the file, so a squash merge rewrites it and the same content paints a
+  // different row on the branch and on master. No snapshot can match both
+  // contexts, so the row is masked — the same treatment the homepage gives
+  // its latest-publications section — and the rest of the page stays exact.
+  const stablePage = (page: Page): PageAssertionsToHaveScreenshotOptions => ({
+    ...fullPage,
+    mask: [page.locator("[data-git-changes]")],
+  });
+
   for (const [name, url] of pages) {
     test(`${name} desktop light`, async ({ page }) => {
       await openPage(page, url, "desktop", "light");
-      await expect(page).toHaveScreenshot(`${name}-desktop-light.png`, fullPage);
+      await expect(page).toHaveScreenshot(`${name}-desktop-light.png`, stablePage(page));
     });
 
     test(`${name} desktop dark`, async ({ page }) => {
       await openPage(page, url, "desktop", "dark");
-      await expect(page).toHaveScreenshot(`${name}-desktop-dark.png`, fullPage);
+      await expect(page).toHaveScreenshot(`${name}-desktop-dark.png`, stablePage(page));
     });
   }
 
   test("book-detail-stable mobile light", async ({ page }) => {
     await openPage(page, STABLE_CONTENT.books.es.url, "mobile", "light");
-    await expect(page).toHaveScreenshot("book-detail-stable-mobile-light.png", fullPage);
+    await expect(page).toHaveScreenshot("book-detail-stable-mobile-light.png", stablePage(page));
   });
 
   test("post-detail-stable mobile light", async ({ page }) => {
     await openPage(page, STABLE_CONTENT.posts.es.url, "mobile", "light");
-    await expect(page).toHaveScreenshot("post-detail-stable-mobile-light.png", fullPage);
+    await expect(page).toHaveScreenshot("post-detail-stable-mobile-light.png", stablePage(page));
   });
 });
 
