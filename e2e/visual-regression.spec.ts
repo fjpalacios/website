@@ -1,3 +1,5 @@
+import type { PageAssertionsToHaveScreenshotOptions } from "@playwright/test";
+
 import { test, expect, type Page } from "./fixtures";
 import { STABLE_CONTENT, VIEWPORTS, type ViewportKey } from "./helpers";
 
@@ -95,11 +97,10 @@ test.describe("visual: stable content pages", () => {
   // different row on the branch and on master. No snapshot can match both
   // contexts, so the row is masked — the same treatment the homepage gives
   // its latest-publications section — and the rest of the page stays exact.
-  const stablePage = (page: Page) =>
-    ({
-      ...fullPage,
-      mask: [page.locator("[data-git-changes]")],
-    }) as const;
+  const stablePage = (page: Page): PageAssertionsToHaveScreenshotOptions => ({
+    ...fullPage,
+    mask: [page.locator("[data-git-changes]")],
+  });
 
   for (const [name, url] of pages) {
     test(`${name} desktop light`, async ({ page }) => {
