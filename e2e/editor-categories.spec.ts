@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { categoryInitials, getCategoriesWithCounts } from "./helpers/category-source";
 
 const captures = process.env.CAPTURE_DIR;
 
@@ -6,26 +7,8 @@ const locales = [
   {
     route: "/es/categorias/",
     language: "es",
-    categories: [
-      ["DevOps", 3],
-      ["Docker", 16],
-      ["Git", 40],
-      ["GNU/Linux", 1],
-      ["Historia", 2],
-      ["HTML", 1],
-      ["IA", 12],
-      ["Libros", 153],
-      ["macOS", 1],
-      ["Node.js", 14],
-      ["Programación", 24],
-      ["Reseñas", 143],
-      ["SQL", 2],
-      ["Vim", 8],
-      ["Windows", 2],
-    ],
     detail: "/es/categorias/programacion/",
     category: "Programación",
-    initials: ["D", "G", "H", "I", "L", "M", "N", "P", "R", "S", "V", "W"],
     slices: [
       [10, "Bucles for y range() en Python: itera sin gestionar contadores", "Variables y tipos de datos en Python"],
       [
@@ -38,24 +21,8 @@ const locales = [
   {
     route: "/en/categories/",
     language: "en",
-    categories: [
-      ["AI", 11],
-      ["DevOps", 3],
-      ["Docker", 16],
-      ["Git", 40],
-      ["GNU/Linux", 1],
-      ["History", 2],
-      ["HTML", 1],
-      ["macOS", 1],
-      ["Node.js", 14],
-      ["Programming", 23],
-      ["SQL", 2],
-      ["Vim", 8],
-      ["Windows", 2],
-    ],
     detail: "/en/categories/programming/",
     category: "Programming",
-    initials: ["A", "D", "G", "H", "M", "N", "P", "S", "V", "W"],
     slices: [
       [10, "while loops in Python: repetition with a condition", "Python REPL: Your Interactive Python Playground"],
       [3, "Setting Up Python Environment", "Presentation of the course Learn to code from scratch with Python"],
@@ -67,6 +34,8 @@ for (const locale of locales) {
   test(`${locale.language} category index groups every real category and preserves counts and destinations`, async ({
     page,
   }) => {
+    const categories = getCategoriesWithCounts(locale.language);
+    const initials = categoryInitials(categories);
     await page.addInitScript(() => localStorage.setItem("theme", "dark"));
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(locale.route);
@@ -89,14 +58,12 @@ for (const locale of locales) {
     );
     await expect(index.locator(".editor-categories-index__directory > h2")).toHaveCount(0);
     const items = index.locator(".taxonomy-row");
-    await expect(items).toHaveCount(locale.categories.length);
-    expect(await items.locator("a").allTextContents()).toEqual(locale.categories.map(([name]) => name));
-    expect(await index.locator(".taxonomy-list-grouped__section-header").allTextContents()).toEqual([
-      ...locale.initials,
-    ]);
+    await expect(items).toHaveCount(categories.length);
+    expect(await items.locator("a").allTextContents()).toEqual(categories.map(({ name }) => name));
+    expect(await index.locator(".taxonomy-list-grouped__section-header").allTextContents()).toEqual([...initials]);
 
     for (const [position, item] of (await items.all()).entries()) {
-      const [name, count] = locale.categories[position];
+      const { name, count } = categories[position];
       const countNoun =
         count === 1
           ? locale.language === "es"
