@@ -27,9 +27,9 @@ Your file from lesson 1 already starts like this:
 <!doctype html>
 ```
 
-It is not an element: it opens nothing, closes nothing and describes no content. It is an instruction that tells the browser which era to behave in. With that line, the browser works in **standards mode**: it applies the current HTML and CSS rules, the ones every modern browser shares. Without it — or with a fossil doctype, one of those with the endless URL — it drops into **quirks mode**: a compatibility mode where it emulates the bugs of browsers from twenty-five years ago, because old pages depend on those bugs to look the way they looked.
+It is not an element: it opens nothing, closes nothing and describes no content. It is an instruction that tells the browser which era to behave in. With that line, the browser works in **standards mode**: it applies the current HTML and CSS rules, the ones every modern browser shares. Without it — or with some fossil doctypes, those with the endless URL — it drops into **quirks mode**: a compatibility mode where it emulates the bugs of browsers from twenty-five years ago, because old pages depend on those bugs to look the way they looked.
 
-You do not have to take my word for it: you can look. Make a copy of your file, delete its first line, and open either version with the developer tools console. The good one answers this:
+You do not have to take my word for it: you can look. Make a copy of your file, delete the line with the doctype, and open either version with the developer tools console. The good one answers this:
 
 ```js
 document.compatMode;
@@ -63,7 +63,7 @@ In lesson 1 the validator warned that `lang` was missing, and the rewrite added 
 
 The most serious effect is the **voice**. A screen reader does not read in a neutral voice: it loads the synthesis and pronunciation rules of the declared language. Your page is in Spanish; if `lang` is missing or lying, the reader picks blind, and "Horno La Espiga, calle de la Paz" pronounced with English phonetics is not a worse version of the sentence: it is a different sentence, barely intelligible. It is the difference between a name being read and a name being mispronounced with confidence. Braille tables change per language too, and they follow the same attribute.
 
-The rest of the effects are less visible and just as real. **Hyphenation** at line breaks — when the CSS asks for it, and that is another course's business — only works if the browser knows which language it is cutting. The **spellchecker** in form fields, when forms arrive, uses the declared language to avoid underlining "encargos" as if it were a mistake. And a browser can only **offer to translate** a page when it knows the page is in a language other than yours: with no `lang`, there is no offer, because there is nothing to detect.
+The rest of the effects are less visible and just as real. **Hyphenation** at line breaks — when the CSS asks for it, and that is another course's business — only works if the browser knows which language it is cutting. The **spellchecker** in form fields, when forms arrive, uses the declared language to avoid underlining "encargos" as if it were a mistake. And a browser can only **offer to translate** a page when it knows the page is in a language other than yours: with `lang`, it reads the declared language; with no `lang`, it has to detect the language from the text itself — a guess standing in for a declaration.
 
 Which value to use is a small decision with a clear rule. The values are BCP 47 tags: `es` declares Spanish, full stop, and `es-ES` adds the region. The working rule is the shortest tag that tells the truth: if your content is general Spanish, `es` is enough; the region matters when the content changes with it. And one precision that gets overlooked: `lang` describes **the content, not the visitor**. A Spanish page being read by someone in London is still `lang="es"`.
 
@@ -112,7 +112,7 @@ Most of the rest of the `head` is information. But three `meta` elements do not 
 
 The description is the text you propose as your page's summary in the search result. Propose, not impose: the search engine may show yours as written, or build its own out of your content's sentences if it thinks they answer the search better. Even so, yours is the only one you control, and it gets written the way you would write the sign outside the shop: what it is, where it is and what can be done there. You are writing the snippet you would want quoted.
 
-It has a working limit: under 160 characters, which is what a result shows without cutting a sentence in half. The bakery's can be counted:
+It has a working limit: keep it under 160 characters — a rule for writing it, not a promise about how much of it a result will show. The bakery's can be counted:
 
 ```bash
 python3 -c "print(len('Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar.'))"
@@ -150,6 +150,7 @@ That leaves `charset`, which you met in lesson 1, and it goes first in the `head
 
 With everything above, the bakery page's `head` comes out like this. Save your `01-meaning.html` as `02-head.html` and replace the top of the file — from the opening comment to `</head>` — with this; the `body` does not change by a single line:
 
+{/* prettier-ignore */}
 ```html
 <!-- src/html-course/module-01/02-head.html -->
 <!doctype html>
@@ -170,7 +171,6 @@ With everything above, the bakery page's `head` comes out like this. Save your `
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" as="image" href="assets/horno.jpg" />
   </head>
-</html>
 ```
 
 Still to explain: the icon lines, the `theme-color` and the `preload`. On to them.

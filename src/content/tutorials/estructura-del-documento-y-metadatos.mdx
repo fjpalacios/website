@@ -25,9 +25,9 @@ Tu fichero de la lección 1 ya empieza así:
 <!doctype html>
 ```
 
-No es una etiqueta: no abre ni cierra nada y no describe contenido. Es una instrucción que le dice al navegador en qué época debe comportarse. Con esa línea, el navegador trabaja en **modo estándar**: aplica las reglas actuales de HTML y CSS, las que todos los navegadores modernos comparten. Sin ella —o con un doctype fósil de los que llevaban una URL larguísima—, entra en **modo quirks**: un modo de compatibilidad en el que emula los errores de los navegadores de hace veinticinco años, porque hay páginas viejas que dependen de esos errores para verse como se veían.
+No es una etiqueta: no abre ni cierra nada y no describe contenido. Es una instrucción que le dice al navegador en qué época debe comportarse. Con esa línea, el navegador trabaja en **modo estándar**: aplica las reglas actuales de HTML y CSS, las que todos los navegadores modernos comparten. Sin ella —o con algunos doctypes fósiles de los que llevaban una URL larguísima—, entra en **modo quirks**: un modo de compatibilidad en el que emula los errores de los navegadores de hace veinticinco años, porque hay páginas viejas que dependen de esos errores para verse como se veían.
 
-No hace falta creérselo: se puede mirar. Haz una copia de tu fichero, bórrale la primera línea y abre en la consola de las herramientas de desarrollo cualquiera de las dos versiones. Esto responde la buena:
+No hace falta creérselo: se puede mirar. Haz una copia de tu fichero, bórrale la línea del doctype y abre en la consola de las herramientas de desarrollo cualquiera de las dos versiones. Esto responde la buena:
 
 ```js
 document.compatMode;
@@ -61,7 +61,7 @@ En la lección 1, el validador avisó de que faltaba el `lang` y la reescritura 
 
 El efecto más serio es la **voz**. Un lector de pantalla no lee con una voz neutra: carga la síntesis y las reglas de pronunciación del idioma declarado. Tu página es española; si el `lang` falta o miente, el lector elige a ciegas, y «Horno La Espiga, calle de la Paz» pronunciado con fonética inglesa no es una versión peor de la frase: es otra frase, apenas inteligible. Lo mismo vale para las tablas braille, que también cambian por idioma.
 
-El resto de efectos son menos visibles e igual de reales. La **separación de palabras** al final de línea —cuando el CSS la pida, que eso es de otro curso— solo funciona si el navegador sabe en qué idioma cortar. El **corrector ortográfico** de los campos de formulario, que llegarán, usa el idioma declarado para no subrayarte «encargos» como si fuera un error. Y el navegador solo puede **ofrecer traducir** una página cuando sabe que está en un idioma distinto del tuyo: sin `lang`, no hay oferta, porque no hay nada que detectar.
+El resto de efectos son menos visibles e igual de reales. La **separación de palabras** al final de línea —cuando el CSS la pida, que eso es de otro curso— solo funciona si el navegador sabe en qué idioma cortar. El **corrector ortográfico** de los campos de formulario, que llegarán, usa el idioma declarado para no subrayarte «encargos» como si fuera un error. Y el navegador solo puede **ofrecer traducir** una página cuando sabe que está en un idioma distinto del tuyo: con `lang`, lee el idioma declarado; sin `lang`, tiene que detectarlo a partir del propio texto, una adivinanza en lugar de una declaración.
 
 Qué valor poner es una decisión pequeña con su criterio. Los valores son etiquetas BCP 47: `es` declara español, sin más, y `es-ES` añade la región. La regla práctica es la etiqueta más corta que diga la verdad: si tu contenido es español general, basta con `es`; la región importa cuando el contenido cambia con ella. Y una precisión que se pasa por alto: el `lang` describe **el contenido, no al visitante**. Una página en español que lee alguien en Londres sigue siendo `lang="es"`.
 
@@ -110,7 +110,7 @@ Del resto del `head`, casi todo es información. Pero hay tres `meta` que no des
 
 La descripción es el texto que propones como resumen de tu página en el resultado del buscador. Propones, no impones: el buscador puede mostrarla tal cual o construirse la suya con frases de tu contenido si cree que responden mejor a la búsqueda. Aun así, la que escribes es la única que controlas, y se escribe como se escribiría el anuncio: qué es, dónde está y qué se puede hacer ahí.
 
-Tiene un límite de trabajo: por debajo de 160 caracteres, que es lo que el resultado muestra sin cortar por la mitad de una frase. La del horno se puede contar:
+Tiene un límite de trabajo: déjala por debajo de 160 caracteres —una pauta para escribirla, no una promesa de cuánto acabará mostrando el resultado—. La del horno se puede contar:
 
 ```bash
 python3 -c "print(len('Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar.'))"
@@ -148,6 +148,7 @@ Queda el `charset`, que ya conoces de la lección 1, y va el primero del `head` 
 
 Con todo lo anterior, el `head` de la página del horno queda así. Guarda tu `01-meaning.html` como `02-head.html` y sustituye el principio del fichero —desde el comentario inicial hasta el `</head>`— por esto; el `body` no cambia ni una línea:
 
+{/* prettier-ignore */}
 ```html
 <!-- src/html-course/module-01/02-head.html -->
 <!doctype html>
@@ -168,7 +169,6 @@ Con todo lo anterior, el `head` de la página del horno queda así. Guarda tu `0
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" as="image" href="assets/horno.jpg" />
   </head>
-</html>
 ```
 
 Quedan por explicar las líneas de iconos, el `theme-color` y el `preload`. A ello.
