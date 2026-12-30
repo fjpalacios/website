@@ -163,11 +163,17 @@ test.describe("visual: shell chrome", () => {
   ] as const) {
     test(name, async ({ page }) => {
       await openPage(page, "/es", viewport, theme);
+      // The dialog element alone is the snapshot, but the page behind
+      // it still leaks into the shot: the element screenshot rounds
+      // the dialog's fractional height up, and its last row shows the
+      // page through the translucent backdrop. A mask cannot cover
+      // that row — masking the homepage document painted its box over
+      // the dialog itself — so the page document is hidden for this
+      // shot instead: the dialog is the subject of the snapshot, and
+      // nothing behind its backdrop is.
+      await page.addStyleTag({ content: ".buffer-doc { visibility: hidden; }" });
       await page.locator("#search-toggle").click();
       await expect(page.locator(".pagefind-ui__search-input")).toBeVisible();
-      // The dialog element alone: masking the homepage section behind
-      // the overlay painted the mask over the modal itself, so the
-      // snapshot verified nothing about the dialog.
       await expect(page.locator(".search-modal__content")).toHaveScreenshot(`${name}.png`, element);
     });
   }
@@ -210,6 +216,13 @@ test.describe("visual: listing chrome", () => {
     await openPage(page, "/es/libros", "desktop", "light");
     const pagination = page.locator(".paginator");
     await expect(pagination).toBeVisible();
-    await expect(pagination).toHaveScreenshot("pagination-desktop-light.png", element);
+    // The total page count is content-fed: it is printed in the info
+    // line and in the last page link. Mask those two spots and keep
+    // the rest of the paginator exact, so a new page of books does
+    // not break the shot.
+    await expect(pagination).toHaveScreenshot("pagination-desktop-light.png", {
+      ...element,
+      mask: [page.locator(".paginator__info"), page.locator(".paginator__pages .paginator__page").last()],
+    });
   });
 });
