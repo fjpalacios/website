@@ -317,6 +317,80 @@ test("tutorial prose links, including the inline code inside them, share the acc
   }
 });
 
+test("tutorial inline code wears the ruled surface chip in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/es/tutoriales/funciones-python/");
+
+  for (const theme of ["dark", "light"] as const) {
+    if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+      await page.locator("#theme-toggle").click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await page.waitForFunction(() =>
+        document.getAnimations().every((animation) => animation.playState !== "running"),
+      );
+    }
+    const chip = await page.evaluate(() => {
+      const code = [...document.querySelectorAll(".prose--tutorial :not(pre) > code")].find(
+        (node) => !node.closest("a"),
+      );
+      if (!code) return null;
+      const style = getComputedStyle(code);
+      return {
+        background: style.backgroundColor,
+        borderStyle: style.borderTopStyle,
+        borderWidth: style.borderTopWidth,
+        fontFamily: style.fontFamily,
+        color: style.color,
+        paragraphColor: getComputedStyle(code.closest("p")!).color,
+      };
+    });
+    expect(chip, "theme=" + theme).not.toBeNull();
+    expect(chip?.background).not.toBe("rgba(0, 0, 0, 0)");
+    expect(chip?.borderStyle).toBe("solid");
+    expect(chip?.borderWidth).toBe("1px");
+    expect(chip?.fontFamily).toContain("Fira Code");
+    expect(chip?.color).not.toBe(chip?.paragraphColor);
+  }
+});
+
+test("tutorial language-less code blocks wear the frame and wrap instead of scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/es/tutoriales/proyecto-final-api-express/");
+
+  for (const theme of ["dark", "light"] as const) {
+    if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+      await page.locator("#theme-toggle").click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await page.waitForFunction(() =>
+        document.getAnimations().every((animation) => animation.playState !== "running"),
+      );
+    }
+
+    const blocks = await page.evaluate(() => {
+      return [...document.querySelectorAll(".prose--tutorial pre:not([data-language])")].map((pre) => {
+        const style = getComputedStyle(pre);
+        const code = pre.querySelector("code");
+        return {
+          background: style.backgroundColor,
+          borderStyle: style.borderTopStyle,
+          borderWidth: style.borderTopWidth,
+          fontFamily: code ? getComputedStyle(code).fontFamily : null,
+          scrollWidth: pre.scrollWidth,
+          clientWidth: pre.clientWidth,
+        };
+      });
+    });
+    expect(blocks.length, "theme=" + theme).toBeGreaterThan(0);
+    for (const block of blocks) {
+      expect(block.background).not.toBe("rgba(0, 0, 0, 0)");
+      expect(block.borderStyle).toBe("solid");
+      expect(block.borderWidth).toBe("1px");
+      expect(block.fontFamily).toContain("Fira Code");
+      expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth);
+    }
+  }
+});
+
 test("tutorial H2 visible spacing matches the canonical Books review heading", async ({ page }) => {
   const gaps = [];
   for (const width of [320, 1440]) {
