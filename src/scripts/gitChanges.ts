@@ -18,6 +18,12 @@ export interface GitChangeEntry {
   modified: string;
   previous: string | null;
   lang: "es" | "en";
+  /**
+   * The slug the content declares for its public page. Optional
+   * because a manifest generated before entries carried it can
+   * still be the one a returning visitor's browser has cached.
+   */
+  slug?: string;
 }
 
 export interface GitManifest {
@@ -46,6 +52,17 @@ export interface GitChangeItem {
   path: string;
   kind: "new" | "changed";
   modified: string;
+  slug: string;
+}
+
+/**
+ * The slug a manifest entry without one falls back on: the file
+ * name. Only a stale manifest reaches this — fresh entries carry
+ * the declared slug — and for a page routed by one it is the best
+ * that stale record can offer.
+ */
+function fileSlug(path: string): string {
+  return path.split("/")[1].replace(/\.(mdx|md|json)$/, "");
 }
 
 /**
@@ -62,8 +79,9 @@ export function changedFiles(
   const items: GitChangeItem[] = [];
   for (const [path, entry] of Object.entries(files)) {
     if (entry.lang !== language) continue;
-    if (!(path in seen)) items.push({ path, kind: "new", modified: entry.modified });
-    else if (seen[path] < entry.modified) items.push({ path, kind: "changed", modified: entry.modified });
+    const slug = entry.slug ?? fileSlug(path);
+    if (!(path in seen)) items.push({ path, kind: "new", modified: entry.modified, slug });
+    else if (seen[path] < entry.modified) items.push({ path, kind: "changed", modified: entry.modified, slug });
   }
   return items.sort((a, b) => (a.modified < b.modified ? 1 : a.modified > b.modified ? -1 : 0));
 }
@@ -317,11 +335,10 @@ function paintCounter(items: GitChangeItem[]): void {
   );
 }
 
-function contentHref(path: string, language: "es" | "en"): string {
-  const [collection, file] = path.split("/");
+export function contentHref(item: GitChangeItem, language: "es" | "en"): string {
+  const collection = item.path.split("/")[0];
   const segment = (ROUTE_SEGMENTS as Record<string, Record<string, string>>)[collection]?.[language];
-  const slug = file.replace(/\.(mdx|md|json)$/, "");
-  return segment ? `/${language}/${segment}/${slug}` : `/${language}`;
+  return segment ? `/${language}/${segment}/${item.slug}` : `/${language}`;
 }
 
 /**
@@ -367,7 +384,7 @@ function showChangesPanel(items: GitChangeItem[]): void {
     line.appendChild(document.createTextNode(" "));
     const link = document.createElement("a");
     link.className = "editor-vim-panel__change-link";
-    link.href = contentHref(item.path, lang());
+    link.href = contentHref(item, lang());
     link.textContent = item.path;
     line.appendChild(link);
     const date = document.createElement("span");

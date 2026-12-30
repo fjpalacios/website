@@ -22,7 +22,13 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
-import { detectContentLanguage, parseGitLog, parseUnifiedDiff, truncateDiff } from "../src/utils/gitHistory";
+import {
+  detectContentLanguage,
+  detectContentSlug,
+  parseGitLog,
+  parseUnifiedDiff,
+  truncateDiff,
+} from "../src/utils/gitHistory";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentRoot = path.join(projectRoot, "src", "content");
@@ -86,16 +92,22 @@ function main(): void {
     COLLECTIONS.some((collection) => history.path.startsWith(`${collection}/`)),
   );
 
-  const files: Record<string, { modified: string; previous: string | null; lang: "es" | "en" }> = {};
+  const files: Record<string, { modified: string; previous: string | null; lang: "es" | "en"; slug: string }> = {};
   let diffs = 0;
   fs.rmSync(outputRoot, { recursive: true, force: true });
 
   for (const history of histories) {
     const absolute = path.join(contentRoot, history.path);
     if (!fs.existsSync(absolute)) continue;
-    const language = detectContentLanguage(fs.readFileSync(absolute, "utf8").slice(0, 4096));
+    const head = fs.readFileSync(absolute, "utf8").slice(0, 4096);
+    const language = detectContentLanguage(head);
     if (!language) continue;
-    files[history.path] = { modified: history.modified, previous: history.previous, lang: language };
+    files[history.path] = {
+      modified: history.modified,
+      previous: history.previous,
+      lang: language,
+      slug: detectContentSlug(history.path, head),
+    };
 
     if (history.previousCommit && history.modifiedCommit) {
       const raw = git(["diff", history.previousCommit, history.modifiedCommit, "--", `src/content/${history.path}`]);

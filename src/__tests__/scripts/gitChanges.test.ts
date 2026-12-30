@@ -1,6 +1,7 @@
 import {
   changedFiles,
   changesSummary,
+  contentHref,
   initialSeen,
   sectionSigns,
   seenAfterVisit,
@@ -86,8 +87,8 @@ describe("changedFiles", () => {
       "books/tres.mdx": "2026-12-15T10:00:00+01:00",
     };
     expect(changedFiles(files, seen, "es")).toEqual([
-      { path: "posts/uno.mdx", kind: "changed", modified: "2026-12-20T10:00:00+01:00" },
-      { path: "posts/dos.mdx", kind: "new", modified: "2026-12-18T10:00:00+01:00" },
+      { path: "posts/uno.mdx", kind: "changed", modified: "2026-12-20T10:00:00+01:00", slug: "uno" },
+      { path: "posts/dos.mdx", kind: "new", modified: "2026-12-18T10:00:00+01:00", slug: "dos" },
     ]);
   });
 
@@ -107,6 +108,7 @@ describe("changesSummary", () => {
     path: "posts/uno.mdx",
     kind,
     modified: "2026-12-20T10:00:00+01:00",
+    slug: "uno",
   });
 
   it("is null when there is nothing to count", () => {
@@ -138,9 +140,9 @@ describe("changedFiles ordering and summaries, exactly", () => {
       "posts/medio.mdx": { modified: "2026-12-15T10:00:00+01:00", previous: null, lang: "es" },
     };
     expect(changedFiles(unordered, {}, "es")).toEqual([
-      { path: "posts/nuevo.mdx", kind: "new", modified: "2026-12-22T10:00:00+01:00" },
-      { path: "posts/medio.mdx", kind: "new", modified: "2026-12-15T10:00:00+01:00" },
-      { path: "posts/viejo.mdx", kind: "new", modified: "2026-12-10T10:00:00+01:00" },
+      { path: "posts/nuevo.mdx", kind: "new", modified: "2026-12-22T10:00:00+01:00", slug: "nuevo" },
+      { path: "posts/medio.mdx", kind: "new", modified: "2026-12-15T10:00:00+01:00", slug: "medio" },
+      { path: "posts/viejo.mdx", kind: "new", modified: "2026-12-10T10:00:00+01:00", slug: "viejo" },
     ]);
   });
 
@@ -149,8 +151,80 @@ describe("changedFiles ordering and summaries, exactly", () => {
       path,
       kind: "new",
       modified: "2026-12-20T10:00:00+01:00",
+      slug: path.split("/")[1].replace(/\.mdx$/, ""),
     });
     expect(changesSummary([added("posts/a.mdx"), added("posts/b.mdx")], "es")).toBe("+ 2 nuevos");
     expect(changesSummary([added("posts/a.mdx")], "en")).toBe("+ 1 new");
+  });
+});
+
+describe("taxonomy slugs in the changes list", () => {
+  const taxonomy: Record<string, GitChangeEntry> = {
+    "categories/html-es.json": { modified: "2026-12-29T10:00:00+01:00", previous: null, lang: "es", slug: "html" },
+    "categories/html-en.json": { modified: "2026-12-29T10:00:00+01:00", previous: null, lang: "en", slug: "html" },
+  };
+
+  it("carries the slug the content declares into the change item", () => {
+    expect(changedFiles(taxonomy, {}, "es")).toEqual([
+      { path: "categories/html-es.json", kind: "new", modified: "2026-12-29T10:00:00+01:00", slug: "html" },
+    ]);
+    expect(changedFiles(taxonomy, {}, "en")).toEqual([
+      { path: "categories/html-en.json", kind: "new", modified: "2026-12-29T10:00:00+01:00", slug: "html" },
+    ]);
+  });
+
+  it("links a changed category to its declared slug, not to its file name", () => {
+    const [es] = changedFiles(taxonomy, {}, "es");
+    const [en] = changedFiles(taxonomy, {}, "en");
+    expect(contentHref(es, "es")).toBe("/es/categorias/html");
+    expect(contentHref(en, "en")).toBe("/en/categories/html");
+  });
+
+  it("keeps linking posts by the slug their file name carries", () => {
+    const [post] = changedFiles(files, {}, "es");
+    expect(contentHref(post, "es")).toBe("/es/publicaciones/uno");
+  });
+});
+
+describe("declared post slugs in the changes list", () => {
+  const announcements: Record<string, GitChangeEntry> = {
+    "posts/presentacion-curso-aprende-programar-python-java.mdx": {
+      modified: "2026-12-29T10:00:00+01:00",
+      previous: null,
+      lang: "es",
+      slug: "presentacion-curso-aprende-programar-python",
+    },
+    "posts/presentation-learn-to-code-python-java.mdx": {
+      modified: "2026-12-29T10:00:00+01:00",
+      previous: null,
+      lang: "en",
+      slug: "presentation-learn-to-code-python",
+    },
+  };
+
+  it("carries the declared post_slug into the change item", () => {
+    expect(changedFiles(announcements, {}, "es")).toEqual([
+      {
+        path: "posts/presentacion-curso-aprende-programar-python-java.mdx",
+        kind: "new",
+        modified: "2026-12-29T10:00:00+01:00",
+        slug: "presentacion-curso-aprende-programar-python",
+      },
+    ]);
+    expect(changedFiles(announcements, {}, "en")).toEqual([
+      {
+        path: "posts/presentation-learn-to-code-python-java.mdx",
+        kind: "new",
+        modified: "2026-12-29T10:00:00+01:00",
+        slug: "presentation-learn-to-code-python",
+      },
+    ]);
+  });
+
+  it("links a changed post to its declared post_slug, not to its file name", () => {
+    const [es] = changedFiles(announcements, {}, "es");
+    const [en] = changedFiles(announcements, {}, "en");
+    expect(contentHref(es, "es")).toBe("/es/publicaciones/presentacion-curso-aprende-programar-python");
+    expect(contentHref(en, "en")).toBe("/en/posts/presentation-learn-to-code-python");
   });
 });
