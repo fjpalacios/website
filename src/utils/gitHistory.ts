@@ -112,3 +112,34 @@ export function detectContentLanguage(source: string): "es" | "en" | null {
   const found = match?.[1] ?? match?.[2];
   return found === "es" || found === "en" ? found : null;
 }
+
+/**
+ * The slug field each taxonomy collection declares, mirroring
+ * TAXONOMY_CONFIGS in utils/taxonomyPages: those pages are routed
+ * by the declared slug, so a link to a changed file has to use it
+ * too — categories prove the file name is not it (html-es.json is
+ * the page "html", ai-es.json is the page "ia").
+ */
+const TAXONOMY_SLUG_FIELDS: Record<string, string> = {
+  categories: "category_slug",
+  genres: "genre_slug",
+  publishers: "publisher_slug",
+  authors: "author_slug",
+  series: "series_slug",
+  challenges: "challenge_slug",
+  courses: "course_slug",
+};
+
+/**
+ * The public slug of a content file: the one its entry declares,
+ * for the collections that declare one. Everywhere else (posts,
+ * books, tutorials) the file name already is the slug.
+ */
+export function detectContentSlug(path: string, source: string): string {
+  const [collection, file] = path.split("/");
+  const fileSlug = file.replace(/\.(mdx|md|json)$/, "");
+  const field = TAXONOMY_SLUG_FIELDS[collection];
+  if (!field) return fileSlug;
+  const match = new RegExp(`"${field}"\\s*:\\s*"([^"]+)"|${field}:\\s*"([^"]+)"`).exec(source);
+  return match?.[1] ?? match?.[2] ?? fileSlug;
+}

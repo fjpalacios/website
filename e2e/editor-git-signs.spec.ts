@@ -14,6 +14,7 @@ interface ManifestEntry {
   modified: string;
   previous: string | null;
   lang: "es" | "en";
+  slug: string;
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join("dist", "git-changes", "manifest.json"), "utf8")) as {
@@ -169,6 +170,13 @@ function bookEntry(): { contentPath: string; slug: string; entry: ManifestEntry 
   throw new Error("no ES book in the built manifest");
 }
 
+function htmlCategoryEntry(): { contentPath: string; entry: ManifestEntry } {
+  const contentPath = "categories/html-es.json";
+  const entry = manifest.files[contentPath];
+  if (!entry) throw new Error("no ES HTML category in the built manifest");
+  return { contentPath, entry };
+}
+
 function baselineWith(overrides: Map<string, string | null>): Record<string, string> {
   const seen: Record<string, string> = {};
   for (const [contentPath, entry] of Object.entries(manifest.files)) {
@@ -265,5 +273,19 @@ test.describe("Git changes discoverability", () => {
     const panel = page.locator("[data-vim-panel]");
     await expect(panel).toHaveAttribute("data-visible", "true");
     await expect(panel.locator('a[href="/es/libros/' + book.slug + '"]')).toHaveText(book.contentPath);
+  });
+
+  test("a changed category links to the slug it declares, not to its file name", async ({ page }) => {
+    const category = htmlCategoryEntry();
+    expect(category.entry.slug).toBe("html");
+    await seedBaseline(page, baselineWith(new Map([[category.contentPath, category.entry.previous]])));
+    await page.goto("/es/");
+
+    const counter = page.locator("[data-git-changes-count]");
+    await expect(counter).toBeVisible();
+    await counter.click();
+    const panel = page.locator("[data-vim-panel]");
+    await expect(panel).toHaveAttribute("data-visible", "true");
+    await expect(panel.locator('a[href="/es/categorias/html"]')).toHaveText(category.contentPath);
   });
 });
