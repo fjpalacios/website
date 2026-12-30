@@ -518,11 +518,13 @@
   /* :set nowrap is the reader's own switch, so it covers every framed
      block at once — the same posture as an authored data-nowrap,
      breakindent included. */
-  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language] {
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language],
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre:not([data-language]) {
     overflow-x: auto;
   }
 
-  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language] code {
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language] code,
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre:not([data-language]) code {
     white-space: pre;
     overflow-wrap: normal;
   }

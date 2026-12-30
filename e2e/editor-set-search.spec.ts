@@ -104,6 +104,24 @@ test.describe(":set and hlsearch", () => {
     await expect(code).toHaveCSS("white-space", "pre-wrap");
   });
 
+  test(":set nowrap scrolls language-less blocks instead of soft-wrapping them", async ({ page }) => {
+    await openSite(page, "/es/tutoriales/proyecto-final-api-express/");
+    const block = page.locator(".prose--tutorial pre:not([data-language])").first();
+    const code = block.locator("code");
+    await expect(code).toHaveCSS("white-space", "pre-wrap");
+    await expect(block).toHaveCSS("overflow-x", "hidden");
+
+    await ex(page, "set nowrap");
+    await expect(page.locator("html")).toHaveAttribute("data-editor-wrap", "off");
+    await expect(code).toHaveCSS("white-space", "pre");
+    await expect(block).toHaveCSS("overflow-x", "auto");
+
+    await ex(page, "set wrap");
+    await expect(page.locator("html")).not.toHaveAttribute("data-editor-wrap", "off");
+    await expect(code).toHaveCSS("white-space", "pre-wrap");
+    await expect(block).toHaveCSS("overflow-x", "hidden");
+  });
+
   test("arriving from a Telescope result paints the searched terms", async ({ page }) => {
     await openSite(page);
     await page.locator("#search-toggle").click();
