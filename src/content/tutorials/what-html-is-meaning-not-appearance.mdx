@@ -1,0 +1,303 @@
+---
+title: "What HTML Is — Meaning, Not Appearance"
+post_slug: "what-html-is-meaning-not-appearance"
+date: "2026-12-30"
+excerpt: "Your page looks perfect and says nothing. HTML is a tree of elements with meaning, and it has three readers: the browser, assistive technology and machines."
+language: "en"
+categories: ["html"]
+course: "semantic-accessible-html-from-scratch"
+order: 1
+cover: "/images/tutorials/cabecera-html-curso.jpg"
+i18n: "que-es-html-significado-no-apariencia"
+---
+
+import { CourseLink } from "@components/blog";
+
+Some pages work perfectly and are empty. They load, they look right, the text sits where it should and the colours are the ones somebody picked with care. And yet, visit one without looking at it —through a screen reader, from a search engine, by pasting its link into a chat— and it says absolutely nothing. Everything it was, was appearance.
+
+Those pages are made of `div`. Hundreds of `div` elements with class names that explain everything to whoever wrote the code and nothing to anyone else. If you have ever opened a page's source and watched the same tag repeat to the end of the file, you have seen the problem this course exists to take apart.
+
+No CSS today, and no JavaScript. There is a more basic question first: what HTML is, once you take away everything that can be seen.
+
+Pretty is cheap, by the way. Meaning is the part you have to write on purpose.
+
+## HTML is a tree, not a canvas
+
+HTML is not a drawing tool. It is a language for **describing what each thing in a document is**: this is a heading, this is a paragraph, this is a list, this is a button. The document is a tree of nested elements —one inside another, with an order and a hierarchy— and that tree is the only thing you actually write.
+
+How each element looks is not your department: it is the browser's. An `h1` coming out large and bold is not a property of the `h1`; it is the browser's built-in stylesheet deciding on its own. A different browser, a different program, or the same browser with styles off will paint it differently, and the document will go on meaning exactly the same thing.
+
+That separation runs the whole course: **you decide the meaning; the appearance is negotiable and comes later**. Picking an element because "it looks big" answers the wrong question. The question is what that thing is inside the document.
+
+Strip the styles away and whatever survives was the document. The rest was decoration.
+
+## Your document has three readers
+
+Your file is not read by a person staring at a screen. It is read by three parties, and only one of them has anything like eyes:
+
+| Reader               | What it does with your HTML                                                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| The browser          | Builds the tree and paints it; from that same tree it derives the accessibility tree                            |
+| Assistive technology | Reads the accessibility tree: roles, names and states. A screen reader announces "button", or announces nothing |
+| Machines             | Search engines, link previews, reading modes, aggregators: they extract titles, links, dates and structure      |
+
+Spot the trap: two of the three never see your page at all. They see the tree. If the tree says "box, box, box, box", that is what they take away, however engineered the outside looks.
+
+Two of your three readers will never lay eyes on your page. And the first one on the list, the browser, also works on the tree before painting anything. Appearance is the last thing that happens, not the first.
+
+## A div with a class says nothing
+
+The `div` is the element that means nothing. That is not an insult; it is its definition. It exists for grouping when no other element fits, and outside that case it is a generic box the browser paints, assistive technology skips, and machines cannot tell apart from the box next to it.
+
+The class does not rescue it. `class="heading"`, `class="button"` and `class="menu"` are notes you write to yourself. No program reads them: to any machine, this…
+
+```html
+<div class="boton">Cómo llegar</div>
+```
+
+…and this…
+
+```html
+<button>Cómo llegar</button>
+```
+
+…have nothing in common, however identically you dress them. The `button` arrives with a button role, is reachable with the Tab key, activates with Enter and the space bar, and a screen reader announces it as a button. The `div` brings none of that: no role, no keyboard, no announcement. Is it a button? Is it a link? Is it a heading? To anyone not looking at it, it is a box with text inside, same as the other forty boxes on the page.
+
+Left to a `div`, a screen reader user hears the words, but nothing that says button, a keyboard user gets skipped, and a search engine gets a shrug.
+
+This is not an argument against the well-used `div`. It is an argument against using it for everything: every time an element with meaning gets replaced by a `div` with a pretty class name, some reader loses that information.
+
+## The browser forgives everything (and that is the problem)
+
+There is a second reason bad HTML survives: the browser never hands your file back covered in red corrections. If your markup is broken, it repairs it quietly and paints what it can. This, which you write…
+
+```html
+<p>Primer párrafo
+<div>Un bloque dentro del párrafo</div>
+<p>Segundo párrafo con <b>negrita <i>y cursiva</b> mal anidada</i></p>
+```
+
+…becomes this other thing inside the browser:
+
+```html
+<p>Primer párrafo</p>
+<div>Un bloque dentro del párrafo</div>
+<p>
+  Segundo párrafo con <b>negrita <i>y cursiva</i></b
+  ><i> mal anidada</i>
+</p>
+```
+
+Count the differences. The first paragraph closed before the `div`, because a block cannot live inside a paragraph and the browser moved it out without asking. And the misnested italic split in two: "mal anidada" ended up in a brand-new `i` element you never wrote, outside the bold. The tree that gets painted, the one assistive technology reads and a search engine indexes, is **that one** — not the one you thought you wrote.
+
+The browser is the friend who tidies up before the guests arrive and never tells you what the room looked like.
+
+You can check this in your own browser: open the developer tools and look at the element tree of any page with careless markup. You will not see its file; you will see the repaired version.
+
+This tolerance is a historical decision and it has its logic —the web could not fall over every time somebody forgot a tag— but you pay its price: your mistakes make no noise. The page "looks fine", which is the web's version of "works on my machine", and the problem stays buried until somebody reads it with a different tool.
+
+## The workshop: a folder and a local server
+
+Time to work. This course needs no build step and no package manager: an editor and a browser. Create the course folder, with one subfolder per module; today is module 1's turn:
+
+```bash
+mkdir -p src/html-course/module-01
+cd src/html-course
+```
+
+Inside `module-01` you will create this lesson's file, `01-meaning.html`. But do not open it by double-clicking: a file opened from disk behaves differently from a served page, and part of the platform —paths, links, headers— never even shows up. Serve the folder with a local server instead:
+
+```bash
+python3 -m http.server 8000
+```
+
+```
+Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...
+127.0.0.1 - - [29/Dec/2026 19:50:15] "GET /module-01/01-meaning.html HTTP/1.1" 200 -
+```
+
+The second line appears when you request the page: it is the server's log saying it served it. If you do not have Python at hand, `npx serve --listen 8000` does the same job; what matters is the `http://localhost:8000` in front, not the tool. Leave the server running and open `http://localhost:8000/module-01/01-meaning.html` in the browser.
+
+No build step, no bundler, no dependency tree. A folder and a server is the whole toolchain of this course.
+
+## The page of divs
+
+This is the file's first version: a neighbourhood bakery page written the way so many pages get written, out of `div` elements and classes. Save it as `01-meaning.html`:
+
+```html
+<!-- src/html-course/module-01/01-meaning.html -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Horno La Espiga</title>
+  </head>
+  <body>
+    <div class="cabecera">
+      <div class="logo">Horno La Espiga</div>
+      <div class="menu">
+        <div class="opcion">Inicio</div>
+        <div class="opcion">Pan</div>
+        <div class="opcion">Dulces</div>
+        <div class="opcion">Encargos</div>
+      </div>
+    </div>
+    <div class="principal">
+      <div class="titular">Pan de verdad, cada mañana</div>
+      <div class="texto">
+        Horno de barrio desde 1962. Masa madre, horno de piedra y la cola de los sábados que llega hasta la esquina.
+      </div>
+      <img src="assets/horno.jpg" />
+      <div class="boton">Cómo llegar</div>
+      <div class="titular2">El pan de la casa</div>
+      <div class="producto" id="oferta">
+        <div class="nombre">Barra de pueblo</div>
+        <div class="precio">1,10 €</div>
+      </div>
+      <div class="producto" id="oferta">
+        <div class="nombre">Coca de llanda</div>
+        <div class="precio">4,50 €</div>
+      </div>
+      <div class="titular2">Horario</div>
+      <div class="texto">Lunes a viernes: 7:30-20:00. Sábados: 8:00-14:00.</div>
+    </div>
+    <div class="pie">
+      <div class="texto">Calle de la Paz 12, Valencia</div>
+    </div>
+  </body>
+</html>
+```
+
+The photo does not exist yet: create an `assets` folder next to the file and drop any image of yours in it under the name `horno.jpg`. For this lesson it does not matter which one; in the rewrite you will have to describe it, so pick one you can look at.
+
+Open it in the browser. It looks like… a column of text, nothing more. With no styles, everything looks alike, and that is part of the lesson: stripped bare, the page has nothing holding it up. Now read it the way the other two readers do. The menu contains no links: a machine cannot follow it and a keyboard cannot reach it. "Cómo llegar" is neither a button nor a link: it is a box promising an action that does not exist. There is not a single heading, so the document's outline is empty. And the photo has no alternative text: for anyone who cannot see it, there is nothing there.
+
+It renders. That is the nicest true thing you can say about it — and it is the default state of half the web.
+
+## The same page, with meaning
+
+The rewrite does not change a single word of the content. It changes what each thing is:
+
+```html
+<!-- src/html-course/module-01/01-meaning.html -->
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Horno La Espiga — Pan de masa madre en Valencia</title>
+  </head>
+  <body>
+    <header>
+      <p>Horno La Espiga</p>
+      <nav>
+        <ul>
+          <li><a href="01-meaning.html">Inicio</a></li>
+          <li><a href="#pan">Pan</a></li>
+          <li><a href="#dulces">Dulces</a></li>
+          <li><a href="#horario">Horario</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <h1>Pan de verdad, cada mañana</h1>
+      <p>
+        Horno de barrio desde 1962. Masa madre, horno de piedra y la cola de los sábados que llega hasta la esquina.
+      </p>
+      <figure>
+        <img src="assets/horno.jpg" alt="El obrador del horno, con las barras recién salidas sobre la mesa de madera" />
+        <figcaption>La primera hornada sale a las siete y media.</figcaption>
+      </figure>
+      <p>
+        <a href="https://www.openstreetmap.org/search?query=Calle%20de%20la%20Paz%2012%2C%20Valencia">Cómo llegar</a>
+      </p>
+      <section id="pan">
+        <h2>Pan</h2>
+        <ul>
+          <li>Barra de pueblo — 1,10 €</li>
+          <li>Hogaza de masa madre — 3,80 €</li>
+        </ul>
+      </section>
+      <section id="dulces">
+        <h2>Dulces</h2>
+        <ul>
+          <li>Coca de llanda — 4,50 €</li>
+        </ul>
+      </section>
+      <section id="horario">
+        <h2>Horario</h2>
+        <p>
+          Lunes a viernes: <time datetime="07:30">7:30</time>–<time datetime="20:00">20:00</time>. Sábados:
+          <time datetime="08:00">8:00</time>–<time datetime="14:00">14:00</time>.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <address>Calle de la Paz 12, Valencia</address>
+    </footer>
+  </body>
+</html>
+```
+
+The photo's `alt` describes mine; if your image is a different one, write the text that describes yours. An `alt` describing a photo that is not yours is worse than useless: it lies.
+
+Same words, same order, same page. A completely different document. And now the real work of this lesson: justifying every choice. Element by element:
+
+**`header`** opens the document because it is the page's introductory content: the bakery's name and its navigation. A screen reader exposes it as the banner region and can jump straight to it.
+
+**`nav`** wraps the menu because that is what it is: navigation. And inside it, a **`ul`** with one **`a`** per entry, because a menu is a list of links —no more, no less— and now every entry can be followed, tabbed to, and announced as a link.
+
+**`main`** holds what this page alone has, and there is only one of it. Everything that is neither header nor footer lives inside, and it is the destination every assistive tool jumps to first.
+
+**`h1`** is the headline because it is the page's heading, not because it renders large. There is one, it says what the document is about, and each section's **`h2`** hangs from it.
+
+**`figure`** and **`figcaption`** form a unit: an image with its caption, which can be moved, quoted or extracted without losing its context. The **`img`** carries its `alt`, which is the image for anyone who cannot see it.
+
+"Cómo llegar" is an **`a`** because it navigates somewhere else. It was never a disguised button: it was an unwritten link, and the `div` version left it as a promise.
+
+Each **`section`** groups one topic under its heading, and its `id` is unique —notice there are no longer two `id="oferta"` fighting each other— and serves as the target for the menu's links.
+
+The opening hours carry **`time`** with `datetime` because "7:30" is what a person reads and `07:30` is what a machine understands: a calendar, a search engine or a translator can work with it without guessing at the format.
+
+**`footer`** and **`address`** close with what they are: the page's footer and, inside it, the contact information. The address is no longer "the text at the bottom": it is the address, declared.
+
+Count the distinct tags in this version: there are twenty-one. In the previous one, a single tag did all the structural work. Neither version carries one line of CSS, and yet they are no longer the same page. How each of them looks is another course's business: <CourseLink slug="css-from-scratch" linked="the CSS course, the other half of this pair" plain="the CSS course, once it is published" /> decides the presentation; this one decides what each thing is.
+
+## The validator: the reader with no tact
+
+One reader remains, and it is the only one that tells you to your face what the others keep quiet: the validator. The official one is the W3C's, at `validator.w3.org`: you upload the file or paste its contents and it hands back the list of problems, without the browser's repairing kindness.
+
+Run the `div` version through it first. This is what it finds in the page above:
+
+```
+Error: An “img” element must have an “alt” attribute, except under certain conditions. For details, consult guidance on providing text alternatives for images. — line 22
+Error: Duplicate ID “oferta”. — line 29
+Warning: The first occurrence of ID “oferta” was here. — line 25
+Warning: Consider adding a “lang” attribute to the “html” start tag to declare the language of this document. — line 2
+```
+
+Four complaints, and not one of them about the soup of `div` elements: an all-`div` page is legal, which is precisely what makes the problem dangerous. But look at what it does catch. The image without `alt` is an error, not an opinion. The duplicated `id` is an error: two elements sharing an identifier break every reference to that identifier, and the validator even points at where the first one was. And the `lang` warning looks minor and is not: with no declared language, a screen reader picks a voice blind and may read your Spanish text with English pronunciation. The rewrite declares it on the very first tag —this page is in Spanish, so it says so— and the full reasoning arrives with the `head` lesson.
+
+The validator has no bedside manner, which is exactly why it is useful.
+
+Feeling "that was not so bad, then"? Good: that is exactly the feeling bad HTML produces. Nothing explodes. Everything "works". And somebody else pays for two of those four problems.
+
+Now run the rewrite. The answer changes:
+
+```
+Document checking completed. No errors or warnings to show.
+```
+
+Zero errors and zero warnings. That is this lesson's verification, and it will be the verification of every lesson after it: the document is not done until the validator goes quiet and you can explain why each element is the one it is.
+
+## What you take from this lesson
+
+- HTML describes meaning: it is a tree of elements with roles, and the appearance is decided by the browser with its default styles.
+- Your document has three readers —the browser, assistive technology and machines— and two of them never see the page: they read the tree.
+- A `div` with a class communicates nothing: no role, no keyboard, no announcement. The class is a note to yourself, not information for anyone else.
+- The browser repairs broken HTML in silence and builds a different tree from the one you wrote. Looking right is not proof of being right.
+- The course's work lives in `src/html-course/`, served locally, and every lesson hands in a document the validator accepts with no errors and no warnings.
+- The same page, with the right elements, goes from one structural tag to twenty-one: each one chosen for what it means.
+
+Next lesson we open the `head` — the part of the document nobody looks at and every machine reads first: the title against the `h1`, the description, the declared language done properly, and the favicon, the little icon every platform demands in its own format.
+
+Never stop coding!
