@@ -57,8 +57,9 @@ export interface GitChangeItem {
 
 /**
  * The slug a manifest entry without one falls back on: the file
- * name. Right for the collections whose name is their slug, and
- * the best a stale manifest can offer the ones that declare one.
+ * name. Only a stale manifest reaches this — fresh entries carry
+ * the declared slug — and for a page routed by one it is the best
+ * that stale record can offer.
  */
 function fileSlug(path: string): string {
   return path.split("/")[1].replace(/\.(mdx|md|json)$/, "");

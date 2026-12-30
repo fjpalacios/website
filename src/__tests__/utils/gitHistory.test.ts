@@ -158,6 +158,27 @@ describe("detectContentSlug", () => {
     ).toBe("domina-git-desde-cero");
   });
 
+  it("reads the post_slug a post declares, which can drop part of its file name", () => {
+    expect(
+      detectContentSlug(
+        "posts/presentacion-curso-aprende-programar-python-java.mdx",
+        '---\ntitle: "Presentación del curso Aprende a programar desde cero con Python"\npost_slug: "presentacion-curso-aprende-programar-python"\nlanguage: "es"\n---\n',
+      ),
+    ).toBe("presentacion-curso-aprende-programar-python");
+    expect(
+      detectContentSlug(
+        "posts/presentation-learn-to-code-python-java.mdx",
+        '---\ntitle: "Presentation of the course Learn to code from scratch with Python"\npost_slug: "presentation-learn-to-code-python"\nlanguage: "en"\n---\n',
+      ),
+    ).toBe("presentation-learn-to-code-python");
+  });
+
+  it("reads post_slug for books and tutorials, the other collections routed by it", () => {
+    const source = '---\ntitle: "Uno"\npost_slug: "el-slug-declarado"\nlanguage: "es"\n---\n';
+    expect(detectContentSlug("books/uno.mdx", source)).toBe("el-slug-declarado");
+    expect(detectContentSlug("tutorials/uno.mdx", source)).toBe("el-slug-declarado");
+  });
+
   it("falls back to the file name where the file name is the slug", () => {
     expect(detectContentSlug("posts/uno.mdx", '---\ntitle: "Uno"\nlanguage: "es"\n---\n')).toBe("uno");
     expect(detectContentSlug("categories/sin-slug.json", '{\n  "name": "Sin slug",\n  "language": "es"\n}')).toBe(

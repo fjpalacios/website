@@ -114,13 +114,15 @@ export function detectContentLanguage(source: string): "es" | "en" | null {
 }
 
 /**
- * The slug field each taxonomy collection declares, mirroring
- * TAXONOMY_CONFIGS in utils/taxonomyPages: those pages are routed
- * by the declared slug, so a link to a changed file has to use it
- * too — categories prove the file name is not it (html-es.json is
- * the page "html", ai-es.json is the page "ia").
+ * The slug field each collection routes its pages by, when it
+ * declares one: the taxonomies mirror TAXONOMY_CONFIGS in
+ * utils/taxonomyPages, and posts, books and tutorials share
+ * post_slug. A link to a changed file has to use the declared
+ * slug — the file name is not it (html-es.json is the page
+ * "html", ai-es.json is the page "ia", and the Python course
+ * announcement's file name keeps a -java its post_slug drops).
  */
-const TAXONOMY_SLUG_FIELDS: Record<string, string> = {
+const SLUG_FIELDS: Record<string, string> = {
   categories: "category_slug",
   genres: "genre_slug",
   publishers: "publisher_slug",
@@ -128,17 +130,20 @@ const TAXONOMY_SLUG_FIELDS: Record<string, string> = {
   series: "series_slug",
   challenges: "challenge_slug",
   courses: "course_slug",
+  posts: "post_slug",
+  books: "post_slug",
+  tutorials: "post_slug",
 };
 
 /**
- * The public slug of a content file: the one its entry declares,
- * for the collections that declare one. Everywhere else (posts,
- * books, tutorials) the file name already is the slug.
+ * The public slug of a content file: the slug its entry declares
+ * in its collection's slug field, or the file name when the entry
+ * declares none.
  */
 export function detectContentSlug(path: string, source: string): string {
   const [collection, file] = path.split("/");
   const fileSlug = file.replace(/\.(mdx|md|json)$/, "");
-  const field = TAXONOMY_SLUG_FIELDS[collection];
+  const field = SLUG_FIELDS[collection];
   if (!field) return fileSlug;
   const match = new RegExp(`"${field}"\\s*:\\s*"([^"]+)"|${field}:\\s*"([^"]+)"`).exec(source);
   return match?.[1] ?? match?.[2] ?? fileSlug;

@@ -185,3 +185,46 @@ describe("taxonomy slugs in the changes list", () => {
     expect(contentHref(post, "es")).toBe("/es/publicaciones/uno");
   });
 });
+
+describe("declared post slugs in the changes list", () => {
+  const announcements: Record<string, GitChangeEntry> = {
+    "posts/presentacion-curso-aprende-programar-python-java.mdx": {
+      modified: "2026-12-29T10:00:00+01:00",
+      previous: null,
+      lang: "es",
+      slug: "presentacion-curso-aprende-programar-python",
+    },
+    "posts/presentation-learn-to-code-python-java.mdx": {
+      modified: "2026-12-29T10:00:00+01:00",
+      previous: null,
+      lang: "en",
+      slug: "presentation-learn-to-code-python",
+    },
+  };
+
+  it("carries the declared post_slug into the change item", () => {
+    expect(changedFiles(announcements, {}, "es")).toEqual([
+      {
+        path: "posts/presentacion-curso-aprende-programar-python-java.mdx",
+        kind: "new",
+        modified: "2026-12-29T10:00:00+01:00",
+        slug: "presentacion-curso-aprende-programar-python",
+      },
+    ]);
+    expect(changedFiles(announcements, {}, "en")).toEqual([
+      {
+        path: "posts/presentation-learn-to-code-python-java.mdx",
+        kind: "new",
+        modified: "2026-12-29T10:00:00+01:00",
+        slug: "presentation-learn-to-code-python",
+      },
+    ]);
+  });
+
+  it("links a changed post to its declared post_slug, not to its file name", () => {
+    const [es] = changedFiles(announcements, {}, "es");
+    const [en] = changedFiles(announcements, {}, "en");
+    expect(contentHref(es, "es")).toBe("/es/publicaciones/presentacion-curso-aprende-programar-python");
+    expect(contentHref(en, "en")).toBe("/en/posts/presentation-learn-to-code-python");
+  });
+});
