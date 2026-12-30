@@ -1,0 +1,317 @@
+---
+title: "Estructura del documento y metadatos"
+post_slug: "estructura-del-documento-y-metadatos"
+date: "2026-12-31"
+excerpt: "El head no se ve y lo decide casi todo: el doctype, el idioma, el título, la descripción, el favicon y la dirección oficial de tu página."
+language: "es"
+categories: ["html"]
+course: "html-semantico-y-accesible-desde-cero"
+order: 2
+cover: "/images/tutorials/cabecera-html-curso.jpg"
+i18n: "document-structure-and-metadata"
+---
+
+import { LessonLink } from "@components/blog";
+
+Tu página ya significa algo: tiene landmarks, encabezados y enlaces de verdad. Ahora búscala. Está abierta en el navegador, en una pestaña entre otras veinte, y la suya es la de la hoja en blanco genérica: sin icono, con un título que no la distingue de la de al lado. Ábrela en el móvil y sale la página de escritorio encogida, con una letra que pide lupa. Compártela en un chat y la tarjeta que aparece la ha improvisado otro.
+
+Nada de eso está en el `body`. Todo se decide en el `head`, la parte del documento que nadie ve y que las máquinas leen primero. Hoy el `body` no se toca: el trabajo entero está en las líneas que van antes.
+
+## La primera línea elige época: el doctype
+
+Tu fichero de la lección 1 ya empieza así:
+
+```html
+<!doctype html>
+```
+
+No es una etiqueta: no abre ni cierra nada y no describe contenido. Es una instrucción que le dice al navegador en qué época debe comportarse. Con esa línea, el navegador trabaja en **modo estándar**: aplica las reglas actuales de HTML y CSS, las que todos los navegadores modernos comparten. Sin ella —o con un doctype fósil de los que llevaban una URL larguísima—, entra en **modo quirks**: un modo de compatibilidad en el que emula los errores de los navegadores de hace veinticinco años, porque hay páginas viejas que dependen de esos errores para verse como se veían.
+
+No hace falta creérselo: se puede mirar. Haz una copia de tu fichero, bórrale la primera línea y abre en la consola de las herramientas de desarrollo cualquiera de las dos versiones. Esto responde la buena:
+
+```js
+document.compatMode;
+```
+
+```
+"CSS1Compat"
+```
+
+Y esto, la copia sin doctype:
+
+```
+"BackCompat"
+```
+
+`CSS1Compat` es el modo estándar; `BackCompat`, el navegador mirando hacia atrás. El validador, por su parte, ni siquiera espera a la consola: la copia sin doctype se lleva esto en la primera línea.
+
+```
+Error: Start tag seen without seeing a doctype first. Expected "<!DOCTYPE html>".
+```
+
+La moraleja no es que el doctype sea un trámite: es que una sola línea decide qué conjunto de reglas juzga todo lo demás. Los tutoriales antiguos que circulan por ahí a veces lo omiten o arrastran uno de la era de XHTML. Tu documento empieza con el corto y moderno, y empieza bien.
+
+## El idioma, declarado en serio
+
+En la lección 1, el validador avisó de que faltaba el `lang` y la reescritura lo añadió a la primera etiqueta. Quedó pendiente el porqué completo, y es más largo de lo que parece un atributo de cuatro letras.
+
+```html
+<html lang="es"></html>
+```
+
+El efecto más serio es la **voz**. Un lector de pantalla no lee con una voz neutra: carga la síntesis y las reglas de pronunciación del idioma declarado. Tu página es española; si el `lang` falta o miente, el lector elige a ciegas, y «Horno La Espiga, calle de la Paz» pronunciado con fonética inglesa no es una versión peor de la frase: es otra frase, apenas inteligible. Lo mismo vale para las tablas braille, que también cambian por idioma.
+
+El resto de efectos son menos visibles e igual de reales. La **separación de palabras** al final de línea —cuando el CSS la pida, que eso es de otro curso— solo funciona si el navegador sabe en qué idioma cortar. El **corrector ortográfico** de los campos de formulario, que llegarán, usa el idioma declarado para no subrayarte «encargos» como si fuera un error. Y el navegador solo puede **ofrecer traducir** una página cuando sabe que está en un idioma distinto del tuyo: sin `lang`, no hay oferta, porque no hay nada que detectar.
+
+Qué valor poner es una decisión pequeña con su criterio. Los valores son etiquetas BCP 47: `es` declara español, sin más, y `es-ES` añade la región. La regla práctica es la etiqueta más corta que diga la verdad: si tu contenido es español general, basta con `es`; la región importa cuando el contenido cambia con ella. Y una precisión que se pasa por alto: el `lang` describe **el contenido, no al visitante**. Una página en español que lee alguien en Londres sigue siendo `lang="es"`.
+
+¿Y si dentro de la página hay un fragmento en otro idioma? Se declara en ese fragmento, y la voz cambia solo para él:
+
+```html
+<p lang="en">"The best sourdough in Valencia, and it is not even close."</p>
+```
+
+Eso dejó escrito una clienta en la ficha del horno, en inglés. Sin el `lang="en"`, el lector de pantalla la leería con la voz española, y la frase se resentiría exactamente igual que al revés.
+
+## title y h1: la portada no es el titular
+
+El `title` y el `h1` parecen el mismo texto escrito dos veces, y hacen trabajos que no se pisan.
+
+El **`title`** no se ve en la página. Se ve en la pestaña, en el marcador, en el historial y como titular del resultado en el buscador. Es el nombre de la página **fuera de la página**, para alguien que todavía no ha entrado y la está comparando con otras nueve.
+
+El **`h1`** es el encabezado de dentro, para quien ya está leyendo. Puede permitirse otra cosa: prometer, enganchar, sonar a horno de barrio.
+
+Por eso el del horno es correcto desde la lección 1 sin que nos parásemos a justificarlo:
+
+```html
+<title>Horno La Espiga — Pan de masa madre en Valencia</title>
+```
+
+```html
+<h1>Pan de verdad, cada mañana</h1>
+```
+
+En una lista de pestañas o de resultados, «Pan de verdad, cada mañana» no dice de quién es la página ni dónde está; «Horno La Espiga — Pan de masa madre en Valencia» sí. Y dentro de la página, el orden se invierte: el nombre ya está en la cabecera, y el `h1` puede hablar del pan.
+
+Las reglas del `title` salen de esos sitios donde aparece. **Descriptivo**: que diga qué página es sin verla. **Único en el sitio**: cada página necesita el suyo, porque un marcador o un resultado no traen contexto — la página de encargos del horno no puede titularse igual que la portada, o en el historial serán indistinguibles —. **Y lo que distingue, primero**: la pestaña corta el título por donde le cabe, así que lo importante no va al final. El anti-ejemplo lo has visto mil veces: `<title>Inicio</title>`, que en una pestaña no dice nada y en un resultado, menos.
+
+## Tres meta que cambian comportamiento
+
+Del resto del `head`, casi todo es información. Pero hay tres `meta` que no describen: **hacen** cosas.
+
+### La descripción: una propuesta, no una orden
+
+```html
+<meta
+  name="description"
+  content="Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar."
+/>
+```
+
+La descripción es el texto que propones como resumen de tu página en el resultado del buscador. Propones, no impones: el buscador puede mostrarla tal cual o construirse la suya con frases de tu contenido si cree que responden mejor a la búsqueda. Aun así, la que escribes es la única que controlas, y se escribe como se escribiría el anuncio: qué es, dónde está y qué se puede hacer ahí.
+
+Tiene un límite de trabajo: por debajo de 160 caracteres, que es lo que el resultado muestra sin cortar por la mitad de una frase. La del horno se puede contar:
+
+```bash
+python3 -c "print(len('Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar.'))"
+```
+
+```
+119
+```
+
+119, dentro. Cuando escribas la tuya, cuéntala igual: un resumen que el buscador corta donde quiere es un resumen a medias.
+
+### Canonical: la dirección oficial
+
+Una misma página puede vivir en varias direcciones a la vez: con `www` y sin él, en `http` y en `https`, con parámetros de seguimiento al final. Para una máquina son páginas distintas con el mismo contenido, y alguien tiene que decir cuál manda. Esa es la línea:
+
+```html
+<link rel="canonical" href="https://www.hornolaespiga.es/" />
+```
+
+La dirección ha de ser **absoluta**, y es la que la página del horno tendrá cuando se publique. En local no hace nada visible, y es lo esperado: es una nota para los buscadores, que se lee cuando la página es pública. El error clásico con esta línea es copiarla en todas las páginas apuntando a la portada: le estás diciendo al buscador que todas tus páginas son copias de la misma, y te creerá.
+
+### Viewport: la página en la pantalla que hay
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+Sin esta línea, el navegador del móvil asume que tu página es una página de escritorio —las trata como si midieran unos 980 píxeles de ancho— y la encoge entera para que quepa en la pantalla. El resultado es la página de la lupa: todo correcto y todo ilegible hasta que haces zoom. Con `width=device-width`, la página se maqueta al ancho real del aparato, y con `initial-scale=1` empieza sin zoom aplicado.
+
+Y aquí el aviso serio de la lección. Verás por ahí versiones con `maximum-scale=1` o `user-scalable=no`, añadidas «para que el diseño no se rompa». Lo que hacen es **prohibir el zoom**: quien necesita ampliar para leer se queda fuera, por decisión de una línea de metadatos. El diseño no tiene voto contra los ojos de quien lee. Esas dos coletillas no se ponen.
+
+Queda el `charset`, que ya conoces de la lección 1, y va el primero del `head` por una razón mecánica: tiene que aparecer dentro de los primeros 1024 bytes del fichero, porque el navegador no puede esperar a leer el documento entero para averiguar cómo decodificarlo.
+
+## El head completo
+
+Con todo lo anterior, el `head` de la página del horno queda así. Guarda tu `01-meaning.html` como `02-head.html` y sustituye el principio del fichero —desde el comentario inicial hasta el `</head>`— por esto; el `body` no cambia ni una línea:
+
+```html
+<!-- src/html-course/module-01/02-head.html -->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Horno La Espiga — Pan de masa madre en Valencia</title>
+    <meta
+      name="description"
+      content="Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar."
+    />
+    <link rel="canonical" href="https://www.hornolaespiga.es/" />
+    <meta name="theme-color" content="#a34d16" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" as="image" href="assets/horno.jpg" />
+  </head>
+</html>
+```
+
+Quedan por explicar las líneas de iconos, el `theme-color` y el `preload`. A ello.
+
+## Favicons: cada plataforma pide el suyo
+
+La hoja en blanco de la pestaña es lo que un navegador pinta cuando la página no declara ningún icono. En cuanto declaras uno, la pestaña lleva tu marca, y la página se encuentra entre cuarenta pestañas sin tener que leer los títulos. El problema es que no hay un solo icono: cada plataforma pide el suyo, en su formato y su tamaño, y el `head` de arriba lleva la familia entera.
+
+El principal es el **SVG**:
+
+```html
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+```
+
+Un vector: el mismo fichero se ve nítido en la pestaña y en un marcador grande, y pesa 543 bytes. El del horno es una espiga sobre una baldosa marrón —un dibujo que se lee a 16 píxeles tiene que ser formas grandes y pocos colores; el detalle fino a ese tamaño es ruido—. Este es el fichero entero:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#a34d16" />
+  <path fill="#f7ead9" d="M30.8 62V32h2.4v30z" />
+  <path fill="#f7ead9" d="M32 36C23 35 17 28 17 18c9 1 14 8 15 18z" />
+  <path fill="#f7ead9" d="M32 36c9-1 15-8 15-18-9 1-14 8-15 18z" />
+  <path fill="#e8c893" d="M32 25c-7.5-1-12.5-7-12.5-15C27 11 31 17 32 25z" />
+  <path fill="#e8c893" d="M32 25c7.5-1 12.5-7 12.5-15C37 11 33 17 32 25z" />
+  <path fill="#fff6e8" d="M32 15c-3.2-3.4-3.2-8.6 0-13 3.2 4.4 3.2 9.6 0 13z" />
+</svg>
+```
+
+El **`favicon.ico`** es el veterano: el formato que los navegadores llevan pidiendo desde antes de que existiera la etiqueta que lo declara —si no declaras ninguno, muchos van a buscar `/favicon.ico` por su cuenta—. Se declara explícitamente y sirve de red para quien no acepta SVG.
+
+El **`apple-touch-icon`** es el que iOS usa cuando alguien guarda la página en su pantalla de inicio: un PNG de 180×180. iOS no usa el SVG, y la transparencia la rellena de negro sin preguntar, así que este icono lleva el fondo puesto dentro del propio dibujo —fíjate en que la baldosa de la espiga ya lo trae; no es un capricho estético, es pensar en este fichero—.
+
+Y el **manifiesto** es la pieza que Android y los navegadores de escritorio leen cuando la página se «instala» o se guarda como aplicación: nombre, colores e iconos grandes, de 192 y 512 píxeles. Es un fichero JSON aparte, `manifest.webmanifest`, enlazado desde el `head`:
+
+```json
+{
+  "name": "Horno La Espiga",
+  "short_name": "La Espiga",
+  "description": "Horno de barrio en Valencia desde 1962. Pan de masa madre y encargos.",
+  "lang": "es",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fff8ef",
+  "theme_color": "#a34d16",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
+```
+
+Los PNG se exportan del SVG. Con `rsvg-convert` para los tamaños e ImageMagick para el `.ico`, la familia entera sale de estos comandos —cualquier editor gráfico que exporte PNG sirve igual; lo que importa son los ficheros, no la herramienta—:
+
+```bash
+rsvg-convert -w 512 -h 512 favicon.svg -o icon-512.png
+rsvg-convert -w 192 -h 192 favicon.svg -o icon-192.png
+rsvg-convert -w 180 -h 180 favicon.svg -o apple-touch-icon.png
+rsvg-convert -w 32 -h 32 favicon.svg -o favicon-32.png
+magick favicon-32.png favicon.ico
+```
+
+```
+-rw-r--r-- 1 fjpalacios fjpalacios   543 favicon.svg
+-rw-r--r-- 1 fjpalacios fjpalacios  4286 favicon.ico
+-rw-r--r-- 1 fjpalacios fjpalacios  6199 apple-touch-icon.png
+-rw-r--r-- 1 fjpalacios fjpalacios  6590 icon-192.png
+-rw-r--r-- 1 fjpalacios fjpalacios 19219 icon-512.png
+```
+
+Recarga la página y mira la pestaña: ahí está la espiga. Y si miras el registro del servidor, verás que el navegador ha pedido los ficheros nuevos como pide cualquier otro recurso:
+
+```
+127.0.0.1 - - [29/Dec/2026 23:37:30] "GET /module-01/favicon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 23:37:30] "GET /module-01/apple-touch-icon.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 23:37:30] "GET /module-01/manifest.webmanifest HTTP/1.1" 200 -
+```
+
+## theme-color: el cromo también es metadato
+
+```html
+<meta name="theme-color" content="#a34d16" />
+```
+
+Una línea que no pinta tu página: pinta **el navegador**. La barra de direcciones y las pestañas en el móvil, o el marco de la ventana cuando la página está instalada, toman ese color. Es metadato en estado puro: tu documento declarando el color con el que quiere que lo vistan.
+
+El valor debe casar con lo que se ve arriba en la página —en el horno, el marrón de la espiga y de la corteza; cuando llegue el CSS, el color de la cabecera y este tendrán que ser el mismo, o el navegador llevará un traje que la página no tiene—. Y si tu página tiene esquema claro y oscuro, se puede declarar uno por esquema, con el atributo `media` que ya conoces de las hojas de estilo:
+
+```html
+<meta name="theme-color" content="#a34d16" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#241209" media="(prefers-color-scheme: dark)" />
+```
+
+El `head` del horno lleva la versión sencilla, un solo color. La de dos queda aquí para cuando la página tenga de verdad dos esquemas que declarar.
+
+## Resource hints: avisos con criterio
+
+La última línea del `head` es de otra especie:
+
+```html
+<link rel="preload" as="image" href="assets/horno.jpg" />
+```
+
+Los _resource hints_ son avisos al navegador sobre recursos que vas a necesitar. Avisos, no órdenes: el navegador puede hacerles caso o no. Hay tres, y cada uno responde a un momento distinto.
+
+**`preload`** dice «esto lo necesito en esta página, y lo descubrirías tarde». La foto del obrador es el contenido principal de la página del horno, así que el aviso la pone en marcha cuanto antes. Siendo honestos: en una página así de pequeña, el navegador encuentra la etiqueta `img` casi a la misma velocidad, y el `preload` apenas gana nada. Donde se gana de verdad es cuando el recurso se descubre tarde de verdad —una imagen que solo aparece referenciada desde el CSS, una fuente que se carga al final—. El aviso está en el `head` porque es el caso de manual, no porque esta página lo necesitara para sobrevivir.
+
+**`preconnect`** calienta la conexión con otro origen que vas a necesitar enseguida: resuelve el DNS, abre la conexión y negocia el cifrado antes de que pidas el primer fichero. Su caso clásico es un recurso cargado desde un tercero, como una fuente alojada fuera. Su hermano barato, `dns-prefetch`, hace solo el primer paso, la resolución del nombre.
+
+**`prefetch`** es para la página **siguiente**: «cuando no tengas nada que hacer, tráete esto, que probablemente lo pedirán después». La página de encargos mientras el cliente mira el pan, por ejemplo. En el `head` del horno no hay ninguno, porque el horno aún no tiene segunda página: un `prefetch` de algo que no existe es tráfico tirado.
+
+La regla que ordena los tres: un aviso cuesta ancho de banda y prioridad. Si todo es urgente, nada lo es, y un `head` lleno de avisos «por si acaso» está compitiendo contra los recursos que la página sí necesita. Nuestro `head` lleva exactamente un aviso, y lleva el porqué escrito aquí.
+
+## Lo que muestra un enlace cuando lo compartes
+
+Queda una ausencia deliberada. Cuando pegas el enlace de tu página en un chat, la tarjeta que aparece —imagen, titular, descripción— también la deciden metadatos: las etiquetas Open Graph y las de Twitter. Son parte de esta capa, la que leen las máquinas, y no están en este `head`: viven en <LessonLink course="html-semantico-y-accesible-desde-cero" order={24} linked="la lección 24 de este curso, con los datos estructurados" plain="una lección posterior de este curso" />, que es donde les toca, con su validación contra las plataformas que las consumen.
+
+Lo que sí te llevas hoy es la base: un lector de enlaces que no encuentra esas etiquetas se apaña con tu `title` y tu `description`. Los dos que acabas de escribir a propósito son los que saldrán en la tarjeta mientras tanto.
+
+## La verificación: pestaña, resultado y validador
+
+La comprobación de esta lección son tres miradas, y las tres ya las has hecho por el camino.
+
+La **pestaña**: recarga `02-head.html` y la espiga está donde antes había una hoja en blanco, junto a un título que dice de quién es la página. Pestaña deliberada.
+
+El **resultado**: lee tu `title` y tu `description` como los leería un buscador, en frío. ¿Dicen qué es la página y dónde está, sin verla? ¿La descripción cabe? 119 de 160. Resultado deliberado.
+
+Y el **validador**, el lector sin tacto de la lección 1, sobre el fichero nuevo:
+
+```
+Document checking completed. No errors or warnings to show.
+```
+
+Cero errores y cero avisos, con un `head` que ha pasado de dos líneas a quince. El documento no se entrega hasta que el validador calla: también este.
+
+## Qué te llevas de esta lección
+
+- El `doctype` no es una etiqueta: es la instrucción que pone al navegador en modo estándar. Sin él, quirks mode y `BackCompat`; con él, `CSS1Compat`.
+- El `lang` elige la voz con la que tu documento se lee en voz alta, la tabla braille y el corrector. Declara el contenido, no al visitante, y se repite en los fragmentos que cambien de idioma.
+- `title` y `h1` no son el mismo texto dos veces: el `title` nombra la página fuera de la página —pestaña, marcador, resultado— y el `h1` encabeza dentro.
+- La descripción es una propuesta al buscador de menos de 160 caracteres contados; el canonical declara la dirección oficial, absoluta; y el viewport hace que el móvil maquete al ancho real, sin prohibir el zoom jamás.
+- Cada plataforma pide su favicon: SVG para el navegador moderno, `.ico` de red, PNG de 180 con fondo para iOS y manifiesto con iconos grandes para instalar.
+- `theme-color` tiñe el cromo del navegador, y los resource hints son avisos con criterio: uno por recurso que lo justifique, no una colección.
+
+En la siguiente lección volvemos al `body` y desmontamos la página del horno por regiones: `header`, `nav`, `main`, `article`, `section`, `aside` y `footer`. En la lección 1 aparecieron casi por instinto; toca elegir cada uno a propósito, entender por qué solo puede haber un `main` y cuándo el elemento correcto sigue siendo un `div`.
+
+¡Nunca dejes de programar!

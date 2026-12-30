@@ -1,0 +1,319 @@
+---
+title: "Document Structure — Head, Metadata and What Machines Read"
+post_slug: "document-structure-and-metadata"
+date: "2026-12-31"
+excerpt: "The head is invisible and decides almost everything: the doctype, the language, the title, the description, the favicon and your page's official address."
+language: "en"
+categories: ["html"]
+course: "semantic-accessible-html-from-scratch"
+order: 2
+cover: "/images/tutorials/cabecera-html-curso.jpg"
+i18n: "estructura-del-documento-y-metadatos"
+---
+
+import { LessonLink } from "@components/blog";
+
+Your page already means something: it has landmarks, headings and real links. Now go and find it. It is open in the browser, one tab among twenty, and its tab is the generic blank sheet: no icon, and a title that does not set it apart from the tab next to it. Open it on a phone and out comes the desktop page, shrunk, in type that asks for a magnifying glass. Paste the link into a chat and the card that shows up was improvised by somebody else.
+
+None of that lives in the `body`. All of it is decided in the `head`, the part of the document nobody looks at and every machine reads first. Today the `body` stays untouched: the whole job is in the lines that come before it.
+
+Nobody screenshots a head. Everybody lives with what it decides.
+
+## The first line picks an era: the doctype
+
+Your file from lesson 1 already starts like this:
+
+```html
+<!doctype html>
+```
+
+It is not an element: it opens nothing, closes nothing and describes no content. It is an instruction that tells the browser which era to behave in. With that line, the browser works in **standards mode**: it applies the current HTML and CSS rules, the ones every modern browser shares. Without it — or with a fossil doctype, one of those with the endless URL — it drops into **quirks mode**: a compatibility mode where it emulates the bugs of browsers from twenty-five years ago, because old pages depend on those bugs to look the way they looked.
+
+You do not have to take my word for it: you can look. Make a copy of your file, delete its first line, and open either version with the developer tools console. The good one answers this:
+
+```js
+document.compatMode;
+```
+
+```
+"CSS1Compat"
+```
+
+And the copy without a doctype answers this:
+
+```
+"BackCompat"
+```
+
+`CSS1Compat` is standards mode; `BackCompat` is the browser looking backwards. Every browser ships with a 1999 emulator inside, in case a page asks for it. The validator, for its part, does not even wait for the console: the doctype-less copy earns this on its first line.
+
+```
+Error: Start tag seen without seeing a doctype first. Expected "<!DOCTYPE html>".
+```
+
+The moral is not that the doctype is paperwork: it is that a single line decides which rulebook judges everything else. Old tutorials still floating around sometimes skip it, or drag one in from the XHTML era. Your document starts with the short modern one, and starts well.
+
+## The language, declared properly
+
+In lesson 1 the validator warned that `lang` was missing, and the rewrite added it to the very first tag. The full reasoning was left pending, and it is longer than a four-letter attribute suggests.
+
+```html
+<html lang="es"></html>
+```
+
+The most serious effect is the **voice**. A screen reader does not read in a neutral voice: it loads the synthesis and pronunciation rules of the declared language. Your page is in Spanish; if `lang` is missing or lying, the reader picks blind, and "Horno La Espiga, calle de la Paz" pronounced with English phonetics is not a worse version of the sentence: it is a different sentence, barely intelligible. It is the difference between a name being read and a name being mispronounced with confidence. Braille tables change per language too, and they follow the same attribute.
+
+The rest of the effects are less visible and just as real. **Hyphenation** at line breaks — when the CSS asks for it, and that is another course's business — only works if the browser knows which language it is cutting. The **spellchecker** in form fields, when forms arrive, uses the declared language to avoid underlining "encargos" as if it were a mistake. And a browser can only **offer to translate** a page when it knows the page is in a language other than yours: with no `lang`, there is no offer, because there is nothing to detect.
+
+Which value to use is a small decision with a clear rule. The values are BCP 47 tags: `es` declares Spanish, full stop, and `es-ES` adds the region. The working rule is the shortest tag that tells the truth: if your content is general Spanish, `es` is enough; the region matters when the content changes with it. And one precision that gets overlooked: `lang` describes **the content, not the visitor**. A Spanish page being read by someone in London is still `lang="es"`.
+
+And if a fragment inside the page is in another language? It gets declared on that fragment, and the voice changes just for it:
+
+```html
+<p lang="en">"The best sourdough in Valencia, and it is not even close."</p>
+```
+
+A customer left that on the bakery's listing, in English. Without the `lang="en"`, a screen reader would read it with the Spanish voice, and the sentence would suffer exactly the way it would in reverse.
+
+## title and h1: the cover is not the headline
+
+The `title` and the `h1` look like the same text written twice, and they do jobs that never overlap.
+
+The **`title`** is never shown on the page. It shows in the tab, the bookmark, the history list and as the headline of the search result. It is the page's name **outside the page**, for someone who has not come in yet and is comparing it with nine others.
+
+The **`h1`** is the heading inside, for someone already reading. It can afford something else: a promise, a hook, the smell of a neighbourhood bakery.
+
+The title is the name on the door; the h1 is the greeting once you are in. That is why the bakery's pair has been correct since lesson 1, without our stopping to justify it:
+
+```html
+<title>Horno La Espiga — Pan de masa madre en Valencia</title>
+```
+
+```html
+<h1>Pan de verdad, cada mañana</h1>
+```
+
+In a row of tabs or a list of results, "Pan de verdad, cada mañana" does not say whose page it is or where it is; "Horno La Espiga — Pan de masa madre en Valencia" does. Inside the page, the order flips: the name is already in the header, and the `h1` can talk about the bread.
+
+The rules for `title` come straight from the places it appears. **Descriptive**: it must say which page this is without showing it. **Unique across the site**: every page needs its own, because a bookmark and a search result arrive with no context — the bakery's orders page cannot carry the same title as the home page, or history will make them indistinguishable —. **And the distinguishing part goes first**: the tab truncates the title wherever it runs out of room, so what matters does not go at the end. The anti-example is one you have seen a thousand times: `<title>Inicio</title>`, or "Home" — in a tab it says nothing, and in a result, less.
+
+## Three meta elements that change behaviour
+
+Most of the rest of the `head` is information. But three `meta` elements do not describe: they **do** things.
+
+### The description: a proposal, not an order
+
+```html
+<meta
+  name="description"
+  content="Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar."
+/>
+```
+
+The description is the text you propose as your page's summary in the search result. Propose, not impose: the search engine may show yours as written, or build its own out of your content's sentences if it thinks they answer the search better. Even so, yours is the only one you control, and it gets written the way you would write the sign outside the shop: what it is, where it is and what can be done there. You are writing the snippet you would want quoted.
+
+It has a working limit: under 160 characters, which is what a result shows without cutting a sentence in half. The bakery's can be counted:
+
+```bash
+python3 -c "print(len('Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar.'))"
+```
+
+```
+119
+```
+
+119, comfortably in. When you write yours, count it the same way: a summary the search engine truncates wherever it likes is half a summary.
+
+### Canonical: the official address
+
+One page can live at several addresses at once: with `www` and without, over `http` and over `https`, with tracking parameters hanging off the end. To a machine those are different pages with the same content, and somebody has to say which one is in charge. That is this line:
+
+```html
+<link rel="canonical" href="https://www.hornolaespiga.es/" />
+```
+
+The address must be **absolute**, and it is the one the bakery's page will have when it is published. Locally it does nothing visible, which is expected: it is a note for search engines, read once the page is public. Four addresses for one page is not reach; it is paperwork. The classic mistake with this line is copying it onto every page pointing at the home page: you would be telling the search engine that all your pages are copies of one page, and it will believe you.
+
+### Viewport: the page at the size of the screen it is on
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+Without this line, a phone's browser assumes your page is a desktop page — it treats pages as if they were about 980 pixels wide — and shrinks the whole thing to fit the screen. The result is the magnifying-glass page: everything correct and everything unreadable until you zoom. With `width=device-width`, the page lays out at the device's real width, and with `initial-scale=1` it starts with no zoom applied. A page you have to pinch to read is a page that arrived in the wrong size.
+
+And here is this lesson's serious warning. You will find versions out there carrying `maximum-scale=1` or `user-scalable=no`, added "so the design does not break". What they do is **forbid zooming**: anyone who needs to enlarge the text to read it is locked out, by one line of metadata. The design does not get a vote against the reader's eyes. Those two stowaways do not go in.
+
+That leaves `charset`, which you met in lesson 1, and it goes first in the `head` for a mechanical reason: it has to appear within the file's first 1024 bytes, because the browser cannot wait until it has read the whole document to find out how to decode it.
+
+## The complete head
+
+With everything above, the bakery page's `head` comes out like this. Save your `01-meaning.html` as `02-head.html` and replace the top of the file — from the opening comment to `</head>` — with this; the `body` does not change by a single line:
+
+```html
+<!-- src/html-course/module-01/02-head.html -->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Horno La Espiga — Pan de masa madre en Valencia</title>
+    <meta
+      name="description"
+      content="Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar."
+    />
+    <link rel="canonical" href="https://www.hornolaespiga.es/" />
+    <meta name="theme-color" content="#a34d16" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" as="image" href="assets/horno.jpg" />
+  </head>
+</html>
+```
+
+Still to explain: the icon lines, the `theme-color` and the `preload`. On to them.
+
+## Favicons: every platform asks for its own
+
+The blank sheet in the tab is what a browser paints when a page declares no icon at all. Declare one, and the tab carries your mark, and your page can be found among forty tabs without reading any titles. The catch is that there is no single icon: every platform asks for its own, in its format and its size, and the head above carries the whole family.
+
+The main one is the **SVG**:
+
+```html
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+```
+
+A vector: the same file stays sharp in the tab and in a big bookmark tile, and it weighs 543 bytes. The bakery's is a wheat spike on a brown tile — a drawing that has to be read at 16 pixels needs big shapes and few colours; fine detail at that size is just noise. At sixteen pixels, detail is not small; it is gone. This is the whole file:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#a34d16" />
+  <path fill="#f7ead9" d="M30.8 62V32h2.4v30z" />
+  <path fill="#f7ead9" d="M32 36C23 35 17 28 17 18c9 1 14 8 15 18z" />
+  <path fill="#f7ead9" d="M32 36c9-1 15-8 15-18-9 1-14 8-15 18z" />
+  <path fill="#e8c893" d="M32 25c-7.5-1-12.5-7-12.5-15C27 11 31 17 32 25z" />
+  <path fill="#e8c893" d="M32 25c7.5-1 12.5-7 12.5-15C37 11 33 17 32 25z" />
+  <path fill="#fff6e8" d="M32 15c-3.2-3.4-3.2-8.6 0-13 3.2 4.4 3.2 9.6 0 13z" />
+</svg>
+```
+
+The **`favicon.ico`** is the veteran: the format browsers have been asking for since before the tag that declares it existed — leave it undeclared and many will go and fetch `/favicon.ico` on their own —. It is declared explicitly, and it is the safety net for anything that does not take SVG.
+
+The **`apple-touch-icon`** is what iOS uses when somebody saves the page to their home screen: a PNG, 180×180. iOS does not use the SVG, and it fills transparency with black without asking, so this icon carries its background inside the drawing itself — notice that the spike's tile already does; that is not an aesthetic whim, it is this file being thought about in advance —.
+
+And the **manifest** is the piece Android and desktop browsers read when the page gets "installed" or saved as an app: name, colours and big icons, 192 and 512 pixels. It is a separate JSON file, `manifest.webmanifest`, linked from the `head`:
+
+```json
+{
+  "name": "Horno La Espiga",
+  "short_name": "La Espiga",
+  "description": "Horno de barrio en Valencia desde 1962. Pan de masa madre y encargos.",
+  "lang": "es",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fff8ef",
+  "theme_color": "#a34d16",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
+```
+
+The PNGs are exported from the SVG. With `rsvg-convert` for the sizes and ImageMagick for the `.ico`, the whole family comes out of these commands — any graphics editor that exports PNG does the job just as well; the files are what matter, not the tool —:
+
+```bash
+rsvg-convert -w 512 -h 512 favicon.svg -o icon-512.png
+rsvg-convert -w 192 -h 192 favicon.svg -o icon-192.png
+rsvg-convert -w 180 -h 180 favicon.svg -o apple-touch-icon.png
+rsvg-convert -w 32 -h 32 favicon.svg -o favicon-32.png
+magick favicon-32.png favicon.ico
+```
+
+```
+-rw-r--r-- 1 fjpalacios fjpalacios   543 favicon.svg
+-rw-r--r-- 1 fjpalacios fjpalacios  4286 favicon.ico
+-rw-r--r-- 1 fjpalacios fjpalacios  6199 apple-touch-icon.png
+-rw-r--r-- 1 fjpalacios fjpalacios  6590 icon-192.png
+-rw-r--r-- 1 fjpalacios fjpalacios 19219 icon-512.png
+```
+
+Reload the page and look at the tab: there is the spike. And if you look at the server's log, you will see the browser asking for the new files like it asks for any other resource:
+
+```
+127.0.0.1 - - [29/Dec/2026 23:37:30] "GET /module-01/favicon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 23:37:30] "GET /module-01/apple-touch-icon.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 23:37:30] "GET /module-01/manifest.webmanifest HTTP/1.1" 200 -
+```
+
+## theme-color: the chrome is metadata too
+
+```html
+<meta name="theme-color" content="#a34d16" />
+```
+
+One line that does not paint your page: it paints **the browser**. The address bar and tab strip on mobile, or the window frame when the page is installed, take that colour. It is metadata in its purest form: your document declaring the colour it wants to be dressed in. Your page gets to dress its landlord.
+
+The value has to match what the top of the page looks like — at the bakery, the brown of the spike and of the crust; when the CSS arrives, the header's colour and this one will have to be the same, or the browser will be wearing a suit the page does not own —. And if your page has a light scheme and a dark one, you can declare one colour per scheme, with the `media` attribute you already know from stylesheets:
+
+```html
+<meta name="theme-color" content="#a34d16" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#241209" media="(prefers-color-scheme: dark)" />
+```
+
+The bakery's head carries the simple version, one colour. The two-colour version stays here for when the page genuinely has two schemes to declare.
+
+## Resource hints: advice, with judgement
+
+The last line of the `head` is a different species:
+
+```html
+<link rel="preload" as="image" href="assets/horno.jpg" />
+```
+
+Resource hints are advice to the browser about resources you are going to need. Advice, not orders: the browser may take it or leave it. There are three of them, and each answers a different moment.
+
+**`preload`** says "I need this on this page, and you would discover it late". The photograph of the bakery at work is the page's main content, so the hint sets it in motion as early as possible. Honestly, though: on a page this small the browser finds the `img` tag almost as fast anyway, and the `preload` buys nearly nothing. Where it truly pays is when a resource really is discovered late — an image referenced only from the CSS, a font loaded at the end —. The hint is in this head because it is the textbook case, not because this page needed it to survive.
+
+**`preconnect`** warms up the connection to another origin you are about to need: it resolves the DNS, opens the connection and negotiates the encryption before you ask for the first file. Its classic case is a resource loaded from a third party, like a hosted font. Its cheap sibling, `dns-prefetch`, does only the first step, the name lookup.
+
+**`prefetch`** is for the **next** page: "when you have nothing better to do, fetch this; it will probably be asked for next". The orders page, while the customer is reading about the bread, say. There is none in the bakery's head, because the bakery has no second page yet: a `prefetch` of something that does not exist is bandwidth in the bin.
+
+The rule that orders all three: a hint costs bandwidth and priority. Priority is a budget: spend it on everything and it buys nothing. Our head carries exactly one hint, and its reason is written out here.
+
+## What a shared link shows
+
+One deliberate absence left. When you paste your page's link into a chat, the card that appears — picture, headline, description — is also decided by metadata: the Open Graph tags, and Twitter's cards. They are part of this layer, the one machines read, and they are not in this head: they live in <LessonLink course="semantic-accessible-html-from-scratch" order={24} linked="lesson 24 of this course, alongside the structured data" plain="a later lesson of this course" />, which is where they belong, with their validation against the platforms that consume them. Cards are metadata wearing a picture; the picture is why they get a lesson of their own.
+
+What you do take away today is the foundation: a link reader that finds none of those tags makes do with your `title` and your `description`. The two you just wrote on purpose are the ones that will show on the card in the meantime.
+
+## The check: tab, result and validator
+
+This lesson's verification is three glances, and you have already taken all three along the way. Three glances, and the head stops being the part nobody checks.
+
+The **tab**: reload `02-head.html` and the spike is sitting where a blank sheet used to be, next to a title that says whose page this is. A deliberate tab.
+
+The **result**: read your `title` and your `description` the way a search engine would, cold. Do they say what the page is and where it is, without seeing it? Does the description fit? 119 out of 160. A deliberate result.
+
+And the **validator**, lesson 1's tactless reader, over the new file:
+
+```
+Document checking completed. No errors or warnings to show.
+```
+
+Zero errors and zero warnings, with a `head` that has grown from two lines to fifteen. The document is not handed in until the validator goes quiet: this one included.
+
+## What you take from this lesson
+
+- The `doctype` is not an element: it is the instruction that puts the browser in standards mode. Without it, quirks mode and `BackCompat`; with it, `CSS1Compat`.
+- `lang` picks the voice your document is read aloud in, the braille table and the spellchecker. It declares the content, not the visitor, and it is repeated on any fragment that changes language.
+- `title` and `h1` are not the same text twice: the `title` names the page outside the page — tab, bookmark, result — and the `h1` is the headline inside it.
+- The description is a proposal to the search engine, under 160 counted characters; the canonical declares the official address, absolute; and the viewport makes the phone lay out at its real width, without ever forbidding zoom.
+- Every platform asks for its own favicon: SVG for the modern browser, `.ico` as the net, a 180 PNG with its background on for iOS and a manifest with big icons for installing.
+- `theme-color` tints the browser's own chrome, and resource hints are advice with judgement: one per resource that justifies it, not a collection.
+
+Next lesson we go back into the `body` and take the bakery's page apart region by region: `header`, `nav`, `main`, `article`, `section`, `aside` and `footer`. In lesson 1 they showed up almost by instinct; now each one gets chosen on purpose — why there can only be one `main`, and when the right element is still a `div`.
+
+Never stop coding!
