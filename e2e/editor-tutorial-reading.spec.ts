@@ -1,6 +1,25 @@
-import { expect, test } from "./fixtures";
+import { expect, test, type Locator, type Page } from "./fixtures";
 
 const captures = process.env.CAPTURE_DIR;
+// The index orders lessons by date and paginates them, so which page a
+// lesson sits on moves whenever newer content lands. Tests that start
+// from the index walk its paginator until the lesson appears instead of
+// assuming it still lives on the first page.
+async function findLessonInIndex(page: Page, title: string): Promise<{ lessonLink: Locator; pagesAdvanced: number }> {
+  const lessonLink = page.getByRole("link", { name: title }).first();
+  let pagesAdvanced = 0;
+  for (;;) {
+    await expect(lessonLink)
+      .toHaveCount(1, { timeout: 1500 })
+      .catch(() => undefined);
+    if ((await lessonLink.count()) > 0) return { lessonLink, pagesAdvanced };
+    const next = page.locator(".paginator__button--next");
+    if ((await next.count()) === 0) throw new Error(`"${title}" is not reachable from the tutorials index`);
+    await next.click();
+    pagesAdvanced += 1;
+    await expect(page).toHaveURL(new RegExp(`/pagina/${pagesAdvanced + 1}/?$`));
+  }
+}
 
 const lessons = [
   {
@@ -314,6 +333,80 @@ test("tutorial prose links, including the inline code inside them, share the acc
       ),
       `theme=${theme} proseInk=${JSON.stringify(proseInk)} accent=${expectedAccent}`,
     ).toBe(true);
+  }
+});
+
+test("tutorial inline code wears the ruled surface chip in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/es/tutoriales/funciones-python/");
+
+  for (const theme of ["dark", "light"] as const) {
+    if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+      await page.locator("#theme-toggle").click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await page.waitForFunction(() =>
+        document.getAnimations().every((animation) => animation.playState !== "running"),
+      );
+    }
+    const chip = await page.evaluate(() => {
+      const code = [...document.querySelectorAll(".prose--tutorial :not(pre) > code")].find(
+        (node) => !node.closest("a"),
+      );
+      if (!code) return null;
+      const style = getComputedStyle(code);
+      return {
+        background: style.backgroundColor,
+        borderStyle: style.borderTopStyle,
+        borderWidth: style.borderTopWidth,
+        fontFamily: style.fontFamily,
+        color: style.color,
+        paragraphColor: getComputedStyle(code.closest("p")!).color,
+      };
+    });
+    expect(chip, "theme=" + theme).not.toBeNull();
+    expect(chip?.background).not.toBe("rgba(0, 0, 0, 0)");
+    expect(chip?.borderStyle).toBe("solid");
+    expect(chip?.borderWidth).toBe("1px");
+    expect(chip?.fontFamily).toContain("Fira Code");
+    expect(chip?.color).not.toBe(chip?.paragraphColor);
+  }
+});
+
+test("tutorial language-less code blocks wear the frame and wrap instead of scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/es/tutoriales/proyecto-final-api-express/");
+
+  for (const theme of ["dark", "light"] as const) {
+    if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+      await page.locator("#theme-toggle").click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await page.waitForFunction(() =>
+        document.getAnimations().every((animation) => animation.playState !== "running"),
+      );
+    }
+
+    const blocks = await page.evaluate(() => {
+      return [...document.querySelectorAll(".prose--tutorial pre:not([data-language])")].map((pre) => {
+        const style = getComputedStyle(pre);
+        const code = pre.querySelector("code");
+        return {
+          background: style.backgroundColor,
+          borderStyle: style.borderTopStyle,
+          borderWidth: style.borderTopWidth,
+          fontFamily: code ? getComputedStyle(code).fontFamily : null,
+          scrollWidth: pre.scrollWidth,
+          clientWidth: pre.clientWidth,
+        };
+      });
+    });
+    expect(blocks.length, "theme=" + theme).toBeGreaterThan(0);
+    for (const block of blocks) {
+      expect(block.background).not.toBe("rgba(0, 0, 0, 0)");
+      expect(block.borderStyle).toBe("solid");
+      expect(block.borderWidth).toBe("1px");
+      expect(block.fontFamily).toContain("Fira Code");
+      expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth);
+    }
   }
 });
 
@@ -916,7 +1009,7 @@ test("no-JavaScript lesson links remain native and render the real reading page"
   const page = await context.newPage();
   try {
     await page.goto("/es/tutoriales/");
-    const lessonLink = page.getByRole("link", { name: "El event loop: el modelo mental que lo cambia todo" }).first();
+    const { lessonLink } = await findLessonInIndex(page, "El event loop: el modelo mental que lo cambia todo");
     await expect(lessonLink).toHaveAttribute("href", "/es/tutoriales/el-event-loop-el-modelo-mental");
     await lessonLink.click();
     await expect(page).toHaveURL(/\/es\/tutoriales\/el-event-loop-el-modelo-mental\/?$/);
@@ -1141,7 +1234,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
         const code = getComputedStyle(element.querySelector("code")!);
         return { background: pre.backgroundColor, color: code.color };
       });
-      expect(darkStyle.background).toBe("rgba(0, 0, 0, 0)");
+      expect(darkStyle.background).toBe("rgb(17, 21, 28)");
       expect(darkStyle.color).toBe("rgb(139, 233, 253)");
       if (captures) {
         await page.setViewportSize({ width: 1440, height: 1000 });
@@ -1179,9 +1272,9 @@ test("real Markdown tables and plain multiline output remain readable in both th
           color: code.color,
         };
       });
-      expect(lightStyle.padding).toBe("0px");
-      expect(lightStyle.background).toBe("rgba(0, 0, 0, 0)");
-      expect(lightStyle.borderWidth).toBe("0px");
+      expect(lightStyle.padding).toBe("16px 20px");
+      expect(lightStyle.background).toBe("rgb(255, 255, 255)");
+      expect(lightStyle.borderWidth).toBe("1px");
       expect(lightStyle.contrast).toBeGreaterThanOrEqual(4.5);
       expect(lightStyle.color).not.toBe("rgb(26, 26, 46)");
       await page.setViewportSize({ width: 1440, height: 1000 });
@@ -1194,7 +1287,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
         await plainBlock.scrollIntoViewIfNeeded();
         await page.screenshot({ path: `${captures}/plain-output-320-light.png` });
       }
-      await expect(plainBlock).toHaveCSS("overflow-x", "auto");
+      await expect(plainBlock).toHaveCSS("overflow-x", "hidden");
       await expect(plainBlock.locator("code")).toBeVisible();
       expect(await page.locator("html").evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
     } else if (route.includes("que-es-javascript")) {
@@ -1205,7 +1298,7 @@ test("real Markdown tables and plain multiline output remain readable in both th
         background: getComputedStyle(element).backgroundColor,
         color: getComputedStyle(element.querySelector("code")!).color,
       }));
-      expect(plainStyle.background).toBe("rgba(0, 0, 0, 0)");
+      expect(plainStyle.background).toBe("rgb(255, 255, 255)");
       expect(plainStyle.color).toBe("rgb(92, 71, 13)");
     }
     const controlContrast = await code.evaluate((element) => {
@@ -1249,8 +1342,15 @@ test("real Markdown tables and plain multiline output remain readable in both th
 });
 
 test("modified tutorial links keep their native destination", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "fjp-consent",
+      JSON.stringify({ version: 1, analytics: false, videos: false, expiresAt: Date.now() + 86400000 }),
+    ),
+  );
   await page.goto("/es/tutoriales/");
-  const lessonLink = page.getByRole("link", { name: "El event loop: el modelo mental que lo cambia todo" }).first();
+  const { lessonLink } = await findLessonInIndex(page, "El event loop: el modelo mental que lo cambia todo");
+  const indexUrl = page.url();
   const popupPromise = page.context().waitForEvent("page");
   await lessonLink.click({ modifiers: ["Control"] });
   const popup = await popupPromise;
@@ -1258,12 +1358,22 @@ test("modified tutorial links keep their native destination", async ({ page }) =
   await expect(popup.locator("[data-editor-tutorial-reading] h1")).toHaveText(
     "# El event loop: el modelo mental que lo cambia todo",
   );
-  await expect(page).toHaveURL(/\/es\/tutoriales\/$/);
+  await expect(page).toHaveURL(indexUrl);
 });
 
 test("tutorial reading links use native history between the list and course neighbors", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "fjp-consent",
+      JSON.stringify({ version: 1, analytics: false, videos: false, expiresAt: Date.now() + 86400000 }),
+    ),
+  );
   await page.goto("/es/tutoriales/");
-  const lessonLink = page.getByRole("link", { name: "El event loop: el modelo mental que lo cambia todo" }).first();
+  const { lessonLink, pagesAdvanced } = await findLessonInIndex(
+    page,
+    "El event loop: el modelo mental que lo cambia todo",
+  );
+  const indexUrl = page.url();
   await expect(lessonLink).toHaveAttribute("href", "/es/tutoriales/el-event-loop-el-modelo-mental");
   await lessonLink.click();
   await expect(page.locator("[data-editor-tutorial-reading] h1")).toHaveText(
@@ -1279,6 +1389,9 @@ test("tutorial reading links use native history between the list and course neig
     "# El event loop: el modelo mental que lo cambia todo",
   );
   await page.goBack();
+  await expect(page).toHaveURL(indexUrl);
+  await expect(page.locator(".editor-publications-index__list")).toBeVisible();
+  for (let back = 0; back < pagesAdvanced; back++) await page.goBack();
   await expect(page).toHaveURL(/\/es\/tutoriales\/$/);
   await expect(page.locator(".editor-publications-index__list")).toBeVisible();
 });

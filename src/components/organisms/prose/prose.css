@@ -115,6 +115,29 @@
     color: inherit;
   }
 
+  /* Inline code wears the ruled surface of its block family — the
+     EditorBox, the Badge outline and the pre frame — so a value
+     inside a sentence reads as code, not as prose: the surface
+     behind it, the hairline rule around it, square corners, the
+     code face, and the plain-code ink of the theme, the colour an
+     unhighlighted block wears. Inside a link the surface and the
+     rule stay; the link rule above keeps the ink. A chip that
+     wraps across lines paints both fragments whole. */
+  :where(.prose) :not(pre) > code {
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    color: var(--editor-syntax-plain-block);
+    font-family: var(--font-code);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  :where(html[data-theme="light"]) :where(.prose) :not(pre) > code {
+    background: var(--editor-canvas);
+    color: var(--editor-accent);
+  }
+
   :where(.prose) a[href]:not(:has(img, svg)):hover,
   :where(.prose) a[href]:not(:has(img, svg)):focus-visible {
     color: var(--editor-accent-hover);
@@ -369,8 +392,29 @@
     font-weight: var(--weight-bold);
   }
 
+  /* Language-less blocks are machine prose — console output, a
+     validator's answer, a server log — so they wear the same frame
+     as a highlighted block and wrap like the blockquotes do instead
+     of scrolling sideways: there is no gutter and no alignment to
+     protect, and the wrap is paint only, so the copied text keeps
+     the source line breaks. */
+  :where(.prose--tutorial) pre:not([data-language]) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin: var(--space-20) 0;
+    padding: var(--space-16) var(--space-20);
+    border: var(--border-width) solid var(--editor-rule);
+    background: var(--editor-surface);
+    overflow-x: hidden;
+    overscroll-behavior-inline: contain;
+  }
+
   :where(.prose--tutorial) pre:not([data-language]) code {
     color: var(--editor-syntax-plain-block);
+    font-family: var(--font-code);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   :where(html[data-theme="light"]) :where(.prose--tutorial) pre[data-language] {
@@ -378,14 +422,7 @@
   }
 
   :where(html[data-theme="light"]) :where(.prose--tutorial) pre:not([data-language]) {
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
+    background: var(--editor-canvas);
   }
 
   :where(html[data-theme="light"]) :where(.prose--tutorial) pre:not([data-language]) code {
@@ -481,11 +518,13 @@
   /* :set nowrap is the reader's own switch, so it covers every framed
      block at once — the same posture as an authored data-nowrap,
      breakindent included. */
-  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language] {
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language],
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre:not([data-language]) {
     overflow-x: auto;
   }
 
-  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language] code {
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre[data-language] code,
+  :where(html[data-editor-wrap="off"]) :where(.prose--tutorial) pre:not([data-language]) code {
     white-space: pre;
     overflow-wrap: normal;
   }

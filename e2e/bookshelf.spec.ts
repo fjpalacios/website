@@ -299,7 +299,15 @@ test.describe("bookshelf visual regression", () => {
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
       await expect(page.locator("[data-consent-banner]")).toBeHidden();
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(name, { animations: "disabled" });
+      // The shelf is a content-fed listing: the frontmatter totals and
+      // the sections change with every book added. Mask the totals and
+      // the section region — the same treatment the homepage snapshot
+      // gives its latest-publications section — and keep the shell,
+      // the title and the frontmatter labels exact.
+      await expect(page).toHaveScreenshot(name, {
+        animations: "disabled",
+        mask: [page.locator(".frontmatter__value"), page.locator(".book-shelf-page__section")],
+      });
     });
   }
 });
