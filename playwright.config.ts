@@ -33,6 +33,13 @@ export default defineConfig({
     {
       command: "bun x astro preview --host 127.0.0.1 --port 4323",
       url: "http://127.0.0.1:4323",
+      // Same Astro 7 agent auto-backgrounding as the dev-server config: under
+      // an AI-agent environment `astro preview` daemonizes and the CLI exits,
+      // which Playwright reports as "exited early". ASTRO_PREVIEW_BACKGROUND="0"
+      // is the documented opt-out (astro/dist/cli/server.js): foreground under
+      // Playwright, and unlike "1" it does not register the process as
+      // background. A no-op in CI and plain terminals.
+      env: { ASTRO_PREVIEW_BACKGROUND: "0" },
       reuseExistingServer: false,
     },
     {
