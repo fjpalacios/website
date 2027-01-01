@@ -32,6 +32,15 @@ export default defineConfig({
   webServer: {
     command: `bun x astro dev --host 127.0.0.1 --port ${DEV_SERVER_PORT}`,
     url: DEV_SERVER_URL,
+    // Astro 7 daemonizes `astro dev` when it detects an AI-agent environment
+    // (am-i-vibing): the CLI exits immediately, Playwright reports "Process
+    // from config.webServer exited early", and an orphan server is left on the
+    // port, breaking every later run. ASTRO_DEV_BACKGROUND="0" is the
+    // documented opt-out (astro/dist/cli/server.js isBackgroundServerProcess):
+    // it keeps the server in the foreground under Playwright and, unlike "1",
+    // does not register it as a background server process. A no-op in CI and
+    // plain terminals, where the detection never fires.
+    env: { ASTRO_DEV_BACKGROUND: "0" },
     reuseExistingServer: false,
     timeout: 120_000,
   },
