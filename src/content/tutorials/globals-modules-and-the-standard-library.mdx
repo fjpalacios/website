@@ -60,7 +60,7 @@ Position `0` is the Node binary and `1` is the file you're running. What the use
 Then `Buffer`, Node's way of handling bytes:
 
 ```js
-const buffer = Buffer.from("hola", "utf8");
+const buffer = Buffer.from("hello", "utf8");
 
 console.log(buffer);
 console.log("length:", buffer.length);
@@ -69,10 +69,10 @@ console.log("from base64:", Buffer.from(buffer.toString("base64"), "base64").toS
 ```
 
 ```
-<Buffer 68 6f 6c 61>
-length: 4
-hex: 686f6c61
-from base64: hola
+<Buffer 68 65 6c 6c 6f>
+length: 5
+hex: 68656c6c6f
+from base64: hello
 ```
 
 A `Buffer` is a `Uint8Array` with encoding superpowers: you tell it what format you're reading and which one you're writing. You'll meet it in files, in HTTP bodies, and in anything that isn't clean text.
@@ -269,13 +269,13 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 console.log("uuid:", randomUUID().length, "characters");
 console.log("random:", randomBytes(4).toString("hex").length, "hex characters");
-console.log("sha256:", createHash("sha256").update("hola").digest("hex").slice(0, 16));
+console.log("sha256:", createHash("sha256").update("hello").digest("hex").slice(0, 16));
 ```
 
 ```
 uuid: 36 characters
 random: 8 hex characters
-sha256: b221d9dbb083a7f3
+sha256: 2cf24dba5fb0a30e
 ```
 
 Two rules that aren't negotiable: for identifiers use `randomUUID()`; for tokens and secrets, `randomBytes()`. **Never `Math.random()`**: it isn't cryptographically secure and it's meant for simulations, not permissions.
