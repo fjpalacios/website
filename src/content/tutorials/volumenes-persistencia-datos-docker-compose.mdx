@@ -43,7 +43,7 @@ En Compose, la sección `volumes` de un servicio puede montar varios tipos de al
 ```yaml
 services:
   app:
-    image: myapp
+    image: mi-app
     volumes:
       - app-data:/app/data
       - ./src:/app/src
@@ -61,7 +61,7 @@ Aquí hay cuatro casos distintos, y conviene separarlos mentalmente porque mezcl
 ```yaml
 services:
   app:
-    image: myapp
+    image: mi-app
     volumes:
       - app-data:/app/data
 
@@ -91,7 +91,7 @@ Compose suele prefijar el nombre del volumen con el nombre del proyecto. Si tu c
 ```yaml
 services:
   app:
-    image: myapp
+    image: mi-app
     volumes:
       - ./src:/app/src
 ```
@@ -124,7 +124,7 @@ No “creativa”. Clara.
 ```yaml
 services:
   app:
-    image: myapp
+    image: mi-app
     volumes:
       - /app/temp
 ```
@@ -142,7 +142,7 @@ Para datos que quieras conservar y entender, usa named volumes.
 ```yaml
 services:
   app:
-    image: myapp
+    image: mi-app
     volumes:
       - ./config:/app/config:ro
 ```
@@ -160,9 +160,9 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: myapp
+      POSTGRES_USER: mi-app
       POSTGRES_PASSWORD: secret
-      POSTGRES_DB: myapp
+      POSTGRES_DB: mi-app
     volumes:
       - db-data:/var/lib/postgresql/data
 
@@ -234,9 +234,9 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: myapp
+      POSTGRES_USER: mi-app
       POSTGRES_PASSWORD: secret
-      POSTGRES_DB: myapp
+      POSTGRES_DB: mi-app
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./init-scripts:/docker-entrypoint-initdb.d:ro
@@ -329,7 +329,7 @@ Un named volume sobrevive a recrear contenedores. No te protege de `docker compo
 Para bases de datos, el backup más correcto suele ser usar la herramienta propia de la base de datos. Por ejemplo, con Postgres:
 
 ```bash
-docker compose exec db pg_dump -U myapp myapp > backup.sql
+docker compose exec db pg_dump -U mi-app mi-app > backup.sql
 ```
 
 Ese comando ejecuta `pg_dump` dentro del contenedor `db` y guarda el resultado en tu máquina. Es claro, portable y entiende el formato de la base de datos.
