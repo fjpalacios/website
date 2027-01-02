@@ -1,0 +1,327 @@
+---
+title: "Elementos semánticos: las regiones de la página"
+post_slug: "elementos-semanticos-las-regiones-de-la-pagina"
+date: "2027-01-02"
+excerpt: "Los landmarks que tu página tiene por instinto, elegidos a propósito: un solo main, un article que se sostiene solo y un div que se confiesa."
+language: "es"
+categories: ["html"]
+course: "html-semantico-y-accesible-desde-cero"
+order: 3
+cover: "/images/tutorials/cabecera-html-curso.jpg"
+i18n: "semantic-elements-page-regions"
+---
+
+import { LessonLink } from "@components/blog";
+
+Tu página ya tiene landmarks. Los pusiste en la lección 1 casi por instinto: un `header` arriba, un `main` en medio, un `footer` abajo, y la cosa funcionó. Pero si le pides a un lector de pantalla la lista de regiones de tu página —la lista por la que salta quien no la ve—, la respuesta es más corta que la página que tú tienes en la cabeza:
+
+```
+banner
+navigation
+main
+contentinfo
+```
+
+Cuatro regiones. No hay buscador, aunque la página lo necesitará. No hay nada complementario, aunque el horno tiene cosas que contar que no son el argumento principal. Y hay preguntas que la lista ni siquiera plantea: ¿qué pasa cuando un contenido merece su propia cabecera y su propio pie? ¿Sigue habiendo un solo `banner` entonces? Hoy el `body` se desmonta región a región y cada una se elige a propósito. El `head` de la lección 2 no se toca: guarda el fichero como `03-landmarks.html` y a trabajar de `</head>` para abajo.
+
+## Los landmarks: saltar en vez de pasear
+
+Un **landmark** es una región de la página con un rol que la tecnología asistiva puede enumerar y al que puede saltar directamente. Quien navega con un lector de pantalla no se lee tu página de arriba abajo como quien pasea: salta entre landmarks y encabezados, igual que nadie se lee un log entero para encontrar una línea —se busca y se salta—. La lista de landmarks es, en la práctica, el mapa de tu página para quien no puede ver el mapa.
+
+Por eso la verificación de esta lección no es visual: es esa lista. La de arriba sale del árbol de accesibilidad de Chromium, que es el mismo árbol del que un lector de pantalla saca la suya. Al final de la lección la volveremos a pedir, y tiene que enseñar cada región una vez: ni una de menos, ni una repetida sin motivo.
+
+## header y footer: manda el alcance
+
+El `header` de tu página es su **contenido introductorio**: el nombre del horno y la navegación. Como cuelga directamente del `body`, el árbol lo expone como `banner`: la cabecera de todo el documento. El `footer` del final, con la dirección, es el `contentinfo`: la información que cierra el documento entero.
+
+La palabra clave es «del documento». Un `header` no es un `banner` por llamarse `header`: lo es por su **alcance**. Cuando un `header` vive dentro de un `article`, es la cabecera de ese `article` —su titular y su presentación— y no entra en la lista de landmarks. Lo mismo con `footer`: el de dentro de un contenido es el pie de ese contenido, no un segundo `contentinfo`.
+
+Esto no es teoría: hoy lo vamos a provocar. El fichero terminará con dos `header` y dos `footer`, y la lista seguirá enseñando un `banner` y un `contentinfo`. Si el alcance no mandara, la lista saldría duplicada y dejaría de ser un mapa.
+
+El `nav` juega con otra regla: es un landmark esté donde esté. El nuestro vive dentro del `header`, y estar dentro del `banner` no lo disuelve en él: la lista lo enseña como `navigation`, con su propia entrada. Con una sola navegación en la página no necesita nombre que la distinga; el día que haya dos, cada una necesitará el suyo para que la lista no enseñe dos entradas idénticas entre las que no se puede elegir.
+
+## search: el buscador tiene región propia
+
+Al horno le falta una cosa que cualquier página con catálogo acaba teniendo: un buscador. La forma histórica de marcarlo era un `form` con un `role="search"` pegado encima —ARIA haciendo de sustituto de un elemento que no existía—. Las reglas de ese juego, cuándo ARIA ayuda y cuándo estorba, son <LessonLink course="html-semantico-y-accesible-desde-cero" order={21} linked="la lección 21 de este curso, la de las cinco reglas de ARIA" plain="una lección posterior de este curso" />; hoy basta con no necesitarla. Desde 2023 existe el elemento, y la región se declara sin escribir ningún rol:
+
+```html
+<search>
+  <form action="03-landmarks.html" method="get">
+    <label for="buscador">Busca tu pan</label>
+    <input type="search" id="buscador" name="q" />
+    <button type="submit">Buscar</button>
+  </form>
+</search>
+```
+
+Va dentro del `header`, junto a la navegación, que es donde un visitante lo busca. El árbol lo expone como landmark `search`, y el formulario que lleva dentro sigue siendo un formulario de los de verdad: su campo lleva una `label` con su texto, porque un `placeholder` no es una etiqueta y desaparece justo cuando empiezas a escribir. Los formularios a fondo son el módulo 2 de este curso; hoy lo que nace es la región.
+
+Siendo honestos: el buscador manda la búsqueda contra esta misma página, porque aún no hay ningún motor que la responda. Eso no es el trabajo de hoy. El trabajo de hoy es que, cuando lo haya, la región ya exista y cualquier lector pueda saltar a ella.
+
+## Un solo main: el destino de todos los saltos
+
+El `main` es el contenido principal del documento, y hay exactamente uno. No es una manía de orden: es que el `main` es un destino. El «saltar al contenido» de quien navega con teclado y el salto directo de un lector de pantalla apuntan a él, y un destino con dos candidatos no es un destino.
+
+¿Y si la receta de más abajo tuviera su propio `main`, que al fin y al cabo es «lo principal» de su zona? Haz la prueba en una copia: parte el documento en dos `main` hermanos y pásale el validador. Esto es lo que responde:
+
+```
+Error: A document must not include more than one visible "main" element.
+```
+
+Y en el árbol de accesibilidad, la cuenta sale así: `main: 2`. En pantalla, la página se ve exactamente igual —ese es el problema de siempre—, pero la lista de landmarks ofrece dos contenidos principales y el salto deja de saber adónde va. El defecto no lo paga quien mira; lo paga quien salta.
+
+La única excepción que admite el estándar está en la propia frase del error: _visible_. Un segundo `main` oculto no cuenta, porque no se ofrece como destino. El nuestro no es ese caso: un `main`, visible, con todo lo que la página tiene de única dentro. Vuelve a dejarlo en uno y seguimos.
+
+## article frente a section frente a div: la pregunta que decide
+
+Quedan por colocar los contenidos que la página de la lección 1 dejó como bloques temáticos y una pieza nueva: la receta de la coca de llanda, que el horno quiere publicar en su propia página. Tres elementos se reparten casi todo el `body`, y elegir entre ellos es responder a una pregunta distinta en cada caso:
+
+| Pregunta sobre el bloque                                  | Elemento  |
+| --------------------------------------------------------- | --------- |
+| ¿Se sostiene solo fuera de esta página?                   | `article` |
+| ¿Es un bloque temático de esta página, con su encabezado? | `section` |
+| ¿Ninguna de las dos cosas?                                | `div`     |
+
+Las `section` ya las tienes: Pan, Dulces y Horario son bloques temáticos de esta página, cada uno con su `h2`. Y aquí va una precisión que la lista de landmarks ya te ha enseñado sin que lo notaras: **ninguna de las tres aparece en la lista**. Una `section` solo se convierte en región del árbol cuando tiene un nombre accesible; sin nombre, es una agrupación con encabezado, y se navega por su encabezado, no por la lista de regiones. No es un fallo ni una promesa rota: es lo que una `section` es.
+
+La receta, en cambio, responde sí a la primera pregunta. Puede salir de esta página —a un boletín, a una aplicación de recetas, a la ficha impresa del mostrador— y se entiende entera, sin el horno alrededor. Eso es un `article`: una composición autocontenida y reutilizable tal cual. Y como es una pieza completa, trae su propia cabecera y su propio pie:
+
+```html
+<article>
+  <header>
+    <h2>La receta de la coca de llanda</h2>
+    <p>La que nos piden cada sábado, tal como se hace en el obrador.</p>
+  </header>
+  <section>
+    <h3>Ingredientes</h3>
+    <!-- la lista de ingredientes -->
+  </section>
+  <section>
+    <h3>Elaboración</h3>
+    <!-- los pasos, en orden -->
+  </section>
+  <footer>
+    <p>
+      Receta de Carmen Ferrer, fundadora del horno. Publicada el
+      <time datetime="2026-12-19">19 de diciembre de 2026</time>.
+    </p>
+  </footer>
+</article>
+```
+
+Fíjate en lo que ha pasado dentro: el `article` tiene sus propias `section` —ingredientes y elaboración, bloques temáticos de la receta— y su `header` y su `footer` no han duplicado ningún landmark, porque su alcance es la receta y no el documento. La regla de alcance de antes, cobrada.
+
+Del `div` hablamos en su sección, que es la última. Antes, la pieza que le falta a la lista.
+
+## aside y figure: lo que acompaña
+
+La `figure` ya la conoces de la lección 1: un contenido autocontenido con su pie —la foto del obrador con su `figcaption`—. El árbol la expone como `figure`, con el pie por nombre, y no es un landmark: no toda unidad con significado es una región de salto, y esta no lo necesita.
+
+El `aside` es el otro acompañante: **contenido complementario**. Está relacionado con la página, pero no forma parte de su argumento principal; si lo quitas, la página sigue completa, y si lo lees, la visita sale mejor. Es el esmorzaret de la página: no es la comida, pero hay quien viene solo por eso. El horno tiene una nota así, y es la de la cola de los sábados:
+
+```html
+<aside>
+  <h2>La cola de los sábados</h2>
+  <p>
+    La cola se forma antes de que abramos y no siempre llega a la esquina: depende del hambre del barrio. Si vienes a
+    por un encargo, entra directamente y pregunta en el mostrador: los encargos se recogen sin esperar la cola de la
+    calle.
+  </p>
+</aside>
+```
+
+El árbol lo expone como `complementary`, y con él la lista de landmarks gana la entrada que le faltaba desde el principio de la lección. Complementario no quiere decir escondido ni secundario en importancia: quiere decir que su relación con la página es de acompañamiento, y eso es exactamente lo que el lector oye cuando salta a él.
+
+## El anidamiento y el esquema que sale
+
+Así queda el documento por dentro: el `nav` dentro del `header`; el `article` y el `aside` dentro del `main`, agrupados por un `div` del que hablamos enseguida; y dentro del `article`, sus dos `section`. Anidar no es gratis: de ese anidamiento sale el esquema de encabezados, que en el fichero final es este:
+
+```
+h1  Pan de verdad, cada mañana
+h2  Pan
+h2  Dulces
+h2  Horario
+h2  La receta de la coca de llanda
+h3  Ingredientes
+h3  Elaboración
+h2  La cola de los sábados
+```
+
+Y aquí hay que ser tan honesto como con el buscador. Hubo un plan, el algoritmo de esquema de HTML, según el cual cada elemento de sección reiniciaba los niveles y podías encabezar cada bloque con un `h1` y dejar que la máquina compusiera el esquema. Ese plan no llegó: ningún navegador ni ninguna tecnología asistiva lo implementó, y los niveles que un lector oye son los que escribes tú. Por eso los apartados de la receta son `h3` —cuelgan de su `h2`— y no una colección de `h1` optimistas. El esquema de encabezados entero, y cómo se repara cuando se rompe, es <LessonLink course="html-semantico-y-accesible-desde-cero" order={5} linked="la lección 5 de este curso, dedicada a los encabezados y el esquema del documento" plain="una lección posterior de este curso" />; hoy basta con dejarlo correcto.
+
+## La regla que cierra la discusión: si nada encaja, div y se dice
+
+Queda una pieza por justificar, y es la que envuelve a la receta y a la nota:
+
+```html
+<div class="lectura">
+  <!-- el artículo de la receta -->
+  <!-- el aside de la cola de los sábados -->
+</div>
+```
+
+¿Por qué no una `section`? Porque no es un bloque temático con su encabezado: es una agrupación que existe para la maqueta que vendrá con el curso de CSS, cuando la receta y la nota se coloquen en dos columnas. Ningún elemento de HTML significa «caja para maquetar», y usar una `section` aquí sería mentir con buena sintaxis: prometer un tema que la caja no tiene.
+
+Esa es la regla que cierra todas las discusiones de esta lección: **si ningún elemento encaja, se usa un `div` y se dice**. El `div` no es un fracaso ni un resto de la sopa de la lección 1; es el elemento honesto para agrupar sin afirmar nada. Lo que lo distingue de aquella sopa no es la etiqueta, es la confesión: cada región de esta página puede decir por qué es la que es, y esta dice que es una caja. Un `div` confesado vale más que una `section` avergonzada.
+
+## El fichero completo
+
+Con todas las piezas en su sitio, `03-landmarks.html` queda así. El `head` es el de la lección 2, intacto; todo el trabajo está en el `body`:
+
+```html
+<!-- src/html-course/module-01/03-landmarks.html -->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Horno La Espiga — Pan de masa madre en Valencia</title>
+    <meta
+      name="description"
+      content="Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar."
+    />
+    <link rel="canonical" href="https://www.hornolaespiga.es/" />
+    <meta name="theme-color" content="#a34d16" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" as="image" href="assets/horno.jpg" />
+  </head>
+  <body>
+    <header>
+      <p>Horno La Espiga</p>
+      <nav>
+        <ul>
+          <li><a href="01-meaning.html">Inicio</a></li>
+          <li><a href="#pan">Pan</a></li>
+          <li><a href="#dulces">Dulces</a></li>
+          <li><a href="#horario">Horario</a></li>
+        </ul>
+      </nav>
+      <search>
+        <form action="03-landmarks.html" method="get">
+          <label for="buscador">Busca tu pan</label>
+          <input type="search" id="buscador" name="q" />
+          <button type="submit">Buscar</button>
+        </form>
+      </search>
+    </header>
+    <main>
+      <h1>Pan de verdad, cada mañana</h1>
+      <p>
+        Horno de barrio desde 1962. Masa madre, horno de piedra y la cola de los sábados que llega hasta la esquina.
+      </p>
+      <figure>
+        <img src="assets/horno.jpg" alt="El obrador del horno, con las barras recién salidas sobre la mesa de madera" />
+        <figcaption>La primera hornada sale a las siete y media.</figcaption>
+      </figure>
+      <p>
+        <a href="https://www.openstreetmap.org/search?query=Calle%20de%20la%20Paz%2012%2C%20Valencia">Cómo llegar</a>
+      </p>
+      <section id="pan">
+        <h2>Pan</h2>
+        <ul>
+          <li>Barra de pueblo — 1,10 €</li>
+          <li>Hogaza de masa madre — 3,80 €</li>
+        </ul>
+      </section>
+      <section id="dulces">
+        <h2>Dulces</h2>
+        <ul>
+          <li>Coca de llanda — 4,50 €</li>
+        </ul>
+      </section>
+      <section id="horario">
+        <h2>Horario</h2>
+        <p>
+          Lunes a viernes: <time datetime="07:30">7:30</time>–<time datetime="20:00">20:00</time>. Sábados:
+          <time datetime="08:00">8:00</time>–<time datetime="14:00">14:00</time>.
+        </p>
+      </section>
+      <div class="lectura">
+        <article>
+          <header>
+            <h2>La receta de la coca de llanda</h2>
+            <p>La que nos piden cada sábado, tal como se hace en el obrador.</p>
+          </header>
+          <section>
+            <h3>Ingredientes</h3>
+            <ul>
+              <li>250 g de harina de trigo</li>
+              <li>200 g de azúcar</li>
+              <li>3 huevos</li>
+              <li>250 ml de leche</li>
+              <li>125 ml de aceite de girasol</li>
+              <li>La ralladura de un limón</li>
+              <li>2 sobres de gaseosa</li>
+            </ul>
+          </section>
+          <section>
+            <h3>Elaboración</h3>
+            <ol>
+              <li>Bate los huevos con el azúcar hasta que la mezcla blanquee.</li>
+              <li>Añade la leche, el aceite y la ralladura, y mezcla sin batir de más.</li>
+              <li>Incorpora la harina y la gaseosa, y vierte la masa en la llanda engrasada.</li>
+              <li>Hornea 35 minutos a 180 °C, hasta que la superficie salga dorada y firme.</li>
+            </ol>
+          </section>
+          <footer>
+            <p>
+              Receta de Carmen Ferrer, fundadora del horno. Publicada el
+              <time datetime="2026-12-19">19 de diciembre de 2026</time>.
+            </p>
+          </footer>
+        </article>
+        <aside>
+          <h2>La cola de los sábados</h2>
+          <p>
+            La cola se forma antes de que abramos y no siempre llega a la esquina: depende del hambre del barrio. Si
+            vienes a por un encargo, entra directamente y pregunta en el mostrador: los encargos se recogen sin esperar
+            la cola de la calle.
+          </p>
+        </aside>
+      </div>
+    </main>
+    <footer>
+      <address>Calle de la Paz 12, Valencia</address>
+    </footer>
+  </body>
+</html>
+```
+
+## La verificación: navegar solo por landmarks
+
+La verificación de esta lección son las dos miradas de siempre, y la primera es el validador sobre el fichero nuevo:
+
+```
+Document checking completed. No errors or warnings to show.
+```
+
+La segunda es la lista con la que abrimos la lección, pedida otra vez al árbol de accesibilidad. La cuenta de landmarks de `03-landmarks.html` es esta:
+
+```
+banner: 1
+navigation: 1
+search: 1
+main: 1
+complementary: 1
+contentinfo: 1
+```
+
+Seis regiones, cada una una vez. Y la lista cobra las dos promesas que se hicieron por el camino: en el fichero hay dos `header` y dos `footer`, y en la lista hay un `banner` y un `contentinfo` —el alcance ha mandado—; y hay cinco `section` en el fichero y ninguna en la lista, porque ninguna tiene nombre accesible y su sitio es la navegación por encabezados. Navega ahora la página solo por landmarks, del `banner` al buscador, del buscador al `main`, del `main` a la nota complementaria y de ahí al pie: se puede, y cada salto cae donde su nombre dice. Ese era el entregable.
+
+## Qué te llevas de esta lección
+
+- Un landmark es una región enumerable por la tecnología asistiva: la lista de landmarks es el mapa de tu página para quien no la ve, y se verifica contando regiones, no mirando píxeles.
+- `header` y `footer` son landmarks solo con alcance de documento: el de dentro de un `article` es la cabecera o el pie de ese `article`, y no duplica ni el `banner` ni el `contentinfo`.
+- El elemento `search` declara la región del buscador con su rol implícito, sin escribir ningún `role`: el formulario de dentro sigue necesitando su `label`.
+- Un documento tiene un solo `main` visible: es el destino de todos los saltos al contenido, y dos `main` son un defecto que el validador nombra y la pantalla perdona.
+- `article` es lo que se sostiene solo fuera de la página; `section`, el bloque temático con encabezado —que sin nombre accesible no es región—; y `div`, lo que no es ninguna de las dos cosas.
+- El `aside` es contenido complementario, con rol `complementary`; la `figure`, una unidad autocontenida con pie que el árbol expone con su `figcaption` por nombre.
+- Los niveles de encabezado se eligen a mano, por posición real en el esquema: el algoritmo que iba a componerlos solo nunca llegó a los navegadores.
+- Si ningún elemento encaja, se usa un `div` y se dice: la confesión es parte del marcado.
+
+En la siguiente lección, los enlaces. Cada enlace es una promesa que su texto y su URL tienen que cumplir: fuera los «clic aquí» y los `div` que se pulsan, textos que dicen adónde van antes de pulsarlos, qué partes de la URL ve el lector antes de decidir, y las migas de pan como lo que son —navegación, con su propio `nav`—.
+
+¡Nunca dejes de programar!
