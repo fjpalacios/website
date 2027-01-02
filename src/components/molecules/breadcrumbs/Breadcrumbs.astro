@@ -14,25 +14,27 @@ const { items, ariaLabel, pagefindIgnore: _pagefindIgnore = false, className } =
 ---
 
 <nav class:list={["breadcrumbs", className]} aria-label={ariaLabel} data-pagefind-ignore="">
-  {items.map((item, index) => (
-    <>
-      {index > 0 && (
-        <span
-          class:list={["breadcrumbs__separator", !item.url && "breadcrumbs__separator--current"]}
-          aria-hidden="true"
-        >
-          /
-        </span>
-      )}
-      {item.url ? (
-        <a class="breadcrumbs__link" href={item.url}>
-          {item.label}
-        </a>
-      ) : (
-        <span class="breadcrumbs__current" aria-current="page">
-          {item.label}
-        </span>
-      )}
-    </>
-  ))}
+  <ol class="breadcrumbs__list">
+    {items.map((item, index) => (
+      <li class="breadcrumbs__item">
+        {index > 0 && (
+          <span
+            class:list={["breadcrumbs__separator", !item.url && "breadcrumbs__separator--current"]}
+            aria-hidden="true"
+          >
+            /
+          </span>
+        )}
+        {item.url ? (
+          <a class="breadcrumbs__link" href={item.url}>
+            {item.label}
+          </a>
+        ) : (
+          <span class="breadcrumbs__current" aria-current="page">
+            {item.label}
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
 </nav>

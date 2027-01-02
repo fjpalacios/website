@@ -4,14 +4,30 @@
      underline — no tint surface, so the accent keeps meaning "you
      can go here" instead of competing with the current page. */
   .breadcrumbs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--space-8);
     margin-block-end: var(--space-20);
     color: var(--editor-muted);
     font-size: var(--text-12);
     line-height: var(--leading-normal);
+  }
+
+  /* The list carries the row the nav used to paint directly, so the
+     canonical ol renders the trail exactly as the flat markup did:
+     the resets strip the UA list defaults, and each item keeps its
+     separator and its link on one line with the row's own gap. */
+  .breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumbs__item {
+    display: flex;
+    align-items: center;
+    column-gap: var(--space-8);
   }
 
   .breadcrumbs__link {
