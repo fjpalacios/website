@@ -26,15 +26,15 @@ La idea es declarativa. No describes _cómo_ arrancar los servicios paso a paso,
 Antes de Compose, arrancar un stack de desarrollo con base de datos, caché y API requería algo así:
 
 ```bash
-docker network create myapp-network
+docker network create mi-app-network
 
-docker run -d --name db --network myapp-network \
+docker run -d --name db --network mi-app-network \
   -e POSTGRES_PASSWORD=secret postgres
 
-docker run -d --name redis --network myapp-network redis
+docker run -d --name redis --network mi-app-network redis
 
-docker run -d --name api --network myapp-network \
-  -p 3000:3000 -e DATABASE_URL=postgresql://db:5432 myapp-api
+docker run -d --name api --network mi-app-network \
+  -p 3000:3000 -e DATABASE_URL=postgresql://db:5432 mi-app-api
 ```
 
 ¿Y si el `db` tarda en inicializar? ¿Y si te olvidaste de añadir `--restart unless-stopped`? ¿Y si dentro de tres semanas no recuerdas en qué red lo pusiste?
@@ -53,7 +53,7 @@ services:
     image: redis
 
   api:
-    image: myapp-api
+    image: mi-app-api
     ports:
       - "3000:3000"
     environment:
@@ -111,9 +111,9 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: myapp
+      POSTGRES_USER: mi-app
       POSTGRES_PASSWORD: secret
-      POSTGRES_DB: myapp
+      POSTGRES_DB: mi-app
     volumes:
       - db-data:/var/lib/postgresql/data
 
@@ -122,7 +122,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: postgresql://myapp:secret@db:5432/myapp
+      DATABASE_URL: postgresql://mi-app:secret@db:5432/mi-app
     depends_on:
       - db
 
@@ -170,7 +170,7 @@ docker compose logs -f api
 
 # Ejecutar un comando dentro de un servicio
 docker compose exec api sh
-docker compose exec db psql -U myapp
+docker compose exec db psql -U mi-app
 ```
 
 La diferencia entre `stop` y `down` importa: `stop` para los contenedores pero los conserva, `down` los elimina. Si no quieres perder datos, usa volúmenes con nombre como el `db-data` del ejemplo — `down` no los toca a menos que añadas `-v`. Con `-v` sí.
