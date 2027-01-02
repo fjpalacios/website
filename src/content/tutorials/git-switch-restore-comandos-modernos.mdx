@@ -20,16 +20,16 @@ Si alguna vez sentiste que `git checkout` era confuso — que no tenía sentido 
 `git switch` hace una cosa: mover el HEAD a otra rama. Sin más. La sintaxis es directa:
 
 ```bash
-# Switch to an existing branch
+# Cambia a una rama existente
 git switch main
 
-# Create a new branch and switch to it
+# Crea una rama nueva y cambia a ella
 git switch -c feature/nueva-funcionalidad
 
-# Create from a specific base
+# Créala desde una base concreta
 git switch -c feature/mi-rama origin/develop
 
-# Return to the previous branch
+# Vuelve a la rama anterior
 git switch -
 ```
 
@@ -38,7 +38,7 @@ Si eres como yo cuando llevaba años trabajando con Git, tienes `git checkout -b
 ¿Qué pasa si intentas `git switch abc123` para ir a un commit específico? Git no infiere nada: te da un error y te dice que si quieres detached HEAD tienes que pedirlo con `--detach`. Tienes que ser intencional:
 
 ```bash
-# You have to mean this
+# Tienes que querer hacer esto de verdad
 git switch --detach abc123
 ```
 
@@ -51,22 +51,22 @@ La forma clásica de descartar cambios en un archivo era `git checkout -- archiv
 `git restore` lo hace explícito:
 
 ```bash
-# Discard working directory changes (restore to last committed version)
+# Descarta los cambios del working directory (restaura a la última versión commiteada)
 git restore archivo.txt
 
-# Restore multiple paths at once
+# Restaura varias rutas de golpe
 git restore src/ tests/
 
-# Discard all tracked changes in working directory
+# Descarta todos los cambios versionados del working directory
 git restore .
 
-# Restore a file to its state at a specific commit
+# Restaura un fichero a su estado en un commit concreto
 git restore --source=abc123 archivo.txt
 
-# Unstage a file (move it back from index to working directory)
+# Saca un fichero del stage (lo devuelve del índice al working directory)
 git restore --staged archivo.txt
 
-# Unstage and discard working directory changes in one shot
+# Saca del stage y descarta los cambios del working directory de una vez
 git restore --staged --worktree archivo.txt
 ```
 
@@ -96,19 +96,19 @@ En un monorepo con cincuenta packages, lo habitual es trabajar en dos o tres. De
 `git sparse-checkout` resuelve eso: permite hacer checkout de solo las carpetas que necesitas, ignorando el resto:
 
 ```bash
-# Initialize sparse-checkout (cone mode is the standard)
+# Inicializa sparse-checkout (el modo cone es el estándar)
 git sparse-checkout init --cone
 
-# Specify which directories to include
+# Especifica qué directorios incluir
 git sparse-checkout set packages/mi-app src/shared
 
-# Check what's currently configured
+# Comprueba qué hay configurado ahora
 git sparse-checkout list
 
-# Add more directories without replacing the current set
+# Añade más directorios sin reemplazar el conjunto actual
 git sparse-checkout add packages/otra-lib
 
-# Disable and restore full checkout
+# Desactívalo y restaura el checkout completo
 git sparse-checkout disable
 ```
 
@@ -117,7 +117,7 @@ El modo `--cone` (Git 2.26) trabaja con directorios completos en lugar de globs 
 Combinado con `--filter` al clonar, añade un nivel más:
 
 ```bash
-# Only download metadata; file contents are fetched on demand
+# Descarga solo metadatos; el contenido de los ficheros se trae bajo demanda
 git clone --filter=blob:none --sparse https://github.com/org/monorepo
 cd monorepo
 git sparse-checkout set packages/mi-app
@@ -132,13 +132,13 @@ A medida que crece un repositorio, las operaciones internas de Git se vuelven m�
 `git maintenance` (Git 2.31) registra tareas periódicas en el scheduler del sistema operativo para mantener el repositorio en buen estado sin interrumpir el trabajo:
 
 ```bash
-# Register this repo for background maintenance
+# Registra este repo para mantenimiento en segundo plano
 git maintenance start
 
-# Run all maintenance tasks manually
+# Ejecuta todas las tareas de mantenimiento a mano
 git maintenance run
 
-# Stop background maintenance for this repo
+# Detén el mantenimiento en segundo plano de este repo
 git maintenance stop
 ```
 
