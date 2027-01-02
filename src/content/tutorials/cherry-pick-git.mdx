@@ -95,7 +95,7 @@ Git aplica los cambios al área de stage pero no crea el commit. Útil cuando qu
 
 ```bash
 git cherry-pick -n a3f9c12 d6c3b47
-git status              # review staged changes
+git status              # revisa los cambios en el stage
 git commit -m "Apply payment fixes from feature branch"
 ```
 
@@ -155,13 +155,13 @@ git cherry-pick --continue
 Si el commit que estás intentando aplicar ya existe en la rama destino (por ejemplo, ya se mergeó antes), puede que Git intente aplicar un diff vacío. En ese caso:
 
 ```bash
-git cherry-pick --skip   # skip this commit and continue with the rest
+git cherry-pick --skip   # sáltate este commit y sigue con el resto
 ```
 
 Y si te arrepientes de todo y quieres dejarlo como estaba:
 
 ```bash
-git cherry-pick --abort  # back to square one, no harm done
+git cherry-pick --abort  # de vuelta al principio, sin daño
 ```
 
 No te agobies con los conflictos: son inevitables cuando llevas código entre ramas con historiales divergentes. La clave es resolverlos con calma, verificar que el resultado es correcto, y seguir.
@@ -173,7 +173,7 @@ No te agobies con los conflictos: son inevitables cuando llevas código entre ra
 Tienes versiones `1.x` y `2.x` en producción. Encuentras un bug de seguridad y lo corriges en `main`. Ambas versiones necesitan el fix, pero no quieres subir los cambios de `main` a ninguna de las dos:
 
 ```bash
-# Fix is on main as commit f4e3d2c
+# La corrección está en main como commit f4e3d2c
 git switch release/1.x
 git cherry-pick -x f4e3d2c
 
@@ -219,7 +219,7 @@ git cherry-pick a1b2c3d e2f3a4b f3a4b5c g4b5c6d h5c6d7e
 
 # ✅ Integrar la feature correctamente
 git merge feature/my-feature
-# or
+# o
 git rebase feature/my-feature
 ```
 

@@ -41,13 +41,13 @@ Son las ramas de trabajo habitual. Siguiendo las [convenciones de nomenclatura q
 **Destino**: `develop`
 
 ```bash
-# Start a feature from develop
+# Empieza una feature desde develop
 git switch develop
 git switch -c feature/123-user-auth
 
-# ... work, commit, work, commit ...
+# ... trabaja, commit, trabaja, commit ...
 
-# Merge back into develop
+# Fusiona de vuelta a develop
 git switch develop
 git merge --no-ff feature/123-user-auth
 git branch -d feature/123-user-auth
@@ -65,18 +65,18 @@ Cuando `develop` tiene suficiente trabajo para justificar una nueva versión, se
 **Destino**: `main` **y** `develop`
 
 ```bash
-# Create release branch from develop
+# Crea la rama de release desde develop
 git switch develop
 git switch -c release/2.1.0
 
-# ... fix bugs, update version numbers ...
+# ... corrige bugs, actualiza los números de versión ...
 
-# Merge into main (with version tag)
+# Fusiona a main (con tag de versión)
 git switch main
 git merge --no-ff release/2.1.0
 git tag -a v2.1.0 -m "Release version 2.1.0"
 
-# Also merge back into develop (to keep bugfixes)
+# Fusiona también de vuelta a develop (para conservar los bugfixes)
 git switch develop
 git merge --no-ff release/2.1.0
 
@@ -93,18 +93,18 @@ Para cuando algo se rompe en producción y no puede esperar al próximo release.
 **Destino**: `main` **y** `develop`
 
 ```bash
-# Create hotfix from main
+# Crea el hotfix desde main
 git switch main
 git switch -c hotfix/561-payment-gateway-timeout
 
-# ... fix the bug ...
+# ... corrige el bug ...
 
-# Merge into main
+# Fusiona a main
 git switch main
 git merge --no-ff hotfix/561-payment-gateway-timeout
 git tag -a v2.0.1 -m "Hotfix: payment gateway timeout"
 
-# Also merge into develop (same reason as release)
+# Fusiona también a develop (el mismo motivo que en la release)
 git switch develop
 git merge --no-ff hotfix/561-payment-gateway-timeout
 
@@ -156,25 +156,25 @@ git flow init
 El comando hace algunas preguntas sobre cómo quieres llamar a las ramas (los defaults son `main`, `develop`, `feature/`, etc.). Una vez configurado:
 
 ```bash
-# Start a feature
+# Empieza una feature
 git flow feature start 123-user-auth
-# Equivalent to: git switch -c feature/123-user-auth develop
+# Equivalente a: git switch -c feature/123-user-auth develop
 
-# Finish a feature
+# Termina una feature
 git flow feature finish 123-user-auth
-# Equivalent to: merge into develop, delete branch
+# Equivalente a: fusionar a develop y borrar la rama
 
-# Start a release
+# Empieza una release
 git flow release start 2.1.0
 
-# Finish a release
+# Termina una release
 git flow release finish 2.1.0
-# Equivalent to: merge into main + tag + merge into develop + delete branch
+# Equivalente a: fusionar a main + tag + fusionar a develop + borrar la rama
 
-# Start a hotfix
+# Empieza un hotfix
 git flow hotfix start 561-payment-timeout
 
-# Finish a hotfix
+# Termina un hotfix
 git flow hotfix finish 561-payment-timeout
 ```
 

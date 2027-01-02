@@ -67,7 +67,7 @@ El script puede estar en bash, Python, Node o cualquier intérprete disponible e
 
 ```bash
 #!/bin/bash
-# Hook: pre-commit — reject commits with TODO in staged files
+# Hook: pre-commit — rechaza commits con TODO en los ficheros en stage
 if git diff --cached --name-only | xargs grep -l 'TODO:' 2>/dev/null; then
   echo "Error: staged files contain TODO comments."
   exit 1
@@ -87,7 +87,7 @@ Exit 1 → commit abortado.
 
 ```bash
 #!/bin/bash
-# Run ESLint only on staged JS/TS files
+# Ejecuta ESLint solo en los ficheros JS/TS en stage
 staged=$(git diff --cached --name-only --diff-filter=ACM | grep '\.\(js\|ts\|jsx\|tsx\)$')
 if [ -n "$staged" ]; then
   echo "$staged" | xargs npx eslint
@@ -107,7 +107,7 @@ Perfecto para validar formato:
 
 ```bash
 #!/bin/bash
-# Validate Conventional Commits format
+# Valida el formato de Conventional Commits
 commit_msg=$(cat "$1")
 pattern="^(feat|fix|docs|style|refactor|test|chore|perf|build|ci|revert)(\(.+\))?: .{1,72}"
 
@@ -125,7 +125,7 @@ Se ejecuta antes de que el editor se abra, después de que Git haya generado el 
 
 ```bash
 #!/bin/bash
-# Prepend issue number from branch name (e.g., feature/GH-123)
+# Antepone el número de issue desde el nombre de la rama (p. ej., feature/GH-123)
 branch=$(git symbolic-ref --short HEAD)
 issue=$(echo "$branch" | grep -oP 'GH-\d+')
 
@@ -142,7 +142,7 @@ Se ejecuta antes de enviar commits al remoto. El último punto de control antes 
 
 ```bash
 #!/bin/bash
-# Run test suite before push
+# Ejecuta la suite de tests antes del push
 npm test
 if [ $? -ne 0 ]; then
   echo "Tests fallidos. Push abortado."

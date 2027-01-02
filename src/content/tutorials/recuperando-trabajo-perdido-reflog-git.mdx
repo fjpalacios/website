@@ -47,8 +47,8 @@ Cada línea tiene tres partes: el hash del commit al que apuntaba `HEAD` en ese 
 Puedes filtrar por rama o por tiempo si el reflog es largo:
 
 ```bash
-git reflog show feature/auth       # reflog of a specific branch
-git reflog --since="2 days ago"    # only recent entries
+git reflog show feature/auth       # reflog de una rama concreta
+git reflog --since="2 days ago"    # solo las entradas recientes
 ```
 
 ## Recuperar commits perdidos tras un reset
@@ -166,8 +166,8 @@ El flag `--all` es la clave. Incluye commits que ya no están referenciados por 
 Para inspeccionar cualquier punto del reflog antes de restaurarlo:
 
 ```bash
-git show HEAD@{5}           # content of that entry
-git show HEAD@{5} --stat    # just the changed files
+git show HEAD@{5}           # contenido de esa entrada
+git show HEAD@{5} --stat    # solo los ficheros cambiados
 ```
 
 ## Casos prácticos

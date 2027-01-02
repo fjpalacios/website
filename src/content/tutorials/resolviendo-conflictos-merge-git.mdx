@@ -131,8 +131,8 @@ Git tiene preparado el mensaje de commit del merge. Puedes editarlo o dejarlo ta
 Si hay un archivo donde sabes que una versión gana completamente — sin mezclar nada — no necesitas editar markers a mano:
 
 ```bash
-git checkout --ours src/package-lock.json    # take our version entirely
-git checkout --theirs src/yarn.lock          # take their version entirely
+git checkout --ours src/package-lock.json    # quédate con nuestra versión entera
+git checkout --theirs src/yarn.lock          # quédate con su versión entera
 git add src/package-lock.json src/yarn.lock
 ```
 
@@ -204,8 +204,8 @@ No es rendirse. Es saber cuándo parar para hacerlo bien en lugar de forzar una 
 Si sabes que en caso de conflicto siempre quieres tu versión (o siempre la de ellos), puedes decírselo a Git desde el principio:
 
 ```bash
-git merge -X ours feature/rama    # on conflict: take our version
-git merge -X theirs feature/rama  # on conflict: take their version
+git merge -X ours feature/rama    # en conflicto: quédate con nuestra versión
+git merge -X theirs feature/rama  # en conflicto: quédate con su versión
 ```
 
 Esto solo actúa cuando hay un conflicto real — no toca los cambios que Git puede resolver automáticamente. Es útil para merges de ramas de mantenimiento donde el criterio de qué versión prevalece es claro de antemano.
@@ -217,7 +217,7 @@ Los conflictos son menos frecuentes — y cuando aparecen, más pequeños y con 
 ```bash
 git fetch origin
 git rebase origin/main
-# resolve conflicts one commit at a time if they appear
+# resuelve los conflictos commit a commit si aparecen
 git push --force-with-lease origin feature/tu-rama
 ```
 
