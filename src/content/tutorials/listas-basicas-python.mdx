@@ -22,7 +22,7 @@ Una **lista** es una colección **ordenada** de elementos. Ordenada no significa
 ```python
 productos = ["camiseta", "pantalón", "zapatillas"]
 numeros = [1, 2, 3, 4, 5]
-mezcla = [42, "hola", True, 3.14]   # Python allows mixed types
+mezcla = [42, "hola", True, 3.14]   # Python permite tipos mezclados
 ```
 
 La sintaxis es simple: corchetes, elementos separados por comas. Si vienes de Java o C, estás esperando que tengas que declarar el tipo y el tamaño desde el principio. Python no. Una lista se crea con lo que tienes y crece o decrece sin que tengas que pedirle permiso a nadie.
@@ -30,7 +30,7 @@ La sintaxis es simple: corchetes, elementos separados por comas. Si vienes de Ja
 Una lista vacía es perfectamente válida — la crearás y la rellenarás después:
 
 ```python
-carrito = []   # Empty list, will be filled as the user shops
+carrito = []   # Lista vacía, se irá llenando según compra el usuario
 ```
 
 ## Acceder a elementos: el índice
@@ -66,7 +66,7 @@ frutas = ["manzana", "pera", "uva", "kiwi"]
 
 print(frutas[-1])   # "kiwi"  — last
 print(frutas[-2])   # "uva"   — second to last
-print(frutas[-4])   # "manzana" — same as [0]
+print(frutas[-4])   # "manzana" — igual que [0]
 ```
 
 Sin índices negativos, "dame el último elemento" sería `frutas[len(frutas) - 1]`. Con ellos, es `frutas[-1]`. La diferencia no es solo cosmética — es que cuando lees el código tres semanas después, `frutas[-1]` dice exactamente lo que hace sin necesidad de descifrar nada.
@@ -79,9 +79,9 @@ Hasta ahora has accedido a un elemento con `[índice]`. Con **slicing** puedes a
 frutas = ["manzana", "pera", "uva", "kiwi", "naranja"]
 
 print(frutas[1:3])   # ["pera", "uva"] — indices 1 and 2, not 3
-print(frutas[:2])    # ["manzana", "pera"] — from start to index 1
-print(frutas[2:])    # ["uva", "kiwi", "naranja"] — from index 2 to end
-print(frutas[:])     # All elements — a full copy
+print(frutas[:2])    # ["manzana", "pera"] — desde el principio hasta el índice 1
+print(frutas[2:])    # ["uva", "kiwi", "naranja"] — desde el índice 2 hasta el final
+print(frutas[:])     # Todos los elementos — una copia completa
 ```
 
 El patrón es exactamente el mismo que `range()`: el inicio está incluido, el final no. Si lo recuerdas de [la lección anterior sobre bucles for](/es/tutoriales/bucles-for-range-python), ya sabes cómo funciona — Python usa este convenio de forma consistente.
@@ -91,7 +91,7 @@ También puedes añadir un paso, igual que `range(start, stop, step)`:
 ```python
 numeros = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
-print(numeros[::2])    # [0, 2, 4, 6, 8] — every other element
+print(numeros[::2])    # [0, 2, 4, 6, 8] — un elemento sí y otro no
 print(numeros[::-1])   # [9, 8, 7, 6, 5, 4, 3, 2, 1, 0] — reversed
 ```
 
