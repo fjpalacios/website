@@ -28,15 +28,15 @@ Con 200 commits, bisect necesita como máximo **8 pasos**. Con 1000, unos 10. La
 Antes de empezar, asegúrate de que tienes el working tree limpio. Bisect va a hacer varios checkouts automáticos y no quiere encontrarse cambios a medias por el camino.
 
 ```bash
-git stash          # save any work in progress
+git stash          # guarda el trabajo en curso
 git bisect start
 ```
 
 Ahora le dices cuál es el estado actual (malo) y cuál es el último punto en que sabes que todo funcionaba (bueno):
 
 ```bash
-git bisect bad          # current commit has the bug
-git bisect good v2.0.0  # this tag/commit was clean
+git bisect bad          # el commit actual tiene el bug
+git bisect good v2.0.0  # este tag/commit estaba limpio
 ```
 
 Git calcula cuántos commits hay entre los dos puntos y hace checkout del del medio:
@@ -87,10 +87,10 @@ Esto te devuelve al estado en que estabas antes de empezar. Sin rastro.
 No tienes que saber el hash exacto del commit "bueno". Puedes usar cualquier referencia que Git entienda:
 
 ```bash
-git bisect good v2.0.0          # a tag
-git bisect good main~30         # 30 commits before main
-git bisect good 2026-04-01      # approximate date (Git interprets this)
-git bisect good origin/release  # a remote branch
+git bisect good v2.0.0          # un tag
+git bisect good main~30         # 30 commits antes de main
+git bisect good 2026-04-01      # fecha aproximada (Git la interpreta)
+git bisect good origin/release  # una rama remota
 ```
 
 La fecha aproximada es especialmente útil cuando sabes "hace una semana funcionaba" pero no recuerdas en qué commit estabas. Git la interpreta y encuentra el commit más cercano.
@@ -114,20 +114,20 @@ El script puede ser cualquier cosa: un test concreto, un script bash que comprue
 #!/bin/bash
 # check-bug.sh
 
-# Start the app in background
+# Arranca la app en segundo plano
 node server.js &
 SERVER_PID=$!
 sleep 1
 
-# Test if the bug is present
+# Comprueba si el bug está presente
 RESULT=$(curl -s http://localhost:3000/api/user/1 | jq '.name')
 
 # Clean up
 kill $SERVER_PID
 
-# Exit 0 = good (no bug), exit 1 = bad (bug present)
+# Exit 0 = bien (sin bug), exit 1 = mal (bug presente)
 if [ "$RESULT" = "null" ]; then
-  exit 1   # bug present — name should not be null
+  exit 1   # bug presente — name no debería ser null
 else
   exit 0   # all good
 fi
@@ -140,9 +140,9 @@ git bisect run ./check-bug.sh
 Hay un código de salida especial que vale la pena conocer: el **125**. Si tu script sale con 125, bisect interpreta que ese commit no se puede probar (por ejemplo, no compila, tiene dependencias rotas, o el entorno no está listo) y lo salta sin marcarlo como bueno ni malo. Es la salida de emergencia para commits que no son relevantes para la búsqueda — no contamina el resultado.
 
 ```bash
-# Example: skip if the project doesn't compile
+# Ejemplo: saltar si el proyecto no compila
 if ! npm run build; then
-  exit 125   # skip this commit, can't test it
+  exit 125   # sáltate este commit, no se puede probar
 fi
 npm test
 ```
@@ -152,8 +152,8 @@ npm test
 Si en algún momento pierdes el hilo de dónde estás en la búsqueda:
 
 ```bash
-git bisect log      # full history of good/bad verdicts so far
-git bisect view     # visual representation of the remaining range
+git bisect log      # historial completo de veredictos bueno/malo hasta ahora
+git bisect view     # representación visual del rango restante
 ```
 
 `git bisect log` también es útil para reproducir una sesión después. Puedes guardar su salida y usarla con `git bisect replay` si necesitas repetir la búsqueda desde el principio.
