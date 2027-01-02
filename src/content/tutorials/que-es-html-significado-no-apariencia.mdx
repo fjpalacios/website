@@ -57,7 +57,7 @@ La clase no lo salva. `class="titular"`, `class="boton"` y `class="menu"` son no
 <button>Cómo llegar</button>
 ```
 
-…no se parecen en nada, aunque tú los vistas igual. El `button` llega con rol de botón, se alcanza con el tabulador, se activa con Intro y con la barra espaciadora, y un lector de pantalla lo anuncia como botón. El `div` no trae nada de eso: ni rol, ni teclado, ni anuncio. ¿Que es un botón? ¿Que es un enlace? ¿Que es un título? Para quien no lo ve, es una caja con texto dentro, igual que las otras cuarenta cajas de la página.
+…no se parecen en nada, aunque tú los vistas igual. El `button` llega con rol de botón, se alcanza con el tabulador, se activa con Intro y con la barra espaciadora, y un lector de pantalla lo anuncia como botón. El `div` no trae nada de eso: ni rol que se anuncie, ni teclado, ni anuncio. ¿Que es un botón? ¿Que es un enlace? ¿Que es un título? Para quien no lo ve, es una caja con texto dentro, igual que las otras cuarenta cajas de la página.
 
 Esto no es un argumento contra el `div` bien usado. Es un argumento contra usarlo para todo: cada vez que un elemento con significado queda sustituido por un `div` con una clase bonita, hay un lector que se queda sin esa información.
 
@@ -281,7 +281,7 @@ Cero errores y cero avisos. Esa es la verificación de esta lección y será la 
 
 - HTML describe significado: es un árbol de elementos con roles, y la apariencia la decide el navegador con sus estilos por defecto.
 - Tu documento tiene tres lectores —el navegador, la tecnología asistiva y las máquinas— y dos de ellos nunca ven la página: leen el árbol.
-- Un `div` con una clase no comunica nada: sin rol, sin teclado y sin anuncio. La clase es una nota para ti, no información para nadie más.
+- Un `div` con una clase no comunica nada: sin rol que se anuncie, sin teclado y sin anuncio. La clase es una nota para ti, no información para nadie más.
 - El navegador repara el HTML roto en silencio y construye un árbol distinto del que escribiste. Que se vea bien no prueba que esté bien.
 - El trabajo del curso vive en `src/html-course/`, servido en local, y cada lección entrega un documento que el validador acepta sin errores ni avisos.
 - La misma página, con los elementos correctos, pasa de una etiqueta estructural a veintiuna: cada una elegida por lo que significa.

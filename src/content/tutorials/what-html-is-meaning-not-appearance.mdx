@@ -61,7 +61,7 @@ The class does not rescue it. `class="heading"`, `class="button"` and `class="me
 <button>How to get here</button>
 ```
 
-…have nothing in common, however identically you dress them. The `button` arrives with a button role, is reachable with the Tab key, activates with Enter and the space bar, and a screen reader announces it as a button. The `div` brings none of that: no role, no keyboard, no announcement. Is it a button? Is it a link? Is it a heading? To anyone not looking at it, it is a box with text inside, same as the other forty boxes on the page.
+…have nothing in common, however identically you dress them. The `button` arrives with a button role, is reachable with the Tab key, activates with Enter and the space bar, and a screen reader announces it as a button. The `div` brings none of that: no role that gets announced, no keyboard, no announcement. Is it a button? Is it a link? Is it a heading? To anyone not looking at it, it is a box with text inside, same as the other forty boxes on the page.
 
 Left to a `div`, a screen reader user hears the words, but nothing that says button, a keyboard user gets skipped, and a search engine gets a shrug.
 
@@ -293,7 +293,7 @@ Zero errors and zero warnings. That is this lesson's verification, and it will b
 
 - HTML describes meaning: it is a tree of elements with roles, and the appearance is decided by the browser with its default styles.
 - Your document has three readers —the browser, assistive technology and machines— and two of them never see the page: they read the tree.
-- A `div` with a class communicates nothing: no role, no keyboard, no announcement. The class is a note to yourself, not information for anyone else.
+- A `div` with a class communicates nothing: no role that gets announced, no keyboard, no announcement. The class is a note to yourself, not information for anyone else.
 - The browser repairs broken HTML in silence and builds a different tree from the one you wrote. Looking right is not proof of being right.
 - The course's work lives in `src/html-course/`, served locally, and every lesson hands in a document the validator accepts with no errors and no warnings.
 - The same page, with the right elements, goes from one structural tag to twenty-one: each one chosen for what it means.
