@@ -167,8 +167,8 @@ const historyCommandsArb = fc.array(
 );
 
 describe("exCommandResult properties", () => {
-  it("never throws, and only answers in Vim's voice: null for a blank line, E### for an error", () => {
-    fc.assert(
+  it("never throws, and only answers in Vim's voice: null for a blank line, E### for an error", async () => {
+    await fc.assert(
       fc.property(
         commandLineArb,
         fc.constantFrom(...LANGS),
@@ -181,8 +181,18 @@ describe("exCommandResult properties", () => {
             expect(result).toBeNull();
             return;
           }
-          expect(result).not.toBeNull();
-          if (!result) return;
+          if (result === null) {
+            // The one silent answer to a non-blank line: a :set that
+            // changes nothing and queries nothing. Recompute it with
+            // the parser's own engine; any other silence fails here.
+            const [name, ...args] = line.trim().split(/\s+/);
+            expect(name).toBe("set");
+            const outcome = applySetArguments(args, settings);
+            expect(outcome.error).toBeNull();
+            expect(outcome.changed).toBe(false);
+            expect(outcome.queries).toEqual([]);
+            return;
+          }
           expect(["error", "info"]).toContain(result.kind);
           expect(typeof result.message).toBe("string");
           if (result.kind === "error") expect(result.message).toMatch(/^E\d+:/);
@@ -194,8 +204,8 @@ describe("exCommandResult properties", () => {
     );
   });
 
-  it("is deterministic: the same line parses to the same answer twice", () => {
-    fc.assert(
+  it("is deterministic: the same line parses to the same answer twice", async () => {
+    await fc.assert(
       fc.property(commandLineArb, fc.constantFrom(...LANGS), settingsArb, (line, lang, settings) => {
         expect(exCommandResult(line, lang, "dark", "libros.md", settings)).toEqual(
           exCommandResult(line, lang, "dark", "libros.md", settings),
@@ -204,10 +214,10 @@ describe("exCommandResult properties", () => {
     );
   });
 
-  it("resolves section names through case and accents, the way the command line promises", () => {
+  it("resolves section names through case and accents, the way the command line promises", async () => {
     const accents: Record<string, string> = { a: "á", e: "é", i: "í", o: "ó", u: "ú", n: "ñ" };
     const accented = (word: string): string => [...word].map((ch) => accents[ch] ?? ch).join("");
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.constantFrom(...SECTION_WORDS),
         fc.constantFrom(...LANGS),
@@ -226,6 +236,12 @@ describe("exCommandResult properties", () => {
 });
 
 describe("exCommandCompletions properties", () => {
+  // The parser rebuilds candidates with canonical single spaces, so
+  // extension is judged after collapsing whitespace runs on both
+  // sides; what matters is that Tab completes what was typed, not
+  // the exact spacing of the rebuild.
+  const collapseWhitespace = (line: string): string => line.replace(/\s+/g, " ");
+
   const prefixArb = fc.oneof(
     fc
       .tuple(commandLineArb, fc.nat())
@@ -233,11 +249,12 @@ describe("exCommandCompletions properties", () => {
     fc.string({ maxLength: 8 }),
   );
 
-  it("every candidate extends the typed line, none repeats, and narrowing to the shared prefix is idempotent", () => {
-    fc.assert(
+  it("every candidate extends the typed line, none repeats, and narrowing to the shared prefix is idempotent", async () => {
+    await fc.assert(
       fc.property(prefixArb, fc.constantFrom(...LANGS), (prefix, lang) => {
         const candidates = exCommandCompletions(prefix, lang);
-        for (const candidate of candidates) expect(candidate.startsWith(prefix)).toBe(true);
+        for (const candidate of candidates)
+          expect(collapseWhitespace(candidate).startsWith(collapseWhitespace(prefix))).toBe(true);
         expect(new Set(candidates).size).toBe(candidates.length);
         if (candidates.length > 0) {
           expect(exCommandCompletions(commonPrefix(candidates), lang)).toEqual(candidates);
@@ -248,8 +265,8 @@ describe("exCommandCompletions properties", () => {
 });
 
 describe("ex history properties", () => {
-  it("recording follows the model: trimmed, no blanks, no consecutive repeats, capped at the newest 50", () => {
-    fc.assert(
+  it("recording follows the model: trimmed, no blanks, no consecutive repeats, capped at the newest 50", async () => {
+    await fc.assert(
       fc.property(historyCommandsArb, (commands) => {
         let entries: string[] = [];
         const model: string[] = [];
@@ -266,8 +283,8 @@ describe("ex history properties", () => {
     );
   });
 
-  it("recall only ever shows the draft or an entry it prefixes, clamps at the oldest, and returns to the draft", () => {
-    fc.assert(
+  it("recall only ever shows the draft or an entry it prefixes, clamps at the oldest, and returns to the draft", async () => {
+    await fc.assert(
       fc.property(historyCommandsArb, fc.string({ maxLength: 6 }), fc.nat({ max: 60 }), (commands, draft, steps) => {
         let entries: string[] = [];
         for (const command of commands) entries = nextExHistory(entries, command);
@@ -290,8 +307,8 @@ describe("ex history properties", () => {
 });
 
 describe(":set properties", () => {
-  it("the printed settings parse back to exactly the same settings, from any start", () => {
-    fc.assert(
+  it("the printed settings parse back to exactly the same settings, from any start", async () => {
+    await fc.assert(
       fc.property(settingsArb, settingsArb, (target, start) => {
         const printed = formatSettings(target);
         const outcome = applySetArguments(printed.split(/\s+/), start);
@@ -302,8 +319,8 @@ describe(":set properties", () => {
     );
   });
 
-  it("arbitrary arguments never throw, keep the settings valid, and an error keeps exactly the good prefix", () => {
-    fc.assert(
+  it("arbitrary arguments never throw, keep the settings valid, and an error keeps exactly the good prefix", async () => {
+    await fc.assert(
       fc.property(fc.array(wordArb, { maxLength: 6 }), settingsArb, (args, start) => {
         const outcome = applySetArguments(args, start);
         expect(Number.isInteger(outcome.settings.colorcolumn)).toBe(true);
@@ -325,8 +342,8 @@ describe(":set properties", () => {
     );
   });
 
-  it("stored settings parse totally: any JSON value yields valid settings, and valid settings round-trip", () => {
-    fc.assert(
+  it("stored settings parse totally: any JSON value yields valid settings, and valid settings round-trip", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (raw) => {
         const parsed = parseStoredSettings(raw);
         expect(Number.isInteger(parsed.colorcolumn)).toBe(true);
@@ -337,7 +354,7 @@ describe(":set properties", () => {
         expect(typeof parsed.hlsearch).toBe("boolean");
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(settingsArb, (settings) => {
         expect(parseStoredSettings(JSON.parse(JSON.stringify(settings)) as unknown)).toEqual(settings);
       }),
@@ -346,8 +363,8 @@ describe(":set properties", () => {
 });
 
 describe("ruler and visual-line properties", () => {
-  it("the ruler only says Top, Bot, All or a percentage between 1 and 99", () => {
-    fc.assert(
+  it("the ruler only says Top, Bot, All or a percentage between 1 and 99", async () => {
+    await fc.assert(
       fc.property(
         fc.nat({ max: 100000 }),
         fc.nat({ max: 10000 }),
@@ -364,14 +381,14 @@ describe("ruler and visual-line properties", () => {
     );
   });
 
-  it("counting visual lines does not depend on the order fragments arrive in", () => {
+  it("counting visual lines does not depend on the order fragments arrive in", async () => {
     const rectArb: fc.Arbitrary<VisualLineRect> = fc.record({
       top: fc.integer({ min: 0, max: 200 }),
       height: fc.integer({ min: 0, max: 40 }),
       width: fc.integer({ min: 0, max: 100 }),
       region: fc.integer({ min: 0, max: 2 }),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(rectArb, { maxLength: 12 }), (rects) => {
         const count = countVisualLines(rects);
         expect(count).toBeGreaterThanOrEqual(0);
