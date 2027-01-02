@@ -58,9 +58,12 @@ const SAME_LINE_OVERLAP = 0.5;
  * from collapsing into each other when both are selected.
  */
 export function countVisualLines(rects: readonly VisualLineRect[]): number {
+  // The sort is a total order — tallest, then widest first among
+  // fragments sharing a top — so the count cannot depend on the
+  // order the fragments arrived in.
   const sorted = rects
     .filter((rect) => rect.width > 0 && rect.height > 0)
-    .sort((a, b) => a.region - b.region || a.top - b.top);
+    .sort((a, b) => a.region - b.region || a.top - b.top || b.height - a.height || b.width - a.width);
   let lines = 0;
   let region = -1;
   let rowTop = 0;
