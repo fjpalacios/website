@@ -40,7 +40,7 @@ La regla práctica:
 Linux es el entorno nativo de Docker, así que aquí la instalación es más directa. Los usuarios de Arch ya saben el drill — un `pacman -S docker` y listo. Para el resto, el método más fiable y que funciona en Ubuntu, Debian, Fedora y la mayoría de distros derivadas es el script oficial:
 
 ```bash
-# Download and run the official install script
+# Descarga y ejecuta el script oficial de instalación
 curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 ```
@@ -48,10 +48,10 @@ sudo sh get-docker.sh
 El script detecta tu distribución y configura los repositorios correctos automáticamente. Una vez instalado, hay un paso que la mayoría olvida y que causa el primer "¿por qué me dice permission denied?":
 
 ```bash
-# Add your user to the docker group
+# Añade tu usuario al grupo docker
 sudo usermod -aG docker $USER
 
-# Apply group change immediately (or log out and back in)
+# Aplica el cambio de grupo al momento (o cierra sesión y vuelve a entrar)
 newgrp docker
 ```
 
@@ -78,7 +78,7 @@ docker info
 Aquí tienes dos caminos. El más cómodo para la mayoría es Docker Desktop:
 
 ```bash
-# Via Homebrew (recommended)
+# Vía Homebrew (recomendado)
 brew install --cask docker
 ```
 
@@ -91,7 +91,7 @@ La alternativa minimalista, si prefieres no tener la interfaz gráfica, es [OrbS
 Windows necesita WSL2 (Windows Subsystem for Linux) como base. Si aún no lo tienes:
 
 ```powershell
-# Run in PowerShell as Administrator
+# Ejecútalo en PowerShell como administrador
 wsl --install
 ```
 
@@ -163,17 +163,17 @@ root@a3f8c2b1d9e7:/#
 ¿Sensación extraña? Normal. Acabas de abrir una shell dentro de un contenedor Ubuntu completamente aislado de tu sistema. Puedes instalar cosas, borrar archivos, romper todo lo que quieras — cuando salgas, el contenedor desaparece y tu máquina queda intacta.
 
 ```bash
-# Inside the container
+# Dentro del contenedor
 cat /etc/os-release
 ls /
-whoami  # root (containers run as root by default — we'll fix this later)
+whoami  # root (los contenedores corren como root por defecto — lo arreglaremos después)
 exit
 ```
 
 Y el clásico servidor web:
 
 ```bash
-# Run Nginx in the background, mapping port 8080 on your machine to port 80 in the container
+# Ejecuta Nginx en segundo plano, mapeando el puerto 8080 de tu máquina al puerto 80 del contenedor
 docker run -d -p 8080:80 --name my-nginx nginx
 ```
 
@@ -189,23 +189,23 @@ docker rm my-nginx
 No hace falta memorizar todo esto ahora — lo irás interiorizando con el uso. Pero tenerlo de referencia viene bien:
 
 ```bash
-docker pull <image>        # Download image from registry
-docker images              # List locally available images
-docker run <image>         # Create and start a container
-docker ps                  # List running containers
-docker ps -a               # List all containers (including stopped)
-docker stop <container>    # Stop a container (SIGTERM)
-docker start <container>   # Start a stopped container
-docker rm <container>      # Remove a stopped container
-docker rmi <image>         # Remove an image
-docker logs <container>    # View container output
-docker exec -it <container> bash  # Open shell in running container
+docker pull <image>        # Descarga la imagen del registry
+docker images              # Lista las imágenes disponibles localmente
+docker run <image>         # Crea y arranca un contenedor
+docker ps                  # Lista los contenedores en ejecución
+docker ps -a               # Lista todos los contenedores (incluidos los detenidos)
+docker stop <container>    # Detiene un contenedor (SIGTERM)
+docker start <container>   # Arranca un contenedor detenido
+docker rm <container>      # Elimina un contenedor detenido
+docker rmi <image>         # Elimina una imagen
+docker logs <container>    # Muestra la salida del contenedor
+docker exec -it <container> bash  # Abre una shell en el contenedor en ejecución
 ```
 
 Un truco útil: `docker run --rm` elimina el contenedor automáticamente cuando termina. Perfecto para pruebas rápidas donde no te importa persistir nada.
 
 ```bash
-# Container disappears automatically when you exit
+# El contenedor desaparece automáticamente al salir
 docker run --rm -it ubuntu bash
 ```
 
@@ -214,13 +214,13 @@ docker run --rm -it ubuntu bash
 Después de experimentar, es normal que hayas acumulado imágenes y contenedores parados. Para hacer limpieza:
 
 ```bash
-# Remove all stopped containers
+# Elimina todos los contenedores detenidos
 docker container prune
 
-# Remove unused images
+# Elimina las imágenes sin uso
 docker image prune
 
-# Remove everything unused (containers, images, networks, build cache)
+# Elimina todo lo que no se usa (contenedores, imágenes, redes, caché de build)
 docker system prune
 ```
 

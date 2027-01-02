@@ -184,8 +184,8 @@ El contenedor cambia. El volumen sigue.
 Pero atención: `down` y `down -v` no son primos educados. `docker compose down` elimina contenedores y redes, pero conserva los named volumes. `docker compose down -v` elimina también los volúmenes declarados por Compose.
 
 ```bash
-docker compose down     # Keeps named volumes
-docker compose down -v  # Removes named volumes too
+docker compose down     # Conserva los volúmenes con nombre
+docker compose down -v  # Elimina también los volúmenes con nombre
 ```
 
 Ese `-v` es pequeño, discreto y destructivo. Como un botón rojo sin tapa de seguridad. Úsalo cuando quieras borrar datos deliberadamente: reiniciar una base de datos local, limpiar un entorno de pruebas, empezar desde cero.
@@ -311,10 +311,10 @@ volumes:
 Y combinas ficheros según el entorno:
 
 ```bash
-# Development
+# Desarrollo
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 
-# Production
+# Producción
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 ```
 
