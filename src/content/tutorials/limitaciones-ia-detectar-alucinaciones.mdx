@@ -15,7 +15,7 @@ Esto ya te ha pasado, o te va a pasar pronto. Le pides a la IA que te ayude con 
 
 `AttributeError: module 'requests' has no attribute 'get_json'`.
 
-No existe `requests.get_json`. Nunca existió. Pero la IA te lo sirvió con la misma seguridad con que te habría dado `response.json()`, que es la función real. Sin aviso, sin nota al pie, sin un "oye, no estoy del todo seguro de esto".
+No existe `requests.get_json`. Nunca existió. Pero la IA te lo sirvió con la misma seguridad con que te habría dado `respuesta.json()`, que es la función real. Sin aviso, sin nota al pie, sin un "oye, no estoy del todo seguro de esto".
 
 Eso es una alucinación. Y aquí es donde se pone interesante.
 
@@ -33,13 +33,13 @@ Cuando le preguntas por una función que no existe, no miente deliberadamente �
 
 # Lo que la IA puede darte (inventado con total confianza):
 import requests
-response = requests.get("https://api.example.com/data")
-data = requests.get_json(response)  # ❌ No existe
+respuesta = requests.get("https://api.example.com/data")
+datos = requests.get_json(respuesta)  # ❌ No existe
 
 # Lo correcto:
 import requests
-response = requests.get("https://api.example.com/data")
-data = response.json()  # ✅ Método del objeto Response
+respuesta = requests.get("https://api.example.com/data")
+datos = respuesta.json()  # ✅ Método del objeto Response
 ```
 
 Las dos versiones tienen la misma estructura, los mismos nombres descriptivos, la misma pinta de "esto funciona". Solo una de ellas funciona. Y la que no funciona es, si eres como yo cuando empecé con esto, exactamente la que copias sin pestañear porque tiene muy buena pinta.
@@ -72,15 +72,15 @@ Lo peligroso de este tipo es que el código **funciona** — pero en una versió
 from flask import request
 
 @app.route('/login', methods=['POST'])
-def login():
-    data = request.get_json(force=True)
+def iniciar_sesion():
+    datos = request.get_json(force=True)
 
 # Lo que quizás deberías estar usando hoy:
 from flask import request
 
 @app.route('/login', methods=['POST'])
-def login():
-    data = request.get_json()  # force ya no es necesario en Flask 3.x para content-type JSON
+def iniciar_sesion():
+    datos = request.get_json()  # force ya no es necesario en Flask 3.x para content-type JSON
 ```
 
 Ninguno da error. Pero uno puede generar comportamientos inesperados dependiendo de tu versión. La IA no lo sabe — genuinamente no sabe en qué versión estás, a menos que se lo digas.
