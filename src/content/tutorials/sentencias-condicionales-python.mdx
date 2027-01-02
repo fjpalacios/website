@@ -25,7 +25,7 @@ La estructura básica es esta:
 
 ```python
 if condicion:
-    # This code runs only if the condition is True
+    # Este código solo se ejecuta si la condición es True
     print("La condición se cumple")
 ```
 
@@ -39,10 +39,10 @@ Dos cosas importantes antes de seguir:
 edad = 20
 
 if edad >= 18:
-    print("Eres mayor de edad")   # Inside the if — runs if True
-    print("Puedes votar")         # Also inside — same indentation
+    print("Eres mayor de edad")   # Dentro del if — se ejecuta si es True
+    print("Puedes votar")         # También dentro — misma indentación
 
-print("Esto siempre se muestra")  # Outside the if — always runs
+print("Esto siempre se muestra")  # Fuera del if — se ejecuta siempre
 ```
 
 Si `edad` es 20, verás los tres mensajes. Si `edad` fuera 15, solo verías el último.
@@ -94,9 +94,9 @@ Esto significa que el orden importa. Mucho. Mira qué pasa si desordenamos las c
 ```python
 nota = 9.5
 
-# ⚠️ Wrong order — will never reach the higher grades
+# ⚠️ Orden incorrecto — nunca llegará a las notas altas
 if nota >= 5:
-    print("Suficiente")   # This runs for 9.5... not what we wanted
+    print("Suficiente")   # Esto se ejecuta para 9.5... no es lo que queríamos
 elif nota >= 6:
     print("Bien")
 elif nota >= 7:
@@ -116,7 +116,7 @@ Un 9.5 clasificado como suficiente. El problema es que `9.5 >= 5` es `True`, as�
 Python tiene una visión bastante flexible de qué considera verdadero y qué considera falso. Cualquier valor puede usarse como condición, no solo `True` y `False`:
 
 ```python
-# These are "falsy" — Python treats them as False in a condition
+# Estos son "falsy" — Python los trata como False en una condición
 if 0:
     print("Esto nunca se muestra")
 
@@ -131,7 +131,7 @@ if None:
 ```
 
 ```python
-# These are "truthy" — any non-empty, non-zero value
+# Estos son "truthy" — cualquier valor no vacío y distinto de cero
 if 42:
     print("Un número distinto de cero: truthy")
 
@@ -207,7 +207,7 @@ else:
 Funciona, pero úsalos con moderación. Cada nivel de anidamiento añade complejidad y hace el código más difícil de leer. Si te encuentras con tres niveles de `if` dentro de `if`, probablemente puedas simplificarlo con `and`:
 
 ```python
-# ✅ Cleaner with and
+# ✅ Más limpio con and
 if edad >= 18 and tiene_entrada:
     print("Puedes entrar al concierto")
 elif edad >= 18:
@@ -227,7 +227,7 @@ edad = int(input("¿Cuántos años tienes? "))
 tiene_carnet = input("¿Tienes carnet de biblioteca? (s/n) ") == "s"
 libros_prestados = int(input("¿Cuántos libros tienes prestados? "))
 
-print()  # Empty line for readability
+print()  # Línea vacía para legibilidad
 
 if edad < 6:
     print("Lo sentimos, necesitas tener al menos 6 años para usar la biblioteca.")
