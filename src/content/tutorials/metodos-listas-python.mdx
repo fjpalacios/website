@@ -60,7 +60,7 @@ Python te da cuatro formas de eliminar elementos y cada una cubre un caso ligera
 frutas = ["manzana", "pera", "uva", "pera"]
 
 frutas.remove("pera")
-print(frutas)   # ["manzana", "uva", "pera"] — only the first one removed
+print(frutas)   # ["manzana", "uva", "pera"] — solo se ha eliminado la primera
 ```
 
 ⚠️ Si el valor no existe, `remove()` lanza un `ValueError`. Comprueba con `in` antes si no estás seguro de que el elemento está ahí:
@@ -75,7 +75,7 @@ if "kiwi" in frutas:
 ```python
 frutas = ["manzana", "pera", "uva"]
 
-ultimo = frutas.pop()        # Removes "uva" and returns it
+ultimo = frutas.pop()        # Elimina "uva" y la devuelve
 print(ultimo)   # "uva"
 print(frutas)   # ["manzana", "pera"]
 
@@ -90,8 +90,8 @@ La diferencia clave con `remove()`: `pop()` trabaja con índices y te devuelve l
 ```python
 frutas = ["manzana", "pera", "uva", "kiwi", "naranja"]
 
-del frutas[1]       # Removes "pera"
-del frutas[1:3]     # Removes a slice — "uva" and "kiwi" after the previous del
+del frutas[1]       # Elimina "pera"
+del frutas[1:3]     # Elimina un slice — "uva" y "kiwi" tras el del anterior
 print(frutas)       # ["manzana", "naranja"]
 ```
 
@@ -130,7 +130,7 @@ print(frutas)   # ["melocotón", "mango", "papaya"]
 ```python
 frutas = ["manzana", "pera", "uva", "pera"]
 
-print(frutas.index("pera"))   # 1 — first occurrence
+print(frutas.index("pera"))   # 1 — primera aparición
 ```
 
 ⚠️ Como `remove()`, lanza `ValueError` si el elemento no existe. Protégete con `in` antes de llamarlo.

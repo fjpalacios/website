@@ -14,13 +14,13 @@ i18n: "for-loops-range-python"
 Ya sabes usar el `while`. Un contador, una condición, un incremento — cuatro líneas para imprimir los números del 1 al 10. Funciona. Pero hay algo que se puede mejorar. Con un `for`, el mismo resultado ocupa dos:
 
 ```python
-# while: you manage everything yourself
+# while: lo gestionas todo tú
 contador = 1
 while contador <= 10:
     print(contador)
     contador += 1
 
-# for: Python manages the counter for you
+# for: Python gestiona el contador por ti
 for i in range(1, 11):
     print(i)
 ```
@@ -35,7 +35,7 @@ Un `for` recorre una **secuencia** de elementos, uno por uno, y ejecuta un bloqu
 frutas = ["manzana", "pera", "uva"]
 
 for fruta in frutas:
-    print(fruta)  # Print each fruit
+    print(fruta)  # Imprime cada fruta
 ```
 
 ```
@@ -52,7 +52,7 @@ Si eres como yo cuando empecé, en algún momento te preguntarás de dónde sale
 for fruta in frutas:
     print(fruta)
 
-print(fruta)  # "uva" — still alive after the loop
+print(fruta)  # "uva" — sigue viva después del bucle
 ```
 
 No es un bug. Es cómo funciona Python. Ya te alegrarás de saberlo algún día cuando estés depurando algo a las 11 de la noche y esa variable sea justo lo que necesitas.
@@ -107,7 +107,7 @@ El tercer argumento es el **paso**: cuánto avanza la secuencia en cada iteraci�
 
 ```python
 for i in range(0, 11, 2):
-    print(i)  # Even numbers from 0 to 10
+    print(i)  # Números pares del 0 al 10
 ```
 
 ```
@@ -123,7 +123,7 @@ El paso también puede ser negativo para contar hacia atrás:
 
 ```python
 for i in range(10, 0, -1):
-    print(i)  # Countdown from 10 to 1
+    print(i)  # Cuenta atrás del 10 al 1
 ```
 
 ```
@@ -173,7 +173,7 @@ numeros = [3, 7, 2, 9, 4, 6, 1]
 for numero in numeros:
     if numero == 9:
         print("Encontrado el 9, parando.")
-        break   # No need to keep looking
+        break   # No hace falta seguir buscando
     print(numero)
 ```
 
@@ -189,15 +189,15 @@ Una vez que `break` se ejecuta, el resto de la lista (`4, 6, 1`) no se procesa. 
 Aquí es donde se pone interesante: Python tiene un `else` para los bucles `for`. El bloque `else` se ejecuta solo si el bucle terminó **sin** interrumpirse con `break`. Si el `break` salta, el `else` se ignora:
 
 ```python
-emails = ["user@example.com", "admin@site.com", "support@company.com"]
-buscar = "otro@email.com"
+correos = ["usuario@ejemplo.com", "admin@ejemplo.com", "soporte@ejemplo.com"]
+buscar = "otro@ejemplo.com"
 
-for email in emails:
-    if email == buscar:
+for correo in correos:
+    if correo == buscar:
         print("Email encontrado.")
         break
 else:
-    print("Email no encontrado en la lista.")  # Runs if no break occurred
+    print("Email no encontrado en la lista.")  # Se ejecuta si no hubo break
 ```
 
 ```
@@ -213,8 +213,8 @@ Un `for` puede estar dentro de otro `for`. Por cada iteración del bucle externo
 ```python
 for fila in range(1, 4):
     for columna in range(1, 4):
-        print(f"({fila},{columna})", end=" ")  # Print on same line
-    print()  # New line after each row
+        print(f"({fila},{columna})", end=" ")  # Imprime en la misma línea
+    print()  # Nueva línea tras cada fila
 ```
 
 ```
@@ -229,7 +229,7 @@ El caso de uso más clásico: una tabla de multiplicar.
 for i in range(1, 6):
     for j in range(1, 6):
         resultado = i * j
-        print(f"{resultado:3}", end="")  # Right-align in 3 chars
+        print(f"{resultado:3}", end="")  # Alinea a la derecha en 3 caracteres
     print()
 ```
 
