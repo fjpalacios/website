@@ -43,11 +43,11 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY . .
 
-# Create non-root user and group
+# Crea el usuario y el grupo no-root
 RUN groupadd --system appgroup && \
     useradd --system --no-create-home --gid appgroup appuser
 
-# Transfer ownership, then switch user
+# Transfiere la propiedad y después cambia de usuario
 RUN chown -R appuser:appgroup /app
 USER appuser
 
@@ -74,7 +74,7 @@ COPY package*.json .
 RUN npm ci --only=production
 COPY . .
 
-# node user comes built into official Node.js images
+# el usuario node viene incluido en las imágenes oficiales de Node.js
 RUN chown -R node:node /app
 USER node
 
@@ -233,7 +233,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY . .
 
-# The secret is mounted only during this RUN, never stored in any layer
+# El secreto se monta solo durante este RUN, nunca se guarda en ninguna capa
 RUN --mount=type=secret,id=api_key \
     API_KEY=$(cat /run/secrets/api_key) && \
     curl -H "Authorization: Bearer ${API_KEY}" https://api.example.com/setup
