@@ -32,12 +32,12 @@ abcdef1 (María Gómez 2026-03-15 10:23 +0200  1) def calculate_total(items):
 bcdef12 (María Gómez 2026-03-15 10:23 +0200  2)     total = 0
 1234567 (Juan Pérez  2026-04-02 14:05 +0200  3)     for item in items:
 abcdef1 (María Gómez 2026-03-15 10:23 +0200  4)         total += item.price
-defa456 (María Gómez 2026-04-05 16:41 +0200  5)     return total * 1.21  # TODO: hardcoded tax
+defa456 (María Gómez 2026-04-05 16:41 +0200  5)     return total * 1.21  # TODO: el IVA va a fuego
 ```
 
 Cada línea tiene: hash del commit, autor, fecha y hora, número de línea, y contenido.
 
-Ves el `# TODO: hardcoded tax` en la línea 5 y pillas el hash `defa456`. Un segundo después:
+Ves el `# TODO: el IVA va a fuego` en la línea 5 y pillas el hash `defa456`. Un segundo después:
 
 ```bash
 git show defa456
