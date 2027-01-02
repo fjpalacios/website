@@ -23,7 +23,7 @@ La estructura es intencionalmente parecida a la del `if`:
 
 ```python
 while condicion:
-    # This code repeats as long as the condition is True
+    # Este código se repite mientras la condición sea True
     hacer_algo()
 ```
 
@@ -35,8 +35,8 @@ Un ejemplo concreto: contar del 1 al 5.
 contador = 1
 
 while contador <= 5:
-    print(contador)   # Print current count
-    contador += 1     # Increment — or we'll be here forever
+    print(contador)   # Imprime el contador actual
+    contador += 1     # Incrementa — o nos quedamos aquí para siempre
 ```
 
 ```
@@ -62,11 +62,11 @@ Si olvidas el tercero, tienes un problema. Uno bastante conocido.
 Si la condición de tu `while` nunca se vuelve `False`, el bucle no para. Nunca. Tu programa se queda ejecutando ese bloque para siempre — o hasta que lo matas con `Ctrl+C`.
 
 ```python
-# ⚠️ Infinite loop — don't run this unless you like Ctrl+C
+# ⚠️ Bucle infinito — no lo ejecutes a menos que te guste el Ctrl+C
 x = 1
 while x > 0:
     print(x)
-    x += 1   # x keeps growing, condition never becomes False
+    x += 1   # x sigue creciendo, la condición nunca pasa a False
 ```
 
 ¿Sensación de pánico? Perfecto. Eso significa que ya entiendes por qué la actualización de la variable es tan importante.
@@ -88,7 +88,7 @@ numero = 1
 
 while numero <= 10:
     if numero == 6:
-        break   # Exit loop immediately when we hit 6
+        break   # Sale del bucle en cuanto llegamos al 6
     print(numero)
     numero += 1
 
@@ -110,7 +110,7 @@ El `break` es especialmente útil en el patrón `while True`, donde el bucle est
 while True:
     respuesta = input("¿Quieres continuar? (s/n) ")
     if respuesta == "n":
-        break   # The only way out
+        break   # La única salida
     print("Continuando...")
 
 print("Programa terminado")
@@ -128,7 +128,7 @@ numero = 0
 while numero < 10:
     numero += 1
     if numero % 2 == 0:
-        continue   # Skip even numbers
+        continue   # Salta los números pares
     print(numero)
 ```
 
@@ -145,11 +145,11 @@ Cuando `numero` es par, el `continue` hace que Python vuelva a la cabecera del `
 Una advertencia con `continue`: asegúrate de que la actualización de la variable ocurre **antes** del `continue`. Mira qué pasa si no:
 
 ```python
-# ⚠️ Infinite loop — numero never increments when it's even
+# ⚠️ Bucle infinito — numero nunca se incrementa cuando es par
 numero = 0
 while numero < 10:
     if numero % 2 == 0:
-        continue   # Jumps back before numero += 1... forever
+        continue   # Salta atrás antes del numero += 1... para siempre
     numero += 1
     print(numero)
 ```
@@ -167,7 +167,7 @@ while True:
     edad = input("Introduce tu edad: ")
     if edad.isdigit() and int(edad) >= 0:
         edad = int(edad)
-        break   # Valid input, exit loop
+        break   # Entrada válida, sale del bucle
     print("Por favor, introduce un número válido.")
 
 print(f"Tu edad es {edad} años.")
@@ -203,7 +203,7 @@ Este es el tipo de lógica que hay detrás de cualquier formulario de login. El 
 ```python
 import random
 
-numero_secreto = random.randint(1, 100)  # Random number between 1 and 100
+numero_secreto = random.randint(1, 100)  # Número aleatorio entre 1 y 100
 intentos = 0
 
 print("Adivina el número entre 1 y 100.")
