@@ -50,6 +50,15 @@ describe("LanguageSwitcher Component", () => {
     });
   });
 
+  describe("hreflang", () => {
+    it("should declare the destination language on the real link, and only there", () => {
+      const content = fs.readFileSync(componentPath, "utf-8");
+
+      expect(content).toMatch(/<a[\s\S]*?hreflang=\{targetLang\}[\s\S]*?>/);
+      expect(content.match(/hreflang/g)).toHaveLength(1);
+    });
+  });
+
   describe("Disabled state", () => {
     it("should render the disabled editor switcher as the native button without a destination", () => {
       const content = fs.readFileSync(componentPath, "utf-8");
