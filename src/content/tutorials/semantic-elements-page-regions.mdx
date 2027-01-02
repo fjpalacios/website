@@ -47,9 +47,9 @@ The bakery is missing something every page with a catalogue ends up needing: a s
 ```html
 <search>
   <form action="03-landmarks.html" method="get">
-    <label for="buscador">Busca tu pan</label>
-    <input type="search" id="buscador" name="q" />
-    <button type="submit">Buscar</button>
+    <label for="search-box">Find your bread</label>
+    <input type="search" id="search-box" name="q" />
+    <button type="submit">Search</button>
   </form>
 </search>
 ```
@@ -82,28 +82,28 @@ Still to place: the blocks lesson 1 left as themed sections, and one new piece �
 | Is it a themed block of this page, with its own heading? | `section` |
 | Neither of the two?                                      | `div`     |
 
-The `section` elements you already have: Pan, Dulces and Horario are themed blocks of this page, each with its `h2`. And here is a precision the landmark list has already shown you without your noticing: **not one of the three appears in it**. A `section` only becomes a region in the tree when it has an accessible name; unnamed, it is a grouping with a heading, and it is navigated by that heading, not by the region list. That is not a failure or a broken promise: it is what a `section` is.
+The `section` elements you already have: Bread, Sweets and Opening hours are themed blocks of this page, each with its `h2`. And here is a precision the landmark list has already shown you without your noticing: **not one of the three appears in it**. A `section` only becomes a region in the tree when it has an accessible name; unnamed, it is a grouping with a heading, and it is navigated by that heading, not by the region list. That is not a failure or a broken promise: it is what a `section` is.
 
 The recipe, on the other hand, answers yes to the first question. It can leave this page — into a newsletter, a recipe app, the printed card on the counter — and be understood whole, with no bakery around it. That is an `article`: a self-contained composition, reusable as it stands. And because it is a complete piece, it brings a header and a footer of its own:
 
 ```html
 <article>
   <header>
-    <h2>La receta de la coca de llanda</h2>
-    <p>La que nos piden cada sábado, tal como se hace en el obrador.</p>
+    <h2>The coca de llanda recipe</h2>
+    <p>The one people ask us for every Saturday, exactly as it is made in the workshop.</p>
   </header>
   <section>
-    <h3>Ingredientes</h3>
+    <h3>Ingredients</h3>
     <!-- the ingredients list -->
   </section>
   <section>
-    <h3>Elaboración</h3>
+    <h3>Method</h3>
     <!-- the steps, in order -->
   </section>
   <footer>
     <p>
-      Receta de Carmen Ferrer, fundadora del horno. Publicada el
-      <time datetime="2026-12-19">19 de diciembre de 2026</time>.
+      Recipe by Carmen Ferrer, the bakery's founder. Published on
+      <time datetime="2026-12-19">19 December 2026</time>.
     </p>
   </footer>
 </article>
@@ -121,11 +121,11 @@ The `aside` is the other companion: **complementary content**. It is related to 
 
 ```html
 <aside>
-  <h2>La cola de los sábados</h2>
+  <h2>The Saturday queue</h2>
   <p>
-    La cola se forma antes de que abramos y no siempre llega a la esquina: depende del hambre del barrio. Si vienes a
-    por un encargo, entra directamente y pregunta en el mostrador: los encargos se recogen sin esperar la cola de la
-    calle.
+    The queue forms before we open and does not always reach the corner: it depends on how hungry the neighbourhood is.
+    If you are coming for an order, come straight in and ask at the counter: orders are collected without waiting in the
+    street queue.
   </p>
 </aside>
 ```
@@ -137,14 +137,14 @@ The tree exposes it as `complementary`, and with it the landmark list gains the 
 This is how the document ends up nested: the `nav` inside the `header`; the `article` and the `aside` inside the `main`, grouped by a `div` we are about to answer for; and inside the `article`, its two `section` elements. Nesting is not free: out of it comes the heading outline, which in the finished file is this:
 
 ```
-h1  Pan de verdad, cada mañana
-h2  Pan
-h2  Dulces
-h2  Horario
-h2  La receta de la coca de llanda
-h3  Ingredientes
-h3  Elaboración
-h2  La cola de los sábados
+h1  Real bread, every morning
+h2  Bread
+h2  Sweets
+h2  Opening hours
+h2  The coca de llanda recipe
+h3  Ingredients
+h3  Method
+h2  The Saturday queue
 ```
 
 And here, the same honesty as with the search box. There was a plan, the HTML outline algorithm, under which every sectioning element restarted the levels and you could head each block with an `h1` and let the machine compose the outline. That plan never landed: no browser and no assistive technology ever implemented it, and the levels a reader hears are the ones you write. That is why the recipe's parts are `h3` — they hang from its `h2` — and not a bunch of optimistic `h1` elements. The document outline in full, and how to repair it when it breaks, is <LessonLink course="semantic-accessible-html-from-scratch" order={5} linked="lesson 5 of this course, the one devoted to headings and the document outline" plain="a later lesson of this course" />; today it is enough to leave it correct.
@@ -154,7 +154,7 @@ And here, the same honesty as with the search box. There was a plan, the HTML ou
 One piece left to answer for, and it is the one wrapping the recipe and the note:
 
 ```html
-<div class="lectura">
+<div class="reading">
   <!-- the recipe article -->
   <!-- the Saturday queue aside -->
 </div>
@@ -171,14 +171,14 @@ With every piece in its place, `03-landmarks.html` comes out like this. The `hea
 ```html
 <!-- src/html-course/module-01/03-landmarks.html -->
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Horno La Espiga — Pan de masa madre en Valencia</title>
+    <title>Horno La Espiga — Sourdough bread in Valencia</title>
     <meta
       name="description"
-      content="Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar."
+      content="A neighbourhood bakery in Valencia since 1962. Sourdough bread, coca de llanda and orders: opening hours, address and how to get here."
     />
     <link rel="canonical" href="https://www.hornolaespiga.es/" />
     <meta name="theme-color" content="#a34d16" />
@@ -193,92 +193,92 @@ With every piece in its place, `03-landmarks.html` comes out like this. The `hea
       <p>Horno La Espiga</p>
       <nav>
         <ul>
-          <li><a href="01-meaning.html">Inicio</a></li>
-          <li><a href="#pan">Pan</a></li>
-          <li><a href="#dulces">Dulces</a></li>
-          <li><a href="#horario">Horario</a></li>
+          <li><a href="01-meaning.html">Home</a></li>
+          <li><a href="#bread">Bread</a></li>
+          <li><a href="#sweets">Sweets</a></li>
+          <li><a href="#opening-hours">Opening hours</a></li>
         </ul>
       </nav>
       <search>
         <form action="03-landmarks.html" method="get">
-          <label for="buscador">Busca tu pan</label>
-          <input type="search" id="buscador" name="q" />
-          <button type="submit">Buscar</button>
+          <label for="search-box">Find your bread</label>
+          <input type="search" id="search-box" name="q" />
+          <button type="submit">Search</button>
         </form>
       </search>
     </header>
     <main>
-      <h1>Pan de verdad, cada mañana</h1>
-      <p>
-        Horno de barrio desde 1962. Masa madre, horno de piedra y la cola de los sábados que llega hasta la esquina.
-      </p>
+      <h1>Real bread, every morning</h1>
+      <p>A neighbourhood bakery since 1962. Sourdough, a stone oven and the Saturday queue reaching the corner.</p>
       <figure>
-        <img src="assets/horno.jpg" alt="El obrador del horno, con las barras recién salidas sobre la mesa de madera" />
-        <figcaption>La primera hornada sale a las siete y media.</figcaption>
+        <img src="assets/horno.jpg" alt="The bakery workshop, with loaves fresh from the oven on the wooden table" />
+        <figcaption>The first batch comes out at half past seven.</figcaption>
       </figure>
       <p>
-        <a href="https://www.openstreetmap.org/search?query=Calle%20de%20la%20Paz%2012%2C%20Valencia">Cómo llegar</a>
+        <a href="https://www.openstreetmap.org/search?query=Calle%20de%20la%20Paz%2012%2C%20Valencia"
+          >How to get here</a
+        >
       </p>
-      <section id="pan">
-        <h2>Pan</h2>
+      <section id="bread">
+        <h2>Bread</h2>
         <ul>
-          <li>Barra de pueblo — 1,10 €</li>
-          <li>Hogaza de masa madre — 3,80 €</li>
+          <li>Country loaf — €1.10</li>
+          <li>Sourdough loaf — €3.80</li>
         </ul>
       </section>
-      <section id="dulces">
-        <h2>Dulces</h2>
+      <section id="sweets">
+        <h2>Sweets</h2>
         <ul>
-          <li>Coca de llanda — 4,50 €</li>
+          <li>Coca de llanda — €4.50</li>
         </ul>
       </section>
-      <section id="horario">
-        <h2>Horario</h2>
+      <section id="opening-hours">
+        <h2>Opening hours</h2>
         <p>
-          Lunes a viernes: <time datetime="07:30">7:30</time>–<time datetime="20:00">20:00</time>. Sábados:
+          Monday to Friday: <time datetime="07:30">7:30</time>–<time datetime="20:00">20:00</time>. Saturdays:
           <time datetime="08:00">8:00</time>–<time datetime="14:00">14:00</time>.
         </p>
       </section>
-      <div class="lectura">
+      <div class="reading">
         <article>
           <header>
-            <h2>La receta de la coca de llanda</h2>
-            <p>La que nos piden cada sábado, tal como se hace en el obrador.</p>
+            <h2>The coca de llanda recipe</h2>
+            <p>The one people ask us for every Saturday, exactly as it is made in the workshop.</p>
           </header>
           <section>
-            <h3>Ingredientes</h3>
+            <h3>Ingredients</h3>
             <ul>
-              <li>250 g de harina de trigo</li>
-              <li>200 g de azúcar</li>
-              <li>3 huevos</li>
-              <li>250 ml de leche</li>
-              <li>125 ml de aceite de girasol</li>
-              <li>La ralladura de un limón</li>
-              <li>2 sobres de gaseosa</li>
+              <li>250 g of wheat flour</li>
+              <li>200 g of sugar</li>
+              <li>3 eggs</li>
+              <li>250 ml of milk</li>
+              <li>125 ml of sunflower oil</li>
+              <li>The zest of one lemon</li>
+              <li>2 sachets of baking powder</li>
             </ul>
           </section>
           <section>
-            <h3>Elaboración</h3>
+            <h3>Method</h3>
             <ol>
-              <li>Bate los huevos con el azúcar hasta que la mezcla blanquee.</li>
-              <li>Añade la leche, el aceite y la ralladura, y mezcla sin batir de más.</li>
-              <li>Incorpora la harina y la gaseosa, y vierte la masa en la llanda engrasada.</li>
-              <li>Hornea 35 minutos a 180 °C, hasta que la superficie salga dorada y firme.</li>
+              <li>Beat the eggs with the sugar until the mixture turns pale.</li>
+              <li>Add the milk, the oil and the zest, and mix without overbeating.</li>
+              <li>Fold in the flour and the baking powder, and pour the batter into the greased llanda tin.</li>
+              <li>Bake for 35 minutes at 180 °C, until the top comes out golden and firm.</li>
             </ol>
           </section>
           <footer>
             <p>
-              Receta de Carmen Ferrer, fundadora del horno. Publicada el
-              <time datetime="2026-12-19">19 de diciembre de 2026</time>.
+              Recipe by Carmen Ferrer, the bakery's founder. Published on
+              <time datetime="2026-12-19">19 December 2026</time>.
             </p>
           </footer>
         </article>
         <aside>
-          <h2>La cola de los sábados</h2>
+          <h2>The Saturday queue</h2>
           <p>
-            La cola se forma antes de que abramos y no siempre llega a la esquina: depende del hambre del barrio. Si
-            vienes a por un encargo, entra directamente y pregunta en el mostrador: los encargos se recogen sin esperar
-            la cola de la calle.
+            The queue forms before we open and does not always reach the corner: it depends on how hungry the
+            neighbourhood is. If you are coming for an order, come straight in and ask at the counter: orders are
+            collected without waiting in the street queue.
           </p>
         </aside>
       </div>

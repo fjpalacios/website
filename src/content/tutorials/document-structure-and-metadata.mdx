@@ -58,22 +58,22 @@ The moral is not that the doctype is paperwork: it is that a single line decides
 In lesson 1 the validator warned that `lang` was missing, and the rewrite added it to the very first tag. The full reasoning was left pending, and it is longer than a four-letter attribute suggests.
 
 ```html
-<html lang="es"></html>
+<html lang="en"></html>
 ```
 
-The most serious effect is the **voice**. A screen reader does not read in a neutral voice: it loads the synthesis and pronunciation rules of the declared language. Your page is in Spanish; if `lang` is missing or lying, the reader picks blind, and "Horno La Espiga, calle de la Paz" pronounced with English phonetics is not a worse version of the sentence: it is a different sentence, barely intelligible. It is the difference between a name being read and a name being mispronounced with confidence. Braille tables change per language too, and they follow the same attribute.
+The most serious effect is the **voice**. A screen reader does not read in a neutral voice: it loads the synthesis and pronunciation rules of the declared language. Your page is in English; if `lang` is missing or lying, the reader picks blind, and "Horno La Espiga, sourdough bread in Valencia" pronounced with Spanish phonetics is not a worse version of the sentence: it is a different sentence, barely intelligible. It is the difference between a name being read and a name being mispronounced with confidence. Braille tables change per language too, and they follow the same attribute.
 
-The rest of the effects are less visible and just as real. **Hyphenation** at line breaks — when the CSS asks for it, and that is another course's business — only works if the browser knows which language it is cutting. The **spellchecker** in form fields, when forms arrive, uses the declared language to avoid underlining "encargos" as if it were a mistake. And a browser can only **offer to translate** a page when it knows the page is in a language other than yours: with `lang`, it reads the declared language; with no `lang`, it has to detect the language from the text itself — a guess standing in for a declaration.
+The rest of the effects are less visible and just as real. **Hyphenation** at line breaks — when the CSS asks for it, and that is another course's business — only works if the browser knows which language it is cutting. The **spellchecker** in form fields, when forms arrive, uses the declared language to avoid underlining "sourdough" as if it were a mistake. And a browser can only **offer to translate** a page when it knows the page is in a language other than yours: with `lang`, it reads the declared language; with no `lang`, it has to detect the language from the text itself — a guess standing in for a declaration.
 
-Which value to use is a small decision with a clear rule. The values are BCP 47 tags: `es` declares Spanish, full stop, and `es-ES` adds the region. The working rule is the shortest tag that tells the truth: if your content is general Spanish, `es` is enough; the region matters when the content changes with it. And one precision that gets overlooked: `lang` describes **the content, not the visitor**. A Spanish page being read by someone in London is still `lang="es"`.
+Which value to use is a small decision with a clear rule. The values are BCP 47 tags: `es` declares Spanish, full stop, and `es-ES` adds the region. The working rule is the shortest tag that tells the truth: if your content is general Spanish, `es` is enough; the region matters when the content changes with it. And one precision that gets overlooked: `lang` describes **the content, not the visitor**. An English page being read by someone in Valencia is still `lang="en"`.
 
 And if a fragment inside the page is in another language? It gets declared on that fragment, and the voice changes just for it:
 
 ```html
-<p lang="en">"The best sourdough in Valencia, and it is not even close."</p>
+<p lang="es">"El mejor pan de masa madre de Valencia, y no hay discusión."</p>
 ```
 
-A customer left that on the bakery's listing, in English. Without the `lang="en"`, a screen reader would read it with the Spanish voice, and the sentence would suffer exactly the way it would in reverse.
+A customer left that on the bakery's listing, in Spanish. Without the `lang="es"`, a screen reader would read it with the English voice, and the sentence would suffer exactly the way it would in reverse.
 
 ## title and h1: the cover is not the headline
 
@@ -86,16 +86,16 @@ The **`h1`** is the heading inside, for someone already reading. It can afford s
 The title is the name on the door; the h1 is the greeting once you are in. That is why the bakery's pair has been correct since lesson 1, without our stopping to justify it:
 
 ```html
-<title>Horno La Espiga — Pan de masa madre en Valencia</title>
+<title>Horno La Espiga — Sourdough bread in Valencia</title>
 ```
 
 ```html
-<h1>Pan de verdad, cada mañana</h1>
+<h1>Real bread, every morning</h1>
 ```
 
-In a row of tabs or a list of results, "Pan de verdad, cada mañana" does not say whose page it is or where it is; "Horno La Espiga — Pan de masa madre en Valencia" does. Inside the page, the order flips: the name is already in the header, and the `h1` can talk about the bread.
+In a row of tabs or a list of results, "Real bread, every morning" does not say whose page it is or where it is; "Horno La Espiga — Sourdough bread in Valencia" does. Inside the page, the order flips: the name is already in the header, and the `h1` can talk about the bread.
 
-The rules for `title` come straight from the places it appears. **Descriptive**: it must say which page this is without showing it. **Unique across the site**: every page needs its own, because a bookmark and a search result arrive with no context — the bakery's orders page cannot carry the same title as the home page, or history will make them indistinguishable —. **And the distinguishing part goes first**: the tab truncates the title wherever it runs out of room, so what matters does not go at the end. The anti-example is one you have seen a thousand times: `<title>Inicio</title>`, or "Home" — in a tab it says nothing, and in a result, less.
+The rules for `title` come straight from the places it appears. **Descriptive**: it must say which page this is without showing it. **Unique across the site**: every page needs its own, because a bookmark and a search result arrive with no context — the bakery's orders page cannot carry the same title as the home page, or history will make them indistinguishable —. **And the distinguishing part goes first**: the tab truncates the title wherever it runs out of room, so what matters does not go at the end. The anti-example is one you have seen a thousand times: `<title>Home</title>` — in a tab it says nothing, and in a result, less.
 
 ## Three meta elements that change behaviour
 
@@ -106,7 +106,7 @@ Most of the rest of the `head` is information. But three `meta` elements do not 
 ```html
 <meta
   name="description"
-  content="Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar."
+  content="A neighbourhood bakery in Valencia since 1962. Sourdough bread, coca de llanda and orders: opening hours, address and how to get here."
 />
 ```
 
@@ -115,14 +115,14 @@ The description is the text you propose as your page's summary in the search res
 It has a working limit: keep it under 160 characters — a rule for writing it, not a promise about how much of it a result will show. The bakery's can be counted:
 
 ```bash
-python3 -c "print(len('Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar.'))"
+python3 -c "print(len('A neighbourhood bakery in Valencia since 1962. Sourdough bread, coca de llanda and orders: opening hours, address and how to get here.'))"
 ```
 
 ```
-119
+134
 ```
 
-119, comfortably in. When you write yours, count it the same way: a summary the search engine truncates wherever it likes is half a summary.
+134, comfortably in. When you write yours, count it the same way: a summary the search engine truncates wherever it likes is half a summary.
 
 ### Canonical: the official address
 
@@ -154,14 +154,14 @@ With everything above, the bakery page's `head` comes out like this. Save your `
 ```html
 <!-- src/html-course/module-01/02-head.html -->
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Horno La Espiga — Pan de masa madre en Valencia</title>
+    <title>Horno La Espiga — Sourdough bread in Valencia</title>
     <meta
       name="description"
-      content="Horno de barrio en Valencia desde 1962. Pan de masa madre, coca de llanda y encargos: horario, dirección y cómo llegar."
+      content="A neighbourhood bakery in Valencia since 1962. Sourdough bread, coca de llanda and orders: opening hours, address and how to get here."
     />
     <link rel="canonical" href="https://www.hornolaespiga.es/" />
     <meta name="theme-color" content="#a34d16" />
@@ -209,8 +209,8 @@ And the **manifest** is the piece Android and desktop browsers read when the pag
 {
   "name": "Horno La Espiga",
   "short_name": "La Espiga",
-  "description": "Horno de barrio en Valencia desde 1962. Pan de masa madre y encargos.",
-  "lang": "es",
+  "description": "A neighbourhood bakery in Valencia since 1962. Sourdough bread and orders.",
+  "lang": "en",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#fff8ef",
@@ -295,7 +295,7 @@ This lesson's verification is three glances, and you have already taken all thre
 
 The **tab**: reload `02-head.html` and the spike is sitting where a blank sheet used to be, next to a title that says whose page this is. A deliberate tab.
 
-The **result**: read your `title` and your `description` the way a search engine would, cold. Do they say what the page is and where it is, without seeing it? Does the description fit? 119 out of 160. A deliberate result.
+The **result**: read your `title` and your `description` the way a search engine would, cold. Do they say what the page is and where it is, without seeing it? Does the description fit? 134 out of 160. A deliberate result.
 
 And the **validator**, lesson 1's tactless reader, over the new file:
 

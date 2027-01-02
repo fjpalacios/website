@@ -52,13 +52,13 @@ The `div` is the element that means nothing. That is not an insult; it is its de
 The class does not rescue it. `class="heading"`, `class="button"` and `class="menu"` are notes you write to yourself. No program reads them: to any machine, this…
 
 ```html
-<div class="boton">Cómo llegar</div>
+<div class="button">How to get here</div>
 ```
 
 …and this…
 
 ```html
-<button>Cómo llegar</button>
+<button>How to get here</button>
 ```
 
 …have nothing in common, however identically you dress them. The `button` arrives with a button role, is reachable with the Tab key, activates with Enter and the space bar, and a screen reader announces it as a button. The `div` brings none of that: no role, no keyboard, no announcement. Is it a button? Is it a link? Is it a heading? To anyone not looking at it, it is a box with text inside, same as the other forty boxes on the page.
@@ -72,23 +72,23 @@ This is not an argument against the well-used `div`. It is an argument against u
 There is a second reason bad HTML survives: the browser never hands your file back covered in red corrections. If your markup is broken, it repairs it quietly and paints what it can. This, which you write…
 
 ```html
-<p>Primer párrafo
-<div>Un bloque dentro del párrafo</div>
-<p>Segundo párrafo con <b>negrita <i>y cursiva</b> mal anidada</i></p>
+<p>First paragraph
+<div>A block inside the paragraph</div>
+<p>Second paragraph with <b>bold <i>and italic</b> misnested</i></p>
 ```
 
 …becomes this other thing inside the browser:
 
 ```html
-<p>Primer párrafo</p>
-<div>Un bloque dentro del párrafo</div>
+<p>First paragraph</p>
+<div>A block inside the paragraph</div>
 <p>
-  Segundo párrafo con <b>negrita <i>y cursiva</i></b
-  ><i> mal anidada</i>
+  Second paragraph with <b>bold <i>and italic</i></b
+  ><i> misnested</i>
 </p>
 ```
 
-Count the differences. The first paragraph closed before the `div`, because a block cannot live inside a paragraph and the browser moved it out without asking. And the misnested italic split in two: "mal anidada" ended up in a brand-new `i` element you never wrote, outside the bold. The tree that gets painted, the one assistive technology reads and a search engine indexes, is **that one** — not the one you thought you wrote.
+Count the differences. The first paragraph closed before the `div`, because a block cannot live inside a paragraph and the browser moved it out without asking. And the misnested italic split in two: "misnested" ended up in a brand-new `i` element you never wrote, outside the bold. The tree that gets painted, the one assistive technology reads and a search engine indexes, is **that one** — not the one you thought you wrote.
 
 The browser is the friend who tidies up before the guests arrive and never tells you what the room looked like.
 
@@ -133,36 +133,36 @@ This is the file's first version: a neighbourhood bakery page written the way so
     <title>Horno La Espiga</title>
   </head>
   <body>
-    <div class="cabecera">
+    <div class="site-header">
       <div class="logo">Horno La Espiga</div>
       <div class="menu">
-        <div class="opcion">Inicio</div>
-        <div class="opcion">Pan</div>
-        <div class="opcion">Dulces</div>
-        <div class="opcion">Encargos</div>
+        <div class="option">Home</div>
+        <div class="option">Bread</div>
+        <div class="option">Sweets</div>
+        <div class="option">Orders</div>
       </div>
     </div>
-    <div class="principal">
-      <div class="titular">Pan de verdad, cada mañana</div>
-      <div class="texto">
-        Horno de barrio desde 1962. Masa madre, horno de piedra y la cola de los sábados que llega hasta la esquina.
+    <div class="main-content">
+      <div class="headline">Real bread, every morning</div>
+      <div class="text">
+        A neighbourhood bakery since 1962. Sourdough, a stone oven and the Saturday queue reaching the corner.
       </div>
       <img src="assets/horno.jpg" />
-      <div class="boton">Cómo llegar</div>
-      <div class="titular2">El pan de la casa</div>
-      <div class="producto" id="oferta">
-        <div class="nombre">Barra de pueblo</div>
-        <div class="precio">1,10 €</div>
+      <div class="button">How to get here</div>
+      <div class="subheading">The house bread</div>
+      <div class="product" id="offer">
+        <div class="name">Country loaf</div>
+        <div class="price">€1.10</div>
       </div>
-      <div class="producto" id="oferta">
-        <div class="nombre">Coca de llanda</div>
-        <div class="precio">4,50 €</div>
+      <div class="product" id="offer">
+        <div class="name">Coca de llanda</div>
+        <div class="price">€4.50</div>
       </div>
-      <div class="titular2">Horario</div>
-      <div class="texto">Lunes a viernes: 7:30-20:00. Sábados: 8:00-14:00.</div>
+      <div class="subheading">Opening hours</div>
+      <div class="text">Monday to Friday: 7:30-20:00. Saturdays: 8:00-14:00.</div>
     </div>
-    <div class="pie">
-      <div class="texto">Calle de la Paz 12, Valencia</div>
+    <div class="site-footer">
+      <div class="text">Calle de la Paz 12, Valencia</div>
     </div>
   </body>
 </html>
@@ -170,7 +170,7 @@ This is the file's first version: a neighbourhood bakery page written the way so
 
 The photo does not exist yet: create an `assets` folder next to the file and drop any image of yours in it under the name `horno.jpg`. For this lesson it does not matter which one; in the rewrite you will have to describe it, so pick one you can look at.
 
-Open it in the browser. It looks like… a column of text, nothing more. With no styles, everything looks alike, and that is part of the lesson: stripped bare, the page has nothing holding it up. Now read it the way the other two readers do. The menu contains no links: a machine cannot follow it and a keyboard cannot reach it. "Cómo llegar" is neither a button nor a link: it is a box promising an action that does not exist. There is not a single heading, so the document's outline is empty. And the photo has no alternative text: for anyone who cannot see it, there is nothing there.
+Open it in the browser. It looks like… a column of text, nothing more. With no styles, everything looks alike, and that is part of the lesson: stripped bare, the page has nothing holding it up. Now read it the way the other two readers do. The menu contains no links: a machine cannot follow it and a keyboard cannot reach it. "How to get here" is neither a button nor a link: it is a box promising an action that does not exist. There is not a single heading, so the document's outline is empty. And the photo has no alternative text: for anyone who cannot see it, there is nothing there.
 
 It renders. That is the nicest true thing you can say about it — and it is the default state of half the web.
 
@@ -181,52 +181,52 @@ The rewrite does not change a single word of the content. It changes what each t
 ```html
 <!-- src/html-course/module-01/01-meaning.html -->
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Horno La Espiga — Pan de masa madre en Valencia</title>
+    <title>Horno La Espiga — Sourdough bread in Valencia</title>
   </head>
   <body>
     <header>
       <p>Horno La Espiga</p>
       <nav>
         <ul>
-          <li><a href="01-meaning.html">Inicio</a></li>
-          <li><a href="#pan">Pan</a></li>
-          <li><a href="#dulces">Dulces</a></li>
-          <li><a href="#horario">Horario</a></li>
+          <li><a href="01-meaning.html">Home</a></li>
+          <li><a href="#bread">Bread</a></li>
+          <li><a href="#sweets">Sweets</a></li>
+          <li><a href="#opening-hours">Opening hours</a></li>
         </ul>
       </nav>
     </header>
     <main>
-      <h1>Pan de verdad, cada mañana</h1>
-      <p>
-        Horno de barrio desde 1962. Masa madre, horno de piedra y la cola de los sábados que llega hasta la esquina.
-      </p>
+      <h1>Real bread, every morning</h1>
+      <p>A neighbourhood bakery since 1962. Sourdough, a stone oven and the Saturday queue reaching the corner.</p>
       <figure>
-        <img src="assets/horno.jpg" alt="El obrador del horno, con las barras recién salidas sobre la mesa de madera" />
-        <figcaption>La primera hornada sale a las siete y media.</figcaption>
+        <img src="assets/horno.jpg" alt="The bakery workshop, with loaves fresh from the oven on the wooden table" />
+        <figcaption>The first batch comes out at half past seven.</figcaption>
       </figure>
       <p>
-        <a href="https://www.openstreetmap.org/search?query=Calle%20de%20la%20Paz%2012%2C%20Valencia">Cómo llegar</a>
+        <a href="https://www.openstreetmap.org/search?query=Calle%20de%20la%20Paz%2012%2C%20Valencia"
+          >How to get here</a
+        >
       </p>
-      <section id="pan">
-        <h2>Pan</h2>
+      <section id="bread">
+        <h2>Bread</h2>
         <ul>
-          <li>Barra de pueblo — 1,10 €</li>
-          <li>Hogaza de masa madre — 3,80 €</li>
+          <li>Country loaf — €1.10</li>
+          <li>Sourdough loaf — €3.80</li>
         </ul>
       </section>
-      <section id="dulces">
-        <h2>Dulces</h2>
+      <section id="sweets">
+        <h2>Sweets</h2>
         <ul>
-          <li>Coca de llanda — 4,50 €</li>
+          <li>Coca de llanda — €4.50</li>
         </ul>
       </section>
-      <section id="horario">
-        <h2>Horario</h2>
+      <section id="opening-hours">
+        <h2>Opening hours</h2>
         <p>
-          Lunes a viernes: <time datetime="07:30">7:30</time>–<time datetime="20:00">20:00</time>. Sábados:
+          Monday to Friday: <time datetime="07:30">7:30</time>–<time datetime="20:00">20:00</time>. Saturdays:
           <time datetime="08:00">8:00</time>–<time datetime="14:00">14:00</time>.
         </p>
       </section>
@@ -252,9 +252,9 @@ Same words, same order, same page. A completely different document. And now the 
 
 **`figure`** and **`figcaption`** form a unit: an image with its caption, which can be moved, quoted or extracted without losing its context. The **`img`** carries its `alt`, which is the image for anyone who cannot see it.
 
-"Cómo llegar" is an **`a`** because it navigates somewhere else. It was never a disguised button: it was an unwritten link, and the `div` version left it as a promise.
+"How to get here" is an **`a`** because it navigates somewhere else. It was never a disguised button: it was an unwritten link, and the `div` version left it as a promise.
 
-Each **`section`** groups one topic under its heading, and its `id` is unique —notice there are no longer two `id="oferta"` fighting each other— and serves as the target for the menu's links.
+Each **`section`** groups one topic under its heading, and its `id` is unique —notice there are no longer two `id="offer"` fighting each other— and serves as the target for the menu's links.
 
 The opening hours carry **`time`** with `datetime` because "7:30" is what a person reads and `07:30` is what a machine understands: a calendar, a search engine or a translator can work with it without guessing at the format.
 
@@ -270,12 +270,12 @@ Run the `div` version through it first. This is what it finds in the page above:
 
 ```
 Error: An “img” element must have an “alt” attribute, except under certain conditions. For details, consult guidance on providing text alternatives for images. — line 22
-Error: Duplicate ID “oferta”. — line 29
-Warning: The first occurrence of ID “oferta” was here. — line 25
+Error: Duplicate ID “offer”. — line 29
+Warning: The first occurrence of ID “offer” was here. — line 25
 Warning: Consider adding a “lang” attribute to the “html” start tag to declare the language of this document. — line 2
 ```
 
-Four complaints, and not one of them about the soup of `div` elements: an all-`div` page is legal, which is precisely what makes the problem dangerous. But look at what it does catch. The image without `alt` is an error, not an opinion. The duplicated `id` is an error: two elements sharing an identifier break every reference to that identifier, and the validator even points at where the first one was. And the `lang` warning looks minor and is not: with no declared language, a screen reader picks a voice blind and may read your Spanish text with English pronunciation. The rewrite declares it on the very first tag —this page is in Spanish, so it says so— and the full reasoning arrives with the `head` lesson.
+Four complaints, and not one of them about the soup of `div` elements: an all-`div` page is legal, which is precisely what makes the problem dangerous. But look at what it does catch. The image without `alt` is an error, not an opinion. The duplicated `id` is an error: two elements sharing an identifier break every reference to that identifier, and the validator even points at where the first one was. And the `lang` warning looks minor and is not: with no declared language, a screen reader picks a voice blind and may read your English text with Spanish pronunciation. The rewrite declares it on the very first tag — this page is in English, so it says so — and the full reasoning arrives with the `head` lesson.
 
 The validator has no bedside manner, which is exactly why it is useful.
 
