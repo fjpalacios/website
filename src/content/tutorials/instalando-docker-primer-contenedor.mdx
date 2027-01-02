@@ -174,14 +174,14 @@ Y el clásico servidor web:
 
 ```bash
 # Ejecuta Nginx en segundo plano, mapeando el puerto 8080 de tu máquina al puerto 80 del contenedor
-docker run -d -p 8080:80 --name my-nginx nginx
+docker run -d -p 8080:80 --name mi-nginx nginx
 ```
 
 Abre el navegador en `http://localhost:8080`. Tienes un servidor Nginx corriendo en un contenedor, sin haber instalado nada en tu sistema. Cuando acabes:
 
 ```bash
-docker stop my-nginx
-docker rm my-nginx
+docker stop mi-nginx
+docker rm mi-nginx
 ```
 
 ## Los comandos básicos

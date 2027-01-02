@@ -21,14 +21,14 @@ En Docker Compose, cada contenedor vive en su propio pequeño mundo de red. Si e
 
 ## La red por defecto de Compose
 
-Cuando ejecutas `docker compose up`, Compose crea automáticamente una red para el proyecto. Si tu carpeta se llama `myapp`, esa red suele llamarse algo como `myapp_default`.
+Cuando ejecutas `docker compose up`, Compose crea automáticamente una red para el proyecto. Si tu carpeta se llama `mi-app`, esa red suele llamarse algo como `mi-app_default`.
 
 Todos los servicios del `docker-compose.yml` se conectan a esa red por defecto.
 
 ```yaml
 services:
   api:
-    image: myapp/api
+    image: mi-app/api
 
   db:
     image: postgres:16-alpine
@@ -44,14 +44,14 @@ docker network ls
 Verás una red parecida a esta:
 
 ```text
-NETWORK ID     NAME            DRIVER    SCOPE
-abc123def456   myapp_default   bridge    local
+NETWORK ID     NAME             DRIVER    SCOPE
+abc123def456   mi-app_default   bridge    local
 ```
 
 Dentro de esa red, los servicios pueden encontrarse usando su **service name**. La API puede conectar a Postgres usando `db` como hostname.
 
 ```text
-postgresql://myapp:secret@db:5432/myapp
+postgresql://mi-app:secret@db:5432/mi-app
 ```
 
 No uses la IP del contenedor. Las IPs pueden cambiar cuando recreas servicios. Usar IPs de contenedor en Compose es como apuntar en una servilleta dónde aparcaste el coche hace tres semanas: técnicamente fue información útil durante unos minutos.
@@ -69,9 +69,9 @@ Desde dentro de un contenedor, `localhost` significa ese contenedor.
 ```yaml
 services:
   api:
-    image: myapp/api
+    image: mi-app/api
     environment:
-      DATABASE_URL: postgresql://myapp:secret@localhost:5432/myapp
+      DATABASE_URL: postgresql://mi-app:secret@localhost:5432/mi-app
 
   db:
     image: postgres:16-alpine
@@ -84,9 +84,9 @@ La versión correcta usa el nombre del servicio:
 ```yaml
 services:
   api:
-    image: myapp/api
+    image: mi-app/api
     environment:
-      DATABASE_URL: postgresql://myapp:secret@db:5432/myapp
+      DATABASE_URL: postgresql://mi-app:secret@db:5432/mi-app
 
   db:
     image: postgres:16-alpine
@@ -116,7 +116,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: postgresql://myapp:secret@db:5432/myapp
+      DATABASE_URL: postgresql://mi-app:secret@db:5432/mi-app
 
   db:
     image: postgres:16-alpine
@@ -165,7 +165,7 @@ services:
       - frontend
 
   api:
-    image: myapp/api
+    image: mi-app/api
     networks:
       - frontend
       - backend
@@ -197,7 +197,7 @@ Compose también tiene `expose`:
 ```yaml
 services:
   api:
-    image: myapp/api
+    image: mi-app/api
     expose:
       - "3000"
 ```
@@ -230,7 +230,7 @@ Luego la declaras como externa:
 ```yaml
 services:
   app:
-    image: myapp/api
+    image: mi-app/api
     networks:
       - shared-proxy
 
@@ -252,7 +252,7 @@ A veces quieres nombres adicionales. Ahí entran los **aliases**.
 ```yaml
 services:
   api:
-    image: myapp/api
+    image: mi-app/api
     networks:
       backend:
         aliases:
@@ -260,7 +260,7 @@ services:
           - internal-api
 
   worker:
-    image: myapp/worker
+    image: mi-app/worker
     networks:
       - backend
 
@@ -294,7 +294,7 @@ services:
   api:
     build: ./api
     environment:
-      DATABASE_URL: postgresql://myapp:secret@db:5432/myapp
+      DATABASE_URL: postgresql://mi-app:secret@db:5432/mi-app
       REDIS_URL: redis://redis:6379
     depends_on:
       db:
@@ -308,13 +308,13 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: myapp
+      POSTGRES_USER: mi-app
       POSTGRES_PASSWORD: secret
-      POSTGRES_DB: myapp
+      POSTGRES_DB: mi-app
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U myapp -d myapp"]
+      test: ["CMD-SHELL", "pg_isready -U mi-app -d mi-app"]
       interval: 5s
       timeout: 3s
       retries: 5
