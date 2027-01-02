@@ -174,9 +174,9 @@ Refs #391
 El principio del commit atómico colisiona con la realidad de forma predecible: haces un commit, sigues trabajando, y descubres que hay un error en ese commit anterior. La solución instintiva es hacer otro commit con "fix typo" o "oops, esto". La solución correcta es `--fixup`:
 
 ```bash
-# You realize commit abc123 needs a correction
-git add -p                    # stage only the fix
-git commit --fixup abc123     # creates: "fixup! feat(auth): Add Bearer..."
+# Te das cuenta de que el commit abc123 necesita una corrección
+git add -p                    # añade solo la corrección (stage)
+git commit --fixup abc123     # crea: "fixup! feat(auth): Add Bearer..."
 ```
 
 Esto crea un commit marcado automáticamente como fixup del original. Cuando limpies el historial antes de hacer merge:
