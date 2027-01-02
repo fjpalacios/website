@@ -35,26 +35,26 @@ Por defecto, `git clone` descarga todo el historial del repositorio. En un proye
 La solución es el shallow clone:
 
 ```bash
-# Only fetch the last commit
+# Trae solo el último commit
 git clone --depth=1 <url>
 ```
 
 En GitHub Actions, la action `actions/checkout` hace esto por defecto (`fetch-depth: 1`). En GitLab CI, configuras la variable `GIT_DEPTH`:
 
 ```yaml
-# GitHub Actions — default behavior (shallow)
+# GitHub Actions — comportamiento por defecto (shallow)
 - uses: actions/checkout@v4
 
-# GitHub Actions — full history when you need it
+# GitHub Actions — historial completo cuando lo necesitas
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
 
-# GitLab CI — shallow clone
+# GitLab CI — clon shallow
 variables:
   GIT_DEPTH: "1"
 
-# GitLab CI — full history
+# GitLab CI — historial completo
 variables:
   GIT_DEPTH: "0"
 ```
@@ -140,7 +140,7 @@ La razón de conectar Git a un pipeline es precisamente esta: que cada commit se
 4. Si pasan, el código puede revisarse y mergearse con confianza
 
 ```yaml
-# GitHub Actions: block merges when tests fail
+# GitHub Actions: bloquea los merges cuando los tests fallan
 name: CI
 
 on:
@@ -196,7 +196,7 @@ Algunas cosas que la mayoría aprende de la peor manera posible:
 ```yaml
 - uses: actions/checkout@v4
   with:
-    fetch-depth: 0 # or use fetch-tags: true
+    fetch-depth: 0 # o usa fetch-tags: true
     fetch-tags: true
 ```
 
