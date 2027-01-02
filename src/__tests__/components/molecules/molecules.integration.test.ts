@@ -72,6 +72,23 @@ describe("Breadcrumbs", () => {
     expect(nav?.getAttribute("data-pagefind-ignore")).toBe("");
   });
 
+  it("renders the trail as an ordered list with one item per entry", async () => {
+    const document = await render(Breadcrumbs, { items: trail, ariaLabel: "migas de pan" });
+    const list = document.querySelector("nav.breadcrumbs > ol.breadcrumbs__list");
+    expect(list).not.toBeNull();
+    const entries = list ? [...list.children] : [];
+    expect(entries).toHaveLength(3);
+    expect(entries.every((entry) => entry.tagName === "LI" && entry.classList.contains("breadcrumbs__item"))).toBe(
+      true,
+    );
+    // The first entry opens the trail bare; each later entry carries its
+    // own hidden separator, and the current page closes its item unlinked.
+    expect(entries[0].querySelector(".breadcrumbs__separator")).toBeNull();
+    expect(entries[1].querySelector('.breadcrumbs__separator[aria-hidden="true"]')).not.toBeNull();
+    expect(entries[2].querySelector(".breadcrumbs__separator--current")).not.toBeNull();
+    expect(entries[2].querySelector('.breadcrumbs__current[aria-current="page"]')).not.toBeNull();
+  });
+
   it("keeps the pagefind opt-out and caller placement class when given", async () => {
     const document = await render(Breadcrumbs, {
       items: trail,
