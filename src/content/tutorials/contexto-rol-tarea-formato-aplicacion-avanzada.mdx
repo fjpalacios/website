@@ -133,8 +133,8 @@ None, no lanzar excepción.
 
 Código:
 ````python
-def normalize_email(user):
-    return user["email"].strip().lower()
+def normalizar_email(usuario):
+    return usuario["email"].strip().lower()
 ````
 
 Error:
@@ -142,7 +142,7 @@ KeyError: 'email'
 
 Comportamiento esperado:
 
-- Si user["email"] existe y tiene texto, devolverlo normalizado
+- Si usuario["email"] existe y tiene texto, devolverlo normalizado
 - Si no existe o está vacío, devolver None
 - Mantener la función pequeña y fácil de testear
 

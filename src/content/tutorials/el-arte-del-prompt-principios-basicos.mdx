@@ -63,10 +63,10 @@ No es magia — es una lista de comprobación mental que garantiza que la IA tie
 Le dices a la IA desde qué perspectiva tiene que responder. Esto no es solo cosmético: cambia cómo pondera y prioriza la información que conoce.
 
 ```
-# Without a role — generic answer
+# Sin rol — respuesta genérica
 ¿Cuál es la mejor estructura de carpetas para un proyecto de Node.js?
 
-# With a role — contextualized answer
+# Con rol — respuesta contextualizada
 Actúa como un backend engineer con experiencia en proyectos Node.js a escala de equipo.
 ¿Cuál es la mejor estructura de carpetas para un proyecto de Node.js?
 ```
@@ -80,10 +80,10 @@ La tentación es escribir algo elaborado: "eres un genio de la programación con
 Aquí se gana o se pierde la calidad de la respuesta. El contexto es todo lo que la IA no puede saber de otra forma: qué stack usas, qué restricciones tienes, cuál es el problema real, qué ya has intentado.
 
 ```
-# Without context
+# Sin contexto
 Tengo un bug en mi código de autenticación
 
-# With context
+# Con contexto
 Tengo un bug en mi código de autenticación. Stack: Express + JWT + bcrypt.
 El problema: cuando el token expira, el middleware devuelve 500 en vez de 401.
 Ya revisé el middleware de validación y el try/catch parece correcto.
@@ -98,10 +98,10 @@ Un truco que funciona bien: piensa en lo que le dirías a un compañero que no s
 La acción concreta que quieres que realice. No "ayúdame con esto" — el verbo exacto: _revisa_, _refactoriza_, _explica_, _genera_, _compara_, _identifica_.
 
 ```
-# Ambiguous task
+# Tarea ambigua
 Ayúdame con esta función
 
-# Concrete task
+# Tarea concreta
 Revisa esta función e identifica posibles memory leaks. No la refactorices
 todavía — solo lista los problemas con una explicación de por qué son problemáticos.
 ```
@@ -115,10 +115,10 @@ También sirve delimitar lo que _no_ quieres. La IA tiene cierta tendencia natur
 Cómo quieres que se estructure la respuesta. Sin especificar formato, la IA adivina — y a veces acierta, pero muchas veces te da tres párrafos cuando necesitabas código, o código sin comentarios cuando necesitabas una explicación.
 
 ```
-# Without format — free-form response
+# Sin formato — respuesta libre
 Explícame cómo funciona el event loop de Node.js
 
-# With format — exactly what you can use:
+# Con formato — justo lo que puedes usar:
 Explícame cómo funciona el event loop de Node.js.
 Formato: tres párrafos máximo, con un diagrama en ASCII si ayuda a visualizarlo,
 y un ejemplo de código que muestre la diferencia entre código síncrono y asíncrono.

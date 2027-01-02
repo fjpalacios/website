@@ -32,13 +32,13 @@ Suena obvio. Lo es, hasta que ves la diferencia en la práctica:
 "Escríbeme una función para procesar pedidos"
 
 ✅ Especificación concreta:
-"Escríbeme una función process_order() en Python que:
-- Reciba un objeto Order con los campos: id, user_id, items (lista
-  de dicts con product_id y quantity) y status
-- Calcule el total sumando price * quantity por cada item
-- Devuelva el objeto Order con total calculado y status a 'processed'
-- Lance ValueError si items está vacío
-- Lance OrderAlreadyProcessedError si el status ya es 'processed'
+"Escríbeme una función procesar_pedido() en Python que:
+- Reciba un objeto Pedido con los campos: id, usuario_id, elementos (lista
+  de dicts con id_producto y cantidad) y estado
+- Calcule el total sumando precio * cantidad por cada elemento
+- Devuelva el objeto Pedido con el total calculado y el estado a 'procesado'
+- Lance ValueError si elementos está vacío
+- Lance PedidoYaProcesadoError si el estado ya es 'procesado'
 - Incluya type hints completos
 - No use dependencias externas"
 ```
@@ -116,15 +116,15 @@ La lógica: los tests son más fáciles de verificar que el código. Puedes leer
 
 ```text
 Prompt 1:
-"Escribe tests en pytest que fallen para una función add_user(name, email) que:
+"Escribe tests en pytest que fallen para una función anadir_usuario(nombre, correo) que:
 - Acepta un nombre no vacío y un email válido
 - Lanza ValueError si el nombre está vacío
 - Lanza ValueError si el email no tiene formato válido
-- Devuelve un dict con id generado, name y email
+- Devuelve un dict con id generado, nombre y correo
 No implementes la función todavía."
 
 Prompt 2:
-"Ahora implementa add_user() para que pasen estos tests."
+"Ahora implementa anadir_usuario() para que pasen estos tests."
 
 Prompt 3:
 "¿Qué casos de borde faltan en mis tests?"

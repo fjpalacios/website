@@ -71,11 +71,11 @@ con IVA incluido. El IVA debe ser configurable. Prioriza claridad.
 La IA podría devolver algo así:
 
 ```python
-def calculate_total_with_tax(prices, tax_rate=0.21):
+def calcular_total_con_iva(precios, tipo_iva=0.21):
     total = 0
-    for price in prices:
-        total += price
-    return total + (total * tax_rate)
+    for precio in precios:
+        total += precio
+    return total + (total * tipo_iva)
 ```
 
 No está mal. Pero quizá quieres type hints y validación:
@@ -86,18 +86,18 @@ Si algún precio es negativo, lanza ValueError.
 No cambies el nombre de la función.
 ```
 
-Ese `No cambies el nombre de la función` parece una tontería hasta que no lo pones. Entonces la IA decide que `calculate_total_with_tax` ahora se llama `compute_invoice_amount` porque suena más profesional. Y sí, suena más profesional. También acaba de romper todos tus tests.
+Ese `No cambies el nombre de la función` parece una tontería hasta que no lo pones. Entonces la IA decide que `calcular_total_con_iva` ahora se llama `calcular_importe_factura` porque suena más profesional. Y sí, suena más profesional. También acaba de romper todos tus tests.
 
 Una respuesta refinada podría ser:
 
 ```python
-def calculate_total_with_tax(prices: list[float], tax_rate: float = 0.21) -> float:
-    for price in prices:
-        if price < 0:
-            raise ValueError("Prices cannot be negative")
+def calcular_total_con_iva(precios: list[float], tipo_iva: float = 0.21) -> float:
+    for precio in precios:
+        if precio < 0:
+            raise ValueError("Los precios no pueden ser negativos")
 
-    total = sum(prices)
-    return total + (total * tax_rate)
+    total = sum(precios)
+    return total + (total * tipo_iva)
 ```
 
 Mejor. Ahora verificas:
@@ -300,10 +300,10 @@ Qué está bien:
 - El caso normal funciona
 
 Qué quiero cambiar:
-- Manejar usuarios sin país usando la clave "unknown"
+- Manejar usuarios sin país usando la clave "desconocido"
 
 Restricciones:
-- No cambies el nombre group_users_by_country
+- No cambies el nombre agrupar_usuarios_por_pais
 - No cambies el formato de salida
 - No añadas dependencias
 - No conviertas esto en una clase

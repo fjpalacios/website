@@ -40,8 +40,8 @@ Para tu primera sesión, trabaja en territorio conocido. No empieces pidiendo qu
 Toma este fragmento de Python:
 
 ```python
-numbers = [3, 1, 4, 1, 5, 9, 2, 6]
-result = sorted(numbers, key=lambda x: -x)[:3]
+numeros = [3, 1, 4, 1, 5, 9, 2, 6]
+resultado = sorted(numeros, key=lambda x: -x)[:3]
 ```
 
 Y escribe algo como:
@@ -49,8 +49,8 @@ Y escribe algo como:
 ```
 Explícame qué hace este código Python, línea por línea:
 
-numbers = [3, 1, 4, 1, 5, 9, 2, 6]
-result = sorted(numbers, key=lambda x: -x)[:3]
+numeros = [3, 1, 4, 1, 5, 9, 2, 6]
+resultado = sorted(numeros, key=lambda x: -x)[:3]
 ```
 
 La primera respuesta llega en unos segundos, formateada, con la terminología correcta. Tu primer instinto puede ser: "¿ya?" Sí. Ahora viene la parte importante.
@@ -58,9 +58,9 @@ La primera respuesta llega en unos segundos, formateada, con la terminología co
 ¿La explicación tiene sentido? ¿Describe el mismo comportamiento que verías si ejecutaras el código? Ejecútalo:
 
 ```python
-numbers = [3, 1, 4, 1, 5, 9, 2, 6]
-result = sorted(numbers, key=lambda x: -x)[:3]
-print(result)  # [9, 6, 5]
+numeros = [3, 1, 4, 1, 5, 9, 2, 6]
+resultado = sorted(numeros, key=lambda x: -x)[:3]
+print(resultado)  # [9, 6, 5]
 ```
 
 ¿La explicación de la IA predecía ese output? Si sí — bien. Si no — eso es información útil sobre los límites de esa respuesta en concreto.
@@ -72,13 +72,13 @@ Esto no es un examen a la IA. Es el proceso. Siempre: recibe la respuesta, enti�
 El segundo experimento es más cercano al uso real. Tienes código que no funciona. Se lo das a la IA.
 
 ```python
-def calculate_average(numbers):
+def calcular_media(numeros):
     total = 0
-    for num in numbers:
-        total += num
-    return total / len(numbers)
+    for numero in numeros:
+        total += numero
+    return total / len(numeros)
 
-print(calculate_average([]))  # ZeroDivisionError
+print(calcular_media([]))  # ZeroDivisionError
 ```
 
 El bug es obvio con experiencia. Pero si eres nuevo, o si estás en medio de algo más grande y no tienes el foco para esto ahora mismo, la IA puede resolverlo en segundos:
@@ -86,23 +86,23 @@ El bug es obvio con experiencia. Pero si eres nuevo, o si estás en medio de alg
 ```
 Este código lanza ZeroDivisionError cuando la lista está vacía. ¿Cómo lo arreglo?
 
-def calculate_average(numbers):
+def calcular_media(numeros):
     total = 0
-    for num in numbers:
-        total += num
-    return total / len(numbers)
+    for numero in numeros:
+        total += numero
+    return total / len(numeros)
 ```
 
 La respuesta va a proponer algo como:
 
 ```python
-def calculate_average(numbers):
-    if not numbers:  # Handle empty list
-        return 0  # or None, or raise ValueError — depends on your use case
+def calcular_media(numeros):
+    if not numeros:  # Si la lista está vacía
+        return 0  # o None, o lanzar ValueError — depende de tu caso de uso
     total = 0
-    for num in numbers:
-        total += num
-    return total / len(numbers)
+    for numero in numeros:
+        total += numero
+    return total / len(numeros)
 ```
 
 Aquí hay algo que vale la pena notar: la IA probablemente te dé opciones — `return 0`, `return None`, `raise ValueError`. Eso es correcto. No sabe cuál encaja en tu proyecto. Esa decisión es tuya.
@@ -116,7 +116,7 @@ El tercer experimento es el que más impresiona al principio — y el que más c
 Empieza con algo pequeño y verificable:
 
 ```
-Escribe una función en Python que reciba una lista de strings y devuelva
+Escribe una función en Python que reciba una lista de cadenas y devuelva
 solo los que tienen más de 5 caracteres, en orden alfabético.
 Incluye un ejemplo de uso.
 ```
@@ -124,24 +124,24 @@ Incluye un ejemplo de uso.
 La respuesta va a ser algo como:
 
 ```python
-def filter_and_sort_strings(strings):
-    # Filter strings longer than 5 characters, then sort alphabetically
-    return sorted([s for s in strings if len(s) > 5])
+def filtrar_y_ordenar_cadenas(cadenas):
+    # Filtra las cadenas con más de 5 caracteres y las ordena alfabéticamente
+    return sorted([cadena for cadena in cadenas if len(cadena) > 5])
 
-# Example usage
-words = ["cat", "banana", "apple", "elephant", "fig", "mango"]
-result = filter_and_sort_strings(words)
-print(result)  # ['banana', 'elephant', 'mango']
+# Ejemplo de uso
+palabras = ["pez", "banana", "perro", "elefante", "sol", "mango"]
+resultado = filtrar_y_ordenar_cadenas(palabras)
+print(resultado)  # ['banana', 'elefante']
 ```
 
 Ejecuta el ejemplo. Verifica que el output es lo que esperabas. Después, prueba con tus propios casos:
 
 ```python
-# What about empty strings?
-print(filter_and_sort_strings(["", "a", "hello world"]))  # ['hello world']
+# ¿Y las cadenas vacías?
+print(filtrar_y_ordenar_cadenas(["", "a", "hola mundo"]))  # ['hola mundo']
 
-# What about exactly 5 characters?
-print(filter_and_sort_strings(["exact", "longer"]))  # ['longer'] — "exact" tiene 5 chars, no > 5
+# ¿Y exactamente 5 caracteres?
+print(filtrar_y_ordenar_cadenas(["justo", "grande"]))  # ['grande'] — "justo" tiene 5 caracteres, no > 5
 ```
 
 ¿El comportamiento en los edge cases tiene sentido para tu caso de uso? El código es correcto en abstracto. Si tú querías "5 o más caracteres" en vez de "más de 5", esa diferencia solo la puedes detectar tú — la IA implementó exactamente lo que pediste.

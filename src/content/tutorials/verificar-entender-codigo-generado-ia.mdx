@@ -31,13 +31,13 @@ Si la IA te genera esto:
 from collections import defaultdict
 
 
-def group_orders_by_user(orders: list[dict]) -> dict[int, list[dict]]:
-    grouped_orders: dict[int, list[dict]] = defaultdict(list)
+def agrupar_pedidos_por_usuario(pedidos: list[dict]) -> dict[int, list[dict]]:
+    pedidos_agrupados: dict[int, list[dict]] = defaultdict(list)
 
-    for order in orders:
-        grouped_orders[order["user_id"]].append(order)
+    for pedido in pedidos:
+        pedidos_agrupados[pedido["user_id"]].append(pedido)
 
-    return dict(grouped_orders)
+    return dict(pedidos_agrupados)
 ```
 
 Antes de usarlo, deberías poder responder:
@@ -86,8 +86,8 @@ Para cada supuesto, indica qué ocurriría si no se cumple.
 
 Con la función anterior, una buena revisión debería señalar cosas como:
 
-- Cada `order` debe ser un `dict`
-- Cada `order` debe tener la clave `user_id`
+- Cada `pedido` debe ser un `dict`
+- Cada `pedido` debe tener la clave `user_id`
 - `user_id` debe ser un entero si quieres que el tipo de retorno sea cierto
 - La lista puede caber en memoria
 - No hay validación de estructura
@@ -122,33 +122,33 @@ Un set inicial podría ser:
 ```python
 import pytest
 
-from orders import group_orders_by_user
+from pedidos import agrupar_pedidos_por_usuario
 
 
-def test_groups_orders_by_user_id() -> None:
-    orders = [
+def test_agrupa_pedidos_por_usuario() -> None:
+    pedidos = [
         {"id": 1, "user_id": 10, "total": 25.0},
         {"id": 2, "user_id": 10, "total": 15.0},
         {"id": 3, "user_id": 20, "total": 40.0},
     ]
 
-    result = group_orders_by_user(orders)
+    resultado = agrupar_pedidos_por_usuario(pedidos)
 
-    assert result == {
-        10: [orders[0], orders[1]],
-        20: [orders[2]],
+    assert resultado == {
+        10: [pedidos[0], pedidos[1]],
+        20: [pedidos[2]],
     }
 
 
-def test_returns_empty_dict_for_empty_list() -> None:
-    assert group_orders_by_user([]) == {}
+def test_devuelve_un_dict_vacio_con_lista_vacia() -> None:
+    assert agrupar_pedidos_por_usuario([]) == {}
 
 
-def test_raises_key_error_when_user_id_is_missing() -> None:
-    orders = [{"id": 1, "total": 25.0}]
+def test_lanza_key_error_cuando_falta_user_id() -> None:
+    pedidos = [{"id": 1, "total": 25.0}]
 
     with pytest.raises(KeyError):
-        group_orders_by_user(orders)
+        agrupar_pedidos_por_usuario(pedidos)
 ```
 
 ¿Estos tests son perfectos? No. ¿Son mejores que “lo he probado con un ejemplo y parece que va”? Muchísimo. Ese “parece que va” ha financiado más horas extra que muchas consultoras.
@@ -166,9 +166,9 @@ Busca esto:
 **`TODO` en lógica crítica.**
 
 ```python
-def charge_customer(customer_id: str, amount: float) -> None:
+def cobrar_cliente(id_cliente: str, importe: float) -> None:
     # TODO: implement payment retry logic
-    payment_provider.charge(customer_id, amount)
+    proveedor_pago.charge(id_cliente, importe)
 ```
 
 Un `TODO` aquí no es una nota inocente. Es una deuda con intereses.
@@ -177,7 +177,7 @@ Un `TODO` aquí no es una nota inocente. Es una deuda con intereses.
 
 ```python
 try:
-    send_invoice(invoice)
+    enviar_factura(factura)
 except Exception:
     pass
 ```
@@ -195,7 +195,7 @@ No. Simplemente no. Ni para probar. Ni “luego lo cambio”. Git tiene memoria.
 **SQL por concatenación de strings.**
 
 ```python
-query = "SELECT * FROM users WHERE email = '" + email + "'"
+consulta = "SELECT * FROM users WHERE email = '" + correo + "'"
 ```
 
 Si esto aparece, suena una alarma. Usa queries parametrizadas. La SQL injection no es una leyenda urbana que contaban los seniors para asustar juniors; sigue funcionando porque seguimos escribiendo cosas como esta.
@@ -203,7 +203,7 @@ Si esto aparece, suena una alarma. Usa queries parametrizadas. La SQL injection 
 **HTML construido concatenando datos del usuario.**
 
 ```python
-return f"<p>Pedido de {email}</p>"
+return f"<p>Pedido de {correo}</p>"
 ```
 
 El mismo error que el de SQL, con otro traje. Si ese email viene de un formulario, alguien puede meter un `<script>` y esperar sentado. Con plantillas que escapan por defecto (Jinja, React) no pasa nada; en cuanto aparece un `|safe`, un `innerHTML` o un `dangerouslySetInnerHTML`, hay que saber exactamente por qué está ahí. Y “lo puso la IA” no es una razón.
@@ -211,7 +211,7 @@ El mismo error que el de SQL, con otro traje. Si ese email viene de un formulari
 **Regex compleja sin explicación.**
 
 ```python
-pattern = r"^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+patron = r"^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
 ```
 
 Puede ser correcta. También puede ser una trampa con forma de jeroglífico. Si la IA genera una regex compleja, pídele que la explique y que añada tests. Si no puedes entenderla, no la metas en una parte crítica.
