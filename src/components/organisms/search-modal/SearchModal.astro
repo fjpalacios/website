@@ -91,7 +91,7 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
   closeClassName="search-modal__close"
   attributes={{ id: "searchModal", "aria-labelledby": "search-title", closedby: "any" }}
 >
-  <div class="search-modal__container" id="search"></div>
+  <search class="search-modal__container" id="search" aria-label={searchTranslations.searchLabel}></search>
   <div class="search-modal__telescope">
     <span class="search-modal__telescope-hint">{searchTranslations.telescopeHint}</span>
     <span class="search-modal__counter" data-search-counter aria-hidden="true">
@@ -334,6 +334,15 @@ const indexAvailable = !import.meta.env.DEV || devPagefindIndexExists();
     }
 
     function applySelection(modal: HTMLElement, scroll = false) {
+      // Pagefind renders its form with role="search" and a label, but
+      // the mount point is a <search> element: the landmark belongs to
+      // the static markup, so the injected form drops its duplicate
+      // role and name instead of nesting a second search landmark.
+      const pagefindForm = modal.querySelector(".pagefind-ui__form");
+      if (pagefindForm) {
+        pagefindForm.removeAttribute("role");
+        pagefindForm.removeAttribute("aria-label");
+      }
       const loaded = resultElements(modal).length;
       if (loadedBeforeLoadMore > 0 && loaded > loadedBeforeLoadMore) {
         selectedIndex = loadedBeforeLoadMore;

@@ -237,6 +237,16 @@ describe("SearchModal", () => {
     expect(modal?.querySelector("#search.search-modal__container")).not.toBeNull();
   });
 
+  it("mounts Pagefind inside the search landmark the HTML course prescribes", async () => {
+    const document = await render(SearchModal, { lang: "es" });
+    const region = document.querySelector("search#search.search-modal__container");
+    // The mount point is the <search> element itself, so the landmark
+    // is static markup. Its label is the one Pagefind's injected form
+    // carries today, moved to the element that owns the region.
+    expect(region?.tagName).toBe("SEARCH");
+    expect(region?.getAttribute("aria-label")).toBe("Buscar en este sitio");
+  });
+
   it("carries an unavailable message for a missing or stale Pagefind index", async () => {
     const document = await render(SearchModal, { lang: "es" });
     expect(document.body.innerHTML).toContain("La búsqueda no está disponible");

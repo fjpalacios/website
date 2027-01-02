@@ -378,6 +378,27 @@ test.describe("Search Functionality", () => {
       });
     }
 
+    test("the open dialog holds one search landmark, owned by the static mount point", async ({ page }) => {
+      await page.goto("/es/");
+      const modal = page.locator("#searchModal");
+
+      // Closed, the dialog subtree is not rendered, so the page has no
+      // search landmark at all: the region exists when the search does.
+      await expect(modal.getByRole("search")).toHaveCount(0);
+
+      await page.locator("#search-toggle").click();
+      await expect(modal).toHaveJSProperty("open", true);
+      await expect(page.locator(".pagefind-ui__search-input")).toBeVisible();
+
+      // Exactly one landmark, and it is the <search> mount point with
+      // the label Pagefind's form used to carry; the injected form no
+      // longer duplicates the role.
+      await expect(modal.getByRole("search")).toHaveCount(1);
+      await expect(modal.getByRole("search")).toHaveAttribute("aria-label", "Buscar en este sitio");
+      expect(await page.locator("#search").evaluate((el) => el.tagName)).toBe("SEARCH");
+      await expect(page.locator(".pagefind-ui__form")).not.toHaveAttribute("role", "search");
+    });
+
     test("Escape closes the native dialog and focus returns to the search button", async ({ page }) => {
       await page.goto("/es/");
       const modal = page.locator("#searchModal");
