@@ -25,7 +25,7 @@ Antes de entrar en health checks, conviene tener una referencia de qué puede de
 services:
   api:
     # Imagen o build (uno de los dos)
-    image: myapp/api:latest
+    image: mi-app/api:latest
     build:
       context: ./api # Directorio con el Dockerfile
       dockerfile: Dockerfile # Nombre del Dockerfile (por defecto: Dockerfile)
@@ -33,7 +33,7 @@ services:
         NODE_ENV: production # Argumentos de build
 
     # Opcional: nombre personalizado (autogenerado por defecto)
-    container_name: myapp-api
+    container_name: mi-app-api
 
     # Port mapping
     ports:
@@ -42,7 +42,7 @@ services:
     # Environment variables
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://db:5432/myapp
+      DATABASE_URL: postgresql://db:5432/mi-app
 
     # Variables desde un fichero (todas de golpe)
     env_file:
@@ -89,11 +89,11 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: myapp
+      POSTGRES_USER: mi-app
       POSTGRES_PASSWORD: secret
-      POSTGRES_DB: myapp
+      POSTGRES_DB: mi-app
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U myapp -d myapp"]
+      test: ["CMD-SHELL", "pg_isready -U mi-app -d mi-app"]
       interval: 5s # Cada cuánto ejecuta Docker la comprobación
       timeout: 3s # Tiempo máximo permitido por comprobación
       retries: 5 # Falla tras este número de fallos consecutivos
@@ -154,9 +154,9 @@ Compose busca automáticamente un fichero `.env` en el directorio donde ejecutas
 
 ```bash
 # .env
-POSTGRES_USER=myapp
+POSTGRES_USER=mi-app
 POSTGRES_PASSWORD=secret
-POSTGRES_DB=myapp
+POSTGRES_DB=mi-app
 API_PORT=3000
 ```
 
@@ -223,9 +223,9 @@ Todo junto. Node.js API + Postgres + Redis, con health checks, variables desde `
 El fichero `.env` (este va en `.gitignore`):
 
 ```bash
-POSTGRES_USER=myapp
+POSTGRES_USER=mi-app
 POSTGRES_PASSWORD=changeme
-POSTGRES_DB=myapp
+POSTGRES_DB=mi-app
 REDIS_PASSWORD=redispass
 API_PORT=3000
 ```
