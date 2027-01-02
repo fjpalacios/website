@@ -70,7 +70,7 @@ Error: A document must not include more than one visible "main" element.
 
 Y en el árbol de accesibilidad, la cuenta sale así: `main: 2`. En pantalla, la página se ve exactamente igual —ese es el problema de siempre—, pero la lista de landmarks ofrece dos contenidos principales y el salto deja de saber adónde va. El defecto no lo paga quien mira; lo paga quien salta.
 
-La única excepción que admite el estándar está en la propia frase del error: _visible_. Un segundo `main` oculto no cuenta, porque no se ofrece como destino. El nuestro no es ese caso: un `main`, visible, con todo lo que la página tiene de única dentro. Vuelve a dejarlo en uno y seguimos.
+La única excepción que admite el estándar está en la propia frase del error: _visible_. Un segundo `main` con el atributo `hidden` no cuenta, porque no se ofrece como destino. El nuestro no es ese caso: un `main`, visible, con todo lo que la página tiene de única dentro. Vuelve a dejarlo en uno y seguimos.
 
 ## article frente a section frente a div: la pregunta que decide
 

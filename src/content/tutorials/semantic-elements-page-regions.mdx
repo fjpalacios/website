@@ -70,7 +70,7 @@ Error: A document must not include more than one visible "main" element.
 
 And in the accessibility tree, the count comes out like this: `main: 2`. On screen, the page looks exactly the same — that is the usual problem —, but the landmark list now offers two main contents, and the jump no longer knows where it lands. The defect is not paid by the person looking; it is paid by the person jumping.
 
-The one exception the standard allows is right there in the error's own wording: _visible_. A second, hidden `main` does not count, because it is never offered as a destination. Ours is not that case: one `main`, visible, holding everything this page has that is uniquely its own. Put it back to one, and we move on.
+The one exception the standard allows is right there in the error's own wording: _visible_. A second `main` with the `hidden` attribute does not count, because it is never offered as a destination. Ours is not that case: one `main`, visible, holding everything this page has that is uniquely its own. Put it back to one, and we move on.
 
 ## article versus section versus div: the question that decides
 
