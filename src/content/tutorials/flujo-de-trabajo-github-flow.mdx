@@ -38,7 +38,7 @@ Antes de tocar nada, una rama. El nombre tiene que describir el trabajo — no q
 
 ```bash
 git switch main
-git pull origin main          # Always start from the latest main
+git pull origin main          # Empieza siempre desde el main más reciente
 git switch -c feature/123-dark-mode
 ```
 
@@ -81,7 +81,7 @@ Si eres como yo cuando empecé, la primera vez que alguien te comenta un PR tien
 Mientras el PR está abierto, los compañeros revisan, comentan, sugieren. Tú respondes con más commits, con explicaciones, con conversación. No hay que cerrar el PR — los commits nuevos aparecen automáticamente en él.
 
 ```bash
-# Addressing review feedback
+# Atendiendo los comentarios de la review
 git add src/hooks/useTheme.ts
 git commit -m "fix(hooks): persist theme preference across page reloads"
 git push origin feature/123-dark-mode
