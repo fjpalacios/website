@@ -30,8 +30,8 @@ Cuando Python encuentra un error, te muestra un **traceback** — un rastro de m
 ```
 Traceback (most recent call last):
   File "hello.py", line 5, in <module>
-    result = add(10, "five")
-  File "hello.py", line 2, in add
+    resultado = sumar(10, "cinco")
+  File "hello.py", line 2, in sumar
     return a + b
 TypeError: unsupported operand type(s) for +: 'int' and 'str'
 ```
@@ -42,7 +42,7 @@ Descomponiéndolo:
 
 - **`TypeError`** — la categoría del error
 - **`unsupported operand type(s) for +: 'int' and 'str'`** — qué pasó, en inglés casi llano
-- **`File "hello.py", line 2, in add`** — dónde pasó
+- **`File "hello.py", line 2, in sumar`** — dónde pasó
 - **`return a + b`** — la línea exacta del código
 
 Con esta información sola puedes solucionar la mayoría de errores sin buscar en internet. Sabes _qué_ salió mal, _dónde_ salió mal, y _cómo era el código_ en ese momento.
@@ -52,12 +52,12 @@ Con esta información sola puedes solucionar la mayoría de errores sin buscar e
 ### SyntaxError — Python no te entiende
 
 ```python
-print("Hello World"   # ❌ Falta el paréntesis de cierre
+print("Hola, mundo"   # ❌ Falta el paréntesis de cierre
 ```
 
 ```
   File "hello.py", line 1
-    print("Hello World"
+    print("Hola, mundo"
                        ^
 SyntaxError: '(' was never closed
 ```
@@ -76,10 +76,10 @@ if x > 5:
 
 ```python
 # ❌ Comillas que no encajan
-message = "Hello, World!'
+mensaje = "¡Hola, mundo!'
 
 # ✅ Correcto
-message = "Hello, World!"
+mensaje = "¡Hola, mundo!"
 ```
 
 El carácter `^` en el error apunta a donde Python se confundió. No siempre es exactamente donde _tú_ cometiste el error — Python a veces se da cuenta del problema más tarde de donde ocurrió — pero es un buen punto de partida.
@@ -90,24 +90,24 @@ Este pilla a todo el mundo. Python usa la **indentación para definir bloques de
 
 ```python
 # ❌ Falta indentación dentro del if
-if age >= 18:
+if edad >= 18:
 print("Puedes votar")   # IndentationError: expected an indented block
 
 # ✅ Correcto
-if age >= 18:
+if edad >= 18:
     print("Puedes votar")
 ```
 
 ```python
 # ❌ Indentación inconsistente (mezcla de espacios y tabs)
-def greet(name):
-    print("Hello")   # 4 espacios
-	print(name)      # 1 tab — TabError!
+def saludar(nombre):
+    print("Hola")   # 4 espacios
+	print(nombre)      # 1 tab — TabError!
 
 # ✅ Consistente: siempre 4 espacios
-def greet(name):
-    print("Hello")
-    print(name)
+def saludar(nombre):
+    print("Hola")
+    print(nombre)
 ```
 
 ⚠️ Configura tu editor para que **siempre use espacios** (4 de ellos), nunca tabs. Eso evita el problema de la mezcla por completo. VS Code lo hace por defecto para archivos Python.
@@ -115,8 +115,8 @@ def greet(name):
 ### NameError — usando algo que no existe
 
 ```python
-print(message)   # ❌ NameError: name 'message' is not defined
-message = "Hello"
+print(mensaje)   # ❌ NameError: name 'mensaje' is not defined
+mensaje = "Hola"
 ```
 
 Python ejecuta el código de arriba a abajo. Si intentas usar una variable antes de definirla, Python no sabe de qué le hablas. La solución: define antes de usar.
@@ -124,17 +124,17 @@ Python ejecuta el código de arriba a abajo. Si intentas usar una variable antes
 Otra variante muy común:
 
 ```python
-user_name = "Alice"
-print(username)   # ❌ NameError: name 'username' is not defined
+nombre_usuario = "Alice"
+print(nombreusuario)   # ❌ NameError: name 'nombreusuario' is not defined
 ```
 
-¿Ves la diferencia? `user_name` vs `username`. **Python distingue mayúsculas, minúsculas y hasta el guión bajo.** `name`, `Name` y `NAME` son tres variables completamente distintas.
+¿Ves la diferencia? `nombre_usuario` vs `nombreusuario`. **Python distingue mayúsculas, minúsculas y hasta el guión bajo.** `nombre`, `Nombre` y `NOMBRE` son tres variables completamente distintas.
 
 ### TypeError — mezclando tipos incompatibles
 
 ```python
-age = input("Tu edad: ")   # input() siempre devuelve un string
-next_year = age + 1         # ❌ TypeError: can only concatenate str (not "int") to str
+edad = input("Tu edad: ")   # input() siempre devuelve un string
+anio_siguiente = edad + 1         # ❌ TypeError: can only concatenate str (not "int") to str
 ```
 
 ```
@@ -144,24 +144,24 @@ TypeError: can only concatenate str (not "int") to str
 La solución: convertir el tipo explícitamente.
 
 ```python
-age = int(input("Tu edad: "))   # ✅ Convertir a int inmediatamente
-next_year = age + 1
-print(f"El año que viene tendrás {next_year}")
+edad = int(input("Tu edad: "))   # ✅ Convertir a int inmediatamente
+anio_siguiente = edad + 1
+print(f"El año que viene tendrás {anio_siguiente}")
 ```
 
 O al revés — intentar concatenar un número directamente con texto:
 
 ```python
-score = 42
-print("Tu puntuación: " + score)      # ❌ TypeError
-print("Tu puntuación: " + str(score)) # ✅ Convertir int a str
-print(f"Tu puntuación: {score}")      # ✅ Mejor: usa un f-string directamente
+puntuacion = 42
+print("Tu puntuación: " + puntuacion)      # ❌ TypeError
+print("Tu puntuación: " + str(puntuacion)) # ✅ Convertir int a str
+print(f"Tu puntuación: {puntuacion}")      # ✅ Mejor: usa un f-string directamente
 ```
 
 ### ValueError — tipo correcto, valor incorrecto
 
 ```python
-number = int("hola")   # ❌ ValueError: invalid literal for int() with base 10: 'hola'
+numero = int("hola")   # ❌ ValueError: invalid literal for int() with base 10: 'hola'
 ```
 
 El tipo es correcto (`int()` espera un string para convertir), pero el contenido no — `"hola"` no puede convertirse en un entero.
@@ -169,8 +169,8 @@ El tipo es correcto (`int()` espera un string para convertir), pero el contenido
 Escenario típico: leer input del usuario y asumir que es un número.
 
 ```python
-user_input = input("Introduce un número: ")  # El usuario escribe "abc"
-result = int(user_input)                      # ❌ ValueError
+entrada_usuario = input("Introduce un número: ")  # El usuario escribe "abc"
+resultado = int(entrada_usuario)                      # ❌ ValueError
 ```
 
 Manejaremos esto correctamente cuando veamos gestión de errores más adelante en el curso. Por ahora, solo entiende qué significa el error.
@@ -178,23 +178,23 @@ Manejaremos esto correctamente cuando veamos gestión de errores más adelante e
 ### IndexError — saliendo de los límites
 
 ```python
-numbers = [10, 20, 30]
-print(numbers[5])   # ❌ IndexError: list index out of range
+numeros = [10, 20, 30]
+print(numeros[5])   # ❌ IndexError: list index out of range
 ```
 
 La lista tiene 3 elementos (índices 0, 1, 2). El índice 5 no existe. Python te dice: te fuiste por el borde.
 
 ```python
 # ✅ Acceder dentro de los límites
-print(numbers[0])   # 10
-print(numbers[-1])  # 30 — el último elemento, siempre seguro
+print(numeros[0])   # 10
+print(numeros[-1])  # 30 — el último elemento, siempre seguro
 ```
 
 ### AttributeError — ese método no existe en ese tipo
 
 ```python
-number = 42
-print(number.upper())   # ❌ AttributeError: 'int' object has no attribute 'upper'
+numero = 42
+print(numero.upper())   # ❌ AttributeError: 'int' object has no attribute 'upper'
 ```
 
 `.upper()` es un método de strings. Los enteros no lo tienen. Estás llamando a algo que no existe en ese tipo de objeto.
@@ -202,9 +202,9 @@ print(number.upper())   # ❌ AttributeError: 'int' object has no attribute 'upp
 Normalmente significa que tienes el tipo equivocado, o que escribiste mal el nombre del método:
 
 ```python
-text = "hola"
-print(text.uper())    # ❌ AttributeError: 'str' object has no attribute 'uper'
-print(text.upper())   # ✅
+texto = "hola"
+print(texto.uper())    # ❌ AttributeError: 'str' object has no attribute 'uper'
+print(texto.upper())   # ✅
 ```
 
 ## Estrategias de debugging para principiantes
@@ -220,9 +220,9 @@ No le eches un vistazo al texto rojo y entres en pánico. Léelo. ¿Qué tipo de
 La herramienta de debugging más simple que existe:
 
 ```python
-def calculate_total(price: float, quantity: int) -> float:
-    print(f"DEBUG: price={price}, quantity={quantity}")  # Añade esto temporalmente
-    total = price * quantity
+def calcular_total(precio: float, cantidad: int) -> float:
+    print(f"DEBUG: precio={precio}, cantidad={cantidad}")  # Añade esto temporalmente
+    total = precio * cantidad
     print(f"DEBUG: total={total}")                        # Y esto
     return total
 ```
@@ -235,8 +235,8 @@ Si tienes 50 líneas de código y algo falla, no necesitas arreglar las 50 líne
 
 ```python
 # En lugar de debuggear todo el programa, prueba la operación específica:
-user_input = "abc"
-result = int(user_input)   # ¿Falla aquí?
+entrada_usuario = "abc"
+resultado = int(entrada_usuario)   # ¿Falla aquí?
 ```
 
 ### 4. Cuestiona tus suposiciones
@@ -248,8 +248,8 @@ Cuando tu código no se comporta como esperas, pregúntate: ¿qué estoy dando p
 ## La sensibilidad a mayúsculas no es negociable
 
 ```python
-Name = "Alice"
-print(name)   # ❌ NameError: name 'name' is not defined
+Nombre = "Alice"
+print(nombre)   # ❌ NameError: name 'nombre' is not defined
 ```
 
 Python ve `Name` y `name` como cosas completamente diferentes. Así es por diseño y no hay vuelta atrás. Elige una convención (`snake_case` según PEP 8) y úsala siempre.
@@ -268,12 +268,12 @@ Antes de meterte con debuggers serios, acostúmbrate a este patrón — funciona
 
 ```python
 # Código original que no funciona bien
-result = process_data(user_input)
+resultado = procesar_datos(entrada_usuario)
 
 # Añade prints para entender el flujo
-print(f"user_input = {user_input!r}")   # El !r muestra el repr — útil para strings
-result = process_data(user_input)
-print(f"result = {result!r}")
+print(f"entrada_usuario = {entrada_usuario!r}")   # El !r muestra el repr — útil para strings
+resultado = procesar_datos(entrada_usuario)
+print(f"resultado = {resultado!r}")
 ```
 
 El especificador de formato `!r` muestra el `repr()` del valor, que incluye comillas alrededor de los strings. Esto hace muy fácil detectar espacios al final, saltos de línea (`\n`) u otros caracteres invisibles que son frecuentemente los culpables.
