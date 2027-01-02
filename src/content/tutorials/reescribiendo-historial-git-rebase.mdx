@@ -73,11 +73,11 @@ La regla práctica es sencilla: **solo haz rebase en ramas que son únicamente t
 El caso más habitual es querer poner tu rama al día con los últimos cambios de `master` antes de abrir un pull request. El workflow es:
 
 ```bash
-# First, make sure master is up to date
+# Primero, asegúrate de que master está actualizado
 git switch master
 git pull
 
-# Then rebase your feature branch on top of master
+# Después haz rebase de tu rama feature sobre master
 git switch feature/login
 git rebase master
 ```
